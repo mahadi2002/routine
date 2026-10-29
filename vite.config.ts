@@ -45,6 +45,20 @@ export default defineConfig(({ mode }) => ({
     }),
     cloudflareHeaders(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Libraries change less often than app code: separate chunks stay cached across app updates.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'dexie', test: /node_modules[\\/]dexie(-react-hooks)?[\\/]/ },
+            { name: 'rrule', test: /node_modules[\\/]rrule[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   test: {
     include: ['src/**/*.test.ts', 'build/**/*.test.ts', 'supabase/tests/**/*.test.ts'],
     environment: 'node',

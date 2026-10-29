@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { exportBackup, importBackup, parseBackup, BackupError } from '../../db/backup';
 import { assignColor, newId, nowIso, ownersOf, setSetting, toggleTask } from '../../db/repo';
 import { nextFreeColor } from '../../engine/colors';
@@ -10,9 +10,10 @@ import { ColorPicker, Dialog, Empty, Field, ICON_CHOICES, IconPicker, Toggle, us
 import { useData } from '../data';
 import { downloadBlob } from '../download';
 import { CourseCard } from '../details';
-import { ImportSlipDialog } from '../importSlip';
 import { AccountSection } from './accountViews';
 import { GroupedList, useItems, ViewHeader } from './shared';
+
+const ImportSlipDialog = lazy(() => import('../importSlip').then((m) => ({ default: m.ImportSlipDialog })));
 
 // ---------- Courses ----------
 
@@ -42,7 +43,11 @@ export function CoursesView() {
           ))}
         </div>
       )}
-      {importing && <ImportSlipDialog onClose={() => setImporting(false)} />}
+      {importing && (
+        <Suspense fallback={null}>
+          <ImportSlipDialog onClose={() => setImporting(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }
