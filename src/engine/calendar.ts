@@ -1,10 +1,14 @@
 import { isISODate, WEEK } from './dates';
-import type { CalendarFile } from './types';
+import type { CalendarFile, CalendarVersion } from './types';
 
 /** Checks a calendar data file. Returns a list of problems (empty when valid). */
 export function validateCalendar(file: CalendarFile): string[] {
+  return validateVersion(file.version);
+}
+
+/** Checks a calendar version's dates and rules. Returns a list of problems (empty when valid). */
+export function validateVersion(v: Pick<CalendarVersion, 'classesStart' | 'classesEnd' | 'rules' | 'events'>): string[] {
   const errs: string[] = [];
-  const v = file.version;
   if (!isISODate(v.classesStart) || !isISODate(v.classesEnd)) errs.push('classesStart/classesEnd must be YYYY-MM-DD');
   if (v.classesStart > v.classesEnd) errs.push('classesStart is after classesEnd');
   const ids = new Set<string>();

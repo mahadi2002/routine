@@ -6,6 +6,7 @@ import type { Layers } from '../engine/agenda';
 import { detectConflicts, type Conflict } from '../engine/conflicts';
 import { todayInDhaka } from '../engine/dates';
 import { DEFAULT_EVENT_TYPES } from '../engine/eventTypes';
+import { seenKey } from '../sync/calendars';
 import { generateSchedule, type CourseSchedule } from '../engine/schedule';
 import type {
   Assessment,
@@ -37,6 +38,10 @@ export interface AppData {
   conflicts: Conflict[];
   layers: Layers;
   today: string;
+  /** All locally known versions of the active trimester's calendar, newest first. */
+  calendarHistory: CalendarVersion[];
+  /** Calendar version the student has acknowledged (undefined before the first run). */
+  seenCalendarVersion?: number;
 }
 
 const DataCtx = createContext<AppData | null>(null);
@@ -81,9 +86,10 @@ export function DataProvider({ db, children }: { db: RoutineDB; children: ReactN
       db.categories.toArray(),
       db.classLogs.toArray(),
       eventTypes(db),
-      db.settings.bulkGet(['showOfficial', 'showTasks']),
+      db.settings.bulkGet(['showOfficial', 'showTasks', seenKey(active)]),
     ]);
-    return { calendar, trimester, courses, assessments, events, tasks, categories, logs, types, layerSettings };
+    const history = await db.calendarVersions.where('trimesterId').equals(active).toArray();
+    return { calendar, trimester, courses, assessments, events, tasks, categories, logs, types, layerSettings, history };
   }, [db, ready]);
 
   const value = useMemo((): AppData | null => {
@@ -91,7 +97,7 @@ export function DataProvider({ db, children }: { db: RoutineDB; children: ReactN
     const { calendar, courses, categories, types } = snapshot;
     const courseIds = new Set(courses.map((c) => c.id));
     const assessments = snapshot.assessments.filter((a) => courseIds.has(a.courseId));
-    const [showOfficial, showTasks] = snapshot.layerSettings;
+    const [showOfficial, showTasks, seen] = snapshot.layerSettings;
     return {
       db,
       calendar,
@@ -115,6 +121,8 @@ export function DataProvider({ db, children }: { db: RoutineDB; children: ReactN
         showTasks: (showTasks?.value as boolean | undefined) ?? true,
       },
       today,
+      calendarHistory: [...snapshot.history].sort((a, b) => b.version - a.version),
+      seenCalendarVersion: seen?.value as number | undefined,
     };
   }, [snapshot, db, today]);
 
