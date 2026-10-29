@@ -1,0 +1,39 @@
+{
+  "institution": { "id": "uiu", "name": "United International University", "shortName": "UIU" },
+  "trimester": { "id": "uiu-263", "institutionId": "uiu", "code": "263", "name": "Fall 2026" },
+  "version": {
+    "id": "uiu-263-v1",
+    "trimesterId": "uiu-263",
+    "version": 1,
+    "publishedAt": "2026-10-26",
+    "source": "Revised Academic Calendar_263_26.10.26.pdf (hand-entered)",
+    "classesStart": "2026-10-27",
+    "classesEnd": "2027-01-20",
+    "rules": [
+      { "id": "h-2026-11-07", "type": "HOLIDAY", "title": "National Revolution and Solidarity Day", "start": "2026-11-07" },
+      { "id": "h-2026-12-16", "type": "HOLIDAY", "title": "Victory Day", "start": "2026-12-16" },
+      { "id": "h-2026-12-25", "type": "HOLIDAY", "title": "Christmas Day", "start": "2026-12-25" },
+      { "id": "h-2027-01-24", "type": "HOLIDAY", "title": "Shab-e-Barat", "start": "2027-01-24", "tentative": true, "note": "Subject to the appearance of the moon" },
+      { "id": "mid", "type": "EXAM_WINDOW", "exam": "MID", "title": "Mid-term exams", "start": "2026-12-05", "end": "2026-12-12" },
+      { "id": "susp", "type": "SUSPENSION", "title": "Classes suspended", "start": "2027-01-21", "end": "2027-01-24" },
+      { "id": "final", "type": "EXAM_WINDOW", "exam": "FINAL", "title": "Final exams", "start": "2027-01-25", "end": "2027-02-01" },
+      { "id": "m-2026-11-05", "type": "MAKEUP_DAY", "date": "2026-11-05", "weekday": "SAT", "title": "Regular Saturday class (online)" },
+      { "id": "m-2026-11-12", "type": "MAKEUP_DAY", "date": "2026-11-12", "weekday": "SAT", "title": "Regular Saturday class (online)" },
+      { "id": "m-2026-11-26", "type": "MAKEUP_DAY", "date": "2026-11-26", "weekday": "SUN", "title": "Regular Sunday class (online)" },
+      { "id": "m-2026-12-17", "type": "MAKEUP_DAY", "date": "2026-12-17", "weekday": "WED", "title": "Regular Wednesday class (online)" },
+      { "id": "m-2026-12-31", "type": "MAKEUP_DAY", "date": "2026-12-31", "weekday": "SAT", "title": "Regular Saturday class (online)" }
+    ],
+    "events": [
+      { "id": "e-begin", "kind": "ACADEMIC", "title": "Classes begin", "start": "2026-10-27" },
+      { "id": "e-drop100", "kind": "ACADEMIC", "title": "Last day to drop with 100% adjustable refund", "start": "2026-10-31" },
+      { "id": "e-gradechange", "kind": "ACADEMIC", "title": "Last day to apply for grade change (Summer 2026)", "start": "2026-11-04" },
+      { "id": "e-drop50", "kind": "ACADEMIC", "title": "Last day to drop with 50% adjustable refund", "start": "2026-11-08", "note": "Also the last day of grade submission for project/thesis/internship" },
+      { "id": "e-lateadvising", "kind": "ACADEMIC", "title": "Last day of advising and registration with fine (Tk. 500)", "start": "2026-11-09" },
+      { "id": "e-inst1", "kind": "PAYMENT", "title": "1st installment deadline (40%)", "start": "2026-11-22", "note": "Tk. 500 fine if 40% of tuition and trimester fee is not paid" },
+      { "id": "e-inst2", "kind": "PAYMENT", "title": "2nd installment deadline (70%)", "start": "2026-12-15", "note": "Tk. 500 fine if 70% of tuition and trimester fee is not paid" },
+      { "id": "e-withdraw", "kind": "ACADEMIC", "title": "Last day of course withdrawal", "start": "2026-12-23" },
+      { "id": "e-inst3", "kind": "PAYMENT", "title": "3rd installment deadline (100%)", "start": "2027-01-13", "note": "Tk. 500 fine if 100% of tuition and trimester fee is not paid" },
+      { "id": "e-grades", "kind": "ACADEMIC", "title": "Last day of grade submission", "start": "2027-02-04" }
+    ]
+  }
+}

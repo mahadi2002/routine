@@ -1,0 +1,297 @@
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { PALETTE, colorName, colorOwner, normalizeHex, textOn, type ColorOwner } from '../engine/colors';
+import type { EditScope } from '../engine/edits';
+
+// ---------- Dialog ----------
+
+/**
+ * Native modal <dialog>: focus stays inside (the rest of the page is inert), Escape closes,
+ * and focus returns to the opener. A bottom sheet on phones (see index.css).
+ */
+export function Dialog({
+  title,
+  onClose,
+  children,
+  footer,
+  labelledBy,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+  labelledBy?: string;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  useEffect(() => {
+    const d = ref.current;
+    const opener = document.activeElement as HTMLElement | null;
+    d?.showModal();
+    return () => {
+      d?.close();
+      opener?.focus?.();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="sheet"
+      aria-labelledby={labelledBy ?? id}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose();
+      }}
+    >
+      <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-2">
+        <h2 id={id} className="h2 wrap-safe flex-1">
+          {title}
+        </h2>
+        <button type="button" className="btn btn-ghost" onClick={onClose} aria-label="Close">
+          ✕
+        </button>
+      </div>
+      <div className="flex flex-col gap-4 p-4">{children}</div>
+      {footer && (
+        <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+          {footer}
+        </div>
+      )}
+    </dialog>
+  );
+}
+
+// ---------- Toasts ----------
+
+interface ToastMsg {
+  id: number;
+  text: string;
+  action?: { label: string; run: () => void };
+}
+const ToastCtx = createContext<(text: string, action?: ToastMsg['action']) => void>(() => {});
+export const useToast = () => use(ToastCtx);
+
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [msgs, setMsgs] = useState<ToastMsg[]>([]);
+  const show = useCallback((text: string, action?: ToastMsg['action']) => {
+    const id = Date.now() + Math.random();
+    setMsgs((m) => [...m.slice(-2), { id, text, action }]);
+    setTimeout(() => setMsgs((m) => m.filter((x) => x.id !== id)), 6000);
+  }, []);
+  return (
+    <ToastCtx value={show}>
+      {children}
+      <div
+        role="status"
+        aria-live="polite"
+        className="no-print pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 sm:bottom-6"
+      >
+        {msgs.map((m) => (
+          <div key={m.id} className="pointer-events-auto flex max-w-full items-center gap-3 rounded-xl bg-slate-900 px-4 py-2 text-white shadow-lg dark:bg-slate-100 dark:text-slate-900">
+            <span className="wrap-safe small">{m.text}</span>
+            {m.action && (
+              <button
+                type="button"
+                className="btn btn-ghost min-h-0 px-2 text-teal-300 dark:text-teal-800"
+                onClick={() => {
+                  m.action!.run();
+                  setMsgs((all) => all.filter((x) => x.id !== m.id));
+                }}
+              >
+                {m.action.label}
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </ToastCtx>
+  );
+}
+
+// ---------- Small pieces ----------
+
+export function Field({ label, children, hint }: { label: string; children: (id: string) => ReactNode; hint?: string }) {
+  const id = useId();
+  return (
+    <div className="min-w-0">
+      <label htmlFor={id} className="label">
+        {label}
+      </label>
+      {children(id)}
+      {hint && <p className="small muted mt-1">{hint}</p>}
+    </div>
+  );
+}
+
+/** Colour chip: background colour with auto-contrast text and an icon, so meaning never depends on colour. */
+export function Chip({ color, icon, children, title }: { color: string; icon?: string; children: ReactNode; title?: string }) {
+  return (
+    <span
+      title={title}
+      className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[var(--step--1)] font-semibold"
+      style={{ background: color, color: textOn(color) }}
+    >
+      {icon && <span aria-hidden="true">{icon}</span>}
+      <span className="truncate-safe">{children}</span>
+    </span>
+  );
+}
+
+export function Toggle({ checked, onChange, label, description }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; description?: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="flex min-h-[var(--tap)] w-full min-w-0 items-center gap-3 rounded-lg px-2 text-left hover:bg-[var(--surface-2)]"
+    >
+      <span
+        aria-hidden="true"
+        className={`relative h-6 w-10 shrink-0 rounded-full transition ${checked ? 'bg-[var(--accent)]' : 'bg-slate-300 dark:bg-slate-600'}`}
+      >
+        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${checked ? 'left-[1.125rem]' : 'left-0.5'}`} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate-safe">{label}</span>
+        {description && <span className="small muted block">{description}</span>}
+      </span>
+      <span className="small muted shrink-0">{checked ? 'On' : 'Off'}</span>
+    </button>
+  );
+}
+
+export function Empty({ icon, title, children }: { icon: string; title: string; children?: ReactNode }) {
+  return (
+    <div className="card pad flex flex-col items-center gap-2 text-center">
+      <span aria-hidden="true" className="text-3xl">
+        {icon}
+      </span>
+      <p className="font-semibold">{title}</p>
+      {children && <div className="small muted">{children}</div>}
+    </div>
+  );
+}
+
+// ---------- Edit scope ----------
+
+export function ScopeDialog({ action, onPick, onClose }: { action: string; onPick: (s: EditScope) => void; onClose: () => void }) {
+  return (
+    <Dialog title={`${action}: which classes?`} onClose={onClose}>
+      <div className="flex flex-col gap-2">
+        <button type="button" className="btn justify-start" onClick={() => onPick('one')}>
+          This class only
+        </button>
+        <button type="button" className="btn justify-start" onClick={() => onPick('following')}>
+          This and following classes
+        </button>
+        <button type="button" className="btn justify-start" onClick={() => onPick('all')}>
+          All classes in this series
+        </button>
+      </div>
+    </Dialog>
+  );
+}
+
+// ---------- Colour picker ----------
+
+/**
+ * Palette picker with the uniqueness rule: a taken colour shows who uses it and asks "Swap?".
+ * `onPick(color, swap)` is called with swap=true only after the user confirms.
+ */
+export function ColorPicker({
+  value,
+  owners,
+  selfId,
+  onPick,
+  legend = 'Colour',
+}: {
+  value: string;
+  owners: readonly ColorOwner[];
+  selfId?: string;
+  onPick: (color: string, swapWith?: ColorOwner) => void;
+  legend?: string;
+}) {
+  const [pending, setPending] = useState<{ color: string; owner: ColorOwner } | null>(null);
+  return (
+    <fieldset className="min-w-0">
+      <legend className="label">{legend}</legend>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5">
+        {PALETTE.map((p) => {
+          const owner = colorOwner(p.hex, owners, selfId);
+          const selected = normalizeHex(value) === p.hex;
+          return (
+            <button
+              key={p.hex}
+              type="button"
+              aria-pressed={selected}
+              aria-label={`${p.name}${owner ? `, used by ${owner.label}` : ''}${selected ? ', selected' : ''}`}
+              title={owner ? `${p.name} · used by ${owner.label}` : p.name}
+              onClick={() => (owner ? setPending({ color: p.hex, owner }) : onPick(p.hex))}
+              className="relative grid aspect-square min-h-[var(--tap)] place-items-center rounded-lg border-2 text-sm font-bold"
+              style={{ background: p.hex, color: textOn(p.hex), borderColor: selected ? 'var(--text)' : 'transparent' }}
+            >
+              {selected ? '✓' : owner ? <span aria-hidden="true">•</span> : null}
+            </button>
+          );
+        })}
+      </div>
+      <p className="small muted mt-1">Selected: {colorName(value)}. A dot means the colour is taken.</p>
+      {pending && (
+        <div role="alertdialog" aria-live="assertive" className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">
+          <span className="small min-w-0 flex-1">
+            Used by {pending.owner.label}. Swap?
+          </span>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              onPick(pending.color, pending.owner);
+              setPending(null);
+            }}
+          >
+            Swap colours
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={() => setPending(null)}>
+            Cancel
+          </button>
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
+export function IconPicker({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: readonly string[] }) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="label">Icon</legend>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((o) => (
+          <button
+            key={o}
+            type="button"
+            aria-pressed={o === value}
+            aria-label={`Icon ${o}`}
+            onClick={() => onChange(o)}
+            className={`grid min-h-[var(--tap)] min-w-[var(--tap)] place-items-center rounded-lg border-2 text-xl ${o === value ? 'border-[var(--text)]' : 'border-[var(--border)]'}`}
+          >
+            {o}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export const ICON_CHOICES = ['📝', '📄', '📊', '🔄', '🎯', '🏁', '🧪', '🔬', '✅', '📌', '🏫', '📚', '🎭', '💼', '🏠', '🎤', '💻', '⚽', '🎵', '💡', '🧮', '🗓️', '⭐', '🔔'];

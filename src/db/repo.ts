@@ -1,0 +1,165 @@
+import uiu263 from '../../data/calendars/uiu-263.json';
+import { colorOwner, type ColorOwner } from '../engine/colors';
+import { DEFAULT_EVENT_TYPES } from '../engine/eventTypes';
+import type {
+  Assessment,
+  CalendarFile,
+  CalendarVersion,
+  Category,
+  ClassLog,
+  Course,
+  EventTypeStyle,
+  ISODate,
+  Task,
+} from '../engine/types';
+import type { RoutineDB } from './db';
+
+export const BUNDLED_CALENDARS: readonly CalendarFile[] = [uiu263 as CalendarFile];
+export const DEFAULT_TRIMESTER_ID = 'uiu-263';
+
+export const DEFAULT_CATEGORIES: readonly Category[] = [
+  { id: 'study', name: 'Study', icon: '📚', color: '#0d9488' },
+  { id: 'club', name: 'Club', icon: '🎭', color: '#7c3aed' },
+  { id: 'job', name: 'TA / Job', icon: '💼', color: '#78716c' },
+  { id: 'personal', name: 'Personal', icon: '🏠', color: '#d97706' },
+];
+
+export const nowIso = () => new Date().toISOString();
+export const newId = () => crypto.randomUUID();
+
+/** Loads bundled calendars (newer versions replace older ones) and first-run defaults. Safe to run on every start. */
+export async function seed(db: RoutineDB): Promise<void> {
+  await db.transaction('rw', [db.institutions, db.trimesters, db.calendarVersions, db.categories, db.settings], async () => {
+    for (const f of BUNDLED_CALENDARS) {
+      await db.institutions.put(f.institution);
+      await db.trimesters.put(f.trimester);
+      const existing = await db.calendarVersions.get(f.version.id);
+      if (!existing || existing.version <= f.version.version) await db.calendarVersions.put(f.version);
+    }
+    if (!(await db.settings.get('seeded'))) {
+      await db.categories.bulkPut([...DEFAULT_CATEGORIES]);
+      await db.settings.put({ key: 'eventTypes', value: DEFAULT_EVENT_TYPES });
+      await db.settings.put({ key: 'activeTrimester', value: DEFAULT_TRIMESTER_ID });
+      await db.settings.put({ key: 'seeded', value: true });
+    }
+  });
+}
+
+/** Latest published calendar version of a trimester. */
+export async function latestCalendar(db: RoutineDB, trimesterId: string): Promise<CalendarVersion | undefined> {
+  const all = await db.calendarVersions.where('trimesterId').equals(trimesterId).toArray();
+  return all.sort((a, b) => b.version - a.version)[0];
+}
+
+export async function getSetting<T>(db: RoutineDB, key: string, fallback: T): Promise<T> {
+  const s = await db.settings.get(key);
+  return s ? (s.value as T) : fallback;
+}
+
+export function setSetting(db: RoutineDB, key: string, value: unknown) {
+  return db.settings.put({ key, value });
+}
+
+export async function eventTypes(db: RoutineDB): Promise<EventTypeStyle[]> {
+  const saved = await getSetting<EventTypeStyle[]>(db, 'eventTypes', []);
+  // New default types added in later versions show up with their default style.
+  return DEFAULT_EVENT_TYPES.map((d) => saved.find((s) => s.id === d.id) ?? d);
+}
+
+export async function colorOwners(db: RoutineDB): Promise<ColorOwner[]> {
+  const [courses, types, cats] = await Promise.all([db.courses.toArray(), eventTypes(db), db.categories.toArray()]);
+  return ownersOf(courses, types, cats);
+}
+
+export function ownersOf(courses: readonly Course[], types: readonly EventTypeStyle[], cats: readonly Category[]): ColorOwner[] {
+  return [
+    ...courses.map((c) => ({ kind: 'course' as const, id: c.id, label: c.code, color: c.color })),
+    ...types.map((t) => ({ kind: 'eventType' as const, id: t.id, label: t.label, color: t.color })),
+    ...cats.map((c) => ({ kind: 'category' as const, id: c.id, label: c.name, color: c.color })),
+  ];
+}
+
+async function setOwnerColor(db: RoutineDB, owner: Pick<ColorOwner, 'kind' | 'id'>, color: string) {
+  if (owner.kind === 'course') await db.courses.update(owner.id, { color, updatedAt: nowIso() });
+  else if (owner.kind === 'category') await db.categories.update(owner.id, { color });
+  else {
+    const types = await eventTypes(db);
+    await setSetting(db, 'eventTypes', types.map((t) => (t.id === owner.id ? { ...t, color } : t)));
+  }
+}
+
+/**
+ * Give `target` the colour `color`. If someone else has it and `swap` is true, they get target's old colour
+ * ("Used by CT. Swap?"). Returns the owner that blocked the change, if any.
+ */
+export async function assignColor(
+  db: RoutineDB,
+  target: Pick<ColorOwner, 'kind' | 'id'>,
+  color: string,
+  swap: boolean,
+): Promise<ColorOwner | undefined> {
+  return db.transaction('rw', [db.courses, db.categories, db.settings], async () => {
+    const owners = await colorOwners(db);
+    const me = owners.find((o) => o.kind === target.kind && o.id === target.id);
+    const other = colorOwner(color, owners, target.id);
+    if (other && !swap) return other;
+    if (other && me) await setOwnerColor(db, other, me.color);
+    await setOwnerColor(db, target, color);
+    return undefined;
+  });
+}
+
+// ---------- Records ----------
+
+export async function saveCourse(db: RoutineDB, c: Course) {
+  await db.courses.put({ ...c, updatedAt: nowIso() });
+}
+
+/** Deletes a course and everything keyed to it. */
+export async function deleteCourse(db: RoutineDB, id: string) {
+  await db.transaction('rw', [db.courses, db.assessments, db.classLogs, db.events, db.tasks], async () => {
+    await db.courses.delete(id);
+    await db.assessments.where('courseId').equals(id).delete();
+    await db.classLogs.where('courseId').equals(id).delete();
+    await db.courses.where('id').notEqual(id).modify((c) => {
+      if (c.linkedCourseId === id) delete c.linkedCourseId;
+    });
+    await db.events.where('courseId').equals(id).modify((e) => void delete e.courseId);
+    await db.tasks.filter((t) => t.courseId === id).modify((t) => void delete t.courseId);
+  });
+}
+
+export async function saveAssessment(db: RoutineDB, a: Assessment) {
+  await db.assessments.put({ ...a, updatedAt: nowIso() });
+}
+
+/** Moves an assessment and keeps a "postponed from" entry. */
+export async function postponeAssessment(db: RoutineDB, id: string, to: ISODate, start?: string, end?: string) {
+  const a = await db.assessments.get(id);
+  if (!a || (a.date === to && a.start === start)) return;
+  const at = nowIso();
+  await db.assessments.put({
+    ...a,
+    date: to,
+    start,
+    end,
+    history: [...a.history, { from: a.date, fromStart: a.start, to, at }],
+    updatedAt: at,
+  });
+}
+
+export async function setAttendance(db: RoutineDB, courseId: string, date: ISODate, status: ClassLog['status']) {
+  const key = `${courseId}|${date}`;
+  const prev = await db.classLogs.get(key);
+  await db.classLogs.put({ ...(prev ?? { key, courseId, date }), status, updatedAt: nowIso() });
+}
+
+export async function setClassNote(db: RoutineDB, courseId: string, date: ISODate, note: string) {
+  const key = `${courseId}|${date}`;
+  const prev = await db.classLogs.get(key);
+  await db.classLogs.put({ ...(prev ?? { key, courseId, date }), note: note || undefined, updatedAt: nowIso() });
+}
+
+export async function toggleTask(db: RoutineDB, t: Task) {
+  await db.tasks.put({ ...t, done: !t.done, updatedAt: nowIso() });
+}

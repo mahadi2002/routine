@@ -1,0 +1,325 @@
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useRegisterSW } from 'virtual:pwa-register/react';
+import type { AgendaItem } from '../engine/agenda';
+import { formatDate } from '../engine/dates';
+import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
+import { Dialog, useToast } from './components';
+import { useData } from './data';
+import { ItemDetail } from './details';
+import { AssessmentForm, CourseForm, EventForm, TaskForm } from './forms';
+import { go, useLayout, useMedia, useRoute, type Route } from './hooks';
+import { AgendaView, DaySheetBody, MonthView, TodayView, TrimesterView, WeekView } from './views/calendarViews';
+import { CoursesView, LayerToggles, SearchView, SettingsView, TasksView } from './views/otherViews';
+
+const DownloadsView = lazy(() => import('./views/DownloadsView'));
+
+const NAV: { route: Route; label: string; icon: string }[] = [
+  { route: 'today', label: 'Today', icon: '🏠' },
+  { route: 'week', label: 'Week', icon: '📅' },
+  { route: 'month', label: 'Month', icon: '🗓️' },
+  { route: 'agenda', label: 'Agenda', icon: '📋' },
+  { route: 'trimester', label: 'Trimester', icon: '📈' },
+  { route: 'courses', label: 'Courses', icon: '📚' },
+  { route: 'tasks', label: 'Tasks', icon: '✅' },
+  { route: 'downloads', label: 'Downloads', icon: '⬇️' },
+  { route: 'settings', label: 'Settings', icon: '⚙️' },
+];
+const PHONE_TABS: Route[] = ['today', 'week', 'month', 'agenda'];
+
+interface InstallEvent extends Event {
+  prompt: () => Promise<void>;
+}
+
+export function App() {
+  const data = useData();
+  const route = useRoute();
+  const layout = useLayout();
+  // 1024–1279px: the detail panel only opens when something is selected, so the week grid has room.
+  const roomy = useMedia('(min-width: 1280px)');
+  const toast = useToast();
+  const [selected, setSelected] = useState<AgendaItem | null>(null);
+  const [modals, setModals] = useState<Modal[]>([]);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [install, setInstall] = useState<InstallEvent | null>(null);
+
+  const {
+    needRefresh: [needRefresh],
+    offlineReady: [offlineReady],
+    updateServiceWorker,
+  } = useRegisterSW();
+  useEffect(() => {
+    if (offlineReady) toast('Ready to work offline');
+  }, [offlineReady, toast]);
+  useEffect(() => {
+    if (needRefresh) toast('A new version is available', { label: 'Update', run: () => void updateServiceWorker(true) });
+  }, [needRefresh, toast, updateServiceWorker]);
+  useEffect(() => {
+    const h = (e: Event) => {
+      e.preventDefault();
+      setInstall(e as InstallEvent);
+    };
+    addEventListener('beforeinstallprompt', h);
+    return () => removeEventListener('beforeinstallprompt', h);
+  }, []);
+
+  const [desktopDay, setDesktopDay] = useState<string | null>(null);
+  useEffect(() => setDesktopDay(null), [route]);
+  const close = useCallback(() => setModals((m) => m.slice(0, -1)), []);
+  const actions = useMemo<Actions>(
+    () => ({
+      open: (item) => setSelected(item),
+      close: () => setSelected(null),
+      show: (m) => {
+        if (m.kind === 'day' && layout === 'desktop') {
+          setSelected(null);
+          setDesktopDay(m.date);
+          return;
+        }
+        setModals((all) => [...all, m]);
+      },
+    }),
+    [layout],
+  );
+
+  const view: Record<Route, ReactNode> = {
+    today: <TodayView />,
+    week: <WeekView />,
+    month: <MonthView />,
+    agenda: <AgendaView />,
+    trimester: <TrimesterView />,
+    courses: <CoursesView />,
+    tasks: <TasksView />,
+    downloads: (
+      <Suspense fallback={<p className="muted">Loading…</p>}>
+        <DownloadsView />
+      </Suspense>
+    ),
+    settings: <SettingsView installPrompt={install ? () => void install.prompt().then(() => setInstall(null)) : null} />,
+    search: <SearchView query={query} setQuery={setQuery} />,
+  };
+
+  const detail = selected ? (
+    <ItemDetail key={selected.id} item={selected} />
+  ) : desktopDay ? (
+    <div className="flex flex-col gap-3">
+      <h2 className="h2">{formatDate(desktopDay, { weekday: true, year: true })}</h2>
+      <DaySheetBody date={desktopDay} />
+    </div>
+  ) : null;
+
+  const fab = (
+    <button
+      type="button"
+      onClick={() => actions.show({ kind: 'new' })}
+      className="no-print btn btn-primary fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 h-14 w-14 rounded-full text-2xl shadow-lg sm:bottom-6"
+      aria-label="Add"
+    >
+      +
+    </button>
+  );
+
+  return (
+    <ActionsCtx value={actions}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-[var(--surface)] focus:p-2">
+        Skip to content
+      </a>
+      <div className="mx-auto flex min-h-dvh w-full max-w-[160rem] min-w-0">
+        {layout !== 'phone' && (
+          <nav
+            aria-label="Main"
+            className={`no-print sticky top-0 flex h-dvh shrink-0 flex-col gap-1 overflow-y-auto border-r border-[var(--border)] bg-[var(--surface)] p-2 ${layout === 'desktop' ? 'w-60' : 'w-[5.5rem]'}`}
+          >
+            <Brand compact={layout === 'tablet'} />
+            <button type="button" className={`btn ${layout === 'tablet' ? 'flex-col px-1 text-[0.7rem]' : 'justify-start'}`} onClick={() => go('search')} aria-current={route === 'search' ? 'page' : undefined}>
+              <span aria-hidden="true">🔍</span> Search
+            </button>
+            {NAV.map((n) => (
+              <a
+                key={n.route}
+                href={`#/${n.route}`}
+                aria-current={route === n.route ? 'page' : undefined}
+                className={`flex min-h-[var(--tap)] items-center gap-2 rounded-lg px-3 font-semibold hover:bg-[var(--surface-2)] aria-[current=page]:bg-[var(--accent-soft)] ${layout === 'tablet' ? 'flex-col justify-center gap-0 px-1 py-1.5 text-[0.7rem]' : ''}`}
+              >
+                <span aria-hidden="true" className={layout === 'tablet' ? 'text-lg' : ''}>
+                  {n.icon}
+                </span>
+                <span className="truncate-safe">{n.label}</span>
+              </a>
+            ))}
+            {layout === 'desktop' && (
+              <>
+                <h2 className="small mt-4 px-3 font-bold uppercase tracking-wide text-[var(--muted)]">Layers</h2>
+                <LayerToggles />
+                <p className="small muted mt-auto px-3 pt-4">Unofficial · not affiliated with any university</p>
+              </>
+            )}
+          </nav>
+        )}
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          {layout === 'phone' && (
+            <header className="no-print safe-x sticky top-0 z-20 flex items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)] py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
+              <Brand />
+              <button type="button" className="btn btn-ghost ml-auto" onClick={() => go('search')} aria-label="Search">
+                🔍
+              </button>
+            </header>
+          )}
+          <div className={`flex min-w-0 flex-1 ${layout === 'desktop' ? 'gap-0' : ''}`}>
+            <main id="main" className={`safe-x min-w-0 flex-1 py-[var(--space)] ${layout === 'phone' ? 'pb-36' : 'pb-24'} wide:max-w-[72rem]`} tabIndex={-1}>
+              {view[route]}
+              <p className="small muted mt-10 text-center">রুটিন · unofficial trimester planner · data stays on this device</p>
+            </main>
+            {layout === 'desktop' && (detail || roomy) && (
+              <aside
+                aria-label="Details"
+                className="no-print sticky top-0 h-dvh w-[clamp(20rem,26vw,40rem)] shrink-0 overflow-y-auto border-l border-[var(--border)] bg-[var(--surface)] p-4 wide:flex-1"
+              >
+                {detail ?? <p className="muted">Select a class, assessment or day to see details here.</p>}
+                {detail && (
+                  <button
+                    type="button"
+                    className="btn mt-4"
+                    onClick={() => {
+                      setSelected(null);
+                      setDesktopDay(null);
+                    }}
+                  >
+                    Close details
+                  </button>
+                )}
+              </aside>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {layout === 'phone' && (
+        <nav aria-label="Main" className="no-print safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[var(--border)] bg-[var(--surface)]">
+          {PHONE_TABS.map((r) => {
+            const n = NAV.find((x) => x.route === r)!;
+            return (
+              <a
+                key={r}
+                href={`#/${r}`}
+                aria-current={route === r ? 'page' : undefined}
+                className="flex min-h-14 min-w-0 flex-col items-center justify-center text-[0.7rem] font-semibold aria-[current=page]:text-[var(--accent)]"
+              >
+                <span aria-hidden="true" className="text-lg leading-none">
+                  {n.icon}
+                </span>
+                <span className="truncate-safe max-w-full">{n.label}</span>
+              </a>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMoreOpen(true)}
+            aria-current={!PHONE_TABS.includes(route) ? 'page' : undefined}
+            className="flex min-h-14 flex-col items-center justify-center text-[0.7rem] font-semibold aria-[current=page]:text-[var(--accent)]"
+          >
+            <span aria-hidden="true" className="text-lg leading-none">
+              ☰
+            </span>
+            More
+          </button>
+        </nav>
+      )}
+      {fab}
+
+      {moreOpen && (
+        <Dialog title="More" onClose={() => setMoreOpen(false)}>
+          <div className="grid grid-cols-2 gap-2">
+            {NAV.filter((n) => !PHONE_TABS.includes(n.route)).map((n) => (
+              <a key={n.route} href={`#/${n.route}`} className="btn justify-start" onClick={() => setMoreOpen(false)} aria-current={route === n.route ? 'page' : undefined}>
+                <span aria-hidden="true">{n.icon}</span> {n.label}
+              </a>
+            ))}
+          </div>
+          <p className="small muted">Unofficial · not affiliated with any university</p>
+        </Dialog>
+      )}
+
+      {layout !== 'desktop' && selected && (
+        <Dialog title="Details" onClose={() => setSelected(null)}>
+          <ItemDetail key={selected.id} item={selected} />
+        </Dialog>
+      )}
+
+      {modals.map((m, i) => (
+        <ModalView key={i} modal={m} onClose={close} />
+      ))}
+      <span className="sr-only" aria-live="polite">
+        {data.conflicts.length ? `${data.conflicts.length} warnings` : ''}
+      </span>
+    </ActionsCtx>
+  );
+}
+
+function Brand({ compact }: { compact?: boolean }) {
+  return (
+    <a href="#/today" className={`flex min-h-[var(--tap)] min-w-0 items-center gap-2 rounded-lg px-2 ${compact ? 'flex-col justify-center gap-0 px-0' : ''}`}>
+      <img src="/favicon.svg" alt="" width="28" height="28" className="shrink-0" />
+      <span className={`font-bold ${compact ? 'text-sm' : 'text-lg'}`} lang="bn">
+        রুটিন
+      </span>
+      {!compact && <span className="small muted">unofficial</span>}
+    </a>
+  );
+}
+
+function ModalView({ modal, onClose }: { modal: Modal; onClose: () => void }) {
+  const actions = useActions();
+  switch (modal.kind) {
+    case 'course':
+      return <CourseForm course={modal.course} onClose={onClose} />;
+    case 'assessment':
+      return <AssessmentForm assessment={modal.assessment} preset={modal.preset} onClose={onClose} />;
+    case 'event':
+      return <EventForm event={modal.event} occurrenceDate={modal.occurrenceDate} preset={modal.preset} onClose={onClose} />;
+    case 'task':
+      return <TaskForm task={modal.task} preset={modal.preset} onClose={onClose} />;
+    case 'day':
+      return (
+        <Dialog title={formatDate(modal.date, { weekday: true, year: true })} onClose={onClose}>
+          <DaySheetBody date={modal.date} />
+        </Dialog>
+      );
+    case 'new':
+      return (
+        <Dialog title={modal.date ? `Add on ${formatDate(modal.date, { weekday: true })}` : 'Add'} onClose={onClose}>
+          <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
+            {(
+              [
+                ['assessment', '📝', 'CT / assessment'],
+                ['event', '📌', 'Event'],
+                ['task', '✅', 'Task'],
+                ['course', '📚', 'Course'],
+              ] as const
+            ).map(([kind, icon, label]) => (
+              <button
+                key={kind}
+                type="button"
+                className="btn min-h-16 flex-col"
+                onClick={() => {
+                  onClose();
+                  const d = modal.date;
+                  if (kind === 'assessment') actions.show({ kind, preset: d ? { date: d } : undefined });
+                  else if (kind === 'event') actions.show({ kind, preset: { date: d } });
+                  else if (kind === 'task') actions.show({ kind, preset: { due: d } });
+                  else actions.show({ kind });
+                }}
+              >
+                <span aria-hidden="true" className="text-xl">
+                  {icon}
+                </span>
+                {label}
+              </button>
+            ))}
+          </div>
+        </Dialog>
+      );
+  }
+}
+

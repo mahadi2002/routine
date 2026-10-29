@@ -1,0 +1,425 @@
+import { useMemo, useRef, useState } from 'react';
+import { exportBackup, importBackup, parseBackup, BackupError } from '../../db/backup';
+import { assignColor, newId, ownersOf, setSetting, toggleTask } from '../../db/repo';
+import { nextFreeColor } from '../../engine/colors';
+import { search } from '../../engine/agenda';
+import { formatDate } from '../../engine/dates';
+import type { Category, EventTypeStyle, Task } from '../../engine/types';
+import { useActions } from '../actions';
+import { ColorPicker, Dialog, Empty, Field, ICON_CHOICES, IconPicker, Toggle, useToast } from '../components';
+import { useData } from '../data';
+import { downloadBlob } from '../download';
+import { CourseCard } from '../details';
+import { GroupedList, useItems, ViewHeader } from './shared';
+
+// ---------- Courses ----------
+
+export function CoursesView() {
+  const data = useData();
+  const actions = useActions();
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <ViewHeader title="Courses" sub={`${data.courses.length} courses · ${data.trimesterName}`}>
+        <button type="button" className="btn btn-primary" onClick={() => actions.show({ kind: 'course' })}>
+          + Add course
+        </button>
+      </ViewHeader>
+      {data.courses.length === 0 ? (
+        <Empty icon="📚" title="No courses yet">
+          Add a theory course, then its lab. Labs are linked to their theory course automatically.
+        </Empty>
+      ) : (
+        <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))]">
+          {data.courses.map((c) => (
+            <CourseCard key={c.id} course={c} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Tasks ----------
+
+export function TasksView() {
+  const data = useData();
+  const actions = useActions();
+  const [cat, setCat] = useState('');
+  const tasks = data.tasks.filter((t) => !cat || t.categoryId === cat);
+  const prio = { high: 0, medium: 1, low: 2 };
+  const sort = (a: Task, b: Task) => (a.due ?? '9999').localeCompare(b.due ?? '9999') || prio[a.priority] - prio[b.priority];
+  const groups: [string, Task[]][] = [
+    ['Overdue', tasks.filter((t) => !t.done && t.due && t.due < data.today).sort(sort)],
+    ['To do', tasks.filter((t) => !t.done && (!t.due || t.due >= data.today)).sort(sort)],
+    ['Done', tasks.filter((t) => t.done).sort(sort)],
+  ];
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <ViewHeader title="Tasks">
+        <button type="button" className="btn btn-primary" onClick={() => actions.show({ kind: 'task' })}>
+          + Add task
+        </button>
+      </ViewHeader>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by category">
+        <button type="button" className={`btn ${!cat ? 'btn-primary' : ''}`} aria-pressed={!cat} onClick={() => setCat('')}>
+          All
+        </button>
+        {data.categories.map((c) => (
+          <button key={c.id} type="button" className={`btn ${cat === c.id ? 'btn-primary' : ''}`} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
+            <span aria-hidden="true">{c.icon}</span> {c.name}
+          </button>
+        ))}
+      </div>
+      {tasks.length === 0 && <Empty icon="✅" title="No tasks">Club work, TA/job duties, personal errands and study goals go here.</Empty>}
+      {groups.map(
+        ([label, list]) =>
+          list.length > 0 && (
+            <section key={label} aria-label={label} className="min-w-0">
+              <h2 className="small mb-1.5 font-bold uppercase tracking-wide text-[var(--muted)]">{label}</h2>
+              <ul className="flex flex-col gap-2">
+                {list.map((t) => {
+                  const c = t.categoryId ? data.categoryById.get(t.categoryId) : undefined;
+                  const subDone = t.subtasks.filter((s) => s.done).length;
+                  return (
+                    <li key={t.id} className="card flex min-w-0 items-center gap-2 overflow-hidden pr-2">
+                      <span aria-hidden="true" className="w-1.5 self-stretch" style={{ background: c?.color ?? data.typeById.get('task')?.color }} />
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={t.done}
+                        aria-label={`Done: ${t.title}`}
+                        onClick={() => void toggleTask(data.db, t)}
+                        className="grid min-h-[var(--tap)] min-w-[var(--tap)] place-items-center"
+                      >
+                        <span className={`grid h-6 w-6 place-items-center rounded-md border-2 ${t.done ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--muted)]'}`}>
+                          {t.done ? '✓' : ''}
+                        </span>
+                      </button>
+                      <button type="button" className="min-h-[var(--tap)] min-w-0 flex-1 py-1 text-left" onClick={() => actions.show({ kind: 'task', task: t })}>
+                        <span className={`block truncate-safe font-semibold ${t.done ? 'line-through opacity-60' : ''}`} title={t.title}>
+                          {t.priority === 'high' && <span aria-label="High priority">‼️ </span>}
+                          {t.title}
+                        </span>
+                        <span className="small muted block truncate-safe">
+                          {[c && `${c.icon} ${c.name}`, t.due && `Due ${formatDate(t.due, { weekday: true })}${t.dueTime ? ` ${t.dueTime}` : ''}`, t.subtasks.length && `${subDone}/${t.subtasks.length} subtasks`]
+                            .filter(Boolean)
+                            .join(' · ') || 'No due date'}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ),
+      )}
+    </div>
+  );
+}
+
+// ---------- Search ----------
+
+export function SearchView({ query, setQuery }: { query: string; setQuery: (q: string) => void }) {
+  const data = useData();
+  const all = useItems(data.calendar.classesStart, '2099-12-31');
+  const results = useMemo(() => search(all, query, data.courses, data.categories).slice(0, 200), [all, query, data.courses, data.categories]);
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <ViewHeader title="Search" />
+      <Field label="Search courses, assessments, events, tasks, rooms">
+        {(id) => <input id={id} type="search" className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. CT 1111, room 301, club" autoFocus />}
+      </Field>
+      {query.trim() && (
+        <p className="small muted" aria-live="polite">
+          {results.length} result{results.length === 1 ? '' : 's'}
+        </p>
+      )}
+      <GroupedList items={results} />
+    </div>
+  );
+}
+
+// ---------- Settings ----------
+
+export type Theme = 'system' | 'light' | 'dark';
+
+export function applyTheme(t: Theme) {
+  const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', dark);
+  try {
+    localStorage.setItem('routine-theme', t);
+  } catch {
+    /* storage blocked: theme still applies for this visit */
+  }
+}
+
+export function readTheme(): Theme {
+  try {
+    const t = localStorage.getItem('routine-theme');
+    return t === 'light' || t === 'dark' ? t : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+export function SettingsView({ installPrompt }: { installPrompt: (() => void) | null }) {
+  const data = useData();
+  const toast = useToast();
+  const [theme, setTheme] = useState<Theme>(readTheme);
+  const [editType, setEditType] = useState<EventTypeStyle | null>(null);
+  const [editCat, setEditCat] = useState<Category | 'new' | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div className="flex min-w-0 flex-col gap-[var(--space)]">
+      <ViewHeader title="Settings" />
+
+      <section className="card pad flex flex-col gap-2" aria-labelledby="s-theme">
+        <h2 id="s-theme" className="h2">
+          Appearance
+        </h2>
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Theme">
+          {(['system', 'light', 'dark'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={theme === t}
+              className={`btn ${theme === t ? 'btn-primary' : ''}`}
+              onClick={() => {
+                setTheme(t);
+                applyTheme(t);
+              }}
+            >
+              {t === 'system' ? '🖥️ System' : t === 'light' ? '☀️ Light' : '🌙 Dark'}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="card pad flex flex-col gap-2" aria-labelledby="s-layers">
+        <h2 id="s-layers" className="h2">
+          Layers
+        </h2>
+        <p className="small muted">Show or hide whole groups, like calendars in Google Calendar.</p>
+        <LayerToggles />
+      </section>
+
+      <section className="card pad flex flex-col gap-2" aria-labelledby="s-types">
+        <h2 id="s-types" className="h2">
+          Event types
+        </h2>
+        <p className="small muted">Each type has its own colour and icon. No two items can share a colour.</p>
+        <ul className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))]">
+          {data.types
+            .filter((t) => t.id !== 'class')
+            .map((t) => (
+              <li key={t.id}>
+                <button type="button" className="btn w-full justify-start" onClick={() => setEditType(t)}>
+                  <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md" style={{ background: t.color }}>
+                    {t.icon}
+                  </span>
+                  <span className="truncate-safe">{t.label}</span>
+                </button>
+              </li>
+            ))}
+        </ul>
+      </section>
+
+      <section className="card pad flex flex-col gap-2" aria-labelledby="s-cats">
+        <h2 id="s-cats" className="h2">
+          Categories
+        </h2>
+        <ul className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))]">
+          {data.categories.map((c) => (
+            <li key={c.id}>
+              <button type="button" className="btn w-full justify-start" onClick={() => setEditCat(c)}>
+                <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md" style={{ background: c.color }}>
+                  {c.icon}
+                </span>
+                <span className="truncate-safe">{c.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="btn self-start" onClick={() => setEditCat('new')}>
+          + Category
+        </button>
+      </section>
+
+      <section className="card pad flex flex-col gap-2" aria-labelledby="s-data">
+        <h2 id="s-data" className="h2">
+          Your data
+        </h2>
+        <p className="small muted">Everything is stored on this device only. Export a backup to move it or keep it safe.</p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="btn"
+            onClick={async () => {
+              const b = await exportBackup(data.db);
+              downloadBlob(new Blob([JSON.stringify(b, null, 2)], { type: 'application/json' }), `routine-backup-${data.today}.json`);
+            }}
+          >
+            ⬇ Export JSON backup
+          </button>
+          <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
+            ⬆ Import backup
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (!f) return;
+              try {
+                const b = parseBackup(JSON.parse(await f.text()));
+                if (!confirm(`Replace all your data with this backup (${b.data.courses.length} courses)?`)) return;
+                await importBackup(data.db, b);
+                toast('Backup imported');
+              } catch (err) {
+                toast(err instanceof BackupError ? err.message : 'That file is not valid JSON.');
+              }
+            }}
+          />
+          {installPrompt && (
+            <button type="button" className="btn btn-primary" onClick={installPrompt}>
+              📲 Install app
+            </button>
+          )}
+        </div>
+      </section>
+
+      <section className="card pad flex flex-col gap-2" aria-labelledby="s-about">
+        <h2 id="s-about" className="h2">
+          About
+        </h2>
+        <p className="wrap-safe">
+          রুটিন (Routine) is an <strong>unofficial</strong> trimester planner made by students. It is not affiliated with or endorsed by any university. Always check
+          official notices from your department.
+        </p>
+        <p className="small muted">
+          Calendar: {data.trimesterName}, version {data.calendar.version} ({data.calendar.source ?? 'hand-entered'}). Works offline.
+        </p>
+      </section>
+
+      {editType && <TypeEditor type={editType} onClose={() => setEditType(null)} />}
+      {editCat && <CategoryEditor category={editCat === 'new' ? undefined : editCat} onClose={() => setEditCat(null)} />}
+    </div>
+  );
+}
+
+function TypeEditor({ type, onClose }: { type: EventTypeStyle; onClose: () => void }) {
+  const data = useData();
+  const owners = ownersOf(data.courses, data.types, data.categories);
+  const current = data.typeById.get(type.id) ?? type;
+  return (
+    <Dialog title={`${type.label} style`} onClose={onClose}>
+      <IconPicker
+        value={current.icon}
+        options={ICON_CHOICES}
+        onChange={(icon) => void setSetting(data.db, 'eventTypes', data.types.map((t) => (t.id === type.id ? { ...t, icon } : t)))}
+      />
+      <ColorPicker value={current.color} owners={owners} selfId={type.id} onPick={(c, other) => void assignColor(data.db, { kind: 'eventType', id: type.id }, c, !!other)} />
+    </Dialog>
+  );
+}
+
+function CategoryEditor({ category, onClose }: { category?: Category; onClose: () => void }) {
+  const data = useData();
+  const toast = useToast();
+  const owners = ownersOf(data.courses, data.types, data.categories);
+  const [initial] = useState(() => category?.color ?? nextFreeColor(owners));
+  const [name, setName] = useState(category?.name ?? '');
+  const [icon, setIcon] = useState(category?.icon ?? '📌');
+  const [color, setColor] = useState(initial);
+  const [swap, setSwap] = useState(false);
+  return (
+    <Dialog
+      title={category ? `Edit ${category.name}` : 'New category'}
+      onClose={onClose}
+      footer={
+        <>
+          {category && (
+            <button
+              type="button"
+              className="btn btn-danger mr-auto"
+              onClick={async () => {
+                await data.db.categories.delete(category.id);
+                onClose();
+              }}
+            >
+              Delete
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!name.trim()}
+            onClick={async () => {
+              const id = category?.id ?? newId();
+              await data.db.categories.put({ id, name: name.trim(), icon, color: swap ? initial : color, hidden: category?.hidden });
+              if (swap) await assignColor(data.db, { kind: 'category', id }, color, true);
+              toast(`Saved ${name.trim()}`);
+              onClose();
+            }}
+          >
+            Save
+          </button>
+        </>
+      }
+    >
+      <Field label="Name">{(id) => <input id={id} className="input" value={name} onChange={(e) => setName(e.target.value)} />}</Field>
+      <IconPicker value={icon} onChange={setIcon} options={ICON_CHOICES} />
+      <ColorPicker
+        value={color}
+        owners={owners}
+        selfId={category?.id}
+        onPick={(c, other) => {
+          setColor(c);
+          setSwap(!!other);
+        }}
+      />
+    </Dialog>
+  );
+}
+
+export function LayerToggles() {
+  const data = useData();
+  return (
+    <div className="flex min-w-0 flex-col">
+      {data.courses.map((c) => (
+        <Toggle
+          key={c.id}
+          checked={!c.hidden}
+          onChange={(v) => void data.db.courses.update(c.id, { hidden: !v })}
+          label={
+            <span className="flex min-w-0 items-center gap-2">
+              <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-sm" style={{ background: c.color }} />
+              <span className="truncate-safe">{c.code}</span>
+            </span>
+          }
+        />
+      ))}
+      {data.categories.map((c) => (
+        <Toggle
+          key={c.id}
+          checked={!c.hidden}
+          onChange={(v) => void data.db.categories.update(c.id, { hidden: !v })}
+          label={
+            <span className="flex min-w-0 items-center gap-2">
+              <span aria-hidden="true">{c.icon}</span>
+              <span className="truncate-safe">{c.name}</span>
+            </span>
+          }
+        />
+      ))}
+      <Toggle checked={data.layers.showTasks} onChange={(v) => void setSetting(data.db, 'showTasks', v)} label="✅ Tasks" />
+      <Toggle checked={data.layers.showOfficial} onChange={(v) => void setSetting(data.db, 'showOfficial', v)} label="🏛️ Official calendar" />
+    </div>
+  );
+}

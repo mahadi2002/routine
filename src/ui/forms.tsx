@@ -1,0 +1,654 @@
+import { useState, type FormEvent } from 'react';
+import { assignColor, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
+import { nextFreeColor, type ColorOwner } from '../engine/colors';
+import { formatDate, isHM, isISODate, WEEK, WEEKDAY_SHORT, hmToMinutes } from '../engine/dates';
+import { editEvent, type EditScope } from '../engine/edits';
+import { ASSESSMENT_TYPES, DAY_SHORTCUTS, assessmentLabel } from '../engine/eventTypes';
+import { suggestTheoryLink } from '../engine/linking';
+import { nextClass } from '../engine/schedule';
+import type { Assessment, Course, CourseKind, CustomEvent, EventTypeId, Priority, Session, Task, Weekday } from '../engine/types';
+import { safeUrl } from '../lib/safeUrl';
+import { ColorPicker, Dialog, Field, ScopeDialog, useToast } from './components';
+import { useData } from './data';
+import { courseColor } from './items';
+
+function DayPicker({ days, onChange, legend = 'Days' }: { days: Weekday[]; onChange: (d: Weekday[]) => void; legend?: string }) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="label">{legend}</legend>
+      <div className="mb-2 flex flex-wrap gap-1.5">
+        {DAY_SHORTCUTS.map((s) => (
+          <button key={s.label} type="button" className="btn" onClick={() => onChange(s.days)}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-1">
+        {WEEK.map((d) => {
+          const on = days.includes(d);
+          return (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(on ? days.filter((x) => x !== d) : WEEK.filter((w) => w === d || days.includes(w)))}
+              className={`btn min-w-0 px-0 ${on ? 'btn-primary' : ''}`}
+            >
+              {WEEKDAY_SHORT[d]}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+function timeError(start?: string, end?: string): string | null {
+  if (!start && !end) return null;
+  if (!isHM(start) || !isHM(end)) return 'Enter both a start and an end time.';
+  if (hmToMinutes(start) >= hmToMinutes(end)) return 'End time must be after start time.';
+  return null;
+}
+
+// ---------- Course ----------
+
+export function CourseForm({ course, onClose }: { course?: Course; onClose: () => void }) {
+  const data = useData();
+  const toast = useToast();
+  const owners = ownersOf(data.courses, data.types, data.categories);
+  const [code, setCode] = useState(course?.code ?? '');
+  const [title, setTitle] = useState(course?.title ?? '');
+  const [section, setSection] = useState(course?.section ?? '');
+  const [teacher, setTeacher] = useState(course?.teacher ?? '');
+  const [kind, setKind] = useState<CourseKind>(course?.kind ?? 'theory');
+  const [linked, setLinked] = useState(course?.linkedCourseId ?? '');
+  const [link, setLink] = useState(course?.link ?? '');
+  const [minPct, setMinPct] = useState(course?.attendanceMin ?? 80);
+  const [color, setColor] = useState(course?.color ?? nextFreeColor(owners));
+  const [swapWith, setSwapWith] = useState<ColorOwner | undefined>();
+  const [sessions, setSessions] = useState<Session[]>(
+    course?.sessions.length ? course.sessions : [{ id: newId(), days: [], start: '08:30', end: '09:50', room: '' }],
+  );
+  const [error, setError] = useState<string | null>(null);
+
+  const suggestion = kind === 'lab' && !linked ? suggestTheoryLink({ code, title, kind }, data.courses.filter((c) => c.id !== course?.id)) : undefined;
+  const theories = data.courses.filter((c) => c.kind === 'theory' && c.id !== course?.id);
+  const patchSession = (i: number, p: Partial<Session>) => setSessions((s) => s.map((x, j) => (j === i ? { ...x, ...p } : x)));
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!code.trim() || !title.trim()) return setError('Course code and title are required.');
+    for (const s of sessions) {
+      if (!s.days.length) return setError('Pick at least one day for every class time.');
+      const t = timeError(s.start, s.end);
+      if (t) return setError(t);
+    }
+    if (link.trim() && !safeUrl(link)) return setError('The link must start with http:// or https://');
+    if (!(minPct >= 0 && minPct <= 100)) return setError('Minimum attendance must be 0–100%.');
+    const now = nowIso();
+    const keepColor = swapWith ? (course?.color ?? nextFreeColor(owners)) : color;
+    const next: Course = {
+      id: course?.id ?? newId(),
+      trimesterId: course?.trimesterId ?? data.calendar.trimesterId,
+      code: code.trim().replace(/\s+/g, ' ').toUpperCase(),
+      title: title.trim(),
+      section: section.trim().toUpperCase(),
+      teacher: teacher.trim(),
+      kind,
+      linkedCourseId: kind === 'lab' && linked ? linked : undefined,
+      color: keepColor,
+      attendanceMin: minPct,
+      sessions: sessions.map((s) => ({ ...s, room: s.room?.trim() || undefined })),
+      exceptions: course?.exceptions ?? [],
+      link: safeUrl(link),
+      hidden: course?.hidden,
+      createdAt: course?.createdAt ?? now,
+      updatedAt: now,
+    };
+    await saveCourse(data.db, next);
+    if (swapWith) await assignColor(data.db, { kind: 'course', id: next.id }, color, true);
+    toast(course ? `Saved ${next.code}` : `Added ${next.code}`);
+    onClose();
+  }
+
+  return (
+    <Dialog
+      title={course ? `Edit ${course.code}` : 'Add course'}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" form="course-form" className="btn btn-primary">
+            Save course
+          </button>
+        </>
+      }
+    >
+      <form id="course-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
+        <fieldset className="min-w-0">
+          <legend className="label">Type</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(['theory', 'lab'] as const).map((k) => (
+              <button key={k} type="button" aria-pressed={kind === k} className={`btn ${kind === k ? 'btn-primary' : ''}`} onClick={() => setKind(k)}>
+                {k === 'theory' ? '📘 Theory' : '🧪 Lab'}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <div className="grid gap-3 sm:grid-cols-[1fr_6rem]">
+          <Field label="Course code">
+            {(id) => <input id={id} className="input" value={code} onChange={(e) => setCode(e.target.value)} placeholder="CSE 1111" autoComplete="off" required />}
+          </Field>
+          <Field label="Section">
+            {(id) => <input id={id} className="input" value={section} onChange={(e) => setSection(e.target.value)} placeholder="A" autoComplete="off" />}
+          </Field>
+        </div>
+        <Field label="Title">
+          {(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Structured Programming Language" required />}
+        </Field>
+        <Field label="Teacher">
+          {(id) => <input id={id} className="input" value={teacher} onChange={(e) => setTeacher(e.target.value)} autoComplete="off" />}
+        </Field>
+
+        {kind === 'lab' && (
+          <div className="flex flex-col gap-2">
+            {suggestion && (
+              <div className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--accent-soft)] p-2">
+                <span className="min-w-0 flex-1">Link to {suggestion.code}?</span>
+                <button type="button" className="btn btn-primary" onClick={() => setLinked(suggestion.id)}>
+                  Link
+                </button>
+              </div>
+            )}
+            <Field label="Theory course" hint="A linked lab uses a lighter shade of the theory course's colour.">
+              {(id) => (
+                <select id={id} className="input" value={linked} onChange={(e) => setLinked(e.target.value)}>
+                  <option value="">Not linked</option>
+                  {theories.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.code} · {t.title}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+          </div>
+        )}
+
+        {sessions.map((s, i) => (
+          <fieldset key={s.id} className="card flex min-w-0 flex-col gap-3 p-3">
+            <legend className="label px-1">Class time {sessions.length > 1 ? i + 1 : ''}</legend>
+            <DayPicker days={s.days} onChange={(d) => patchSession(i, { days: d })} />
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <Field label="Starts">{(id) => <input id={id} type="time" className="input" value={s.start} onChange={(e) => patchSession(i, { start: e.target.value })} />}</Field>
+              <Field label="Ends">{(id) => <input id={id} type="time" className="input" value={s.end} onChange={(e) => patchSession(i, { end: e.target.value })} />}</Field>
+              <div className="col-span-2 sm:col-span-1">
+                <Field label="Room">{(id) => <input id={id} className="input" value={s.room ?? ''} onChange={(e) => patchSession(i, { room: e.target.value })} />}</Field>
+              </div>
+            </div>
+            {sessions.length > 1 && (
+              <button type="button" className="btn btn-danger self-start" onClick={() => setSessions((all) => all.filter((_, j) => j !== i))}>
+                Remove this class time
+              </button>
+            )}
+          </fieldset>
+        ))}
+        <button
+          type="button"
+          className="btn self-start"
+          onClick={() => setSessions((s) => [...s, { id: newId(), days: [], start: s.at(-1)?.start ?? '08:30', end: s.at(-1)?.end ?? '09:50', room: '' }])}
+        >
+          + Another class time
+        </button>
+
+        {kind === 'lab' && linked ? (
+          <p className="small muted">Colour: lighter shade of the linked theory course.</p>
+        ) : (
+          <ColorPicker
+            value={color}
+            owners={owners}
+            selfId={course?.id}
+            onPick={(c, owner) => {
+              setColor(c);
+              setSwapWith(owner);
+            }}
+          />
+        )}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Minimum attendance %">
+            {(id) => <input id={id} type="number" inputMode="numeric" min={0} max={100} className="input" value={minPct} onChange={(e) => setMinPct(Number(e.target.value))} />}
+          </Field>
+          <Field label="Link (optional)" hint="Classroom or course page, http(s) only.">
+            {(id) => <input id={id} type="url" className="input" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" />}
+          </Field>
+        </div>
+        {error && (
+          <p role="alert" className="font-semibold text-[var(--danger)]">
+            {error}
+          </p>
+        )}
+      </form>
+    </Dialog>
+  );
+}
+
+// ---------- Assessment (also the quick add) ----------
+
+export interface AssessmentPreset {
+  courseId?: string;
+  type?: EventTypeId;
+  date?: string;
+}
+
+export function AssessmentForm({ assessment, preset, onClose }: { assessment?: Assessment; preset?: AssessmentPreset; onClose: () => void }) {
+  const data = useData();
+  const toast = useToast();
+  const firstCourse = assessment?.courseId ?? preset?.courseId ?? data.courses[0]?.id ?? '';
+  const [courseId, setCourseId] = useState(firstCourse);
+  const course = data.courseById.get(courseId);
+  const typesFor = ASSESSMENT_TYPES[course?.kind ?? 'theory'];
+  const defaultDate = (cid: string) => nextClass(data.schedule.occurrences, cid, data.today)?.date ?? data.today;
+  const [type, setType] = useState<EventTypeId>(assessment?.type ?? preset?.type ?? typesFor[0]!);
+  const [date, setDate] = useState(assessment?.date ?? preset?.date ?? defaultDate(firstCourse));
+  const [dateTouched, setDateTouched] = useState(!!(assessment || preset?.date));
+  const [more, setMore] = useState(!!assessment);
+  const [start, setStart] = useState(assessment?.start ?? '');
+  const [end, setEnd] = useState(assessment?.end ?? '');
+  const [title, setTitle] = useState(assessment?.title ?? '');
+  const [notes, setNotes] = useState(assessment?.notes ?? '');
+  const [error, setError] = useState<string | null>(null);
+
+  if (!data.courses.length) {
+    return (
+      <Dialog title="Add assessment" onClose={onClose}>
+        <p>Add a course first. Assessments belong to a course.</p>
+      </Dialog>
+    );
+  }
+
+  function pickCourse(id: string) {
+    setCourseId(id);
+    const k = data.courseById.get(id)?.kind ?? 'theory';
+    if (!ASSESSMENT_TYPES[k].includes(type)) setType(ASSESSMENT_TYPES[k][0]!);
+    if (!dateTouched) setDate(defaultDate(id));
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!course) return setError('Pick a course.');
+    if (!isISODate(date)) return setError('Pick a date.');
+    const t = timeError(start || undefined, end || undefined);
+    if (t && !(start && !end)) return setError(t);
+    const now = nowIso();
+    const history = [...(assessment?.history ?? [])];
+    if (assessment && assessment.date !== date) history.push({ from: assessment.date, fromStart: assessment.start, to: date, at: now });
+    const next: Assessment = {
+      id: assessment?.id ?? newId(),
+      courseId,
+      type,
+      title: title.trim() || undefined,
+      date,
+      start: start || undefined,
+      end: end || undefined,
+      notes: notes.trim() || undefined,
+      done: assessment?.done,
+      history,
+      createdAt: assessment?.createdAt ?? now,
+      updatedAt: now,
+    };
+    await saveAssessment(data.db, next);
+    const label = assessmentLabel(type, course.kind, data.types);
+    toast(`${assessment ? 'Saved' : 'Added'} ${label} for ${course.code} on ${formatDate(date, { weekday: true })}`);
+    onClose();
+  }
+
+  return (
+    <Dialog
+      title={assessment ? 'Edit assessment' : 'Add assessment'}
+      onClose={onClose}
+      footer={
+        <>
+          {!more && (
+            <button type="button" className="btn btn-ghost mr-auto" onClick={() => setMore(true)}>
+              More options
+            </button>
+          )}
+          <button type="submit" form="assessment-form" className="btn btn-primary">
+            Save
+          </button>
+        </>
+      }
+    >
+      <form id="assessment-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
+        <fieldset className="min-w-0">
+          <legend className="label">Course</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {data.courses.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={c.id === courseId}
+                onClick={() => pickCourse(c.id)}
+                className={`btn max-w-full ${c.id === courseId ? 'btn-primary' : ''}`}
+              >
+                <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full" style={{ background: courseColor(c, data) }} />
+                <span className="truncate-safe">{c.code}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="min-w-0">
+          <legend className="label">Type</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {typesFor.map((t) => {
+              const s = data.typeById.get(t);
+              return (
+                <button key={t} type="button" aria-pressed={t === type} onClick={() => setType(t)} className={`btn ${t === type ? 'btn-primary' : ''}`}>
+                  <span aria-hidden="true">{s?.icon}</span> {assessmentLabel(t, course?.kind ?? 'theory', data.types)}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+        <Field label="Date" hint={!dateTouched ? 'Defaults to the next class of this course.' : undefined}>
+          {(id) => (
+            <input
+              id={id}
+              type="date"
+              className="input"
+              value={date}
+              onChange={(e) => {
+                setDate(e.target.value);
+                setDateTouched(true);
+              }}
+            />
+          )}
+        </Field>
+        {more && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Starts (optional)">{(id) => <input id={id} type="time" className="input" value={start} onChange={(e) => setStart(e.target.value)} />}</Field>
+              <Field label="Ends (optional)">{(id) => <input id={id} type="time" className="input" value={end} onChange={(e) => setEnd(e.target.value)} />}</Field>
+            </div>
+            <Field label="Title (optional)">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Chapters 1–3" />}</Field>
+            <Field label="Notes">{(id) => <textarea id={id} className="input min-h-24" value={notes} onChange={(e) => setNotes(e.target.value)} />}</Field>
+          </>
+        )}
+        {error && (
+          <p role="alert" className="font-semibold text-[var(--danger)]">
+            {error}
+          </p>
+        )}
+      </form>
+    </Dialog>
+  );
+}
+
+// ---------- Custom event ----------
+
+export function EventForm({ event, occurrenceDate, preset, onClose }: { event?: CustomEvent; occurrenceDate?: string; preset?: { date?: string; courseId?: string }; onClose: () => void }) {
+  const data = useData();
+  const toast = useToast();
+  const [title, setTitle] = useState(event?.title ?? '');
+  const [date, setDate] = useState(occurrenceDate ?? event?.date ?? preset?.date ?? data.today);
+  const [allDay, setAllDay] = useState(event?.allDay ?? false);
+  const [start, setStart] = useState(event?.start ?? '17:00');
+  const [end, setEnd] = useState(event?.end ?? '18:00');
+  const [courseId, setCourseId] = useState(event?.courseId ?? preset?.courseId ?? '');
+  const [categoryId, setCategoryId] = useState(event?.categoryId ?? '');
+  const [repeats, setRepeats] = useState(!!event?.repeat);
+  const [days, setDays] = useState<Weekday[]>(event?.repeat?.days ?? []);
+  const [until, setUntil] = useState(event?.repeat?.until ?? data.calendar.classesEnd);
+  const [location, setLocation] = useState(event?.location ?? '');
+  const [link, setLink] = useState(event?.link ?? '');
+  const [notes, setNotes] = useState(event?.notes ?? '');
+  const [error, setError] = useState<string | null>(null);
+  const [askScope, setAskScope] = useState(false);
+
+  function build() {
+    return {
+      title: title.trim(),
+      allDay,
+      start: allDay ? undefined : start,
+      end: allDay ? undefined : end,
+      courseId: courseId || undefined,
+      categoryId: categoryId || undefined,
+      location: location.trim() || undefined,
+      link: safeUrl(link),
+      notes: notes.trim() || undefined,
+      date,
+      repeat: repeats ? { days, until } : undefined,
+    };
+  }
+
+  function problem(): string | null {
+    if (!title.trim()) return 'Give the event a title.';
+    if (!isISODate(date)) return 'Pick a date.';
+    if (!allDay && timeError(start, end)) return timeError(start, end);
+    if (repeats && (!days.length || !isISODate(until) || until < date)) return 'Pick repeat days and an end date after the start.';
+    if (link.trim() && !safeUrl(link)) return 'The link must start with http:// or https://';
+    return null;
+  }
+
+  function validate(): boolean {
+    const p = problem();
+    setError(p);
+    return !p;
+  }
+
+  async function save(scope: EditScope) {
+    const now = nowIso();
+    if (!event) {
+      await data.db.events.put({ ...build(), id: newId(), createdAt: now, updatedAt: now });
+    } else {
+      const r = editEvent(event, occurrenceDate ?? event.date, build(), scope, now, newId);
+      await data.db.transaction('rw', data.db.events, async () => {
+        await data.db.events.bulkPut(r.put);
+        await data.db.events.bulkDelete(r.remove);
+      });
+    }
+    toast(event ? 'Event saved' : 'Event added');
+    onClose();
+  }
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!validate()) return;
+    if (event?.repeat) setAskScope(true);
+    else void save('all');
+  }
+
+  return (
+    <>
+      <Dialog
+        title={event ? 'Edit event' : 'Add event'}
+        onClose={onClose}
+        footer={
+          <button type="submit" form="event-form" className="btn btn-primary">
+            Save
+          </button>
+        }
+      >
+        <form id="event-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
+          <Field label="Title">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Robotics club meeting" />}</Field>
+          <Field label="Date">{(id) => <input id={id} type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} />}</Field>
+          <label className="flex min-h-[var(--tap)] items-center gap-2">
+            <input type="checkbox" className="h-5 w-5" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} /> All day
+          </label>
+          {!allDay && (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Starts">{(id) => <input id={id} type="time" className="input" value={start} onChange={(e) => setStart(e.target.value)} />}</Field>
+              <Field label="Ends">{(id) => <input id={id} type="time" className="input" value={end} onChange={(e) => setEnd(e.target.value)} />}</Field>
+            </div>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Category">
+              {(id) => (
+                <select id={id} className="input" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                  <option value="">None</option>
+                  {data.categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.icon} {c.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+            <Field label="Course (optional)">
+              {(id) => (
+                <select id={id} className="input" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+                  <option value="">None</option>
+                  {data.courses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.code}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+          </div>
+          <label className="flex min-h-[var(--tap)] items-center gap-2">
+            <input type="checkbox" className="h-5 w-5" checked={repeats} onChange={(e) => setRepeats(e.target.checked)} /> Repeats weekly
+          </label>
+          {repeats && (
+            <>
+              <DayPicker days={days} onChange={setDays} legend="Repeat on" />
+              <Field label="Until">{(id) => <input id={id} type="date" className="input" value={until} onChange={(e) => setUntil(e.target.value)} />}</Field>
+            </>
+          )}
+          <Field label="Place">{(id) => <input id={id} className="input" value={location} onChange={(e) => setLocation(e.target.value)} />}</Field>
+          <Field label="Link (optional)">{(id) => <input id={id} type="url" className="input" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" />}</Field>
+          <Field label="Notes">{(id) => <textarea id={id} className="input min-h-20" value={notes} onChange={(e) => setNotes(e.target.value)} />}</Field>
+          {error && (
+            <p role="alert" className="font-semibold text-[var(--danger)]">
+              {error}
+            </p>
+          )}
+        </form>
+      </Dialog>
+      {askScope && <ScopeDialog action="Change event" onClose={() => setAskScope(false)} onPick={(s) => void save(s)} />}
+    </>
+  );
+}
+
+// ---------- Task ----------
+
+export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { due?: string; courseId?: string }; onClose: () => void }) {
+  const data = useData();
+  const toast = useToast();
+  const [title, setTitle] = useState(task?.title ?? '');
+  const [due, setDue] = useState(task?.due ?? preset?.due ?? '');
+  const [dueTime, setDueTime] = useState(task?.dueTime ?? '');
+  const [priority, setPriority] = useState<Priority>(task?.priority ?? 'medium');
+  const [categoryId, setCategoryId] = useState(task?.categoryId ?? '');
+  const [courseId, setCourseId] = useState(task?.courseId ?? preset?.courseId ?? '');
+  const [subtasks, setSubtasks] = useState(task?.subtasks ?? []);
+  const [notes, setNotes] = useState(task?.notes ?? '');
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!title.trim()) return setError('Give the task a title.');
+    if (due && !isISODate(due)) return setError('Pick a valid due date.');
+    const now = nowIso();
+    await data.db.tasks.put({
+      id: task?.id ?? newId(),
+      title: title.trim(),
+      due: due || undefined,
+      dueTime: due && dueTime ? dueTime : undefined,
+      done: task?.done ?? false,
+      priority,
+      subtasks: subtasks.filter((s) => s.title.trim()),
+      categoryId: categoryId || undefined,
+      courseId: courseId || undefined,
+      notes: notes.trim() || undefined,
+      createdAt: task?.createdAt ?? now,
+      updatedAt: now,
+    });
+    toast(task ? 'Task saved' : 'Task added');
+    onClose();
+  }
+
+  return (
+    <Dialog
+      title={task ? 'Edit task' : 'Add task'}
+      onClose={onClose}
+      footer={
+        <button type="submit" form="task-form" className="btn btn-primary">
+          Save
+        </button>
+      }
+    >
+      <form id="task-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
+        <Field label="Task">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Grade lab reports" />}</Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Due date">{(id) => <input id={id} type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
+          <Field label="Time">{(id) => <input id={id} type="time" className="input" value={dueTime} disabled={!due} onChange={(e) => setDueTime(e.target.value)} />}</Field>
+        </div>
+        <fieldset className="min-w-0">
+          <legend className="label">Priority</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {(['low', 'medium', 'high'] as const).map((p) => (
+              <button key={p} type="button" aria-pressed={p === priority} className={`btn ${p === priority ? 'btn-primary' : ''}`} onClick={() => setPriority(p)}>
+                {p === 'high' ? '‼️ High' : p === 'medium' ? '❗ Medium' : '· Low'}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Category">
+            {(id) => (
+              <select id={id} className="input" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                <option value="">None</option>
+                {data.categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.icon} {c.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Field label="Course (optional)">
+            {(id) => (
+              <select id={id} className="input" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+                <option value="">None</option>
+                {data.courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.code}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </div>
+        <fieldset className="flex min-w-0 flex-col gap-2">
+          <legend className="label">Subtasks</legend>
+          {subtasks.map((s, i) => (
+            <div key={s.id} className="flex gap-2">
+              <input
+                aria-label={`Subtask ${i + 1}`}
+                className="input"
+                value={s.title}
+                onChange={(e) => setSubtasks((all) => all.map((x) => (x.id === s.id ? { ...x, title: e.target.value } : x)))}
+              />
+              <button type="button" className="btn" aria-label={`Remove subtask ${i + 1}`} onClick={() => setSubtasks((all) => all.filter((x) => x.id !== s.id))}>
+                ✕
+              </button>
+            </div>
+          ))}
+          <button type="button" className="btn self-start" onClick={() => setSubtasks((all) => [...all, { id: newId(), title: '', done: false }])}>
+            + Subtask
+          </button>
+        </fieldset>
+        <Field label="Notes">{(id) => <textarea id={id} className="input min-h-20" value={notes} onChange={(e) => setNotes(e.target.value)} />}</Field>
+        {error && (
+          <p role="alert" className="font-semibold text-[var(--danger)]">
+            {error}
+          </p>
+        )}
+      </form>
+    </Dialog>
+  );
+}

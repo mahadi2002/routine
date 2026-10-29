@@ -1,0 +1,60 @@
+import Dexie, { type EntityTable } from 'dexie';
+import type { ExportFilter } from '../engine/agenda';
+import type {
+  Assessment,
+  CalendarVersion,
+  Category,
+  ClassLog,
+  Course,
+  CustomEvent,
+  Institution,
+  Task,
+  Trimester,
+} from '../engine/types';
+
+export interface Setting {
+  key: string;
+  value: unknown;
+}
+
+export interface ExportPreset {
+  id: string;
+  name: string;
+  filter: ExportFilter;
+  createdAt: string;
+}
+
+/** Local, offline-first store. No DOM or React imports: a mobile app can reuse this. */
+export class RoutineDB extends Dexie {
+  institutions!: EntityTable<Institution, 'id'>;
+  trimesters!: EntityTable<Trimester, 'id'>;
+  calendarVersions!: EntityTable<CalendarVersion, 'id'>;
+  courses!: EntityTable<Course, 'id'>;
+  assessments!: EntityTable<Assessment, 'id'>;
+  events!: EntityTable<CustomEvent, 'id'>;
+  tasks!: EntityTable<Task, 'id'>;
+  categories!: EntityTable<Category, 'id'>;
+  classLogs!: EntityTable<ClassLog, 'key'>;
+  settings!: EntityTable<Setting, 'key'>;
+  presets!: EntityTable<ExportPreset, 'id'>;
+
+  constructor(name = 'routine') {
+    super(name);
+    this.version(1).stores({
+      institutions: 'id',
+      trimesters: 'id, institutionId',
+      calendarVersions: 'id, trimesterId, [trimesterId+version]',
+      courses: 'id, trimesterId, code',
+      assessments: 'id, courseId, date',
+      events: 'id, date, courseId, categoryId',
+      tasks: 'id, due, done, categoryId',
+      categories: 'id',
+      classLogs: 'key, courseId, date',
+      settings: 'key',
+      presets: 'id',
+    });
+  }
+}
+
+export const USER_TABLES = ['courses', 'assessments', 'events', 'tasks', 'categories', 'classLogs', 'settings', 'presets'] as const;
+export type UserTable = (typeof USER_TABLES)[number];
