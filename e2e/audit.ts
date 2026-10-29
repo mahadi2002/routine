@@ -31,7 +31,7 @@ export function audit(): Problem[] {
     if (r.left < -1 || r.right > vw + 1) problems.push({ kind: 'clipped', detail: `${label(el)} ${Math.round(r.left)}–${Math.round(r.right)} of ${vw}` });
   }
   // Any element (not only controls) poking out of the viewport.
-  for (const el of document.querySelectorAll('main *, nav *, header *')) {
+  for (const el of document.querySelectorAll('main *, nav *, header *, dialog[open] *')) {
     if (!visible(el) || inScroller(el) || isFixed(el)) continue;
     const r = el.getBoundingClientRect();
     if (r.right > vw + 1 || r.left < -1) {
@@ -51,7 +51,7 @@ export function audit(): Problem[] {
     }
   }
   // Text that spills out of its box without being deliberately truncated.
-  for (const el of document.querySelectorAll('main *, nav *, header *')) {
+  for (const el of document.querySelectorAll('main *, nav *, header *, dialog[open] *')) {
     if (!visible(el) || inScroller(el) || el.closest('.truncate-safe') || el.matches('input, select, textarea, svg, img')) continue;
     if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === 'visible' && el.clientWidth > 0) {
       const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());

@@ -10,6 +10,7 @@ import { ColorPicker, Dialog, Empty, Field, ICON_CHOICES, IconPicker, Toggle, us
 import { useData } from '../data';
 import { downloadBlob } from '../download';
 import { CourseCard } from '../details';
+import { ImportSlipDialog } from '../importSlip';
 import { AccountSection } from './accountViews';
 import { GroupedList, useItems, ViewHeader } from './shared';
 
@@ -18,16 +19,21 @@ import { GroupedList, useItems, ViewHeader } from './shared';
 export function CoursesView() {
   const data = useData();
   const actions = useActions();
+  const [importing, setImporting] = useState(false);
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <ViewHeader title="Courses" sub={`${data.courses.length} courses · ${data.trimesterName}`}>
+        <button type="button" className="btn" onClick={() => setImporting(true)}>
+          📄 Import slip
+        </button>
         <button type="button" className="btn btn-primary" onClick={() => actions.show({ kind: 'course' })}>
           + Add course
         </button>
       </ViewHeader>
       {data.courses.length === 0 ? (
         <Empty icon="📚" title="No courses yet">
-          Add a theory course, then its lab. Labs are linked to their theory course automatically.
+          Add a theory course, then its lab, or import them from your registration slip (PDF, read on this device). Labs are linked to their theory course
+          automatically.
         </Empty>
       ) : (
         <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))]">
@@ -36,6 +42,7 @@ export function CoursesView() {
           ))}
         </div>
       )}
+      {importing && <ImportSlipDialog onClose={() => setImporting(false)} />}
     </div>
   );
 }

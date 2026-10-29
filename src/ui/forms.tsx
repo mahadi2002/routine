@@ -13,7 +13,7 @@ import { useData } from './data';
 import { courseColor } from './items';
 import { TemplateSuggestion } from './templates';
 
-function DayPicker({ days, onChange, legend = 'Days' }: { days: Weekday[]; onChange: (d: Weekday[]) => void; legend?: string }) {
+export function DayPicker({ days, onChange, legend = 'Days' }: { days: Weekday[]; onChange: (d: Weekday[]) => void; legend?: string }) {
   return (
     <fieldset className="min-w-0">
       <legend className="label">{legend}</legend>
