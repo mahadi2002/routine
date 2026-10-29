@@ -1,0 +1,130 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { RoutineDB } from '../db/db';
+import { DEFAULT_TRIMESTER_ID, eventTypes, latestCalendar, seed } from '../db/repo';
+import type { Layers } from '../engine/agenda';
+import { detectConflicts, type Conflict } from '../engine/conflicts';
+import { todayInDhaka } from '../engine/dates';
+import { DEFAULT_EVENT_TYPES } from '../engine/eventTypes';
+import { generateSchedule, type CourseSchedule } from '../engine/schedule';
+import type {
+  Assessment,
+  CalendarVersion,
+  Category,
+  ClassLog,
+  Course,
+  CustomEvent,
+  EventTypeId,
+  EventTypeStyle,
+  Task,
+} from '../engine/types';
+
+export interface AppData {
+  db: RoutineDB;
+  calendar: CalendarVersion;
+  trimesterName: string;
+  courses: Course[];
+  courseById: Map<string, Course>;
+  assessments: Assessment[];
+  events: CustomEvent[];
+  tasks: Task[];
+  categories: Category[];
+  categoryById: Map<string, Category>;
+  logs: Map<string, ClassLog>;
+  types: EventTypeStyle[];
+  typeById: Map<EventTypeId, EventTypeStyle>;
+  schedule: CourseSchedule;
+  conflicts: Conflict[];
+  layers: Layers;
+  today: string;
+}
+
+const DataCtx = createContext<AppData | null>(null);
+
+export function useData(): AppData {
+  const v = use(DataCtx);
+  if (!v) throw new Error('useData outside DataProvider');
+  return v;
+}
+
+/** Re-renders when the Dhaka date changes (app left open overnight). */
+function useToday(): string {
+  const [today, setToday] = useState(() => todayInDhaka());
+  useEffect(() => {
+    const id = setInterval(() => setToday(todayInDhaka()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  return today;
+}
+
+export function DataProvider({ db, children }: { db: RoutineDB; children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    seed(db).then(
+      () => setReady(true),
+      (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
+    );
+  }, [db]);
+
+  const today = useToday();
+  const snapshot = useLiveQuery(async () => {
+    if (!ready) return undefined;
+    const active = ((await db.settings.get('activeTrimester'))?.value as string | undefined) ?? DEFAULT_TRIMESTER_ID;
+    const [calendar, trimester, courses, assessments, events, tasks, categories, logs, types, layerSettings] = await Promise.all([
+      latestCalendar(db, active),
+      db.trimesters.get(active),
+      db.courses.where('trimesterId').equals(active).toArray(),
+      db.assessments.toArray(),
+      db.events.toArray(),
+      db.tasks.toArray(),
+      db.categories.toArray(),
+      db.classLogs.toArray(),
+      eventTypes(db),
+      db.settings.bulkGet(['showOfficial', 'showTasks']),
+    ]);
+    return { calendar, trimester, courses, assessments, events, tasks, categories, logs, types, layerSettings };
+  }, [db, ready]);
+
+  const value = useMemo((): AppData | null => {
+    if (!snapshot?.calendar) return null;
+    const { calendar, courses, categories, types } = snapshot;
+    const courseIds = new Set(courses.map((c) => c.id));
+    const assessments = snapshot.assessments.filter((a) => courseIds.has(a.courseId));
+    const [showOfficial, showTasks] = snapshot.layerSettings;
+    return {
+      db,
+      calendar,
+      trimesterName: snapshot.trimester?.name ?? '',
+      courses: [...courses].sort((a, b) => a.code.localeCompare(b.code)),
+      courseById: new Map(courses.map((c) => [c.id, c])),
+      assessments,
+      events: snapshot.events,
+      tasks: snapshot.tasks,
+      categories,
+      categoryById: new Map(categories.map((c) => [c.id, c])),
+      logs: new Map(snapshot.logs.map((l) => [l.key, l])),
+      types: types.length ? types : [...DEFAULT_EVENT_TYPES],
+      typeById: new Map(types.map((t) => [t.id, t])),
+      schedule: generateSchedule(courses, calendar),
+      conflicts: detectConflicts(calendar, courses, assessments, types),
+      layers: {
+        hiddenCourseIds: courses.filter((c) => c.hidden).map((c) => c.id),
+        hiddenCategoryIds: categories.filter((c) => c.hidden).map((c) => c.id),
+        showOfficial: (showOfficial?.value as boolean | undefined) ?? true,
+        showTasks: (showTasks?.value as boolean | undefined) ?? true,
+      },
+      today,
+    };
+  }, [snapshot, db, today]);
+
+  if (error) {
+    return (
+      <p role="alert" className="p-6">
+        Could not open local storage: {error}. Private browsing can block it; try a normal window.
+      </p>
+    );
+  }
+  if (!value) return <p className="p-6 text-slate-500" aria-busy="true">Loading…</p>;
+  return <DataCtx value={value}>{children}</DataCtx>;
+}

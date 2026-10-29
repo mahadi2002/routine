@@ -84,6 +84,12 @@ describe('official rules', () => {
     expect(sun.find((o) => o.date === '2026-11-05')).toBeUndefined();
   });
 
+  test('a makeup day replaces that date’s own weekday classes', () => {
+    const thu = generateCourse(course({ id: 'lab', days: ['THU'] }), CAL);
+    expect(thu.occurrences.map((o) => o.date)).not.toContain('2026-11-05');
+    expect(thu.removed.find((r) => r.date === '2026-11-05')?.ruleId).toBe('m-2026-11-05');
+  });
+
   test('a makeup outside a session’s active range is ignored', () => {
     const cal: CalendarVersion = { ...base, rules: [{ id: 'm', type: 'MAKEUP_DAY', date: '2026-11-05', weekday: 'SAT' }] };
     const c = course({ sessions: [{ id: 's', days: ['SAT'], start: '08:30', end: '09:50', from: '2026-11-10' }] });

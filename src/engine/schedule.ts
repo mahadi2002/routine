@@ -82,7 +82,8 @@ export interface CourseSchedule {
 
 /**
  * Builds every class of one course.
- * Order (PLAN.md): weekly RRULE → official removals (EXDATE) → makeup days (RDATE)
+ * Order (PLAN.md): weekly RRULE → official removals (EXDATE) → makeup days (RDATE; the date's own
+ * weekday classes are replaced by the copied schedule)
  * → MOVE_COURSE → the student's personal changes.
  */
 export function generateCourse(course: Course, cal: CalendarVersion): CourseSchedule {
@@ -97,9 +98,10 @@ export function generateCourse(course: Course, cal: CalendarVersion): CourseSche
 
     // 1. Weekly repeat, minus official removals.
     for (const date of expandWeekly(session.days, from, until)) {
-      const rule = removals.find((r) => inRange(date, r.start, r.end));
+      // A makeup day runs another weekday's schedule instead of its own.
+      const rule = removals.find((r) => inRange(date, r.start, r.end)) ?? makeups.find((m) => m.date === date && m.weekday !== weekdayOf(date));
       if (rule) {
-        removed.push({ courseId: course.id, sessionId: session.id, date, reason: 'official', ruleId: rule.id, title: rule.title });
+        removed.push({ courseId: course.id, sessionId: session.id, date, reason: 'official', ruleId: rule.id, title: rule.title ?? 'Makeup day' });
         continue;
       }
       seen.add(date);
@@ -204,4 +206,13 @@ export function generateSchedule(courses: readonly Course[], cal: CalendarVersio
 /** Next class of a course on or after `date`. */
 export function nextClass(occurrences: readonly ClassOccurrence[], courseId: string, date: ISODate): ClassOccurrence | undefined {
   return occurrences.find((o) => o.courseId === courseId && o.date >= date);
+}
+
+/** Last date the official calendar covers (end of finals or the last notice). */
+export function calendarEnd(cal: CalendarVersion): ISODate {
+  let end = cal.classesEnd;
+  for (const r of removalRules(cal)) end = maxDate(end, r.end ?? r.start);
+  for (const r of makeupRules(cal)) end = maxDate(end, r.date);
+  for (const e of cal.events) end = maxDate(end, e.end ?? e.start);
+  return end;
 }
