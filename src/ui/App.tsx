@@ -159,7 +159,9 @@ export function App() {
                 <span aria-hidden="true" className={layout === 'tablet' ? 'text-lg' : ''}>
                   {n.icon}
                 </span>
-                <span className="truncate-safe">{n.label}</span>
+                <span className="truncate-safe max-w-full" title={n.label}>
+                  {n.label}
+                </span>
               </a>
             ))}
             {layout === 'desktop' && (
