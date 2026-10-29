@@ -1,0 +1,169 @@
+import type { SupabaseClient, User } from '@supabase/supabase-js';
+import Dexie from 'dexie';
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { USER_TABLES, type RoutineDB } from '../db/db';
+import { supabaseBackend } from '../sync/supabaseBackend';
+import { pendingCount, resetSync, syncOnce } from '../sync/sync';
+
+const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+
+/** False when the site is built without a Supabase project: the app stays local-only. */
+export const accountsConfigured = !!(URL_ && KEY);
+
+let clientPromise: Promise<SupabaseClient> | null = null;
+/** supabase-js is loaded only when accounts are configured. */
+export function getClient(): Promise<SupabaseClient> {
+  if (!accountsConfigured) return Promise.reject(new Error('Accounts are not configured'));
+  clientPromise ??= import('@supabase/supabase-js').then(({ createClient }) =>
+    createClient(URL_!, KEY!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } }),
+  );
+  return clientPromise;
+}
+
+export type SyncState = 'idle' | 'syncing' | 'offline' | 'error';
+
+export interface Account {
+  configured: boolean;
+  ready: boolean;
+  user: User | null;
+  /** Reps (app_metadata.role admin/editor) can verify section templates. */
+  isRep: boolean;
+  sync: { state: SyncState; lastSyncedAt?: string; error?: string; pending: number };
+  signInWithEmail: (email: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  signOut: (removeLocalData: boolean) => Promise<void>;
+  syncNow: () => void;
+  deleteAccount: () => Promise<void>;
+}
+
+const Ctx = createContext<Account | null>(null);
+export function useAccount(): Account {
+  const a = use(Ctx);
+  if (!a) throw new Error('useAccount outside AccountProvider');
+  return a;
+}
+
+const SYNCED = new Set<string>(USER_TABLES);
+const INTERVAL = 60_000;
+const DEBOUNCE = 2_000;
+
+export function AccountProvider({ db, children }: { db: RoutineDB; children: ReactNode }) {
+  const [ready, setReady] = useState(!accountsConfigured);
+  const [user, setUser] = useState<User | null>(null);
+  const [sync, setSync] = useState<Account['sync']>({ state: 'idle', pending: 0 });
+  const running = useRef(false);
+  const again = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  // Session
+  useEffect(() => {
+    if (!accountsConfigured) return;
+    let unsub: (() => void) | undefined;
+    void getClient().then(async (client) => {
+      const { data } = await client.auth.getSession();
+      setUser(data.session?.user ?? null);
+      setReady(true);
+      const { data: sub } = client.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null));
+      unsub = () => sub.subscription.unsubscribe();
+    });
+    return () => unsub?.();
+  }, []);
+
+  const run = useCallback(async () => {
+    if (!user) return;
+    if (running.current) {
+      again.current = true;
+      return;
+    }
+    if (!navigator.onLine) {
+      setSync((s) => ({ ...s, state: 'offline' }));
+      return;
+    }
+    running.current = true;
+    setSync((s) => ({ ...s, state: 'syncing', error: undefined }));
+    try {
+      const client = await getClient();
+      await syncOnce(db, supabaseBackend(client), user.id);
+      const meta = await db.syncMeta.get('state');
+      setSync({ state: 'idle', lastSyncedAt: meta?.lastSyncedAt, pending: await pendingCount(db) });
+    } catch (e) {
+      const offline = !navigator.onLine;
+      setSync({ state: offline ? 'offline' : 'error', error: offline ? undefined : e instanceof Error ? e.message : String(e), pending: await pendingCount(db) });
+    } finally {
+      running.current = false;
+      if (again.current) {
+        again.current = false;
+        void run();
+      }
+    }
+  }, [db, user]);
+
+  // Background sync: on sign-in, reconnect, tab focus, a timer, and shortly after local edits.
+  useEffect(() => {
+    if (!user) return;
+    void run();
+    const kick = () => {
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => void run(), DEBOUNCE);
+    };
+    const onVisible = () => document.visibilityState === 'visible' && void run();
+    const onOffline = () => setSync((s) => ({ ...s, state: 'offline' }));
+    const onMutated = (parts: Record<string, unknown>) => {
+      if (running.current) return; // our own writes while applying server changes
+      if (Object.keys(parts).some((k) => SYNCED.has(k.split('/')[3] ?? ''))) kick();
+    };
+    addEventListener('online', run);
+    addEventListener('offline', onOffline);
+    document.addEventListener('visibilitychange', onVisible);
+    Dexie.on('storagemutated', onMutated);
+    const id = setInterval(() => void run(), INTERVAL);
+    return () => {
+      removeEventListener('online', run);
+      removeEventListener('offline', onOffline);
+      document.removeEventListener('visibilitychange', onVisible);
+      Dexie.on('storagemutated').unsubscribe(onMutated);
+      clearInterval(id);
+      clearTimeout(timer.current);
+    };
+  }, [user, run]);
+
+  const value = useMemo<Account>(() => {
+    const redirect = `${location.origin}${location.pathname}#/settings`;
+    return {
+      configured: accountsConfigured,
+      ready,
+      user,
+      isRep: ['admin', 'editor'].includes((user?.app_metadata as { role?: string } | undefined)?.role ?? ''),
+      sync,
+      async signInWithEmail(email) {
+        const client = await getClient();
+        const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
+        if (error) throw new Error(error.message);
+      },
+      async signInWithGoogle() {
+        const client = await getClient();
+        const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirect } });
+        if (error) throw new Error(error.message);
+      },
+      async signOut(removeLocalData) {
+        if (user) await run(); // push what is still pending first
+        const client = await getClient();
+        await client.auth.signOut();
+        await resetSync(db, removeLocalData);
+        setSync({ state: 'idle', pending: 0 });
+      },
+      syncNow: () => void run(),
+      async deleteAccount() {
+        const client = await getClient();
+        const { error } = await client.functions.invoke('delete-account', { method: 'POST' });
+        if (error) throw new Error(error.message);
+        await client.auth.signOut({ scope: 'local' });
+        await resetSync(db, true);
+        setSync({ state: 'idle', pending: 0 });
+      },
+    };
+  }, [ready, user, sync, run, db]);
+
+  return <Ctx value={value}>{children}</Ctx>;
+}

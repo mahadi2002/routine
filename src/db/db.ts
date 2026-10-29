@@ -15,6 +15,7 @@ import type {
 export interface Setting {
   key: string;
   value: unknown;
+  updatedAt?: string;
 }
 
 export interface ExportPreset {
@@ -22,6 +23,7 @@ export interface ExportPreset {
   name: string;
   filter: ExportFilter;
   createdAt: string;
+  updatedAt?: string;
 }
 
 /** Local, offline-first store. No DOM or React imports: a mobile app can reuse this. */
@@ -37,6 +39,8 @@ export class RoutineDB extends Dexie {
   classLogs!: EntityTable<ClassLog, 'key'>;
   settings!: EntityTable<Setting, 'key'>;
   presets!: EntityTable<ExportPreset, 'id'>;
+  syncShadow!: EntityTable<SyncShadow, 'key'>;
+  syncMeta!: EntityTable<SyncMeta, 'key'>;
 
   constructor(name = 'routine') {
     super(name);
@@ -53,7 +57,24 @@ export class RoutineDB extends Dexie {
       settings: 'key',
       presets: 'id',
     });
+    this.version(2).stores({ syncShadow: 'key', syncMeta: 'key' });
   }
+}
+
+/** Last synced version of a record (see src/sync). Local-only. */
+export interface SyncShadow {
+  /** `${table}:${id}` */
+  key: string;
+  hash: string;
+  deleted: boolean;
+}
+
+export interface SyncMeta {
+  key: 'state';
+  userId: string;
+  /** Highest server rev applied on this device. */
+  cursor: number;
+  lastSyncedAt?: string;
 }
 
 export const USER_TABLES = ['courses', 'assessments', 'events', 'tasks', 'categories', 'classLogs', 'settings', 'presets'] as const;

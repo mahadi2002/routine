@@ -200,7 +200,7 @@ export default function DownloadsView() {
             className="btn"
             disabled={!presetName.trim()}
             onClick={async () => {
-              await data.db.presets.put({ id: newId(), name: presetName.trim(), filter: f, createdAt: nowIso() });
+              await data.db.presets.put({ id: newId(), name: presetName.trim(), filter: f, createdAt: nowIso(), updatedAt: nowIso() });
               setPresetName('');
               toast('Preset saved');
             }}
