@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { start } from './helpers';
 
 // CI builds without a Supabase project: the app must stay fully usable, local-only.

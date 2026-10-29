@@ -29,7 +29,7 @@ hard-codes 48 classes, stores data in localStorage, and has no login.
 | PWA | vite-plugin-pwa (installable, works offline) |
 | Repeating dates | `rrule` (RFC 5545 RRULE / EXDATE / RDATE) |
 | Backend (Phase 2+) | Supabase: Auth (Google + email magic link), Postgres, row-level security, Edge Functions |
-| Hosting | Cloudflare Pages |
+| Hosting | Cloudflare Workers static assets (Cloudflare now recommends Workers over Pages for new sites) |
 | PDF reading | pdf.js (`pdfjs-dist`), runs in the browser |
 | Exports | PDF routine, PNG wallpaper, CSV, `.ics`, all generated in the browser |
 | Tests | Vitest (unit tests for the engine) + Playwright (end-to-end) |

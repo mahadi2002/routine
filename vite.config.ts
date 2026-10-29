@@ -1,14 +1,25 @@
 import { defineConfig } from 'vitest/config';
+import { loadEnv } from 'vite';
+import { cloudflare } from '@cloudflare/vite-plugin';
+import { getWorkerAssetsDir } from '@cloudflare/build-output-utils';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { cloudflareHeaders } from './build/headers';
 
-export default defineConfig({
+// Builds for Cloudflare (`.cloudflare/output`, served by `vite preview` in workerd) unless a plain
+// `dist`-style build is asked for: unit tests, and the staff e2e build with its own --outDir.
+const forCloudflare = !process.env.VITEST && !process.env.ROUTINE_PLAIN_BUILD;
+
+export default defineConfig(({ mode }) => ({
   plugins: [
+    forCloudflare && cloudflare(),
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
+      // The service worker must sit next to index.html in the deployed assets.
+      outDir: forCloudflare ? getWorkerAssetsDir(process.cwd()) : undefined,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'রুটিন — Routine',
@@ -32,9 +43,10 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),
+    cloudflareHeaders(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL),
   ],
   test: {
-    include: ['src/**/*.test.ts', 'supabase/tests/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'build/**/*.test.ts', 'supabase/tests/**/*.test.ts'],
     environment: 'node',
   },
-});
+}));

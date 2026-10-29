@@ -37,7 +37,7 @@ export default defineConfig({
       port: STAFF_PORT,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
-      env: { VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e' },
+      env: { ROUTINE_PLAIN_BUILD: '1', VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e' },
     },
   ],
 });

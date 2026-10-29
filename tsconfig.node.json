@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "supabase/tests"]
+  "include": ["vite.config.ts", "playwright.config.ts", "cloudflare.config.ts", "build", "e2e", "supabase/tests"]
 }

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { start } from './helpers';
 
 test('works offline after the first visit (service worker)', async ({ page, context }) => {

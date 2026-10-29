@@ -1,0 +1,29 @@
+import { createHash } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { headersFile, inlineScriptHashes, supabaseOrigins } from './headers';
+
+describe('Cloudflare _headers', () => {
+  it('hashes inline scripts only', () => {
+    const html = '<script>a()</script><script type="module" src="/assets/x.js"></script><script>  </script>';
+    const want = createHash('sha256').update('a()').digest('base64');
+    expect(inlineScriptHashes(html)).toEqual([`'sha256-${want}'`]);
+  });
+
+  it('allows only the configured Supabase project', () => {
+    expect(supabaseOrigins('https://abc.supabase.co/')).toEqual(['https://abc.supabase.co', 'wss://abc.supabase.co']);
+    expect(supabaseOrigins('http://127.0.0.1:54321')).toEqual(['http://127.0.0.1:54321', 'ws://127.0.0.1:54321']);
+    expect(supabaseOrigins(undefined)).toEqual([]);
+    expect(() => supabaseOrigins('javascript:alert(1)')).toThrow();
+  });
+
+  it('writes a strict CSP without unsafe-inline, and cache rules', () => {
+    const local = headersFile('<script>x</script>', undefined);
+    expect(local).toContain("connect-src 'self';");
+    expect(local).not.toContain('unsafe');
+    const linked = headersFile('', 'https://abc.supabase.co');
+    expect(linked).toContain("connect-src 'self' https://abc.supabase.co wss://abc.supabase.co;");
+    expect(linked).toContain("script-src 'self';");
+    expect(linked).toMatch(/\/assets\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
+    expect(linked).toMatch(/\/sw\.js\n  Cache-Control: no-cache/);
+  });
+});
