@@ -40,3 +40,14 @@ Without Supabase settings the app runs local-only (Phase 1 behaviour). To turn a
    The user must sign out and in again to get the new role. Never use `user_metadata` for roles: users can edit it.
 
 How sync works: `src/sync/sync.ts`. Each record syncs on its own, and the newest edit wins. Deletions sync as tombstones. Sync runs on sign-in, on reconnect, when the tab regains focus, every minute, and two seconds after a local edit. RLS and sync are tested against the real migration in an in-process Postgres (`supabase/tests/`), so `npm run test` needs no Docker.
+
+## Official calendar admin (Phase 3)
+
+- **Make yourself the admin (once).** Sign in to the app, then run this in the SQL editor and sign out and back in:
+  ```sql
+  update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}' where email = 'you@example.com';
+  ```
+- **Reps (editors):** the admin adds them under **Calendar admin → Reps** (`public.set_user_role`). A rep must have signed in once, and needs to sign out and back in for the role to take effect.
+- **Workflow:** a rep creates a draft from the latest published version and edits rules and deadlines in forms. The preview shows validation, classes per weekday and what changed. The rep attaches the official PDF, then submits. The admin publishes it, which assigns the next version number, or rejects it with a note. Published versions can't be changed. Every step is recorded in `audit_log`.
+- **Students:** the app checks for a newer published version on start, on reconnect, when the tab regains focus, and every 6 hours. This works even without an account. It then shows **"Calendar updated: what changed"**: the rule changes, any of their classes added or removed, and new conflicts with their assessments.
+- `data/calendars/uiu-263.json` is seeded as published version 1 by the Phase 3 migration (`scripts/seed-calendar-sql.mjs`). `node scripts/check-migrations.mjs` applies every migration to an in-process Postgres for a quick check.

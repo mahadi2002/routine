@@ -1,0 +1,655 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { validateVersion } from '../../engine/calendar';
+import { describeRule, diffCalendars, weekdayClassCounts } from '../../engine/calendarDiff';
+import { formatDate, formatRange, isISODate, WEEK, WEEKDAY_SHORT } from '../../engine/dates';
+import type { CalendarRule, CalendarVersion, OfficialEvent, RemovalRuleType, Weekday } from '../../engine/types';
+import { attachPdf, createDraft, deleteDraft, listAudit, listStaff, listVersions, pdfUrl, setRole, updateVersion, type AuditEntry } from '../../sync/calendarAdmin';
+import type { CalendarRow } from '../../sync/calendars';
+import { getClient, useAccount } from '../account';
+import { Dialog, Field, useToast } from '../components';
+import { useData } from '../data';
+import { ViewHeader } from './shared';
+
+type Content = CalendarRow['content'];
+
+const STATUS_LABEL: Record<CalendarRow['status'], string> = { draft: '✏️ Draft', submitted: '📨 Waiting for approval', published: '✅ Published', rejected: '↩️ Rejected' };
+const newRuleId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+
+function asVersion(content: Content, version: number, trimesterId: string): CalendarVersion {
+  return { id: 'preview', trimesterId, version, publishedAt: '', ...content };
+}
+
+export default function AdminView() {
+  const data = useData();
+  const account = useAccount();
+  const toast = useToast();
+  const isAdmin = (account.user?.app_metadata as { role?: string } | undefined)?.role === 'admin';
+  const trimesterId = data.calendar.trimesterId;
+  const [client, setClient] = useState<SupabaseClient | null>(null);
+  const [rows, setRows] = useState<CalendarRow[] | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    void getClient().then(setClient);
+  }, []);
+
+  const reload = useCallback(async () => {
+    if (!client) return;
+    try {
+      setRows(await listVersions(client, trimesterId));
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }, [client, trimesterId]);
+  useEffect(() => void reload(), [reload]);
+
+  const latestPublished = rows?.filter((r) => r.status === 'published').sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
+  const current = rows?.find((r) => r.id === selected) ?? null;
+
+  async function newDraft() {
+    if (!client || !latestPublished) return;
+    try {
+      const row = await createDraft(client, trimesterId, latestPublished.version, latestPublished.content, '');
+      await reload();
+      setSelected(row.id);
+      toast(`New draft based on version ${latestPublished.version}`);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  return (
+    <div className="flex min-w-0 flex-col gap-[var(--space)]">
+      <ViewHeader title="Calendar admin" sub={`${data.trimesterName} · you are ${isAdmin ? 'the admin' : 'an editor (rep)'}`}>
+        <button type="button" className="btn btn-primary" onClick={() => void newDraft()} disabled={!latestPublished}>
+          + New draft
+        </button>
+      </ViewHeader>
+      {error && (
+        <p role="alert" className="font-semibold text-[var(--danger)]">
+          {error}
+        </p>
+      )}
+      <p className="small muted">Editors draft and submit changes. The admin approves, which publishes a new version that every student receives with a "what changed" notice.</p>
+
+      <section aria-labelledby="adm-versions" className="card pad flex min-w-0 flex-col gap-2">
+        <h2 id="adm-versions" className="h2">
+          Versions
+        </h2>
+        {!rows ? (
+          <p className="muted" aria-busy="true">
+            Loading…
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-1.5">
+            {rows.map((r) => (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  aria-pressed={r.id === selected}
+                  onClick={() => setSelected(r.id === selected ? null : r.id)}
+                  className={`btn w-full justify-between gap-2 text-left ${r.id === selected ? 'btn-primary' : ''}`}
+                >
+                  <span className="truncate-safe">
+                    {r.status === 'published' ? `Version ${r.version}` : `Draft from v${r.based_on ?? '?'}`}
+                    {r.note ? ` · ${r.note}` : ''}
+                  </span>
+                  <span className="small shrink-0">{STATUS_LABEL[r.status]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {current && client && latestPublished && (
+        <VersionEditor key={current.id} row={current} published={latestPublished} client={client} isAdmin={isAdmin} onChanged={reload} onDeleted={() => setSelected(null)} />
+      )}
+
+      {client && <AuditLog client={client} rows={rows} />}
+      {client && isAdmin && <StaffRoles client={client} />}
+    </div>
+  );
+}
+
+function VersionEditor({
+  row,
+  published,
+  client,
+  isAdmin,
+  onChanged,
+  onDeleted,
+}: {
+  row: CalendarRow;
+  published: CalendarRow;
+  client: SupabaseClient;
+  isAdmin: boolean;
+  onChanged: () => Promise<void>;
+  onDeleted: () => void;
+}) {
+  const toast = useToast();
+  const readOnly = row.status === 'published';
+  const [content, setContent] = useState<Content>(row.content);
+  const [note, setNote] = useState(row.note ?? '');
+  const [reviewNote, setReviewNote] = useState(row.review_note ?? '');
+  const [editing, setEditing] = useState<{ kind: 'rule'; rule?: CalendarRule; type: CalendarRule['type'] } | { kind: 'event'; event?: OfficialEvent } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const dirty = JSON.stringify(content) !== JSON.stringify(row.content) || note !== (row.note ?? '');
+
+  const problems = validateVersion(content);
+  const preview = asVersion(content, (published.version ?? 0) + 1, row.trimester_id);
+  const base = asVersion(published.content, published.version ?? 0, row.trimester_id);
+  const changes = useMemo(() => diffCalendars(base, preview), [base, preview]);
+  const counts = useMemo(() => (problems.length ? null : weekdayClassCounts(preview)), [preview, problems.length]);
+
+  const act = async (label: string, fn: () => Promise<unknown>) => {
+    setBusy(true);
+    try {
+      await fn();
+      await onChanged();
+      toast(label);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const save = () => updateVersion(client, row.id, { content, note: note || null });
+  const rules = [...content.rules].sort((a, b) => ruleDate(a).localeCompare(ruleDate(b)));
+
+  return (
+    <section aria-labelledby="adm-edit" className="card pad flex min-w-0 flex-col gap-4">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <h2 id="adm-edit" className="h2 flex-1">
+          {row.status === 'published' ? `Version ${row.version}` : `Draft based on version ${row.based_on}`}
+        </h2>
+        <span className="small">{STATUS_LABEL[row.status]}</span>
+      </div>
+      {row.review_note && row.status === 'rejected' && <p className="rounded-lg bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">Admin: {row.review_note}</p>}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Classes start">{(id) => <input id={id} type="date" className="input" disabled={readOnly} value={content.classesStart} onChange={(e) => setContent({ ...content, classesStart: e.target.value })} />}</Field>
+        <Field label="Classes end">{(id) => <input id={id} type="date" className="input" disabled={readOnly} value={content.classesEnd} onChange={(e) => setContent({ ...content, classesEnd: e.target.value })} />}</Field>
+      </div>
+
+      <section aria-labelledby="adm-rules" className="flex min-w-0 flex-col gap-2">
+        <h3 id="adm-rules" className="label">
+          Rules ({content.rules.length})
+        </h3>
+        <ul className="flex flex-col gap-1.5">
+          {rules.map((r) => (
+            <li key={r.id} className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] p-2">
+              <span className="wrap-safe min-w-0 flex-1 basis-56">{describeRule(r)}</span>
+              {!readOnly && (
+                <>
+                  <button type="button" className="btn" onClick={() => setEditing({ kind: 'rule', rule: r, type: r.type })}>
+                    Edit
+                  </button>
+                  <button type="button" className="btn btn-danger" aria-label={`Remove ${describeRule(r)}`} onClick={() => setContent({ ...content, rules: content.rules.filter((x) => x.id !== r.id) })}>
+                    Remove
+                  </button>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+        {!readOnly && (
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Add a rule">
+            {(['HOLIDAY', 'EXAM_WINDOW', 'SUSPENSION', 'BREAK', 'MAKEUP_DAY', 'MOVE_COURSE'] as const).map((t) => (
+              <button key={t} type="button" className="btn" onClick={() => setEditing({ kind: 'rule', type: t })}>
+                + {RULE_LABEL[t]}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="adm-events" className="flex min-w-0 flex-col gap-2">
+        <h3 id="adm-events" className="label">
+          Deadlines and notices ({content.events.length})
+        </h3>
+        <ul className="flex flex-col gap-1.5">
+          {[...content.events]
+            .sort((a, b) => a.start.localeCompare(b.start))
+            .map((e) => (
+              <li key={e.id} className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] p-2">
+                <span className="wrap-safe min-w-0 flex-1 basis-56">
+                  {e.kind === 'PAYMENT' ? '💳' : '🏛️'} {e.title}, {formatRange(e.start, e.end)}
+                </span>
+                {!readOnly && (
+                  <>
+                    <button type="button" className="btn" onClick={() => setEditing({ kind: 'event', event: e })}>
+                      Edit
+                    </button>
+                    <button type="button" className="btn btn-danger" aria-label={`Remove ${e.title}`} onClick={() => setContent({ ...content, events: content.events.filter((x) => x.id !== e.id) })}>
+                      Remove
+                    </button>
+                  </>
+                )}
+              </li>
+            ))}
+        </ul>
+        {!readOnly && (
+          <button type="button" className="btn self-start" onClick={() => setEditing({ kind: 'event' })}>
+            + Deadline or notice
+          </button>
+        )}
+      </section>
+
+      <section aria-labelledby="adm-preview" className="flex min-w-0 flex-col gap-2 rounded-lg bg-[var(--surface-2)] p-3">
+        <h3 id="adm-preview" className="h2">
+          Preview
+        </h3>
+        {problems.length > 0 ? (
+          <ul role="alert" className="list-inside list-disc text-[var(--danger)]">
+            {problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        ) : (
+          <>
+            <p className="small">Classes per weekday for a course meeting once a week on that day:</p>
+            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+              {Object.entries(counts ?? {}).map(([d, n]) => (
+                <div key={d} className="card p-2 text-center">
+                  <span className="small muted block">{WEEKDAY_SHORT[d as Weekday]}</span>
+                  <span className="h2 tabular-nums">{n}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        <p className="small font-semibold">{row.status === 'published' ? 'Changes in this version:' : `Changes compared with published version ${published.version}:`}</p>
+        {changes.length === 0 ? (
+          <p className="small muted">No changes.</p>
+        ) : (
+          <ul className="small flex flex-col gap-0.5">
+            {changes.map((c) => (
+              <li key={`${c.what}-${c.id}`} className="wrap-safe">
+                <span className="font-bold uppercase">{c.kind}</span> {c.text}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <Field label="Change note (shown in the version list)">
+        {(id) => <input id={id} className="input" value={note} disabled={readOnly} onChange={(e) => setNote(e.target.value)} placeholder="Revised calendar 03.11.26: Shab-e-Barat moved" maxLength={2000} />}
+      </Field>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {row.pdf_path ? (
+          <a className="btn" href={pdfUrl(client, row.pdf_path)} target="_blank" rel="noopener noreferrer">
+            📄 Official PDF ↗
+          </a>
+        ) : (
+          <span className="small muted">No official PDF attached.</span>
+        )}
+        {!readOnly && (
+          <>
+            <button type="button" className="btn" onClick={() => fileRef.current?.click()} disabled={busy}>
+              📎 {row.pdf_path ? 'Replace PDF' : 'Attach official PDF'}
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/pdf"
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (f) void act('PDF attached', () => attachPdf(client, row, f));
+              }}
+            />
+          </>
+        )}
+      </div>
+
+      {!readOnly && (
+        <div className="flex flex-wrap gap-2 border-t border-[var(--border)] pt-3">
+          <button type="button" className="btn" disabled={busy || !dirty} onClick={() => void act('Draft saved', save)}>
+            Save draft
+          </button>
+          {row.status !== 'submitted' && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={busy || problems.length > 0}
+              onClick={() => void act('Submitted for approval', async () => {
+                if (dirty) await save();
+                await updateVersion(client, row.id, { status: 'submitted' });
+              })}
+            >
+              Submit for approval
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-danger"
+            disabled={busy}
+            onClick={() => {
+              if (!confirm('Delete this draft?')) return;
+              void act('Draft deleted', async () => {
+                await deleteDraft(client, row.id);
+                onDeleted();
+              });
+            }}
+          >
+            Delete draft
+          </button>
+        </div>
+      )}
+
+      {isAdmin && !readOnly && (
+        <div className="flex flex-col gap-2 rounded-lg border-2 border-[var(--accent)] p-3">
+          <p className="font-semibold">Admin review</p>
+          <Field label="Review note (optional)">{(id) => <input id={id} className="input" value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} maxLength={2000} />}</Field>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={busy || problems.length > 0}
+              onClick={() => {
+                if (!confirm(`Publish as version ${(published.version ?? 0) + 1}? Every student will get it.`)) return;
+                void act('Published. Students will see the update notice.', async () => {
+                  if (dirty) await save();
+                  await updateVersion(client, row.id, { status: 'published', review_note: reviewNote || null });
+                });
+              }}
+            >
+              ✅ Approve and publish
+            </button>
+            <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void act('Sent back to the editor', () => updateVersion(client, row.id, { status: 'rejected', review_note: reviewNote || null }))}>
+              Reject
+            </button>
+          </div>
+        </div>
+      )}
+
+      {editing?.kind === 'rule' && (
+        <RuleForm
+          rule={editing.rule}
+          type={editing.type}
+          onClose={() => setEditing(null)}
+          onSave={(r) => {
+            setContent({ ...content, rules: [...content.rules.filter((x) => x.id !== r.id), r] });
+            setEditing(null);
+          }}
+        />
+      )}
+      {editing?.kind === 'event' && (
+        <EventForm
+          event={editing.event}
+          onClose={() => setEditing(null)}
+          onSave={(ev) => {
+            setContent({ ...content, events: [...content.events.filter((x) => x.id !== ev.id), ev] });
+            setEditing(null);
+          }}
+        />
+      )}
+    </section>
+  );
+}
+
+const RULE_LABEL: Record<CalendarRule['type'], string> = {
+  HOLIDAY: 'Holiday',
+  EXAM_WINDOW: 'Exam window',
+  SUSPENSION: 'Classes suspended',
+  BREAK: 'Break',
+  MAKEUP_DAY: 'Makeup day',
+  MOVE_COURSE: 'Move one course',
+};
+
+function ruleDate(r: CalendarRule): string {
+  return r.type === 'MAKEUP_DAY' ? r.date : r.type === 'MOVE_COURSE' ? r.from : r.start;
+}
+
+function RuleForm({ rule, type, onSave, onClose }: { rule?: CalendarRule; type: CalendarRule['type']; onSave: (r: CalendarRule) => void; onClose: () => void }) {
+  const r = rule as Partial<Record<string, unknown>> | undefined;
+  const [title, setTitle] = useState((r?.title as string) ?? '');
+  const [start, setStart] = useState((r?.start as string) ?? (r?.date as string) ?? (r?.from as string) ?? '');
+  const [end, setEnd] = useState((r?.end as string) ?? (r?.to as string) ?? '');
+  const [tentative, setTentative] = useState(!!r?.tentative);
+  const [exam, setExam] = useState<'MID' | 'FINAL'>((r?.exam as 'MID' | 'FINAL') ?? 'MID');
+  const [weekday, setWeekday] = useState<Weekday>((r?.weekday as Weekday) ?? 'SAT');
+  const [code, setCode] = useState((r?.courseCode as string) ?? '');
+  const [section, setSection] = useState((r?.section as string) ?? '');
+  const [note, setNote] = useState((r?.note as string) ?? '');
+  const [error, setError] = useState<string | null>(null);
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const id = rule?.id ?? newRuleId(type.toLowerCase().replace('_', '-'));
+    const n = note.trim() || undefined;
+    if (!isISODate(start)) return setError('Pick a date.');
+    if (type === 'MAKEUP_DAY') return onSave({ id, type, date: start, weekday, title: title.trim() || `Regular ${WEEKDAY_SHORT[weekday]} class`, note: n });
+    if (type === 'MOVE_COURSE') {
+      if (!code.trim() || !isISODate(end)) return setError('Enter the course code and both dates.');
+      return onSave({ id, type, courseCode: code.trim().toUpperCase(), section: section.trim().toUpperCase() || undefined, from: start, to: end, title: title.trim() || undefined, note: n });
+    }
+    if (!title.trim()) return setError('Give it a title.');
+    if (end && (!isISODate(end) || end < start)) return setError('The end date must be on or after the start.');
+    onSave({
+      id,
+      type: type as RemovalRuleType,
+      title: title.trim(),
+      start,
+      end: end && end !== start ? end : undefined,
+      tentative: tentative || undefined,
+      exam: type === 'EXAM_WINDOW' ? exam : undefined,
+      note: n,
+    });
+  }
+
+  return (
+    <Dialog
+      title={`${rule ? 'Edit' : 'Add'} ${RULE_LABEL[type].toLowerCase()}`}
+      onClose={onClose}
+      footer={
+        <button type="submit" form="rule-form" className="btn btn-primary">
+          Done
+        </button>
+      }
+    >
+      <form id="rule-form" onSubmit={submit} className="flex flex-col gap-3" noValidate>
+        {type !== 'MAKEUP_DAY' && type !== 'MOVE_COURSE' && (
+          <>
+            <Field label="Title">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={type === 'HOLIDAY' ? 'Victory Day' : 'Mid-term exams'} />}</Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="From">{(id) => <input id={id} type="date" className="input" value={start} onChange={(e) => setStart(e.target.value)} />}</Field>
+              <Field label="To (optional)">{(id) => <input id={id} type="date" className="input" value={end} onChange={(e) => setEnd(e.target.value)} />}</Field>
+            </div>
+            {type === 'EXAM_WINDOW' && (
+              <Field label="Exam">
+                {(id) => (
+                  <select id={id} className="input" value={exam} onChange={(e) => setExam(e.target.value as 'MID' | 'FINAL')}>
+                    <option value="MID">Mid-term</option>
+                    <option value="FINAL">Final</option>
+                  </select>
+                )}
+              </Field>
+            )}
+            <label className="flex min-h-[var(--tap)] items-center gap-2">
+              <input type="checkbox" className="h-5 w-5" checked={tentative} onChange={(e) => setTentative(e.target.checked)} /> Tentative (depends on the moon)
+            </label>
+          </>
+        )}
+        {type === 'MAKEUP_DAY' && (
+          <>
+            <Field label="Date of the makeup day">{(id) => <input id={id} type="date" className="input" value={start} onChange={(e) => setStart(e.target.value)} />}</Field>
+            <Field label="Runs the schedule of">
+              {(id) => (
+                <select id={id} className="input" value={weekday} onChange={(e) => setWeekday(e.target.value as Weekday)}>
+                  {WEEK.map((d) => (
+                    <option key={d} value={d}>
+                      {WEEKDAY_SHORT[d]}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+            <Field label="Title (optional)">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Regular Saturday class (online)" />}</Field>
+          </>
+        )}
+        {type === 'MOVE_COURSE' && (
+          <>
+            <div className="grid grid-cols-[1fr_6rem] gap-3">
+              <Field label="Course code">{(id) => <input id={id} className="input" value={code} onChange={(e) => setCode(e.target.value)} placeholder="CSE 1111" />}</Field>
+              <Field label="Section">{(id) => <input id={id} className="input" value={section} onChange={(e) => setSection(e.target.value)} placeholder="All" />}</Field>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Class on">{(id) => <input id={id} type="date" className="input" value={start} onChange={(e) => setStart(e.target.value)} />}</Field>
+              <Field label="Moves to">{(id) => <input id={id} type="date" className="input" value={end} onChange={(e) => setEnd(e.target.value)} />}</Field>
+            </div>
+          </>
+        )}
+        <Field label="Note (optional)">{(id) => <input id={id} className="input" value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
+        {start && <p className="small muted">{formatDate(start, { weekday: true, year: true })}</p>}
+        {error && (
+          <p role="alert" className="font-semibold text-[var(--danger)]">
+            {error}
+          </p>
+        )}
+      </form>
+    </Dialog>
+  );
+}
+
+function EventForm({ event, onSave, onClose }: { event?: OfficialEvent; onSave: (e: OfficialEvent) => void; onClose: () => void }) {
+  const [kind, setKind] = useState<OfficialEvent['kind']>(event?.kind ?? 'ACADEMIC');
+  const [title, setTitle] = useState(event?.title ?? '');
+  const [start, setStart] = useState(event?.start ?? '');
+  const [end, setEnd] = useState(event?.end ?? '');
+  const [note, setNote] = useState(event?.note ?? '');
+  const [error, setError] = useState<string | null>(null);
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!title.trim() || !isISODate(start)) return setError('Enter a title and a date.');
+    if (end && (!isISODate(end) || end < start)) return setError('The end date must be on or after the start.');
+    onSave({ id: event?.id ?? newRuleId('e'), kind, title: title.trim(), start, end: end && end !== start ? end : undefined, note: note.trim() || undefined });
+  }
+  return (
+    <Dialog
+      title={event ? 'Edit deadline or notice' : 'Add deadline or notice'}
+      onClose={onClose}
+      footer={
+        <button type="submit" form="event-admin-form" className="btn btn-primary">
+          Done
+        </button>
+      }
+    >
+      <form id="event-admin-form" onSubmit={submit} className="flex flex-col gap-3" noValidate>
+        <Field label="Kind">
+          {(id) => (
+            <select id={id} className="input" value={kind} onChange={(e) => setKind(e.target.value as OfficialEvent['kind'])}>
+              <option value="ACADEMIC">🏛️ Academic deadline or notice</option>
+              <option value="PAYMENT">💳 Payment deadline</option>
+            </select>
+          )}
+        </Field>
+        <Field label="Title">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Date">{(id) => <input id={id} type="date" className="input" value={start} onChange={(e) => setStart(e.target.value)} />}</Field>
+          <Field label="Until (optional)">{(id) => <input id={id} type="date" className="input" value={end} onChange={(e) => setEnd(e.target.value)} />}</Field>
+        </div>
+        <Field label="Note (optional)">{(id) => <input id={id} className="input" value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
+        {error && (
+          <p role="alert" className="font-semibold text-[var(--danger)]">
+            {error}
+          </p>
+        )}
+      </form>
+    </Dialog>
+  );
+}
+
+function AuditLog({ client, rows }: { client: SupabaseClient; rows: CalendarRow[] | null }) {
+  const [log, setLog] = useState<AuditEntry[] | null>(null);
+  useEffect(() => {
+    void listAudit(client).then(setLog, () => setLog([]));
+  }, [client, rows]);
+  const label = (a: AuditEntry) =>
+    ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role' })[a.action] ?? a.action;
+  return (
+    <section aria-labelledby="adm-audit" className="card pad flex min-w-0 flex-col gap-2">
+      <h2 id="adm-audit" className="h2">
+        Audit log
+      </h2>
+      {!log ? (
+        <p className="muted">Loading…</p>
+      ) : log.length === 0 ? (
+        <p className="muted">Nothing yet.</p>
+      ) : (
+        <ol className="small flex flex-col gap-1">
+          {log.map((a) => (
+            <li key={a.id} className="wrap-safe">
+              <span className="muted tabular-nums">{new Date(a.at).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'medium', timeStyle: 'short' })}</span> · {a.actor ? `${a.actor.slice(0, 8)}…` : 'system'} {label(a)}
+              {typeof a.details.version === 'number' ? ` (v${a.details.version})` : ''}
+              {typeof a.details.role !== 'undefined' ? ` → ${String(a.details.role ?? 'student')}` : ''}
+              {typeof a.details.note === 'string' && a.details.note ? `: ${a.details.note}` : ''}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function StaffRoles({ client }: { client: SupabaseClient }) {
+  const toast = useToast();
+  const [staff, setStaff] = useState<{ email: string; role: string }[]>([]);
+  const [email, setEmail] = useState('');
+  const load = useCallback(() => void listStaff(client).then(setStaff, () => {}), [client]);
+  useEffect(load, [load]);
+  const change = async (target: string, role: 'editor' | null) => {
+    try {
+      await setRole(client, target, role);
+      toast(role ? `${target} is now a rep (editor). They need to sign out and in again.` : `${target} is no longer a rep.`);
+      setEmail('');
+      load();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e));
+    }
+  };
+  return (
+    <section aria-labelledby="adm-staff" className="card pad flex min-w-0 flex-col gap-2">
+      <h2 id="adm-staff" className="h2">
+        Reps
+      </h2>
+      <ul className="flex flex-col gap-1.5">
+        {staff.map((s) => (
+          <li key={s.email} className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="wrap-safe min-w-0 flex-1">
+              {s.email} · {s.role}
+            </span>
+            {s.role === 'editor' && (
+              <button type="button" className="btn btn-danger" onClick={() => void change(s.email, null)}>
+                Remove rep
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <form
+        className="flex flex-wrap items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (email.trim()) void change(email.trim(), 'editor');
+        }}
+      >
+        <div className="min-w-0 flex-1 basis-56">
+          <Field label="Make a rep (they must have signed in once)">{(id) => <input id={id} type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="rep@example.com" />}</Field>
+        </div>
+        <button type="submit" className="btn btn-primary">
+          Make rep
+        </button>
+      </form>
+    </section>
+  );
+}

@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
+/** A second build with placeholder Supabase settings; the staff tests mock its API with page.route. */
+const STAFF_PORT = 4174;
 
 export default defineConfig({
   testDir: './e2e',
@@ -8,15 +10,34 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
     timezoneId: 'Asia/Dhaka',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Pixel 7'] } }],
-  webServer: {
-    command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
-    port: PORT,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  projects: [
+    {
+      name: 'chromium',
+      testIgnore: 'staff/**',
+      use: { ...devices['Pixel 7'], baseURL: `http://localhost:${PORT}` },
+    },
+    {
+      name: 'staff',
+      testMatch: 'staff/**/*.spec.ts',
+      use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${STAFF_PORT}`, serviceWorkers: 'block' },
+    },
+  ],
+  webServer: [
+    {
+      command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+      port: PORT,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+    {
+      command: `npx vite build --outDir dist-staff && npx vite preview --outDir dist-staff --port ${STAFF_PORT} --strictPort`,
+      port: STAFF_PORT,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+      env: { VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e' },
+    },
+  ],
 });

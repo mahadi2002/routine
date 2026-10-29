@@ -2,6 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNo
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AgendaItem } from '../engine/agenda';
 import { formatDate } from '../engine/dates';
+import { useAccount } from './account';
+import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
 import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
 import { Dialog, useToast } from './components';
 import { useData } from './data';
@@ -13,6 +15,7 @@ import { PrivacyView, SyncStatus } from './views/accountViews';
 import { CoursesView, LayerToggles, SearchView, SettingsView, TasksView } from './views/otherViews';
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
+const AdminView = lazy(() => import('./views/AdminView'));
 
 const NAV: { route: Route; label: string; icon: string }[] = [
   { route: 'today', label: 'Today', icon: '🏠' },
@@ -33,7 +36,9 @@ interface InstallEvent extends Event {
 
 export function App() {
   const data = useData();
+  const account = useAccount();
   const route = useRoute();
+  useCalendarRefresh();
   const layout = useLayout();
   // 1024–1279px: the detail panel only opens when something is selected, so the week grid has room.
   const roomy = useMedia('(min-width: 1280px)');
@@ -99,7 +104,15 @@ export function App() {
     settings: <SettingsView installPrompt={install ? () => void install.prompt().then(() => setInstall(null)) : null} />,
     search: <SearchView query={query} setQuery={setQuery} />,
     privacy: <PrivacyView />,
+    admin: account.isRep ? (
+      <Suspense fallback={<p className="muted">Loading…</p>}>
+        <AdminView />
+      </Suspense>
+    ) : (
+      <p>This page is for reps and the admin. Sign in with a staff account.</p>
+    ),
   };
+  const nav = account.isRep ? [...NAV, { route: 'admin' as const, label: 'Calendar admin', icon: '🛠️' }] : NAV;
 
   const detail = selected ? (
     <ItemDetail key={selected.id} item={selected} />
@@ -136,7 +149,7 @@ export function App() {
             <button type="button" className={`btn ${layout === 'tablet' ? 'flex-col px-1 text-[0.7rem]' : 'justify-start'}`} onClick={() => go('search')} aria-current={route === 'search' ? 'page' : undefined}>
               <span aria-hidden="true">🔍</span> Search
             </button>
-            {NAV.map((n) => (
+            {nav.map((n) => (
               <a
                 key={n.route}
                 href={`#/${n.route}`}
@@ -146,7 +159,9 @@ export function App() {
                 <span aria-hidden="true" className={layout === 'tablet' ? 'text-lg' : ''}>
                   {n.icon}
                 </span>
-                <span className="truncate-safe">{n.label}</span>
+                <span className="truncate-safe max-w-full" title={n.label}>
+                  {n.label}
+                </span>
               </a>
             ))}
             {layout === 'desktop' && (
@@ -176,6 +191,7 @@ export function App() {
           )}
           <div className={`flex min-w-0 flex-1 ${layout === 'desktop' ? 'gap-0' : ''}`}>
             <main id="main" className={`safe-x min-w-0 flex-1 py-[var(--space)] ${layout === 'phone' ? 'pb-36' : 'pb-24'} wide:max-w-[72rem]`} tabIndex={-1}>
+              <CalendarNotice />
               {view[route]}
               <p className="small muted mt-10 text-center">রুটিন · unofficial trimester planner · works offline</p>
             </main>
@@ -239,7 +255,7 @@ export function App() {
       {moreOpen && (
         <Dialog title="More" onClose={() => setMoreOpen(false)}>
           <div className="grid grid-cols-2 gap-2">
-            {NAV.filter((n) => !PHONE_TABS.includes(n.route)).map((n) => (
+            {nav.filter((n) => !PHONE_TABS.includes(n.route)).map((n) => (
               <a key={n.route} href={`#/${n.route}`} className="btn justify-start" onClick={() => setMoreOpen(false)} aria-current={route === n.route ? 'page' : undefined}>
                 <span aria-hidden="true">{n.icon}</span> {n.label}
               </a>
