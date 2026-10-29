@@ -9,6 +9,7 @@ import { ItemDetail } from './details';
 import { AssessmentForm, CourseForm, EventForm, TaskForm } from './forms';
 import { go, useLayout, useMedia, useRoute, type Route } from './hooks';
 import { AgendaView, DaySheetBody, MonthView, TodayView, TrimesterView, WeekView } from './views/calendarViews';
+import { PrivacyView, SyncStatus } from './views/accountViews';
 import { CoursesView, LayerToggles, SearchView, SettingsView, TasksView } from './views/otherViews';
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
@@ -97,6 +98,7 @@ export function App() {
     ),
     settings: <SettingsView installPrompt={install ? () => void install.prompt().then(() => setInstall(null)) : null} />,
     search: <SearchView query={query} setQuery={setQuery} />,
+    privacy: <PrivacyView />,
   };
 
   const detail = selected ? (
@@ -151,7 +153,13 @@ export function App() {
               <>
                 <h2 className="small mt-4 px-3 font-bold uppercase tracking-wide text-[var(--muted)]">Layers</h2>
                 <LayerToggles />
-                <p className="small muted mt-auto px-3 pt-4">Unofficial · not affiliated with any university</p>
+                <div className="mt-auto pt-4">
+                  <SyncStatus />
+                  <a href="#/privacy" className="small flex min-h-[var(--tap)] items-center px-3 underline">
+                    Privacy
+                  </a>
+                  <p className="small muted px-3">Unofficial · not affiliated with any university</p>
+                </div>
               </>
             )}
           </nav>
@@ -169,7 +177,7 @@ export function App() {
           <div className={`flex min-w-0 flex-1 ${layout === 'desktop' ? 'gap-0' : ''}`}>
             <main id="main" className={`safe-x min-w-0 flex-1 py-[var(--space)] ${layout === 'phone' ? 'pb-36' : 'pb-24'} wide:max-w-[72rem]`} tabIndex={-1}>
               {view[route]}
-              <p className="small muted mt-10 text-center">রুটিন · unofficial trimester planner · data stays on this device</p>
+              <p className="small muted mt-10 text-center">রুটিন · unofficial trimester planner · works offline</p>
             </main>
             {layout === 'desktop' && (detail || roomy) && (
               <aside
@@ -237,6 +245,10 @@ export function App() {
               </a>
             ))}
           </div>
+          <SyncStatus />
+          <a href="#/privacy" className="btn justify-start" onClick={() => setMoreOpen(false)}>
+            <span aria-hidden="true">🔒</span> Privacy
+          </a>
           <p className="small muted">Unofficial · not affiliated with any university</p>
         </Dialog>
       )}

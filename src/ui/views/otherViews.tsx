@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { exportBackup, importBackup, parseBackup, BackupError } from '../../db/backup';
-import { assignColor, newId, ownersOf, setSetting, toggleTask } from '../../db/repo';
+import { assignColor, newId, nowIso, ownersOf, setSetting, toggleTask } from '../../db/repo';
 import { nextFreeColor } from '../../engine/colors';
 import { search } from '../../engine/agenda';
 import { formatDate } from '../../engine/dates';
@@ -10,6 +10,7 @@ import { ColorPicker, Dialog, Empty, Field, ICON_CHOICES, IconPicker, Toggle, us
 import { useData } from '../data';
 import { downloadBlob } from '../download';
 import { CourseCard } from '../details';
+import { AccountSection } from './accountViews';
 import { GroupedList, useItems, ViewHeader } from './shared';
 
 // ---------- Courses ----------
@@ -173,6 +174,7 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title="Settings" />
+      <AccountSection />
 
       <section className="card pad flex flex-col gap-2" aria-labelledby="s-theme">
         <h2 id="s-theme" className="h2">
@@ -303,7 +305,10 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
           official notices from your department.
         </p>
         <p className="small muted">
-          Calendar: {data.trimesterName}, version {data.calendar.version} ({data.calendar.source ?? 'hand-entered'}). Works offline.
+          Calendar: {data.trimesterName}, version {data.calendar.version} ({data.calendar.source ?? 'hand-entered'}). Works offline.{' '}
+          <a href="#/privacy" className="underline">
+            Privacy
+          </a>
         </p>
       </section>
 
@@ -362,7 +367,7 @@ function CategoryEditor({ category, onClose }: { category?: Category; onClose: (
             disabled={!name.trim()}
             onClick={async () => {
               const id = category?.id ?? newId();
-              await data.db.categories.put({ id, name: name.trim(), icon, color: swap ? initial : color, hidden: category?.hidden });
+              await data.db.categories.put({ id, name: name.trim(), icon, color: swap ? initial : color, hidden: category?.hidden, updatedAt: nowIso() });
               if (swap) await assignColor(data.db, { kind: 'category', id }, color, true);
               toast(`Saved ${name.trim()}`);
               onClose();
@@ -396,7 +401,7 @@ export function LayerToggles() {
         <Toggle
           key={c.id}
           checked={!c.hidden}
-          onChange={(v) => void data.db.courses.update(c.id, { hidden: !v })}
+          onChange={(v) => void data.db.courses.update(c.id, { hidden: !v, updatedAt: nowIso() })}
           label={
             <span className="flex min-w-0 items-center gap-2">
               <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-sm" style={{ background: c.color }} />
@@ -409,7 +414,7 @@ export function LayerToggles() {
         <Toggle
           key={c.id}
           checked={!c.hidden}
-          onChange={(v) => void data.db.categories.update(c.id, { hidden: !v })}
+          onChange={(v) => void data.db.categories.update(c.id, { hidden: !v, updatedAt: nowIso() })}
           label={
             <span className="flex min-w-0 items-center gap-2">
               <span aria-hidden="true">{c.icon}</span>

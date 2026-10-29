@@ -19,8 +19,8 @@ export function useLayout(): 'phone' | 'tablet' | 'desktop' {
   return desktop ? 'desktop' : tablet ? 'tablet' : 'phone';
 }
 
-export type Route = 'today' | 'week' | 'month' | 'agenda' | 'trimester' | 'courses' | 'tasks' | 'downloads' | 'settings' | 'search';
-const ROUTES: readonly Route[] = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'downloads', 'settings', 'search'];
+export type Route = 'today' | 'week' | 'month' | 'agenda' | 'trimester' | 'courses' | 'tasks' | 'downloads' | 'settings' | 'search' | 'privacy';
+const ROUTES: readonly Route[] = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'downloads', 'settings', 'search', 'privacy'];
 
 function readHash(): Route {
   const h = location.hash.replace(/^#\/?/, '') as Route;

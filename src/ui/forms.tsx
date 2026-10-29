@@ -11,6 +11,7 @@ import { safeUrl } from '../lib/safeUrl';
 import { ColorPicker, Dialog, Field, ScopeDialog, useToast } from './components';
 import { useData } from './data';
 import { courseColor } from './items';
+import { TemplateSuggestion } from './templates';
 
 function DayPicker({ days, onChange, legend = 'Days' }: { days: Weekday[]; onChange: (d: Weekday[]) => void; legend?: string }) {
   return (
@@ -69,6 +70,7 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
   const [sessions, setSessions] = useState<Session[]>(
     course?.sessions.length ? course.sessions : [{ id: newId(), days: [], start: '08:30', end: '09:50', room: '' }],
   );
+  const [templateId, setTemplateId] = useState(course?.templateId);
   const [error, setError] = useState<string | null>(null);
 
   const suggestion = kind === 'lab' && !linked ? suggestTheoryLink({ code, title, kind }, data.courses.filter((c) => c.id !== course?.id)) : undefined;
@@ -102,6 +104,7 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
       exceptions: course?.exceptions ?? [],
       link: safeUrl(link),
       hidden: course?.hidden,
+      templateId,
       createdAt: course?.createdAt ?? now,
       updatedAt: now,
     };
@@ -145,6 +148,20 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
             {(id) => <input id={id} className="input" value={section} onChange={(e) => setSection(e.target.value)} placeholder="A" autoComplete="off" />}
           </Field>
         </div>
+        {!course && (
+          <TemplateSuggestion
+            trimesterId={data.calendar.trimesterId}
+            code={code}
+            section={section}
+            onAdopt={(t) => {
+              setTitle(t.title);
+              setKind(t.kind);
+              setTeacher(t.teacher ?? '');
+              setSessions(t.sessions.map((s) => ({ id: newId(), days: s.days, start: s.start, end: s.end, room: s.room ?? '' })));
+              setTemplateId(t.id);
+            }}
+          />
+        )}
         <Field label="Title">
           {(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Structured Programming Language" required />}
         </Field>

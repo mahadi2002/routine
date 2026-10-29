@@ -142,6 +142,8 @@ export interface Course {
   exceptions: ClassException[];
   link?: string;
   hidden?: boolean;
+  /** Section template this course was adopted from or published as. */
+  templateId?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -278,6 +280,7 @@ export interface Category {
   icon: string;
   color: string;
   hidden?: boolean;
+  updatedAt?: string;
 }
 
 /** Attendance tick and note for one class, keyed by (courseId, date). */

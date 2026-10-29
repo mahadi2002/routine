@@ -12,6 +12,7 @@ import { useActions } from './actions';
 import { Field, ScopeDialog, useToast } from './components';
 import { useData, type AppData } from './data';
 import { courseColor, styleOf } from './items';
+import { TemplateActions } from './templates';
 
 export function ItemDetail({ item }: { item: AgendaItem }) {
   const data = useData();
@@ -232,7 +233,7 @@ function AssessmentDetail({ id, data }: { id: string; data: AppData }) {
           onClick={async () => {
             await data.db.assessments.delete(a.id);
             actions.close();
-            toast('Deleted', { label: 'Undo', run: () => void data.db.assessments.put(a) });
+            toast('Deleted', { label: 'Undo', run: () => void data.db.assessments.put({ ...a, updatedAt: nowIso() }) });
           }}
         >
           Delete
@@ -322,7 +323,7 @@ function TaskDetail({ id, data }: { id: string; data: AppData }) {
           onClick={async () => {
             await data.db.tasks.delete(t.id);
             actions.close();
-            toast('Task deleted', { label: 'Undo', run: () => void data.db.tasks.put(t) });
+            toast('Task deleted', { label: 'Undo', run: () => void data.db.tasks.put({ ...t, updatedAt: nowIso() }) });
           }}
         >
           Delete
@@ -424,6 +425,7 @@ export function CourseCard({ course }: { course: Course }) {
             Delete
           </button>
         </div>
+        <TemplateActions course={course} />
       </div>
     </article>
   );

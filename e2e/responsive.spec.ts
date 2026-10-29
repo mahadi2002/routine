@@ -19,7 +19,7 @@ const SIZES = [
   { name: '640-large-text', width: 640, height: 900, fontScale: 1.25 },
 ] as { name: string; width: number; height: number; fontScale?: number }[];
 
-const VIEWS = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'downloads', 'settings', 'search'];
+const VIEWS = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'downloads', 'settings', 'search', 'privacy'];
 
 interface Problem {
   kind: string;

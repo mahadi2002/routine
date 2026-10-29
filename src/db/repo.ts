@@ -25,6 +25,8 @@ export const DEFAULT_CATEGORIES: readonly Category[] = [
 ];
 
 export const nowIso = () => new Date().toISOString();
+/** Timestamp for seeded defaults: any real edit on another device wins over them. */
+export const EPOCH = '1970-01-01T00:00:00.000Z';
 export const newId = () => crypto.randomUUID();
 
 /** Loads bundled calendars (newer versions replace older ones) and first-run defaults. Safe to run on every start. */
@@ -37,9 +39,9 @@ export async function seed(db: RoutineDB): Promise<void> {
       if (!existing || existing.version <= f.version.version) await db.calendarVersions.put(f.version);
     }
     if (!(await db.settings.get('seeded'))) {
-      await db.categories.bulkPut([...DEFAULT_CATEGORIES]);
-      await db.settings.put({ key: 'eventTypes', value: DEFAULT_EVENT_TYPES });
-      await db.settings.put({ key: 'activeTrimester', value: DEFAULT_TRIMESTER_ID });
+      await db.categories.bulkPut(DEFAULT_CATEGORIES.map((c) => ({ ...c, updatedAt: EPOCH })));
+      await db.settings.put({ key: 'eventTypes', value: DEFAULT_EVENT_TYPES, updatedAt: EPOCH });
+      await db.settings.put({ key: 'activeTrimester', value: DEFAULT_TRIMESTER_ID, updatedAt: EPOCH });
       await db.settings.put({ key: 'seeded', value: true });
     }
   });
@@ -57,7 +59,7 @@ export async function getSetting<T>(db: RoutineDB, key: string, fallback: T): Pr
 }
 
 export function setSetting(db: RoutineDB, key: string, value: unknown) {
-  return db.settings.put({ key, value });
+  return db.settings.put({ key, value, updatedAt: nowIso() });
 }
 
 export async function eventTypes(db: RoutineDB): Promise<EventTypeStyle[]> {
@@ -81,7 +83,7 @@ export function ownersOf(courses: readonly Course[], types: readonly EventTypeSt
 
 async function setOwnerColor(db: RoutineDB, owner: Pick<ColorOwner, 'kind' | 'id'>, color: string) {
   if (owner.kind === 'course') await db.courses.update(owner.id, { color, updatedAt: nowIso() });
-  else if (owner.kind === 'category') await db.categories.update(owner.id, { color });
+  else if (owner.kind === 'category') await db.categories.update(owner.id, { color, updatedAt: nowIso() });
   else {
     const types = await eventTypes(db);
     await setSetting(db, 'eventTypes', types.map((t) => (t.id === owner.id ? { ...t, color } : t)));
