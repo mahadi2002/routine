@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { jsPDF } from 'jspdf';
 import { audit } from './audit';
 import { start } from './helpers';

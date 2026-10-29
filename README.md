@@ -7,7 +7,7 @@ The spec is [`PLAN.md`](PLAN.md); build rules are in [`CLAUDE.md`](CLAUDE.md).
 npm install
 npm run dev        # local dev server
 npm run test       # Vitest: engine, data layer, exports
-npm run build      # typecheck + production build (PWA)
+npm run build      # typecheck + production build (PWA) into .cloudflare/output
 npm run e2e        # Playwright: smoke, downloads, offline, responsive (320–2560px)
 ```
 
@@ -18,6 +18,22 @@ npm run e2e        # Playwright: smoke, downloads, offline, responsive (320–25
 - `src/ui/` – React views.
 - `data/calendars/uiu-263.json` – hand-entered Fall 2026 calendar (rules, not dates).
 - `e2e/` – Playwright tests; responsive screenshots go to `e2e-screenshots/`.
+
+## Deploy (Cloudflare Workers static assets)
+
+The site is a Worker that only serves static files: no server code. `cloudflare.config.ts` names it and turns on SPA routing (unknown paths get `index.html`). The build writes a `_headers` file (`build/headers.ts`) with:
+- a Content-Security-Policy: only this site's own scripts (plus a hash for the inline theme script), and network access only to this site and the Supabase project in `VITE_SUPABASE_URL`. No `unsafe-inline`, no other hosts.
+- `nosniff`, a strict referrer policy, a Permissions-Policy, `frame-ancestors 'none'`, COOP and HSTS.
+- cache rules: hashed files under `/assets/` are cached for a year; the page, `sw.js` and the manifest are revalidated each time so updates reach people.
+
+`npm run e2e` serves the build in workerd (`vite preview` with the Cloudflare plugin), so every e2e test runs under the real headers and fails on any CSP violation.
+
+To deploy (needs a Cloudflare account; the first run opens a browser to sign in):
+```bash
+npm run build
+npx cf deploy --prebuilt
+```
+Then add your domain in the Cloudflare dashboard and set Supabase's Site URL (below) to it. If you change `VITE_SUPABASE_URL`, rebuild so the CSP follows.
 
 ## Accounts and sync (Phase 2)
 
@@ -30,7 +46,7 @@ Without Supabase settings the app runs local-only (Phase 1 behaviour). To turn a
    npx supabase db push
    npx supabase functions deploy delete-account
    ```
-2. **Configure the web app**: copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (Dashboard → Settings → API Keys). Set the same two variables in Cloudflare Pages.
+2. **Configure the web app**: copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (Dashboard → Settings → API Keys). They are read at build time, so set them wherever you run `npm run build` before deploying.
 3. **Auth URLs**: Dashboard → Authentication → URL Configuration. Set the Site URL to your deployed origin and add `http://localhost:5173` for development.
 4. **Google sign-in (optional)**: create an OAuth client ("Web application") in Google Cloud Console with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, then paste the client ID and secret into Dashboard → Authentication → Sign In / Providers → Google. Magic-link email works without this.
 5. **Reps** (can mark section templates verified): set `app_metadata.role` to `editor` (or `admin` for the owner). Run this in the SQL editor:
