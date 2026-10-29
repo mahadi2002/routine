@@ -68,8 +68,8 @@ export default function DownloadsView() {
   }
   const toggleIn = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-  function legend(): LegendEntry[] {
-    const types = new Set(items.filter((i) => i.kind === 'assessment' || i.kind === 'task' || i.kind === 'event').map((i) => i.typeId));
+  function legend(withTypes = true): LegendEntry[] {
+    const types = new Set(!withTypes ? [] : items.filter((i) => i.kind === 'assessment' || i.kind === 'task' || i.kind === 'event').map((i) => i.typeId));
     return [
       ...courses.map((c) => ({ color: courseColor(c, data), icon: c.kind === 'lab' ? '🧪' : '📘', label: c.code })),
       ...data.types.filter((t) => types.has(t.id)).map((t) => ({ color: t.color, icon: t.icon, label: t.label })),
@@ -293,7 +293,7 @@ export default function DownloadsView() {
             onClick={() =>
               run('routine PDF', async () => {
                 const c = document.createElement('canvas');
-                drawGrid(c, { width: 2339, height: 1654, theme: LIGHT, title: 'Weekly routine', subtitle: `${data.trimesterName} · ${courses.map((x) => x.code).join(', ')}`, blocks: routineBlocks(), legend: legend(), footer: FOOTER });
+                drawGrid(c, { width: 2339, height: 1654, theme: LIGHT, title: 'Weekly routine', subtitle: `${data.trimesterName} · ${courses.map((x) => x.code).join(', ')}`, blocks: routineBlocks(), legend: legend(false), footer: FOOTER });
                 await savePdf([c], 'landscape', `routine-weekly-${data.calendar.trimesterId}.pdf`);
               })
             }
@@ -345,7 +345,7 @@ export default function DownloadsView() {
                   subtitle: data.trimesterName,
                   blocks: week ? week.blocks : routineBlocks(),
                   days: week?.days,
-                  legend: legend(),
+                  legend: legend(!!week),
                   topInset: Math.round(s.h * 0.27),
                   footer: 'রুটিন · unofficial',
                 });

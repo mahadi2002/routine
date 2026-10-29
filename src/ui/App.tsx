@@ -7,7 +7,7 @@ import { Dialog, useToast } from './components';
 import { useData } from './data';
 import { ItemDetail } from './details';
 import { AssessmentForm, CourseForm, EventForm, TaskForm } from './forms';
-import { go, useLayout, useRoute, type Route } from './hooks';
+import { go, useLayout, useMedia, useRoute, type Route } from './hooks';
 import { AgendaView, DaySheetBody, MonthView, TodayView, TrimesterView, WeekView } from './views/calendarViews';
 import { CoursesView, LayerToggles, SearchView, SettingsView, TasksView } from './views/otherViews';
 
@@ -34,6 +34,8 @@ export function App() {
   const data = useData();
   const route = useRoute();
   const layout = useLayout();
+  // 1024–1279px: the detail panel only opens when something is selected, so the week grid has room.
+  const roomy = useMedia('(min-width: 1280px)');
   const toast = useToast();
   const [selected, setSelected] = useState<AgendaItem | null>(null);
   const [modals, setModals] = useState<Modal[]>([]);
@@ -169,7 +171,7 @@ export function App() {
               {view[route]}
               <p className="small muted mt-10 text-center">রুটিন · unofficial trimester planner · data stays on this device</p>
             </main>
-            {layout === 'desktop' && (
+            {layout === 'desktop' && (detail || roomy) && (
               <aside
                 aria-label="Details"
                 className="no-print sticky top-0 h-dvh w-[clamp(20rem,26vw,40rem)] shrink-0 overflow-y-auto border-l border-[var(--border)] bg-[var(--surface)] p-4 wide:flex-1"

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { textOn as textOnSafe } from '../../engine/colors';
-import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, nowHMInDhaka, startOfMonth, startOfWeek, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
+import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, formatTime, nowHMInDhaka, startOfMonth, startOfWeek, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
 import { groupByDate } from '../../engine/agenda';
 import { calendarEnd, removalOn } from '../../engine/schedule';
 import { useActions } from '../actions';
@@ -54,7 +54,7 @@ export function TodayView() {
       )}
       {next && (
         <p className="small font-semibold text-[var(--accent)]">
-          Next: {styleOf(next, data).title} at {next.start}
+          Next: {styleOf(next, data).title} at {formatTime(next.start!)}
         </p>
       )}
       <section aria-labelledby="today-h" className="min-w-0">

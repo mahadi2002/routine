@@ -1,0 +1,309 @@
+{
+ "format": "routine-backup",
+ "version": 1,
+ "exportedAt": "2026-10-27T00:00:00.000Z",
+ "data": {
+  "courses": [
+   {
+    "id": "c1",
+    "trimesterId": "uiu-263",
+    "code": "CSE 1111",
+    "title": "Structured Programming Language",
+    "section": "A",
+    "teacher": "Dr. A. Rahman",
+    "kind": "theory",
+    "color": "#65a30d",
+    "attendanceMin": 80,
+    "sessions": [
+     {
+      "id": "c1-s1",
+      "days": [
+       "SAT",
+       "TUE"
+      ],
+      "start": "08:30",
+      "end": "09:50",
+      "room": "301"
+     }
+    ],
+    "exceptions": [],
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z"
+   },
+   {
+    "id": "c2",
+    "trimesterId": "uiu-263",
+    "code": "CSE 1112",
+    "title": "Structured Programming Language Laboratory",
+    "section": "A",
+    "teacher": "Dr. A. Rahman",
+    "kind": "lab",
+    "color": "#059669",
+    "attendanceMin": 80,
+    "sessions": [
+     {
+      "id": "c2-s1",
+      "days": [
+       "THU"
+      ],
+      "start": "11:11",
+      "end": "13:50",
+      "room": "Lab 4 (Computer Lab, 6th floor)"
+     }
+    ],
+    "exceptions": [],
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z",
+    "linkedCourseId": "c1"
+   },
+   {
+    "id": "c3",
+    "trimesterId": "uiu-263",
+    "code": "CSE 2213",
+    "title": "Discrete Mathematics",
+    "section": "A",
+    "teacher": "Ms. N. Akter",
+    "kind": "theory",
+    "color": "#0284c7",
+    "attendanceMin": 80,
+    "sessions": [
+     {
+      "id": "c3-s1",
+      "days": [
+       "SUN",
+       "WED"
+      ],
+      "start": "09:51",
+      "end": "11:10",
+      "room": "505"
+     }
+    ],
+    "exceptions": [],
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z"
+   },
+   {
+    "id": "c4",
+    "trimesterId": "uiu-263",
+    "code": "MATH 1151",
+    "title": "Fundamental Calculus and Coordinate Geometry with a Very Long Course Title",
+    "section": "A",
+    "teacher": "Mr. K. Hasan",
+    "kind": "theory",
+    "color": "#7c3aed",
+    "attendanceMin": 80,
+    "sessions": [
+     {
+      "id": "c4-s1",
+      "days": [
+       "SAT",
+       "TUE"
+      ],
+      "start": "09:51",
+      "end": "11:10",
+      "room": "402"
+     }
+    ],
+    "exceptions": [],
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z"
+   },
+   {
+    "id": "c5",
+    "trimesterId": "uiu-263",
+    "code": "EEE 2113",
+    "title": "Electrical Circuits",
+    "section": "A",
+    "teacher": "Dr. S. Islam",
+    "kind": "theory",
+    "color": "#d97706",
+    "attendanceMin": 80,
+    "sessions": [
+     {
+      "id": "c5-s1",
+      "days": [
+       "SUN",
+       "WED"
+      ],
+      "start": "11:11",
+      "end": "12:30",
+      "room": "610"
+     }
+    ],
+    "exceptions": [],
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z"
+   }
+  ],
+  "assessments": [
+   {
+    "id": "a1",
+    "courseId": "c1",
+    "type": "ct",
+    "date": "2026-11-10",
+    "history": [],
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z",
+    "title": "Loops and arrays"
+   },
+   {
+    "id": "a2",
+    "courseId": "c3",
+    "type": "assignment",
+    "date": "2026-11-04",
+    "history": [],
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z"
+   },
+   {
+    "id": "a3",
+    "courseId": "c1",
+    "type": "mid",
+    "date": "2026-12-06",
+    "history": [],
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z",
+    "start": "09:00",
+    "end": "11:00"
+   },
+   {
+    "id": "a4",
+    "courseId": "c3",
+    "type": "mid",
+    "date": "2026-12-06",
+    "history": [],
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z",
+    "start": "10:00",
+    "end": "12:00"
+   },
+   {
+    "id": "a5",
+    "courseId": "c4",
+    "type": "ct",
+    "date": "2026-12-16",
+    "history": [
+     {
+      "from": "2026-11-14",
+      "to": "2026-12-16",
+      "at": "2026-10-27T00:00:00.000Z"
+     }
+    ],
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z"
+   },
+   {
+    "id": "a6",
+    "courseId": "c2",
+    "type": "labtask",
+    "date": "2026-11-05",
+    "history": [],
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z",
+    "done": true
+   }
+  ],
+  "events": [
+   {
+    "id": "e1",
+    "title": "Robotics club meeting",
+    "date": "2026-11-01",
+    "allDay": false,
+    "start": "17:00",
+    "end": "18:00",
+    "categoryId": "club",
+    "repeat": {
+     "days": [
+      "SUN"
+     ],
+     "until": "2026-12-31"
+    },
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "title": "Pay 1st installment",
+    "due": "2026-11-22",
+    "done": false,
+    "priority": "high",
+    "subtasks": [
+     {
+      "id": "s1",
+      "title": "Collect payslip",
+      "done": true
+     }
+    ],
+    "categoryId": "personal",
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z"
+   },
+   {
+    "id": "t2",
+    "title": "Grade CSE 1111 lab reports for section B and C before the weekly TA meeting",
+    "due": "2026-11-02",
+    "done": false,
+    "priority": "medium",
+    "subtasks": [],
+    "categoryId": "job",
+    "createdAt": "2026-10-27T00:00:00.000Z",
+    "updatedAt": "2026-10-27T00:00:00.000Z"
+   }
+  ],
+  "categories": [
+   {
+    "id": "study",
+    "name": "Study",
+    "icon": "📚",
+    "color": "#0d9488"
+   },
+   {
+    "id": "club",
+    "name": "Club",
+    "icon": "🎭",
+    "color": "#c026d3"
+   },
+   {
+    "id": "job",
+    "name": "TA / Job",
+    "icon": "💼",
+    "color": "#78716c"
+   },
+   {
+    "id": "personal",
+    "name": "Personal",
+    "icon": "🏠",
+    "color": "#fb923c"
+   }
+  ],
+  "classLogs": [
+   {
+    "key": "c1|2026-10-27",
+    "courseId": "c1",
+    "date": "2026-10-27",
+    "status": "present",
+    "updatedAt": "2026-10-27T00:00:00.000Z"
+   },
+   {
+    "key": "c1|2026-10-31",
+    "courseId": "c1",
+    "date": "2026-10-31",
+    "status": "present",
+    "updatedAt": "2026-10-27T00:00:00.000Z"
+   }
+  ],
+  "settings": [
+   {
+    "key": "seeded",
+    "value": true
+   },
+   {
+    "key": "activeTrimester",
+    "value": "uiu-263"
+   }
+  ],
+  "presets": []
+ }
+}
