@@ -91,6 +91,35 @@ Repeat shortcuts suit Bangladesh: **Sat+Tue, Sun+Wed, Sat–Thu**, etc. Do not c
 
 Today · Week · Month · Agenda · Trimester overview. Search. Mobile-first.
 
+## Platform: a responsive website first, mobile apps later
+
+রুটিন is a **website** (installable as a PWA) until development is final. Native mobile apps
+are a separate later phase (Phase 6). To make that move cheap, keep `src/engine/` and the data
+layer framework-agnostic TypeScript with no DOM or React imports, so a mobile app can reuse them.
+
+### Responsive design: it must not break or look inconsistent on any screen
+
+**Supported range:** from 320px phones to 2560px+ ultrawide monitors, in portrait and landscape,
+including tablets, foldables, 200% browser zoom and enlarged system font size.
+
+| Layout | Width | Navigation | Calendar behaviour |
+|---|---|---|---|
+| Phone | < 640px | Bottom tab bar | Week view becomes a swipeable day strip + list; Month shows dots and opens a day sheet; dialogs become bottom sheets |
+| Tablet | 640–1023px | Collapsible side rail | 3–5 day grid; Month shows event chips |
+| Desktop | ≥ 1024px | Sidebar with layer toggles | Full week grid + detail panel |
+| Wide | ≥ 1600px | Same as desktop | Content stays at a comfortable max width; extra space goes to the detail panel, never to stretched cards |
+
+**Rules**
+- Use fluid layouts only: no fixed pixel widths or heights for content. Type and spacing scale with `clamp()`; cards use container queries.
+- **No horizontal page scroll at any width.** The only allowed horizontal scroll is inside the week grid, with the time column sticky.
+- Tap targets are at least 44×44px. Respect notch safe areas (`env(safe-area-inset-*)`). Use `dvh` instead of `vh` for full-height areas.
+- Long course titles, rooms and Bangla text wrap or truncate with a tooltip. They never overflow.
+- Components look and behave the same at every size: the same colours, icons, spacing scale and order of actions.
+- Print stylesheet for the routine and agenda.
+
+**Testing:** a Playwright test at 320, 375, 414, 768 (portrait and landscape), 1024, 1280, 1440, 1920 and
+2560px checks for no horizontal overflow and that nothing overlaps or gets clipped, and takes screenshots of every main view.
+
 ## Downloads (all generated in the browser)
 
 | Format | Use |
@@ -127,8 +156,10 @@ completed · show room/teacher. Users can save filters as presets.
 - Filtered downloads: PDF, PNG wallpaper, CSV, `.ics`, with saved presets
 - JSON export/import, PWA, dark mode
 - Fall 2026 (263) calendar written by hand as a data file (`data/calendars/uiu-263.json`)
+- Responsive layouts for every view (see "Responsive design")
 - ✅ **Done when:** the engine reproduces the 48-class Fall 2026 schedule from the old site
-  exactly (Vitest fixture), and the app works offline after installing
+  exactly (Vitest fixture), the app works offline after installing, and the responsive
+  Playwright test passes at every listed width
 
 ### Phase 2: Accounts, sync and section templates
 - Supabase Auth (Google + email magic link). Local data first, then background sync, newest edit wins per record, deletions marked rather than erased
@@ -156,6 +187,11 @@ completed · show room/teacher. Users can save filters as presets.
 ### Phase 5: after launch
 - Subscribable calendar link (webcal, Supabase Edge Function), with reminders set per event type
 - Optional web push, drag-to-move on desktop, shared section assessment suggestions (suggest-only)
+
+### Phase 6: Mobile apps (after the website is final)
+- Android and iOS apps reusing `src/engine/` and the data layer. Choose the approach then
+  (wrap the web app with Capacitor, or build natively with React Native/Expo)
+- Native notifications, home-screen widget for today's classes, offline sync with the same Supabase backend
 
 ### Backlog
 AI/PDF reading of the academic calendar · CGPA and marks tracking · Bangla text · other universities
