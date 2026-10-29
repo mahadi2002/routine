@@ -51,3 +51,9 @@ How sync works: `src/sync/sync.ts`. Each record syncs on its own, and the newest
 - **Workflow:** a rep creates a draft from the latest published version and edits rules and deadlines in forms. The preview shows validation, classes per weekday and what changed. The rep attaches the official PDF, then submits. The admin publishes it, which assigns the next version number, or rejects it with a note. Published versions can't be changed. Every step is recorded in `audit_log`.
 - **Students:** the app checks for a newer published version on start, on reconnect, when the tab regains focus, and every 6 hours. This works even without an account. It then shows **"Calendar updated: what changed"**: the rule changes, any of their classes added or removed, and new conflicts with their assessments.
 - `data/calendars/uiu-263.json` is seeded as published version 1 by the Phase 3 migration (`scripts/seed-calendar-sql.mjs`). `node scripts/check-migrations.mjs` applies every migration to an in-process Postgres for a quick check.
+
+## Registration slip import (Phase 4, partial)
+
+Courses → **📄 Import slip**. pdf.js reads the PDF in the browser (`src/import/pdf.ts`): the file is never uploaded, and the worker is precached so this works offline. `src/import/slip.ts` groups the text into lines and **removes student IDs, phone numbers and emails before parsing**. It then finds course codes, sections, titles, weekdays and time ranges. The editable preview links rows to section templates; nothing is saved until the student confirms.
+
+**Still needed:** a redacted sample UIU slip. The current reader is generic and has only been tested on synthetic PDFs. Once a sample is available, add it as a test fixture and tune `detectCourses` to the real layout. Manual entry remains available either way.
