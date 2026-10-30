@@ -8,7 +8,6 @@ import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
 import { Dialog, useToast } from './components';
 import { useData } from './data';
 import { ItemDetail } from './details';
-import { AssessmentForm, CourseForm, EventForm, TaskForm } from './forms';
 import { go, useLayout, useMedia, useRoute, type Route } from './hooks';
 import { AgendaView, DaySheetBody, MonthView, TodayView, TrimesterView, WeekView } from './views/calendarViews';
 import { PrivacyView, SyncStatus } from './views/accountViews';
@@ -16,6 +15,11 @@ import { CoursesView, LayerToggles, SearchView, SettingsView, TasksView } from '
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
 const AdminView = lazy(() => import('./views/AdminView'));
+// Forms load when first opened; the service worker precaches them, so this works offline.
+const CourseForm = lazy(() => import('./forms').then((m) => ({ default: m.CourseForm })));
+const AssessmentForm = lazy(() => import('./forms').then((m) => ({ default: m.AssessmentForm })));
+const EventForm = lazy(() => import('./forms').then((m) => ({ default: m.EventForm })));
+const TaskForm = lazy(() => import('./forms').then((m) => ({ default: m.TaskForm })));
 
 const NAV: { route: Route; label: string; icon: string }[] = [
   { route: 'today', label: 'Today', icon: '🏠' },
@@ -275,9 +279,11 @@ export function App() {
         </Dialog>
       )}
 
-      {modals.map((m, i) => (
-        <ModalView key={i} modal={m} onClose={close} />
-      ))}
+      <Suspense fallback={null}>
+        {modals.map((m, i) => (
+          <ModalView key={i} modal={m} onClose={close} />
+        ))}
+      </Suspense>
       <span className="sr-only" aria-live="polite">
         {data.conflicts.length ? `${data.conflicts.length} warnings` : ''}
       </span>
