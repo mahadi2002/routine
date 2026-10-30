@@ -23,3 +23,18 @@ jobs:
           name: responsive-screenshots
           path: e2e-screenshots/
           retention-days: 14
+  iphone-webkit:
+    # Safari's engine with an iPhone 15 profile (WebKit downloads are blocked in some dev environments).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit chromium
+      - run: npx playwright test --project=iphone
+        env:
+          PW_WEBKIT: '1'
+

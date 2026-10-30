@@ -19,6 +19,17 @@ export default defineConfig({
       testIgnore: 'staff/**',
       use: { ...devices['Pixel 7'], baseURL: `http://localhost:${PORT}` },
     },
+    // Safari's engine on an iPhone profile. WebKit can't be downloaded in every environment, so it
+    // runs only when PW_WEBKIT is set (CI). Real iOS behaviour such as storage eviction needs a device.
+    ...(process.env.PW_WEBKIT
+      ? [
+          {
+            name: 'iphone',
+            testMatch: ['smoke.spec.ts', 'offline.spec.ts', 'import-slip.spec.ts', 'ios.spec.ts', 'downloads.spec.ts', 'calendar-update.spec.ts', 'headers.spec.ts', 'account.spec.ts'],
+            use: { ...devices['iPhone 15'], baseURL: `http://localhost:${PORT}` },
+          },
+        ]
+      : []),
     {
       name: 'staff',
       testMatch: 'staff/**/*.spec.ts',
