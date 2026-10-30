@@ -46,6 +46,9 @@ async function signInAs(page: Page, role: 'admin' | 'editor') {
   await page.addInitScript((s) => localStorage.setItem('sb-127-auth-token', JSON.stringify(s)), session);
 }
 
+/** The bundled calendar is the latest published version; the server mock starts from it. */
+const B: number = JSON.parse(readFileSync('data/calendars/uiu-263.json', 'utf8')).version.version;
+
 function mockSupabase(page: Page) {
   const v1 = JSON.parse(readFileSync('data/calendars/uiu-263.json', 'utf8')).version;
   const rows: Row[] = [
@@ -53,7 +56,7 @@ function mockSupabase(page: Page) {
       id: 'v1',
       trimester_id: 'uiu-263',
       status: 'published',
-      version: 1,
+      version: B,
       based_on: null,
       content: { classesStart: v1.classesStart, classesEnd: v1.classesEnd, rules: v1.rules, events: v1.events },
       note: 'Initial calendar from the official PDF',
@@ -113,17 +116,17 @@ function mockSupabase(page: Page) {
   return rows;
 }
 
-test('a rep drafts a revision, the admin approves it, and the app picks up version 2', async ({ page }) => {
+test('a rep drafts a revision, the admin approves it, and the app picks up the new version', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   await signInAs(page, 'admin');
   const rows = mockSupabase(page);
 
   await page.goto('/#/admin');
   await expect(page.getByRole('heading', { name: 'Calendar admin' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Version 1/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: new RegExp(`Version ${B}`) })).toBeVisible();
 
   await page.getByRole('button', { name: '+ New draft' }).click();
-  await expect(page.getByRole('heading', { name: 'Draft based on version 1' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `Draft based on version ${B}` })).toBeVisible();
 
   // Add a holiday with the form.
   await page.getByRole('button', { name: '+ Holiday' }).click();
@@ -154,13 +157,13 @@ test('a rep drafts a revision, the admin approves it, and the app picks up versi
   page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: '✅ Approve and publish' }).click();
   await expect(page.getByText('Published. Students will see the update notice.')).toBeVisible();
-  expect(rows.find((r) => r.id !== 'v1')).toMatchObject({ status: 'published', version: 2 });
+  expect(rows.find((r) => r.id !== 'v1')).toMatchObject({ status: 'published', version: B + 1 });
   await expect(page.getByRole('heading', { name: 'Audit log' }).locator('..')).toContainText('published');
 
   // The app fetches the new version (on reload) and announces it.
   await page.reload();
   await page.goto('/#/today');
-  await expect(page.getByRole('status').filter({ hasText: 'Calendar updated' })).toContainText('version 2');
+  await expect(page.getByRole('status').filter({ hasText: 'Calendar updated' })).toContainText(`version ${B + 1}`);
 });
 
 test('an editor (rep) cannot see the approve buttons', async ({ page }) => {
@@ -195,7 +198,7 @@ test('the admin screen has no overflow, clipping or overlap from 320px to 1440px
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/#/today');
     await page.goto('/#/admin');
-    await page.getByRole('button', { name: /Version 1/ }).click();
+    await page.getByRole('button', { name: new RegExp(`Version ${B}`) }).click();
     await expect(page.getByRole('region', { name: 'Preview' })).toBeVisible();
     problems.push(...(await page.evaluate(audit)).map((p) => `${w}: ${p.kind} ${p.detail}`));
     await page.screenshot({ path: `e2e-screenshots/admin-${w}.png`, fullPage: true });

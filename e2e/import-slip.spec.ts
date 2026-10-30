@@ -2,6 +2,7 @@ import { expect, test } from './test';
 import { jsPDF } from 'jspdf';
 import { audit } from './audit';
 import { start } from './helpers';
+import uiuForm from '../src/import/__fixtures__/uiu-advising-form.json' with { type: 'json' };
 
 /** A synthetic "registration slip". NOT the real UIU layout (no sample yet): a plain table. */
 function syntheticSlip(): Buffer {
@@ -27,7 +28,7 @@ function syntheticSlip(): Buffer {
   return Buffer.from(doc.output('arraybuffer'));
 }
 
-test('import courses from a slip PDF on the device, with an editable preview', async ({ page }) => {
+test('import courses from a slip PDF on the device, with an editable preview', async ({ page, browserName }) => {
   await start(page, 'courses');
   const requests: string[] = [];
   page.on('request', (r) => requests.push(`${r.method()} ${r.url()}`));
@@ -51,7 +52,8 @@ test('import courses from a slip PDF on the device, with an editable preview', a
   await page.setViewportSize({ width: 320, height: 640 });
   const problems = await page.evaluate(audit);
   expect(problems, JSON.stringify(problems)).toEqual([]);
-  await page.screenshot({ path: 'e2e-screenshots/import-preview-320.png' });
+  // Playwright's WebKit screenshots inject a <style> (to sync animations) that our CSP rightly blocks.
+  if (browserName !== 'webkit') await page.screenshot({ path: 'e2e-screenshots/import-preview-320.png' });
   await page.setViewportSize({ width: 412, height: 915 });
 
   // MATH 1151 had no time: add it in the preview.
@@ -88,4 +90,41 @@ test('a PDF without courses explains that manual entry still works', async ({ pa
   const dlg = page.getByRole('dialog', { name: 'Import from registration slip' });
   await dlg.getByLabel('Registration slip PDF').setInputFiles({ name: 'x.pdf', mimeType: 'application/pdf', buffer: Buffer.from(doc.output('arraybuffer')) });
   await expect(dlg.getByRole('alert')).toContainText('No courses were found');
+});
+
+/** Re-draws the UIU advising-form layout (real positions; ID, name and fees replaced) as a PDF. */
+function uiuSlip(): Buffer {
+  const H = 600;
+  const doc = new jsPDF({ unit: 'pt', format: [612, H] });
+  for (const it of uiuForm) {
+    doc.setFontSize(it.h);
+    doc.text(it.str, it.x, H - it.y);
+  }
+  return Buffer.from(doc.output('arraybuffer'));
+}
+
+test('imports a UIU advising form: sections, both meeting days, rooms, and the lab link', async ({ page }) => {
+  await start(page, 'courses');
+  await page.getByRole('button', { name: '📄 Import slip' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Import from registration slip' });
+  await dlg.getByLabel('Registration slip PDF').setInputFiles({ name: 'slip.pdf', mimeType: 'application/pdf', buffer: uiuSlip() });
+
+  const rows = dlg.getByRole('list', { name: 'Courses found' }).getByRole('listitem');
+  await expect(rows).toHaveCount(6);
+  const se = rows.filter({ hasText: 'CSE 3421' });
+  await expect(se.getByLabel('Section')).toHaveValue('A');
+  await expect(se.getByRole('button', { name: 'Tue for CSE 3421' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(se.getByLabel('Starts')).toHaveValue('08:30');
+  await expect(se.getByLabel('Room')).toHaveValue('330');
+  await expect(rows.filter({ hasText: 'CSE 4000B' })).toContainText('not found');
+
+  const html = await page.content();
+  expect(html).not.toContain('0000000000');
+  expect(html).not.toContain('Test Student');
+
+  await dlg.getByRole('button', { name: 'Add 6 courses' }).click();
+  await expect(page.getByText(/Added 6 courses. 1 need class times/)).toBeVisible();
+  const card = (code: string) => page.getByRole('article').filter({ has: page.getByRole('heading', { name: code, exact: true }) });
+  await expect(card('CSE 3422')).toContainText('Linked to CSE 3421');
+  await expect(card('CSE 3711')).toContainText('Sun + Wed');
 });
