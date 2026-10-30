@@ -1,7 +1,8 @@
 name: Deploy
 # Publishes main to Cloudflare after CI passes on it. Needs, in the repository settings:
 #   Secrets:   CLOUDFLARE_API_TOKEN (Workers Scripts: Edit), CLOUDFLARE_ACCOUNT_ID
-#   Variables: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY (public values, baked into the build)
+#   Variables: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY (public values, baked into the build),
+#              optional VITE_AUTH_GOOGLE=1 once Google sign-in is set up in Supabase
 # Without the token the job says so and stops, so CI on main stays green.
 on:
   workflow_run:
@@ -23,6 +24,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_AUTH_GOOGLE: ${{ vars.VITE_AUTH_GOOGLE }}
     steps:
       - id: ready
         run: |

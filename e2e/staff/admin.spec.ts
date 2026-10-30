@@ -181,6 +181,7 @@ test('students do not get the admin page', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   mockSupabase(page);
   await page.goto('/#/admin');
+  await page.getByRole('button', { name: 'Continue without an account' }).click();
   await expect(page.getByText('This page is for reps and the admin.')).toBeVisible();
   await expect(page.getByRole('link', { name: /Calendar admin/ })).toHaveCount(0);
 });

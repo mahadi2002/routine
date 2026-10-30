@@ -36,6 +36,7 @@ The site is a Worker that only serves static files: no server code. `cloudflare.
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages (right sidebar) |
 | Variable | `VITE_SUPABASE_URL` | your project URL |
 | Variable | `VITE_SUPABASE_PUBLISHABLE_KEY` | your publishable key (public) |
+| Variable (optional) | `VITE_AUTH_GOOGLE` | `1` once Google sign-in is configured in Supabase; shows "Continue with Google" |
 
 Until the token is set, the workflow notes "Not deployed" and stops.
 

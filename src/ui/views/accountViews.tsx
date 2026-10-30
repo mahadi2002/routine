@@ -30,11 +30,82 @@ export function SyncStatus() {
   );
 }
 
-export function AccountSection() {
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Google sign-in shows only once the provider is set up in Supabase (VITE_AUTH_GOOGLE=1). */
+const googleEnabled = import.meta.env.VITE_AUTH_GOOGLE === '1';
+
+/** Email magic link (and Google, when enabled). Used in Settings and on the welcome screen. */
+export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolean }) {
   const a = useAccount();
   const toast = useToast();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const guard = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    try {
+      await fn();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      toast(/failed to fetch|network/i.test(msg) ? 'Could not reach the server. Check your connection and try again.' : msg);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  async function sendLink(e: FormEvent) {
+    e.preventDefault();
+    if (!EMAIL.test(email.trim())) return toast('Enter a valid email address.');
+    await guard(async () => {
+      await a.signInWithEmail(email.trim());
+      setSent(email.trim());
+    });
+  }
+
+  if (sent)
+    return (
+      <p role="status" className="rounded-lg bg-[var(--accent-soft)] p-3">
+        Check <strong className="wrap-safe">{sent}</strong> for a sign-in link (and your spam folder). You can close this tab; the link brings you back.
+      </p>
+    );
+  return (
+    <div className="flex flex-col gap-2">
+      <form onSubmit={sendLink} className="flex flex-wrap items-end gap-2" noValidate>
+        <div className="min-w-0 flex-1 basis-56">
+          <Field label="Email">
+            {(id) => (
+              <input
+                id={id}
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                spellCheck={false}
+                autoFocus={autoFocusEmail && matchMedia('(pointer: fine)').matches}
+                className="input"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+              />
+            )}
+          </Field>
+        </div>
+        <button type="submit" className="btn btn-primary" disabled={busy}>
+          {busy ? 'Sending…' : 'Email me a sign-in link'}
+        </button>
+      </form>
+      {googleEnabled && (
+        <button type="button" className="btn self-start" disabled={busy} onClick={() => void guard(a.signInWithGoogle)}>
+          <span aria-hidden="true">🔑</span> Continue with Google
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function AccountSection() {
+  const a = useAccount();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -51,15 +122,6 @@ export function AccountSection() {
       setBusy(false);
     }
   };
-
-  async function sendLink(e: FormEvent) {
-    e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return toast('Enter a valid email address.');
-    await guard(async () => {
-      await a.signInWithEmail(email.trim());
-      setSent(email.trim());
-    });
-  }
 
   return (
     <section className="card pad flex flex-col gap-3" aria-labelledby="s-account">
@@ -103,25 +165,7 @@ export function AccountSection() {
               Privacy
             </a>
           </p>
-          {sent ? (
-            <p role="status" className="rounded-lg bg-[var(--accent-soft)] p-3">
-              Check <strong className="wrap-safe">{sent}</strong> for a sign-in link. You can close this tab; the link brings you back.
-            </p>
-          ) : (
-            <form onSubmit={sendLink} className="flex flex-wrap items-end gap-2" noValidate>
-              <div className="min-w-0 flex-1 basis-56">
-                <Field label="Email">
-                  {(id) => <input id={id} type="email" autoComplete="email" inputMode="email" spellCheck={false} className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />}
-                </Field>
-              </div>
-              <button type="submit" className="btn btn-primary" disabled={busy}>
-                Email me a sign-in link
-              </button>
-            </form>
-          )}
-          <button type="button" className="btn self-start" disabled={busy} onClick={() => void guard(a.signInWithGoogle)}>
-            <span aria-hidden="true">🔑</span> Continue with Google
-          </button>
+          <SignInForm />
         </>
       )}
 

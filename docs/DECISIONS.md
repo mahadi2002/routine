@@ -7,7 +7,7 @@ Choices made where `PLAN.md` was silent or ambiguous. Each is built and tested, 
 
 | ✓ | Decision | Alternative | Risk |
 |---|---|---|---|
-| [ ] | **A makeup day replaces that date's own classes.** A Thursday "Regular Saturday class" runs Saturday's schedule, and that Thursday's classes are dropped. The old site had no Thursday classes to check against. | Both schedules run that day | **High**: changes class counts and attendance |
+| [x] | **A makeup day replaces that date's own classes.** A Thursday "Regular Saturday class" runs Saturday's schedule, and that Thursday's classes are dropped. The old site had no Thursday classes to check against. | Both schedules run that day | **High**: changes class counts and attendance |
 | [ ] | **"Lab task / report" is one event type**, and a lab final uses the Final type, labelled "Lab final". | Separate Lab task, Lab report and Lab final types | Medium |
 | [ ] | **Exam-window warnings only cover theory mids and finals.** Lab finals are usually held in class weeks. | Warn for lab finals too | Low |
 | [ ] | **Colour uniqueness also covers task and event categories**, not just courses and event types. | Courses and event types only | Low |
@@ -16,7 +16,7 @@ Choices made where `PLAN.md` was silent or ambiguous. Each is built and tested, 
 | [ ] | **`.ics`:** one series per session (RRULE + EXDATE + RDATE). Moved classes and repeating custom events are exported as single events. | Every class as a single event | Low |
 | [ ] | **PDFs are drawn on a canvas**, so emoji and Bangla render, but the text can't be selected. | Real PDF text (no emoji, needs a Bangla font) | Low |
 | [ ] | **The week starts on Saturday.** Friday shows in the desktop week grid only when something is on it. | Sunday start | Low |
-| [ ] | **Classes end 20 Jan 2027** (taken from `PLAN.md`; the official PDF doesn't state it outright). | — | **High** if wrong: please check |
+| [x] | **Classes end 20 Jan 2027** (taken from `PLAN.md`; the official PDF doesn't state it outright). | — | **High** if wrong: please check |
 | [ ] | **No UIU class-slot time presets**, because the slot times couldn't be verified. | Add presets (needs the official slot list) | Low |
 
 ## Phase 2: accounts and sync
@@ -61,3 +61,14 @@ Choices made where `PLAN.md` was silent or ambiguous. Each is built and tested, 
 | [ ] | **Done items are struck through instead of faded**, because faded text failed contrast. A "✓ Done" badge still shows. | Fade them | Low |
 | [ ] | **iPhone Safari users who aren't signed in see a one-time notice** that Safari deletes data after 7 days without a visit, with the Add to Home Screen steps. | No notice; Settings only | Low |
 | [ ] | **The app asks the browser to keep its data** automatically only when opened as an installed app. Otherwise it's a button in Settings (Firefox shows a permission prompt). | Ask on every start | Low |
+
+Confirmed by the owner on 30 Oct 2026: makeup days (the calendar names the weekday that runs) and the 20 Jan 2027 class end (classes are suspended 21–24 Jan, finals from 25 Jan).
+
+## Sign-in first (PR #10)
+
+| ✓ | Decision | Alternative | Risk |
+|---|---|---|---|
+| [x] | **New visitors see a sign-in screen first, with "Continue without an account".** Chosen by the owner. Skipping is remembered on that device; signing in later stays in Settings. | Sign-in required | Low |
+| [ ] | **The welcome screen never shows when a sign-in is saved on the device**, even if it has expired while offline, or while a sign-in link is completing. | Wait for the server to confirm the session | Low |
+| [ ] | **"Continue with Google" is hidden until `VITE_AUTH_GOOGLE=1`** (set once the Google provider is configured in Supabase), so nobody hits a "provider not enabled" error. | Always show it | Low |
+

@@ -163,6 +163,7 @@ completed · show room/teacher. Users can save filters as presets.
 
 ### Phase 2: Accounts, sync and section templates
 - Supabase Auth (Google + email magic link). Local data first, then background sync, newest edit wins per record, deletions marked rather than erased
+- New visitors land on a sign-in screen first, with "Continue without an account" (offline-only mode stays available)
 - Row-level security: a user can only read and write their own rows
 - **Section templates** keyed by (trimester, course code, section): the first student publishes one,
   others adopt it in one tap, anyone can press "report wrong", and reps can mark it verified. Templates hold no personal data

@@ -21,6 +21,22 @@ export function getClient(): Promise<SupabaseClient> {
   return clientPromise;
 }
 
+/**
+ * Whether this device holds a saved sign-in (supabase-js keeps it in localStorage as
+ * `sb-<project ref>-auth-token`). Read synchronously, so it works offline and before the client loads.
+ */
+export function hasStoredSession(): boolean {
+  if (!accountsConfigured) return false;
+  try {
+    return localStorage.getItem(`sb-${new URL(URL_!).hostname.split('.')[0]}-auth-token`) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** A sign-in link is being completed (PKCE code in the URL). */
+export const signingInFromLink = () => new URLSearchParams(location.search).has('code');
+
 export type SyncState = 'idle' | 'syncing' | 'offline' | 'error';
 
 export interface Account {
