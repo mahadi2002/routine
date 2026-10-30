@@ -19,7 +19,7 @@ export function CalendarShell({ view, children }: { view: CalendarView; children
     <div className="flex min-w-0 flex-col gap-3">
       <div className="no-print flex min-w-0 flex-wrap items-center gap-2">
         {/* Segments size to their labels so "Trimester" never truncates; on phones Filter wraps to its own line. */}
-        <nav aria-label="Calendar views" className="flex min-w-0 flex-1 basis-[16.5rem] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 sm:max-w-[30rem]">
+        <nav aria-label="Calendar views" className="flex min-w-0 flex-1 flex-wrap basis-[16.5rem] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 sm:max-w-[30rem]">
           {CALENDAR_VIEWS.map((v) => (
             <a
               key={v}
