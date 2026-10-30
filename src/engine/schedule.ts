@@ -4,6 +4,7 @@ import type {
   CalendarVersion,
   ClassOccurrence,
   Course,
+  HM,
   ISODate,
   MakeupRule,
   MoveCourseRule,
@@ -206,6 +207,12 @@ export function generateSchedule(courses: readonly Course[], cal: CalendarVersio
 /** Next class of a course on or after `date`. */
 export function nextClass(occurrences: readonly ClassOccurrence[], courseId: string, date: ISODate): ClassOccurrence | undefined {
   return occurrences.find((o) => o.courseId === courseId && o.date >= date);
+}
+
+/** The course's class time on a date (the first one if it meets twice), or undefined when it has no class that day. */
+export function classTimeOn(occurrences: readonly ClassOccurrence[], courseId: string, date: ISODate): { start: HM; end: HM } | undefined {
+  const o = occurrences.find((x) => x.courseId === courseId && x.date === date);
+  return o && { start: o.start, end: o.end };
 }
 
 /** Last date the official calendar covers (end of finals or the last notice). */

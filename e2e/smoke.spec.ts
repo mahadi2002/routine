@@ -38,7 +38,8 @@ test('add a course, add a CT, tick attendance, export .ics', async ({ page }) =>
   await expect(page.getByRole('button', { name: /CT: CT · CSE 1111/ })).toBeVisible();
 
   // Export .ics.
-  await page.goto('/#/downloads');
+  await page.goto('/#/export');
+  await page.getByRole('button', { name: /Calendar file \(\.ics\)/ }).click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download .ics' }).click()]);
   expect(download.suggestedFilename()).toBe('routine-uiu-263.ics');
   const ics = await readFile((await download.path())!, 'utf8');

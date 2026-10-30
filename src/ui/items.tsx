@@ -2,8 +2,15 @@ import type { AgendaItem } from '../engine/agenda';
 import { lighten, textOn } from '../engine/colors';
 import { formatDate, formatTime, WEEKDAY_SHORT } from '../engine/dates';
 import { assessmentLabel } from '../engine/eventTypes';
-import type { Course } from '../engine/types';
+import { classPlace } from '../engine/today';
+import type { ClassOccurrence, Course } from '../engine/types';
 import type { AppData } from './data';
+
+/** "Room 301", or "Online" for a makeup-day class. */
+export function placeLabel(o: Pick<ClassOccurrence, 'isMakeup' | 'room'>): string | undefined {
+  const p = classPlace(o);
+  return p && (p === 'Online' ? p : `Room ${p}`);
+}
 
 /** Fixed system styles for official items (PLAN.md: not user-pickable). */
 export const OFFICIAL_STYLE: Record<string, { icon: string; color: string; label: string }> = {
@@ -67,7 +74,7 @@ export function styleOf(it: AgendaItem, data: AppData): ItemStyle {
       stripe: courseColor(course, data),
       typeLabel: course?.kind === 'lab' ? 'Lab' : 'Class',
       title: course ? `${course.code} · ${course.title}` : 'Class',
-      subtitle: [time, o.room && `Room ${o.room}`, `#${o.classNo}`, ...notes].filter(Boolean).join(' · '),
+      subtitle: [time, placeLabel(o), `#${o.classNo}`, ...notes].filter(Boolean).join(' · '),
     };
   }
   const typeLabel = it.kind === 'assessment' ? assessmentLabel(it.typeId, course?.kind ?? 'theory', data.types) : (type?.label ?? '');

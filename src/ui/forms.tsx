@@ -1,14 +1,15 @@
-import { Plus, X } from 'lucide-react';
+import { Plus, TriangleAlert, X } from 'lucide-react';
 import { Icon } from './icons';
 import { useState, type FormEvent } from 'react';
 import { assignColor, CATALOG, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
 import { findCatalogCourse, findDepartment } from '../engine/catalog';
 import { nextFreeColor, type ColorOwner } from '../engine/colors';
-import { formatDate, isHM, isISODate, WEEK, WEEKDAY_SHORT, hmToMinutes } from '../engine/dates';
+import { formatDate, formatTime, isHM, isISODate, WEEK, WEEKDAY_SHORT, hmToMinutes } from '../engine/dates';
 import { editEvent, type EditScope } from '../engine/edits';
 import { ASSESSMENT_TYPES, assessmentLabel } from '../engine/eventTypes';
 import { suggestTheoryLink } from '../engine/linking';
-import { nextClass } from '../engine/schedule';
+import { classTimeOn, nextClass } from '../engine/schedule';
+import { detectConflicts } from '../engine/conflicts';
 import type { Assessment, Course, CourseKind, CustomEvent, EventTypeId, Priority, Session, Task, Weekday } from '../engine/types';
 import { safeUrl } from '../lib/safeUrl';
 import { ColorPicker, Dialog, Field, ScopeDialog, useToast } from './components';
@@ -306,8 +307,13 @@ export function AssessmentForm({ assessment, preset, onClose }: { assessment?: A
   const [date, setDate] = useState(assessment?.date ?? preset?.date ?? defaultDate(firstCourse));
   const [dateTouched, setDateTouched] = useState(!!(assessment || preset?.date));
   const [more, setMore] = useState(!!assessment);
-  const [start, setStart] = useState(assessment?.start ?? '');
-  const [end, setEnd] = useState(assessment?.end ?? '');
+  const [startInput, setStart] = useState(assessment?.start ?? '');
+  const [endInput, setEnd] = useState(assessment?.end ?? '');
+  // A new assessment takes the course's class time on the chosen date, until the times are edited.
+  const [timeTouched, setTimeTouched] = useState(!!assessment);
+  const classTime = classTimeOn(data.schedule.occurrences, courseId, date);
+  const start = timeTouched ? startInput : (classTime?.start ?? '');
+  const end = timeTouched ? endInput : (classTime?.end ?? '');
   const [title, setTitle] = useState(assessment?.title ?? '');
   const [notes, setNotes] = useState(assessment?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -326,6 +332,18 @@ export function AssessmentForm({ assessment, preset, onClose }: { assessment?: A
     if (!ASSESSMENT_TYPES[k].includes(type)) setType(ASSESSMENT_TYPES[k][0]!);
     if (!dateTouched) setDate(defaultDate(id));
   }
+
+  // Conflicts this assessment would cause (holiday, outside the exam window, another exam that day), before saving.
+  const draftId = assessment?.id ?? 'draft';
+  const warnings =
+    course && isISODate(date)
+      ? detectConflicts(
+          data.calendar,
+          data.courses,
+          [...data.assessments.filter((a) => a.id !== draftId), { id: draftId, courseId, type, date, start: start || undefined, end: end || undefined, history: [], createdAt: '', updatedAt: '' }],
+          data.types,
+        ).filter((c) => c.assessmentIds.includes(draftId))
+      : [];
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -418,16 +436,54 @@ export function AssessmentForm({ assessment, preset, onClose }: { assessment?: A
             />
           )}
         </Field>
+        {!more && !timeTouched && (
+          <p className="small muted">
+            {classTime ? `At the class time, ${formatTime(classTime.start)}–${formatTime(classTime.end)}.` : 'No class that day, so no time is set.'} Change it under More options.
+          </p>
+        )}
         {more && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Starts (optional)">{(id) => <input id={id} type="time" className="input" value={start} onChange={(e) => setStart(e.target.value)} />}</Field>
-              <Field label="Ends (optional)">{(id) => <input id={id} type="time" className="input" value={end} onChange={(e) => setEnd(e.target.value)} />}</Field>
+              <Field label="Starts (optional)">
+                {(id) => (
+                  <input
+                    id={id}
+                    type="time"
+                    className="input"
+                    value={start}
+                    onChange={(e) => {
+                      if (!timeTouched) setEnd(end);
+                      setTimeTouched(true);
+                      setStart(e.target.value);
+                    }}
+                  />
+                )}
+              </Field>
+              <Field label="Ends (optional)">
+                {(id) => (
+                  <input
+                    id={id}
+                    type="time"
+                    className="input"
+                    value={end}
+                    onChange={(e) => {
+                      if (!timeTouched) setStart(start);
+                      setTimeTouched(true);
+                      setEnd(e.target.value);
+                    }}
+                  />
+                )}
+              </Field>
             </div>
             <Field label="Title (optional)">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Chapters 1–3" />}</Field>
             <Field label="Notes">{(id) => <textarea id={id} className="input min-h-24" value={notes} onChange={(e) => setNotes(e.target.value)} />}</Field>
           </>
         )}
+        {warnings.map((w) => (
+          <p key={w.id} role="status" className="wrap-safe rounded-lg bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">
+            <Icon icon={TriangleAlert} className="mr-1 inline align-[-3px]" /> {w.message} You can still save it.
+          </p>
+        ))}
         {error && (
           <p role="alert" className="font-semibold text-[var(--danger)]">
             {error}
