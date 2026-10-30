@@ -64,7 +64,7 @@ Choices made where `PLAN.md` was silent or ambiguous. Each is built and tested, 
 
 Confirmed by the owner on 30 Oct 2026: makeup days (the calendar names the weekday that runs) and the 20 Jan 2027 class end (classes are suspended 21–24 Jan, finals from 25 Jan).
 
-## Sign-in first (PR #10)
+## Sign-in first (PR #11)
 
 | ✓ | Decision | Alternative | Risk |
 |---|---|---|---|
