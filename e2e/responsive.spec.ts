@@ -92,20 +92,22 @@ test('the audit itself catches overflow, clipping, overlap, squashed text and sm
   expect([...kinds].sort()).toEqual(expect.arrayContaining(['outside-viewport', 'overlap', 'page-scroll-x', 'small-target', 'text-squashed']));
 });
 
-// The tablet rail in a short window (landscape tablet, small laptop window): items must keep their
-// height and the rail scroll, not shrink until the labels disappear.
+// The tablet rail (also in short windows: landscape tablet, phone landscape): icons only, each item a
+// full-size tap target with its name as accessible name and tooltip; nothing squashed.
 for (const s of [
   { name: '800x600', width: 800, height: 600 },
   { name: '667x375', width: 667, height: 375 },
+  { name: '768x1024', width: 768, height: 1024 },
 ]) {
-  test(`rail labels stay readable in a short window (${s.name})`, async ({ page }) => {
+  test(`rail shows full-size icons with names in a ${s.name} window`, async ({ page }) => {
     await page.setViewportSize({ width: s.width, height: s.height });
     await page.goto('/#/today');
     await page.getByRole('heading', { level: 1 }).first().waitFor();
     const nav = page.getByRole('navigation', { name: 'Main' }).first();
     for (const label of ['Today', 'Week', 'Courses', 'Settings']) {
-      const box = await nav.getByRole('link', { name: label }).locator('span[title]').boundingBox();
-      expect(box?.height ?? 0, `${label} label height`).toBeGreaterThan(10);
+      const link = nav.getByRole('link', { name: label });
+      await expect(link).toHaveAttribute('title', label);
+      expect((await link.boundingBox())?.height ?? 0, `${label} height`).toBeGreaterThanOrEqual(43.5);
     }
     const problems = (await page.evaluate(audit)).filter((p) => p.kind === 'text-squashed' || p.kind === 'small-target');
     expect(problems.map((p) => p.detail)).toEqual([]);

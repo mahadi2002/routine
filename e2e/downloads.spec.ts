@@ -8,8 +8,8 @@ test('downloads: CSV, agenda PDF, routine PDF, PNG wallpaper and saved presets',
 
   // Filter to CTs only and save it as a preset.
   await page.getByRole('button', { name: 'CT', exact: true }).click();
-  await page.getByRole('switch', { name: /Include official events/ }).click();
-  await expect(page.getByText(/^2 items match/)).toBeVisible();
+  await page.getByRole('switch', { name: /Include official calendar dates/ }).click();
+  await expect(page.getByText(/^2 items ·/)).toBeVisible();
   await page.getByLabel('Save these filters as a preset').fill('All my CTs');
   await page.getByRole('button', { name: 'Save preset' }).click();
   await expect(page.getByRole('button', { name: 'All my CTs', exact: true })).toBeVisible();

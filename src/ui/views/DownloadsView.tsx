@@ -151,7 +151,9 @@ export default function DownloadsView() {
           )}
         </fieldset>
         <fieldset className="min-w-0">
-          <legend className="label">Courses (none selected = all)</legend>
+          <legend className="label">
+            Courses <span className="muted font-normal">· leave all off to include every course</span>
+          </legend>
           <div className="flex flex-wrap gap-1.5">
             {data.courses.map((c) => (
               <button key={c.id} type="button" aria-pressed={f.courseIds.includes(c.id)} className={`btn max-w-full ${f.courseIds.includes(c.id) ? 'btn-primary' : ''}`} onClick={() => setF({ ...f, courseIds: toggleIn(f.courseIds, c.id) })}>
@@ -163,7 +165,9 @@ export default function DownloadsView() {
           </div>
         </fieldset>
         <fieldset className="min-w-0">
-          <legend className="label">Types (none selected = all)</legend>
+          <legend className="label">
+            Types <span className="muted font-normal">· leave all off to include every type</span>
+          </legend>
           <div className="flex flex-wrap gap-1.5">
             {data.types.map((t) => (
               <button key={t.id} type="button" aria-pressed={f.typeIds.includes(t.id)} className={`btn ${f.typeIds.includes(t.id) ? 'btn-primary' : ''}`} onClick={() => setF({ ...f, typeIds: toggleIn<EventTypeId>(f.typeIds, t.id) })}>
@@ -173,7 +177,9 @@ export default function DownloadsView() {
           </div>
         </fieldset>
         <fieldset className="min-w-0">
-          <legend className="label">Theory / lab (none selected = both)</legend>
+          <legend className="label">
+            Theory or lab <span className="muted font-normal">· leave both off to include both</span>
+          </legend>
           <div className="flex flex-wrap gap-1.5">
             {(['theory', 'lab'] as CourseKind[]).map((k) => (
               <button key={k} type="button" aria-pressed={f.courseKinds.includes(k)} className={`btn ${f.courseKinds.includes(k) ? 'btn-primary' : ''}`} onClick={() => setF({ ...f, courseKinds: toggleIn(f.courseKinds, k) })}>
@@ -183,13 +189,13 @@ export default function DownloadsView() {
           </div>
         </fieldset>
         <div className="grid gap-x-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))]">
-          <Toggle checked={f.includeOfficial} onChange={(v) => setF({ ...f, includeOfficial: v })} label="Include official events" />
-          <Toggle checked={f.includeCompleted} onChange={(v) => setF({ ...f, includeCompleted: v })} label="Include completed" />
+          <Toggle checked={f.includeOfficial} onChange={(v) => setF({ ...f, includeOfficial: v })} label="Include official calendar dates" />
+          <Toggle checked={f.includeCompleted} onChange={(v) => setF({ ...f, includeCompleted: v })} label="Include completed items" />
           <Toggle checked={f.showRoom} onChange={(v) => setF({ ...f, showRoom: v })} label="Show room" />
           <Toggle checked={f.showTeacher} onChange={(v) => setF({ ...f, showTeacher: v })} label="Show teacher" />
         </div>
         <p className="small font-semibold" aria-live="polite">
-          {items.length} items match · {label}
+          {items.length} {items.length === 1 ? 'item' : 'items'} · {label}
         </p>
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-0 flex-1">

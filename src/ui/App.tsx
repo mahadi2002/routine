@@ -9,7 +9,7 @@ import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
 import { Dialog, useToast } from './components';
 import { useData } from './data';
 import { ItemDetail } from './details';
-import { go, useLayout, useMedia, useRoute, type Route } from './hooks';
+import { go, useLayout, useRoute, type Route } from './hooks';
 import { AgendaView, DaySheetBody, MonthView, TodayView, TrimesterView, WeekView } from './views/calendarViews';
 import { PrivacyView, SyncStatus } from './views/accountViews';
 import { CoursesView, LayerToggles, SearchView, SettingsView, TasksView } from './views/otherViews';
@@ -45,8 +45,6 @@ export function App() {
   const route = useRoute();
   useCalendarRefresh();
   const layout = useLayout();
-  // 1024–1279px: the detail panel only opens when something is selected, so the week grid has room.
-  const roomy = useMedia('(min-width: 1280px)');
   const toast = useToast();
   const [selected, setSelected] = useState<AgendaItem | null>(null);
   const [modals, setModals] = useState<Modal[]>([]);
@@ -153,22 +151,26 @@ export function App() {
             className={`no-print sticky top-0 flex h-dvh shrink-0 flex-col gap-1 overflow-y-auto border-r *:shrink-0 border-[var(--border)] bg-[var(--surface)] p-2 ${layout === 'desktop' ? 'w-60' : 'w-[5.5rem]'}`}
           >
             <Brand compact={layout === 'tablet'} />
-            <button type="button" className={`btn ${layout === 'tablet' ? 'flex-col px-1 text-[0.7rem]' : 'justify-start'}`} onClick={() => go('search')} aria-current={route === 'search' ? 'page' : undefined}>
-              <span aria-hidden="true">🔍</span> Search
+            {/* The tablet rail is too narrow for words: icons only, with the name as tooltip and accessible name. */}
+            <button
+              type="button"
+              className={`btn ${layout === 'tablet' ? 'px-1 text-lg' : 'justify-start'}`}
+              onClick={() => go('search')}
+              aria-current={route === 'search' ? 'page' : undefined}
+              title={layout === 'tablet' ? 'Search' : undefined}
+            >
+              <span aria-hidden="true">🔍</span> <span className={layout === 'tablet' ? 'sr-only' : ''}>Search</span>
             </button>
             {nav.map((n) => (
               <a
                 key={n.route}
                 href={`#/${n.route}`}
                 aria-current={route === n.route ? 'page' : undefined}
-                className={`flex min-h-[var(--tap)] items-center gap-2 rounded-lg px-3 font-semibold hover:bg-[var(--surface-2)] aria-[current=page]:bg-[var(--accent-soft)] ${layout === 'tablet' ? 'flex-col justify-center gap-0 px-1 py-1.5 text-[0.7rem]' : ''}`}
+                title={layout === 'tablet' ? n.label : undefined}
+                className={`flex min-h-[var(--tap)] items-center gap-2 rounded-lg px-3 font-semibold hover:bg-[var(--surface-2)] aria-[current=page]:bg-[var(--accent-soft)] ${layout === 'tablet' ? 'justify-center px-1 text-xl' : ''}`}
               >
-                <span aria-hidden="true" className={layout === 'tablet' ? 'text-lg' : ''}>
-                  {n.icon}
-                </span>
-                <span className="truncate-safe max-w-full" title={n.label}>
-                  {n.label}
-                </span>
+                <span aria-hidden="true">{n.icon}</span>
+                <span className={layout === 'tablet' ? 'sr-only' : 'truncate-safe max-w-full'}>{n.label}</span>
               </a>
             ))}
             {layout === 'desktop' && (
@@ -197,29 +199,31 @@ export function App() {
             </header>
           )}
           <div className={`flex min-w-0 flex-1 ${layout === 'desktop' ? 'gap-0' : ''}`}>
-            <main id="main" className={`safe-x min-w-0 flex-1 py-[var(--space)] ${layout === 'phone' ? 'pb-36' : 'pb-24'} wide:max-w-[72rem]`} tabIndex={-1}>
+            <main
+              id="main"
+              className={`safe-x min-w-0 flex-1 py-[var(--space)] ${layout === 'phone' ? 'pb-36' : 'pb-24'} wide:max-w-[72rem] ${detail ? '' : 'wide:mx-auto'}`}
+              tabIndex={-1}
+            >
               <CalendarNotice />
               {view[route]}
-              <p className="small muted mt-10 text-center">রুটিন · unofficial trimester planner · works offline</p>
             </main>
-            {layout === 'desktop' && (detail || roomy) && (
+            {/* The details panel opens only when something is selected; an empty panel just took space. */}
+            {layout === 'desktop' && detail && (
               <aside
                 aria-label="Details"
                 className="no-print sticky top-0 h-dvh w-[clamp(20rem,26vw,40rem)] shrink-0 overflow-y-auto border-l border-[var(--border)] bg-[var(--surface)] p-4 wide:flex-1"
               >
-                {detail ?? <p className="muted">Select a class, assessment or day to see details here.</p>}
-                {detail && (
-                  <button
-                    type="button"
-                    className="btn mt-4"
-                    onClick={() => {
-                      setSelected(null);
-                      setDesktopDay(null);
-                    }}
-                  >
-                    Close details
-                  </button>
-                )}
+                {detail}
+                <button
+                  type="button"
+                  className="btn mt-4"
+                  onClick={() => {
+                    setSelected(null);
+                    setDesktopDay(null);
+                  }}
+                >
+                  Close details
+                </button>
               </aside>
             )}
           </div>

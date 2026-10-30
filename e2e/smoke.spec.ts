@@ -17,7 +17,7 @@ test('add a course, add a CT, tick attendance, export .ics', async ({ page }) =>
   await dlg.getByLabel('Room').fill('301');
   await dlg.getByRole('button', { name: 'Save course' }).click();
   await expect(page.getByRole('heading', { name: 'CSE 1111' })).toBeVisible();
-  await expect(page.getByText('0 present · 0 absent · 3 not ticked · 24 classes in total')).toBeVisible();
+  await expect(page.getByText('Present 0 · Absent 0 · Not marked 3 · 24 classes this trimester')).toBeVisible();
 
   // Today (Tue 3 Nov): tap the class, then "+ CT" = 2 taps.
   await page.goto('/#/today');

@@ -162,7 +162,7 @@ export function ImportSlipDialog({ onClose }: { onClose: () => void }) {
               if (f) void read(f);
             }}
           />
-          <p className="small muted">Reading slips is new. Always check the preview; anything it misses can be fixed there or added by hand.</p>
+          <p className="small muted">Check every row before adding. Anything that was missed can be fixed here or added later.</p>
         </>
       )}
       {error && (
