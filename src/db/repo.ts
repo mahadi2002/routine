@@ -1,4 +1,7 @@
 import uiu263 from '../../data/calendars/uiu-263.json';
+import catalogFile from '../../data/uiu/catalog.json';
+import { calendarIdFor, findDepartment, type Catalog } from '../engine/catalog';
+import type { Profile } from '../engine/profile';
 import { colorOwner, type ColorOwner } from '../engine/colors';
 import { DEFAULT_EVENT_TYPES } from '../engine/eventTypes';
 import type {
@@ -16,6 +19,9 @@ import type { RoutineDB } from './db';
 
 export const BUNDLED_CALENDARS: readonly CalendarFile[] = [uiu263 as CalendarFile];
 export const DEFAULT_TRIMESTER_ID = 'uiu-263';
+/** The trimester রুটিন plans for now, as a UIU code. */
+export const CURRENT_TRIMESTER_CODE = '263';
+export const CATALOG = catalogFile as Catalog;
 
 export const DEFAULT_CATEGORIES: readonly Category[] = [
   { id: 'study', name: 'Study', icon: '📚', color: '#0d9488' },
@@ -164,4 +170,20 @@ export async function setClassNote(db: RoutineDB, courseId: string, date: ISODat
 
 export async function toggleTask(db: RoutineDB, t: Task) {
   await db.tasks.put({ ...t, done: !t.done, updatedAt: nowIso() });
+}
+
+/**
+ * Saves the profile and switches to the department's academic calendar for the current trimester. If
+ * that calendar isn't available yet, the default (undergraduate) one stays active; returns whether the
+ * department's own calendar was found.
+ */
+export async function saveProfile(db: RoutineDB, profile: Profile): Promise<{ calendarFound: boolean }> {
+  const dept = findDepartment(CATALOG, profile.departmentId);
+  const wanted = dept ? calendarIdFor(dept, CURRENT_TRIMESTER_CODE) : DEFAULT_TRIMESTER_ID;
+  const calendarFound = !!(await latestCalendar(db, wanted));
+  await db.transaction('rw', db.settings, async () => {
+    await setSetting(db, 'profile', profile);
+    await setSetting(db, 'activeTrimester', calendarFound ? wanted : DEFAULT_TRIMESTER_ID);
+  });
+  return { calendarFound };
 }

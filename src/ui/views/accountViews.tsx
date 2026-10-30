@@ -244,17 +244,23 @@ export function PrivacyView() {
       <ViewHeader title="Privacy" sub="Plain-language summary. রুটিন is an unofficial student project." />
       <section className="card pad flex flex-col gap-2">
         <h2 className="h2">Without an account</h2>
-        <p>Everything you enter stays in this browser on this device. Nothing is sent anywhere. Clearing site data deletes it, so export a backup now and then.</p>
+        <p>
+          Everything you enter, including your profile (name, department, student ID and admission trimester), stays in this browser on this device. Nothing is sent anywhere.
+          Clearing site data deletes it, so export a backup now and then.
+        </p>
       </section>
       <section className="card pad flex flex-col gap-2">
         <h2 className="h2">With an account</h2>
         <ul className="list-inside list-disc">
           <li>We store your email address (or Google account email) to sign you in.</li>
-          <li>Your courses, assessments, attendance, notes, events, tasks and settings are copied to our database so your devices stay in step.</li>
+          <li>Your profile, courses, assessments, attendance, notes, events, tasks and settings are copied to our database so your devices stay in step.</li>
           <li>Database rules ensure only your signed-in account can read or change your data.</li>
           <li>Deleted items are kept as small "deleted" markers so your other devices remove them too.</li>
           <li>We do not sell data, show ads, or use analytics trackers.</li>
-          <li>We never ask for or store your student ID.</li>
+          <li>
+            Your student ID is part of your profile. Like the rest of your data, only your signed-in account can read it. It is never put in section templates, exports, the
+            admin audit log or anything other students can see.
+          </li>
         </ul>
       </section>
       <section className="card pad flex flex-col gap-2">

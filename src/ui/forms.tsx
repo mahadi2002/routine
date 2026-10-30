@@ -1,7 +1,8 @@
 import { Plus, X } from 'lucide-react';
 import { Icon } from './icons';
 import { useState, type FormEvent } from 'react';
-import { assignColor, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
+import { assignColor, CATALOG, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
+import { findCatalogCourse, findDepartment } from '../engine/catalog';
 import { nextFreeColor, type ColorOwner } from '../engine/colors';
 import { formatDate, isHM, isISODate, WEEK, WEEKDAY_SHORT, hmToMinutes } from '../engine/dates';
 import { editEvent, type EditScope } from '../engine/edits';
@@ -69,6 +70,7 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
   const [templateId, setTemplateId] = useState(course?.templateId);
   const [error, setError] = useState<string | null>(null);
 
+  const dept = data.profile ? findDepartment(CATALOG, data.profile.departmentId) : undefined;
   const suggestion = kind === 'lab' && !linked ? suggestTheoryLink({ code, title, kind }, data.courses.filter((c) => c.id !== course?.id)) : undefined;
   const theories = data.courses.filter((c) => c.kind === 'theory' && c.id !== course?.id);
   const patchSession = (i: number, p: Partial<Session>) => setSessions((s) => s.map((x, j) => (j === i ? { ...x, ...p } : x)));
@@ -139,7 +141,38 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
         </fieldset>
         <div className="grid gap-3 sm:grid-cols-[1fr_6rem]">
           <Field label="Course code">
-            {(id) => <input id={id} className="input" value={code} onChange={(e) => setCode(e.target.value)} placeholder="CSE 1111" autoComplete="off" required />}
+            {(id) => (
+              <>
+                <input
+                  id={id}
+                  className="input"
+                  value={code}
+                  onChange={(e) => {
+                    setCode(e.target.value);
+                    // Picking a course from the department's list fills in its title and type.
+                    const hit = !course ? findCatalogCourse(dept, e.target.value) : undefined;
+                    if (hit) {
+                      setCode(hit.code);
+                      if (!title.trim()) setTitle(hit.title);
+                      setKind(hit.kind);
+                    }
+                  }}
+                  placeholder="CSE 1111"
+                  autoComplete="off"
+                  list={dept?.courses.length ? `${id}-catalog` : undefined}
+                  required
+                />
+                {dept && (
+                  <datalist id={`${id}-catalog`}>
+                    {dept.courses.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </datalist>
+                )}
+              </>
+            )}
           </Field>
           <Field label="Section">
             {(id) => <input id={id} className="input" value={section} onChange={(e) => setSection(e.target.value)} placeholder="A" autoComplete="off" />}

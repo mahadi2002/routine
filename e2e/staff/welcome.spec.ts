@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from '../test';
 import { audit } from '../audit';
 
 /** This build has a (fake) Supabase project, so accounts are on. The server is mocked. */

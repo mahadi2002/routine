@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './test';
+import { completeProfileWhenAsked, expect, test } from './test';
 import { audit } from './audit';
 import { importSample } from './helpers';
 
@@ -41,6 +41,7 @@ for (const s of SIZES) {
       }, s.fontScale);
     }
     const page = await context.newPage();
+    await completeProfileWhenAsked(page);
     await importSample(page);
     // Dismiss toasts so they don't sit over content in screenshots.
     await page.waitForTimeout(100);
