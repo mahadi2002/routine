@@ -28,7 +28,7 @@ export function Welcome({ onSkip }: { onSkip: () => void }) {
         <h2 id="welcome-signin" className="h2">
           Sign in
         </h2>
-        <p className="small muted">We email you a link: no password. Your routine is backed up and stays in step on all your devices.</p>
+        <p className="small muted">We'll email you a sign-in link, so there's no password to remember. Your routine is backed up and stays in sync on all your devices.</p>
         <SignInForm autoFocusEmail />
       </section>
       <div className="flex flex-col items-center gap-1 text-center">
