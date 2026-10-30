@@ -21,6 +21,9 @@ test('new visitors see sign-in first; the link is emailed', async ({ page }) => 
   // Google sign-in stays hidden until the provider is set up.
   await expect(page.getByRole('button', { name: /Continue with Google/ })).toHaveCount(0);
 
+  // Email + password is the default; the email link is the fallback.
+  await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Email me a sign-in link instead' }).click();
   await page.getByLabel('Email').fill('student@example.com');
   await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
   await expect(page.getByText(/Check student@example.com for a sign-in link/)).toBeVisible();
@@ -37,7 +40,7 @@ test('"Continue without an account" opens the app and is remembered on this devi
   await expect(page.getByRole('heading', { name: 'Sign in' })).toHaveCount(0);
   // Signing in later is still in Settings.
   await page.goto('/#/settings');
-  await expect(page.getByRole('button', { name: 'Email me a sign-in link' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
 });
 
 test('the privacy page is readable before signing in', async ({ page }) => {

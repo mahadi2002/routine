@@ -72,3 +72,26 @@ Confirmed by the owner on 30 Oct 2026: makeup days (the calendar names the weekd
 | [ ] | **The welcome screen never shows when a sign-in is saved on the device**, even if it has expired while offline, or while a sign-in link is completing. | Wait for the server to confirm the session | Low |
 | [ ] | **"Continue with Google" is hidden until `VITE_AUTH_GOOGLE=1`** (set once the Google provider is configured in Supabase), so nobody hits a "provider not enabled" error. | Always show it | Low |
 
+
+## Redesign (PRs #12–#17)
+
+Six packages, merged in order: #12 navigation and icons, #13 Today, #14 profile and departments, #15 course pages, #16 forms and export, #17 accounts.
+
+| ✓ | Decision | Alternative | Risk |
+|---|---|---|---|
+| [ ] | **One "Calendar" menu item with a Day / Week / Month / Agenda / Trimester switcher**; it reopens the last view used on that device. Old links (`#/week`, `#/downloads`) still work. | Separate menu items | Low |
+| [ ] | **Line icons (lucide-react, bundled) for the interface; emoji kept** for official calendar markers, the Trimester grid and anything the student picks, because the exports draw them as text. | Icons everywhere | Low |
+| [ ] | **Today shows the next class, one-tap attendance for today's classes, "Due soon" (14 days: assessments, tasks, official deadlines) and attendance alerts.** Any class today can be marked, even before it starts. | Mark only after the class starts | Low |
+| [x] | **A profile is required before using the app** (name, department, student ID, admission trimester), also without an account. Chosen by the owner. | Optional profile | Low |
+| [ ] | **The department picks the academic calendar** (`undergraduate` → `uiu-<code>`, any other series → `uiu-<code>-<series>`). If that calendar isn't bundled, the undergraduate one stays and the student is told. | — | Medium until all calendars are added |
+| [ ] | **`data/uiu/catalog.json` has only CSE and the owner's six Fall 2026 courses.** The other departments, courses and calendars need `www.uiu.ac.bd`, which the build environment can't reach yet. | — | **High: incomplete data** |
+| [ ] | **The profile syncs as a private setting** (owner-only `records` rows), not a separate `profiles` table: one source of truth, the same rules as the rest of the student's data. | A `profiles` table | Low |
+| [ ] | **The student ID is private**: on the device and in the student's own synced data only; never in templates, exports or the audit log. | — | Low |
+| [ ] | **Labs are shown inside their theory course's card and page.** A lab whose theory course is missing gets its own card. | Separate cards | Low |
+| [ ] | **Export asks for the format first** (routine PDF, wallpaper, .ics, list); filters live under "Customise". | All options on one page | Low |
+| [ ] | **A new assessment takes the class time on its date**, and conflicts (holiday, exam window, two exams) are shown in the form before saving. Saving is still allowed. | Block saving on conflicts | Low |
+| [ ] | **Makeup-day classes show "Online"** (the official calendar marks these days "online"). `.ics` exports still use the regular room. | — | Low |
+| [ ] | **Accounts: email + password by default, email link as a fallback, Google when enabled.** Passwords need ≥10 characters, with a strength hint. After a Google or email-link sign-in, the app offers once to set a password. | Magic link only | Low |
+| [ ] | **Profile photos: a private `avatars` bucket (`<uid>/…`, 1 MB, JPEG/PNG/WebP), resized on the device.** The photo is downloaded with the session and shown as a `blob:` URL, so the CSP's `img-src` needs no new host. | Signed URLs plus the storage origin in `img-src` | Low |
+| [ ] | **A publisher can show their display name on a shared template; off by default.** Only the publisher can set it (database trigger). | Never show names | Low |
+| [ ] | **Password reset uses the PKCE flow**, so the reset link must be opened in the same browser that asked for it. | Email template with `token_hash` | Medium |

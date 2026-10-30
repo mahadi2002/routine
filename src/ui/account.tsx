@@ -47,6 +47,20 @@ export interface Account {
   isRep: boolean;
   sync: { state: SyncState; lastSyncedAt?: string; error?: string; pending: number };
   signInWithEmail: (email: string) => Promise<void>;
+  signInWithPassword: (email: string, password: string) => Promise<void>;
+  /** Creates an account; the email must be confirmed before signing in (dashboard: Confirm email ON). */
+  signUp: (email: string, password: string) => Promise<void>;
+  /** Emails a reset link that opens the app in password-recovery mode. */
+  sendPasswordReset: (email: string) => Promise<void>;
+  /** Sets or changes the password and remembers that this account has one. */
+  setPassword: (password: string) => Promise<void>;
+  /** Starts an email change; Supabase emails a confirmation link. */
+  changeEmail: (email: string) => Promise<void>;
+  /** True after a reset link was opened, until a new password is set. */
+  recovering: boolean;
+  endRecovery: () => void;
+  /** Signed in (Google or email link) and no password set yet. */
+  needsPassword: boolean;
   signInWithGoogle: () => Promise<void>;
   signOut: (removeLocalData: boolean) => Promise<void>;
   syncNow: () => void;
@@ -67,6 +81,7 @@ const DEBOUNCE = 2_000;
 export function AccountProvider({ db, children }: { db: RoutineDB; children: ReactNode }) {
   const [ready, setReady] = useState(!accountsConfigured);
   const [user, setUser] = useState<User | null>(null);
+  const [recovering, setRecovering] = useState(false);
   const [sync, setSync] = useState<Account['sync']>({ state: 'idle', pending: 0 });
   const running = useRef(false);
   const again = useRef(false);
@@ -80,7 +95,10 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       const { data } = await client.auth.getSession();
       setUser(data.session?.user ?? null);
       setReady(true);
-      const { data: sub } = client.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null));
+      const { data: sub } = client.auth.onAuthStateChange((event, session) => {
+        setUser(session?.user ?? null);
+        if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+      });
       unsub = () => sub.subscription.unsubscribe();
     });
     return () => unsub?.();
@@ -157,6 +175,35 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
         if (error) throw new Error(error.message);
       },
+      async signInWithPassword(email, password) {
+        const client = await getClient();
+        const { error } = await client.auth.signInWithPassword({ email, password });
+        if (error) throw new Error(/email not confirmed/i.test(error.message) ? 'Confirm your email first: open the link we sent you.' : /invalid login/i.test(error.message) ? 'Wrong email or password.' : error.message);
+      },
+      async signUp(email, password) {
+        const client = await getClient();
+        const { error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: redirect, data: { has_password: true } } });
+        if (error) throw new Error(error.message);
+      },
+      async sendPasswordReset(email) {
+        const client = await getClient();
+        const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: redirect });
+        if (error) throw new Error(error.message);
+      },
+      async setPassword(password) {
+        const client = await getClient();
+        const { error } = await client.auth.updateUser({ password, data: { has_password: true } });
+        if (error) throw new Error(/same/i.test(error.message) ? 'Choose a password different from the old one.' : error.message);
+        setRecovering(false);
+      },
+      async changeEmail(email) {
+        const client = await getClient();
+        const { error } = await client.auth.updateUser({ email }, { emailRedirectTo: redirect });
+        if (error) throw new Error(error.message);
+      },
+      recovering,
+      endRecovery: () => setRecovering(false),
+      needsPassword: !!user && !(user.user_metadata as { has_password?: boolean } | undefined)?.has_password,
       async signInWithGoogle() {
         const client = await getClient();
         const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirect } });
@@ -179,7 +226,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         setSync({ state: 'idle', pending: 0 });
       },
     };
-  }, [ready, user, sync, run, db]);
+  }, [ready, user, sync, run, db, recovering]);
 
   return <Ctx value={value}>{children}</Ctx>;
 }

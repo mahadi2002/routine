@@ -14,10 +14,12 @@ export interface SectionTemplate {
   sessions: { days: Weekday[]; start: HM; end: HM; room?: string }[];
   verified: boolean;
   report_count: number;
+  /** The publisher's display name, only if they chose to show it. */
+  author_name: string | null;
   updated_at: string;
 }
 
-const COLUMNS = 'id,trimester_id,course_code,section,kind,title,teacher,sessions,verified,report_count,updated_at';
+const COLUMNS = 'id,trimester_id,course_code,section,kind,title,teacher,sessions,verified,report_count,author_name,updated_at';
 
 /** "cse1111" / "CSE  1111" → "CSE 1111". */
 export function displayCode(code: string): string {
@@ -51,8 +53,14 @@ export function templateFromCourse(c: Course) {
   };
 }
 
-export async function publishTemplate(client: SupabaseClient, c: Course): Promise<SectionTemplate> {
-  const { data, error } = await client.from('section_templates').insert(templateFromCourse(c)).select(COLUMNS).single();
+/** `authorName` is shown on the template only when the publisher opts in; never the student ID or email. */
+export async function publishTemplate(client: SupabaseClient, c: Course, authorName?: string): Promise<SectionTemplate> {
+  const name = authorName?.trim().slice(0, 80) || null;
+  const { data, error } = await client
+    .from('section_templates')
+    .insert({ ...templateFromCourse(c), ...(name ? { author_name: name } : {}) })
+    .select(COLUMNS)
+    .single();
   if (error) throw new Error(error.code === '23505' ? 'A template for this section already exists.' : error.message);
   return data as SectionTemplate;
 }

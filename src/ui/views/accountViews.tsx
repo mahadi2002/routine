@@ -1,6 +1,7 @@
-import { Cloud, CloudOff, LogIn, RefreshCw, TriangleAlert } from 'lucide-react';
+import { Cloud, CloudOff, Eye, EyeOff, KeyRound, LogIn, Mail, RefreshCw, TriangleAlert } from 'lucide-react';
 import { Icon } from '../icons';
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
+import { MIN_PASSWORD, passwordProblem, passwordStrength } from '../../engine/password';
 import { formatDate, formatTime } from '../../engine/dates';
 import { useAccount } from '../account';
 import { Dialog, Field, useToast } from '../components';
@@ -36,12 +37,63 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Google sign-in shows only once the provider is set up in Supabase (VITE_AUTH_GOOGLE=1). */
 const googleEnabled = import.meta.env.VITE_AUTH_GOOGLE === '1';
 
-/** Email magic link (and Google, when enabled). Used in Settings and on the welcome screen. */
+type Mode = 'signin' | 'signup' | 'link' | 'forgot';
+
+/** A password input with show/hide and, for new passwords, a strength hint. */
+export function PasswordField({ label, value, onChange, isNew = false, email = '' }: { label: string; value: string; onChange: (v: string) => void; isNew?: boolean; email?: string }) {
+  const [shown, setShown] = useState(false);
+  const id = useId();
+  const strength = passwordStrength(value);
+  const problem = value ? passwordProblem(value, email) : null;
+  return (
+    <div className="min-w-0">
+      <label htmlFor={id} className="label">
+        {label}
+      </label>
+      <div className="flex gap-2">
+        <input
+          id={id}
+          type={shown ? 'text' : 'password'}
+          className="input min-w-0 flex-1"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          autoComplete={isNew ? 'new-password' : 'current-password'}
+          spellCheck={false}
+          aria-describedby={isNew ? `${id}-hint` : undefined}
+          minLength={isNew ? MIN_PASSWORD : undefined}
+        />
+        <button type="button" className="btn" aria-pressed={shown} onClick={() => setShown(!shown)} aria-label={shown ? 'Hide password' : 'Show password'}>
+          <Icon icon={shown ? EyeOff : Eye} />
+        </button>
+      </div>
+      {isNew && (
+        <p id={`${id}-hint`} className="small mt-1" aria-live="polite">
+          {!value ? (
+            <span className="muted">At least {MIN_PASSWORD} characters. A few unrelated words work well.</span>
+          ) : (
+            <>
+              <span className="mr-2 inline-flex gap-0.5 align-middle" aria-hidden="true">
+                {[1, 2, 3, 4].map((n) => (
+                  <span key={n} className={`h-1.5 w-6 rounded-full ${strength.score >= n ? (strength.score >= 3 ? 'bg-[var(--accent)]' : 'bg-[var(--warn-text)]') : 'bg-[var(--surface-2)]'}`} />
+                ))}
+              </span>
+              <span className="font-semibold">Strength: {strength.label}.</span> <span className="muted">{problem ?? strength.hint ?? ''}</span>
+            </>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Email + password (sign in or create an account), an email link as fallback, Google when enabled, and "Forgot password?". */
 export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolean }) {
   const a = useAccount();
   const toast = useToast();
+  const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');
-  const [sent, setSent] = useState<string | null>(null);
+  const [password, setPassword] = useState('');
+  const [sent, setSent] = useState<{ to: string; what: 'link' | 'confirm' | 'reset' } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const guard = async (fn: () => Promise<void>) => {
@@ -56,50 +108,247 @@ export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolea
     }
   };
 
-  async function sendLink(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!EMAIL.test(email.trim())) return toast('Enter a valid email address.');
-    await guard(async () => {
-      await a.signInWithEmail(email.trim());
-      setSent(email.trim());
+    const to = email.trim();
+    if (!EMAIL.test(to)) return toast('Enter a valid email address.');
+    if (mode === 'signin') {
+      if (!password) return toast('Enter your password.');
+      return guard(() => a.signInWithPassword(to, password));
+    }
+    if (mode === 'signup') {
+      const problem = passwordProblem(password, to);
+      if (problem) return toast(problem);
+      return guard(async () => {
+        await a.signUp(to, password);
+        setSent({ to, what: 'confirm' });
+      });
+    }
+    if (mode === 'link')
+      return guard(async () => {
+        await a.signInWithEmail(to);
+        setSent({ to, what: 'link' });
+      });
+    return guard(async () => {
+      await a.sendPasswordReset(to);
+      setSent({ to, what: 'reset' });
     });
   }
 
   if (sent)
     return (
-      <p role="status" className="rounded-lg bg-[var(--accent-soft)] p-3">
-        Check <strong className="wrap-safe">{sent}</strong> for a sign-in link (and your spam folder). You can close this tab; the link brings you back.
-      </p>
+      <div className="flex flex-col gap-2">
+        <p role="status" className="rounded-lg bg-[var(--accent-soft)] p-3">
+          {sent.what === 'link' && <>Check <strong className="wrap-safe">{sent.to}</strong> for a sign-in link (and your spam folder). You can close this tab; the link brings you back.</>}
+          {sent.what === 'confirm' && <>Check <strong className="wrap-safe">{sent.to}</strong> to confirm your account (and your spam folder). After confirming, sign in with your password.</>}
+          {sent.what === 'reset' && <>If <strong className="wrap-safe">{sent.to}</strong> has an account, we've sent a link to choose a new password. Open it in this browser.</>}
+        </p>
+        <button
+          type="button"
+          className="btn btn-ghost self-start"
+          onClick={() => {
+            setSent(null);
+            setMode('signin');
+            setPassword('');
+          }}
+        >
+          Back to sign in
+        </button>
+      </div>
     );
+
+  const submitLabel = { signin: 'Sign in', signup: 'Create account', link: 'Email me a sign-in link', forgot: 'Email me a reset link' }[mode];
+  const switchTo = (m: Mode) => {
+    setMode(m);
+    setPassword('');
+  };
   return (
-    <div className="flex flex-col gap-2">
-      <form onSubmit={sendLink} className="flex flex-wrap items-end gap-2" noValidate>
-        <div className="min-w-0 flex-1 basis-56">
-          <Field label="Email">
-            {(id) => (
-              <input
-                id={id}
-                type="email"
-                autoComplete="email"
-                inputMode="email"
-                spellCheck={false}
-                autoFocus={autoFocusEmail && matchMedia('(pointer: fine)').matches}
-                className="input"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-              />
-            )}
-          </Field>
-        </div>
-        <button type="submit" className="btn btn-primary" disabled={busy}>
-          {busy ? 'Sending…' : 'Email me a sign-in link'}
+    <div className="flex flex-col gap-3">
+      {mode === 'signup' && <p className="small muted">Create an account with your email and a password. We'll email you a link to confirm it.</p>}
+      {mode === 'forgot' && <p className="small muted">Enter your email and we'll send a link to choose a new password.</p>}
+      <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
+        <Field label="Email">
+          {(id) => (
+            <input
+              id={id}
+              type="email"
+              autoComplete={mode === 'signup' ? 'email' : 'username'}
+              inputMode="email"
+              spellCheck={false}
+              autoFocus={autoFocusEmail && matchMedia('(pointer: fine)').matches}
+              className="input"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
+          )}
+        </Field>
+        {(mode === 'signin' || mode === 'signup') && <PasswordField label="Password" value={password} onChange={setPassword} isNew={mode === 'signup'} email={email} />}
+        <button type="submit" className="btn btn-primary self-start" disabled={busy}>
+          {busy ? 'Please wait…' : submitLabel}
         </button>
       </form>
+      <div className="flex flex-wrap gap-x-1 gap-y-0">
+        {mode === 'signin' && (
+          <>
+            <button type="button" className="btn btn-ghost" onClick={() => switchTo('forgot')}>
+              Forgot password?
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => switchTo('signup')}>
+              Create an account
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => switchTo('link')}>
+              Email me a sign-in link instead
+            </button>
+          </>
+        )}
+        {mode !== 'signin' && (
+          <button type="button" className="btn btn-ghost" onClick={() => switchTo('signin')}>
+            {mode === 'signup' ? 'I already have an account' : 'Sign in with a password'}
+          </button>
+        )}
+      </div>
       {googleEnabled && (
         <button type="button" className="btn self-start" disabled={busy} onClick={() => void guard(a.signInWithGoogle)}>
           <Icon icon={LogIn} /> Continue with Google
         </button>
+      )}
+    </div>
+  );
+}
+
+/** Sets or changes the password (also used after a reset link and as the "Set a password" prompt). */
+export function SetPasswordForm({ onDone, submitLabel = 'Save password' }: { onDone: () => void; submitLabel?: string }) {
+  const a = useAccount();
+  const toast = useToast();
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      className="flex flex-col gap-3"
+      noValidate
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const problem = passwordProblem(password, a.user?.email ?? '');
+        if (problem) return toast(problem);
+        setBusy(true);
+        try {
+          await a.setPassword(password);
+          toast('Password saved. You can now sign in with your email and password.');
+          onDone();
+        } catch (err) {
+          toast(err instanceof Error ? err.message : String(err));
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <PasswordField label="New password" value={password} onChange={setPassword} isNew email={a.user?.email ?? ''} />
+      <button type="submit" className="btn btn-primary self-start" disabled={busy}>
+        {busy ? 'Saving…' : submitLabel}
+      </button>
+    </form>
+  );
+}
+
+const PROMPT_KEY = (uid: string) => `routine-password-prompt-${uid}`;
+
+/**
+ * After a reset link: choose a new password. After a Google or email-link sign-in with no password
+ * yet: offer to set one (once per account on this device).
+ */
+export function PasswordPrompts() {
+  const a = useAccount();
+  const uid = a.user?.id;
+  // Read per account on every render: the user arrives after the first render.
+  const [dismissedNow, setDismissedNow] = useState<string | null>(null);
+  let dismissed = !!uid && dismissedNow === uid;
+  try {
+    dismissed ||= !!uid && localStorage.getItem(PROMPT_KEY(uid)) === '1';
+  } catch {
+    // Storage blocked: only this session's choice counts.
+  }
+  const dismiss = () => {
+    try {
+      if (uid) localStorage.setItem(PROMPT_KEY(uid), '1');
+    } catch {
+      // Not remembered; it asks again next time.
+    }
+    if (uid) setDismissedNow(uid);
+  };
+  if (a.recovering)
+    return (
+      <Dialog title="Choose a new password" onClose={a.endRecovery}>
+        <p className="small muted">You opened a password reset link. Choose a new password for {a.user?.email ?? 'your account'}.</p>
+        <SetPasswordForm onDone={a.endRecovery} />
+      </Dialog>
+    );
+  if (a.needsPassword && !dismissed)
+    return (
+      <Dialog
+        title="Set a password"
+        onClose={dismiss}
+        footer={
+          <button type="button" className="btn" onClick={dismiss}>
+            Not now
+          </button>
+        }
+      >
+        <p className="small muted">You signed in without a password. Set one so you can also sign in with your email and password. You can do this later in Settings.</p>
+        <SetPasswordForm onDone={dismiss} />
+      </Dialog>
+    );
+  return null;
+}
+
+/** Signed in: change email and set or change the password. */
+function SecurityControls() {
+  const a = useAccount();
+  const toast = useToast();
+  const [open, setOpen] = useState<null | 'email' | 'password'>(null);
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="flex flex-wrap gap-2">
+      <button type="button" className="btn" onClick={() => setOpen('email')}>
+        <Icon icon={Mail} /> Change email
+      </button>
+      <button type="button" className="btn" onClick={() => setOpen('password')}>
+        <Icon icon={KeyRound} /> {a.needsPassword ? 'Set a password' : 'Change password'}
+      </button>
+      {open === 'email' && (
+        <Dialog title="Change email" onClose={() => setOpen(null)}>
+          <p className="small muted">We'll send a confirmation link to the new address{' '}(and, depending on settings, to the current one). The change takes effect once confirmed.</p>
+          <form
+            className="flex flex-col gap-3"
+            noValidate
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const to = email.trim();
+              if (!EMAIL.test(to)) return toast('Enter a valid email address.');
+              setBusy(true);
+              try {
+                await a.changeEmail(to);
+                toast(`Check ${to} to confirm the change.`);
+                setOpen(null);
+              } catch (err) {
+                toast(err instanceof Error ? err.message : String(err));
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <Field label="New email">{(id) => <input id={id} type="email" className="input" autoComplete="email" inputMode="email" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
+            <button type="submit" className="btn btn-primary self-start" disabled={busy}>
+              {busy ? 'Sending…' : 'Send confirmation'}
+            </button>
+          </form>
+        </Dialog>
+      )}
+      {open === 'password' && (
+        <Dialog title={a.needsPassword ? 'Set a password' : 'Change password'} onClose={() => setOpen(null)}>
+          <SetPasswordForm onDone={() => setOpen(null)} />
+        </Dialog>
       )}
     </div>
   );
@@ -158,6 +407,7 @@ export function AccountSection() {
               Delete account
             </button>
           </div>
+          <SecurityControls />
         </>
       ) : (
         <>
@@ -227,7 +477,8 @@ export function AccountSection() {
           }
         >
           <p>
-            This permanently deletes your account and everything synced to it: courses, assessments, attendance, events and tasks. Data on this device is removed too.
+            This permanently deletes your account and everything synced to it: your profile and photo, courses, assessments, attendance, events and tasks. Data on this
+            device is removed too.
             Section templates you shared stay available to classmates, without your name.
           </p>
           <p className="small muted">Export a JSON backup first if you want to keep a copy.</p>
@@ -252,7 +503,7 @@ export function PrivacyView() {
       <section className="card pad flex flex-col gap-2">
         <h2 className="h2">With an account</h2>
         <ul className="list-inside list-disc">
-          <li>We store your email address (or Google account email) to sign you in.</li>
+          <li>We store your email address (or Google account email) to sign you in. If you set a password, only a secure hash of it is stored by our sign-in provider.</li>
           <li>Your profile, courses, assessments, attendance, notes, events, tasks and settings are copied to our database so your devices stay in step.</li>
           <li>Database rules ensure only your signed-in account can read or change your data.</li>
           <li>Deleted items are kept as small "deleted" markers so your other devices remove them too.</li>
@@ -261,19 +512,24 @@ export function PrivacyView() {
             Your student ID is part of your profile. Like the rest of your data, only your signed-in account can read it. It is never put in section templates, exports, the
             admin audit log or anything other students can see.
           </li>
+          <li>
+            If you add a profile photo, it is resized on your device and stored in a private folder that only your account can read. Removing it deletes the file.
+          </li>
+          <li>When you share a section template you can choose to show your name on it. It is off by default; your email and student ID are never shown.</li>
         </ul>
       </section>
       <section className="card pad flex flex-col gap-2">
         <h2 className="h2">Section templates</h2>
         <p>
-          If you share a section template, it contains only the course code, section, title, teacher name, class days, times and rooms. It does not contain your name, your
-          email, or anything from your personal planner. Reports are visible only to you and update a public count.
+          If you share a section template, it contains only the course code, section, title, teacher name, class days, times and rooms, plus your display name if you tick
+          "Show my name". It never contains your email, your student ID, or anything from your personal planner. Reports are visible only to you and update a public count.
         </p>
       </section>
       <section className="card pad flex flex-col gap-2">
         <h2 className="h2">Deleting your account</h2>
         <p>
-          Settings → Account and sync → Delete account removes your account and all synced data immediately. Templates you shared stay available, no longer linked to you.
+          Settings → Account and sync → Delete account removes your account, all synced data (including your profile) and your profile photo immediately. Templates you shared
+          stay available, no longer linked to you.
         </p>
       </section>
       <p className="small muted">Questions: contact the project maintainers through the repository.</p>

@@ -42,7 +42,7 @@ async function signInAs(page: Page, role: 'admin' | 'editor') {
     token_type: 'bearer',
     expires_in: 3600,
     expires_at: 4102444800,
-    user: { id: 'admin-1', aud: 'authenticated', role: 'authenticated', email: `${role}@example.com`, app_metadata: { role }, user_metadata: {}, created_at: NOW.toISOString() },
+    user: { id: 'admin-1', aud: 'authenticated', role: 'authenticated', email: `${role}@example.com`, app_metadata: { role }, user_metadata: { has_password: true }, created_at: NOW.toISOString() },
   };
   await page.addInitScript((s) => localStorage.setItem('sb-127-auth-token', JSON.stringify(s)), session);
 }

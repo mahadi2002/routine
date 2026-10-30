@@ -1,5 +1,6 @@
 // Deletes the calling user's account. Their synced records and template reports are
 // removed by ON DELETE CASCADE; templates they published stay, unlinked from them.
+// Storage objects don't cascade, so their profile photo folder is removed first.
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
 
 const cors = {
@@ -16,6 +17,14 @@ const handler = withSupabase({ auth: 'user' }, async (req, ctx) => {
   // Deleting a user does not revoke tokens already issued: sign out every session first.
   const jwt = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '') ?? '';
   await ctx.supabaseAdmin.auth.admin.signOut(jwt, 'global');
+
+  const avatars = ctx.supabaseAdmin.storage.from('avatars');
+  const { data: files, error: listError } = await avatars.list(userId);
+  if (listError) return Response.json({ error: listError.message }, { status: 500, headers: cors });
+  if (files?.length) {
+    const { error: removeError } = await avatars.remove(files.map((f) => `${userId}/${f.name}`));
+    if (removeError) return Response.json({ error: removeError.message }, { status: 500, headers: cors });
+  }
   const { error } = await ctx.supabaseAdmin.auth.admin.deleteUser(userId);
   if (error) return Response.json({ error: error.message }, { status: 500, headers: cors });
   return Response.json({ deleted: true }, { headers: cors });

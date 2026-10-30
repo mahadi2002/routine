@@ -61,6 +61,7 @@ export function TemplateSuggestion({ trimesterId, code, section, onAdopt }: { tr
         {t.teacher ? ` · ${t.teacher}` : ''}
       </p>
       <p className="small wrap-safe">{describeSessions(t)}</p>
+      {t.author_name && <p className="small muted wrap-safe">Shared by {t.author_name}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="btn btn-primary" onClick={() => onAdopt(t)}>
           Use this template
@@ -80,6 +81,8 @@ export function TemplateActions({ course }: { course: Course }) {
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showName, setShowName] = useState(false);
+  const displayName = data.profile?.name;
 
   useEffect(() => {
     if (!account.configured || !navigator.onLine || !course.section) return;
@@ -107,21 +110,29 @@ export function TemplateActions({ course }: { course: Course }) {
 
   if (!t) {
     return (
-      <button
-        type="button"
-        className="btn"
-        disabled={busy}
-        onClick={() =>
-          void act(async () => {
-            const created = await publishTemplate(await getClient(), course);
-            await saveCourse(data.db, { ...course, templateId: created.id });
-            setT(created);
-            toast(`Shared ${course.code} section ${course.section} with classmates`);
-          })
-        }
-      >
-        <Icon icon={Share2} /> Share as section template
-      </button>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <button
+          type="button"
+          className="btn"
+          disabled={busy}
+          onClick={() =>
+            void act(async () => {
+              const created = await publishTemplate(await getClient(), course, showName ? displayName : undefined);
+              await saveCourse(data.db, { ...course, templateId: created.id });
+              setT(created);
+              toast(`Shared ${course.code} section ${course.section} with classmates`);
+            })
+          }
+        >
+          <Icon icon={Share2} /> Share as section template
+        </button>
+        {displayName && (
+          <label className="small flex min-h-[var(--tap)] items-center gap-2">
+            <input type="checkbox" className="h-5 w-5" checked={showName} onChange={(e) => setShowName(e.target.checked)} />
+            Show my name ({displayName})
+          </label>
+        )}
+      </div>
     );
   }
   return (
