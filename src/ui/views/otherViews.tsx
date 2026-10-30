@@ -4,6 +4,7 @@ import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { exportBackup, importBackup, parseBackup, BackupError } from '../../db/backup';
 import { assignColor, CATALOG, newId, nowIso, ownersOf, setSetting, toggleTask } from '../../db/repo';
 import { findDepartment } from '../../engine/catalog';
+import { groupCourses } from '../../engine/linking';
 import { trimesterLabel } from '../../engine/profile';
 import { nextFreeColor } from '../../engine/colors';
 import { search } from '../../engine/agenda';
@@ -44,8 +45,8 @@ export function CoursesView() {
         </Empty>
       ) : (
         <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))]">
-          {data.courses.map((c) => (
-            <CourseCard key={c.id} course={c} />
+          {groupCourses(data.courses).map((g) => (
+            <CourseCard key={g.main.id} course={g.main} labs={g.labs} />
           ))}
         </div>
       )}

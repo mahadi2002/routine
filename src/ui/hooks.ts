@@ -27,6 +27,8 @@ export type Route =
   | 'agenda'
   | 'trimester'
   | 'courses'
+  /** One course: `#/courses/<id>`. */
+  | 'course'
   | 'tasks'
   | 'export'
   | 'settings'
@@ -64,6 +66,7 @@ function readHash(): Route {
   // Older links: #/downloads is now Export; #/calendar opens the last-used view.
   if (h === 'downloads') return 'export';
   if (h === 'calendar') return lastCalendarView();
+  if (h.startsWith('courses/') && h.length > 'courses/'.length) return 'course';
   return (ROUTES as readonly string[]).includes(h) ? (h as Route) : 'today';
 }
 
@@ -75,6 +78,18 @@ function subscribeHash(cb: () => void) {
 export function useRoute(): Route {
   return useSyncExternalStore(subscribeHash, readHash, () => 'today');
 }
+
+/** The course id in `#/courses/<id>`, or undefined. */
+export function routeCourseId(): string | undefined {
+  const m = /^#\/?courses\/(.+)$/.exec(location.hash);
+  return m ? decodeURIComponent(m[1]!) : undefined;
+}
+
+export function useCourseId(): string | undefined {
+  return useSyncExternalStore(subscribeHash, routeCourseId, () => undefined);
+}
+
+export const courseHref = (id: string) => `#/courses/${encodeURIComponent(id)}`;
 
 export function go(route: Route) {
   location.hash = `#/${route}`;

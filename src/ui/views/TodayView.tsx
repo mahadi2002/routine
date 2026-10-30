@@ -1,11 +1,11 @@
-import { BookOpen, Check, Clock, MapPin, Moon, Plus, TriangleAlert, X } from 'lucide-react';
+import { BookOpen, Clock, MapPin, Moon, Plus, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { addDays, formatDate, formatTime, nowHMInDhaka } from '../../engine/dates';
 import { removalOn } from '../../engine/schedule';
 import { attendanceAlerts, classPlace, countdown, daysAway, dueSoon, nextClass } from '../../engine/today';
 import type { AgendaItem } from '../../engine/agenda';
 import type { HM } from '../../engine/types';
-import { setAttendance } from '../../db/repo';
+import { AttendanceButtons } from '../attendance';
 import { useActions } from '../actions';
 import { Empty } from '../components';
 import { DataSafetyNotice } from '../dataSafety';
@@ -210,37 +210,12 @@ function toItem(o: NonNullable<ReturnType<typeof nextClass>>['occurrence'], code
 /** A class of today with one-tap attendance next to it. */
 function ClassRow({ item, data }: { item: AgendaItem; data: AppData }) {
   const actions = useActions();
-  const o = item.occurrence!;
-  const status = data.logs.get(o.key)?.status;
-  const name = styleOf(item, data).title;
-  const mark = (s: 'present' | 'absent') => void setAttendance(data.db, o.courseId, o.date, status === s ? undefined : s);
   return (
     <div className="flex min-w-0 items-stretch gap-2">
       <div className="min-w-0 flex-1">
         <ItemRow item={item} data={data} onOpen={actions.open} />
       </div>
-      <div role="group" aria-label={`Attendance for ${name}`} className="flex shrink-0 gap-1">
-        <button
-          type="button"
-          aria-pressed={status === 'present'}
-          aria-label="Present"
-          title="Present"
-          onClick={() => mark('present')}
-          className={`btn min-w-[var(--tap)] px-2 ${status === 'present' ? 'btn-primary' : ''}`}
-        >
-          <Icon icon={Check} />
-        </button>
-        <button
-          type="button"
-          aria-pressed={status === 'absent'}
-          aria-label="Absent"
-          title="Absent"
-          onClick={() => mark('absent')}
-          className={`btn min-w-[var(--tap)] px-2 ${status === 'absent' ? 'border-[var(--danger)] bg-[var(--danger)] text-white' : ''}`}
-        >
-          <Icon icon={X} />
-        </button>
-      </div>
+      <AttendanceButtons occurrence={item.occurrence!} label={`Attendance for ${styleOf(item, data).title}`} />
     </div>
   );
 }

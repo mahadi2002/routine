@@ -17,6 +17,7 @@ import { Icon } from './icons';
 import { CalendarShell } from './calendarShell';
 import { AgendaView, DaySheetBody, DayView, MonthView, TrimesterView, WeekView } from './views/calendarViews';
 import { TodayView } from './views/TodayView';
+import { CoursePage } from './views/CoursePage';
 import { PrivacyView, SyncStatus } from './views/accountViews';
 import { CoursesView, SearchView, SettingsView, TasksView } from './views/otherViews';
 
@@ -39,7 +40,7 @@ const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
 ];
 const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'tasks'];
 /** The nav item a route belongs to: every calendar view lights up "Calendar". */
-const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : (NAV.some((n) => n.key === r) || r === 'admin' ? (r as NavKey) : null));
+const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : (NAV.some((n) => n.key === r) || r === 'admin' ? (r as NavKey) : null));
 
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
@@ -108,6 +109,7 @@ export function App() {
     agenda: <AgendaView />,
     trimester: <TrimesterView />,
     courses: <CoursesView />,
+    course: <CoursePage />,
     tasks: <TasksView />,
     export: (
       <Suspense fallback={<p className="muted">Loading…</p>}>
