@@ -28,7 +28,7 @@ function syntheticSlip(): Buffer {
   return Buffer.from(doc.output('arraybuffer'));
 }
 
-test('import courses from a slip PDF on the device, with an editable preview', async ({ page }) => {
+test('import courses from a slip PDF on the device, with an editable preview', async ({ page, browserName }) => {
   await start(page, 'courses');
   const requests: string[] = [];
   page.on('request', (r) => requests.push(`${r.method()} ${r.url()}`));
@@ -52,8 +52,8 @@ test('import courses from a slip PDF on the device, with an editable preview', a
   await page.setViewportSize({ width: 320, height: 640 });
   const problems = await page.evaluate(audit);
   expect(problems, JSON.stringify(problems)).toEqual([]);
-  // caret: 'initial' — hiding the caret injects a <style>, which the CSP rightly blocks in WebKit.
-  await page.screenshot({ path: 'e2e-screenshots/import-preview-320.png', caret: 'initial' });
+  // Playwright's WebKit screenshots inject a <style> (to sync animations) that our CSP rightly blocks.
+  if (browserName !== 'webkit') await page.screenshot({ path: 'e2e-screenshots/import-preview-320.png' });
   await page.setViewportSize({ width: 412, height: 915 });
 
   // MATH 1151 had no time: add it in the preview.
