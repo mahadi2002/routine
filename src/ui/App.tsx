@@ -18,7 +18,7 @@ import { CalendarShell } from './calendarShell';
 import { AgendaView, DaySheetBody, DayView, MonthView, TrimesterView, WeekView } from './views/calendarViews';
 import { TodayView } from './views/TodayView';
 import { CoursePage } from './views/CoursePage';
-import { PrivacyView, SyncStatus } from './views/accountViews';
+import { PasswordPrompts, PrivacyView, SyncStatus } from './views/accountViews';
 import { CoursesView, SearchView, SettingsView, TasksView } from './views/otherViews';
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
@@ -159,6 +159,7 @@ export function App() {
 
   return (
     <ActionsCtx value={actions}>
+      <PasswordPrompts />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-[var(--surface)] focus:p-2">
         Skip to content
       </a>

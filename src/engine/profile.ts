@@ -12,6 +12,8 @@ export interface Profile {
   studentId: string;
   /** Admission trimester as a UIU code, e.g. "223" = Fall 2022. */
   admitted: string;
+  /** Storage path of the profile photo (`<uid>/avatar.<ext>` in the private avatars bucket), when signed in. */
+  avatarPath?: string;
   updatedAt: string;
 }
 

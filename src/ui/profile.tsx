@@ -53,7 +53,7 @@ export function ProfileForm({ submitLabel, onSaved, footer }: { submitLabel: str
     setErrors(found);
     if (Object.keys(found).length) return;
     setSaving(true);
-    const profile: Profile = { name: name.trim(), departmentId, studentId: normalizeStudentId(studentId), admitted, updatedAt: nowIso() };
+    const profile: Profile = { name: name.trim(), departmentId, studentId: normalizeStudentId(studentId), admitted, avatarPath: p?.avatarPath, updatedAt: nowIso() };
     const { calendarFound } = await saveProfile(data.db, profile);
     setSaving(false);
     const dept = findDepartment(CATALOG, departmentId);

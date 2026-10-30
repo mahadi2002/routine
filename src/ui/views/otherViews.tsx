@@ -18,6 +18,7 @@ import { StorageStatus } from '../dataSafety';
 import { CourseCard } from '../details';
 import { AccountSection } from './accountViews';
 import { ProfileForm } from '../profile';
+import { AvatarControls } from '../avatar';
 import { GroupedList, useItems, ViewHeader } from './shared';
 
 const ImportSlipDialog = lazy(() => import('../importSlip').then((m) => ({ default: m.ImportSlipDialog })));
@@ -460,6 +461,7 @@ function ProfileSection() {
       <h2 id="s-profile" className="h2">
         Profile
       </h2>
+      <AvatarControls />
       {p && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           <dt className="muted">Name</dt>
