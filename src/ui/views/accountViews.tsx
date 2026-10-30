@@ -111,7 +111,7 @@ export function AccountSection() {
             <form onSubmit={sendLink} className="flex flex-wrap items-end gap-2" noValidate>
               <div className="min-w-0 flex-1 basis-56">
                 <Field label="Email">
-                  {(id) => <input id={id} type="email" autoComplete="email" inputMode="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />}
+                  {(id) => <input id={id} type="email" autoComplete="email" inputMode="email" spellCheck={false} className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />}
                 </Field>
               </div>
               <button type="submit" className="btn btn-primary" disabled={busy}>

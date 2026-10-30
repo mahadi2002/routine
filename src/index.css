@@ -50,6 +50,18 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* No double-tap zoom delay on controls; the focus and hover styles give feedback instead of the grey flash. */
+button,
+a,
+summary,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -121,6 +133,8 @@ body {
     background: var(--surface);
     color: var(--text);
     font: inherit;
+    /* 16px or more, or iOS Safari zooms the page when the field is focused. */
+    font-size: max(1rem, var(--step-0));
     min-width: 0;
   }
   .label {
@@ -171,7 +185,11 @@ dialog.sheet {
   border-radius: 1rem;
   width: min(36rem, calc(100vw - 2rem));
   max-height: min(90dvh, 52rem);
-  overflow: auto;
+  overflow: hidden;
+}
+dialog.sheet[open] {
+  display: flex;
+  flex-direction: column;
 }
 dialog.sheet::backdrop {
   background: rgb(2 6 23 / 0.55);

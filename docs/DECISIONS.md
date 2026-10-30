@@ -52,3 +52,12 @@ Choices made where `PLAN.md` was silent or ambiguous. Each is built and tested, 
 |---|---|---|---|
 | [ ] | **Cloudflare Workers static assets** instead of Pages (Cloudflare's recommendation for new sites). | Pages, as `PLAN.md` first said | Low |
 | [ ] | **Strict CSP**: the site connects only to itself and the configured Supabase project. Any new outside service (analytics, fonts, a CDN) must be added in `build/headers.ts`. | Looser policy | Low |
+
+## Accessibility and iPhone (PR #7)
+
+| ✓ | Decision | Alternative | Risk |
+|---|---|---|---|
+| [ ] | **"Sky" is now `#0369a1`** (was `#0284c7`, which gave only 4.36:1 contrast with white text; AA needs 4.5:1). No users yet, so there's no migration. | Keep the old shade | Low |
+| [ ] | **Done items are struck through instead of faded**, because faded text failed contrast. A "✓ Done" badge still shows. | Fade them | Low |
+| [ ] | **iPhone Safari users who aren't signed in see a one-time notice** that Safari deletes data after 7 days without a visit, with the Add to Home Screen steps. | No notice; Settings only | Low |
+| [ ] | **The app asks the browser to keep its data** automatically only when opened as an installed app. Otherwise it's a button in Settings (Firefox shows a permission prompt). | Ask on every start | Low |

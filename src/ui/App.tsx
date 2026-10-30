@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNo
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AgendaItem } from '../engine/agenda';
 import { formatDate } from '../engine/dates';
+import { platformInfo, requestPersistentStorage } from '../lib/platform';
 import { useAccount } from './account';
 import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
 import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
@@ -70,6 +71,8 @@ export function App() {
       setInstall(e as InstallEvent);
     };
     addEventListener('beforeinstallprompt', h);
+    // An installed app is a clear signal the student wants their data kept (no prompt in Chrome or Safari).
+    if (platformInfo().standalone) void requestPersistentStorage();
     return () => removeEventListener('beforeinstallprompt', h);
   }, []);
 

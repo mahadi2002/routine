@@ -87,7 +87,11 @@ describe('attendance', () => {
 describe('colours', () => {
   test('palette is unique and every colour gets readable text', () => {
     expect(new Set(PALETTE.map((p) => p.hex)).size).toBe(PALETTE.length);
-    for (const p of PALETTE) expect(contrastRatio(p.hex, textOn(p.hex))).toBeGreaterThanOrEqual(3);
+    // WCAG AA for small text (chips are ~11px), including the lighter shade used for linked labs.
+    for (const p of PALETTE) {
+      expect(contrastRatio(p.hex, textOn(p.hex)), p.name).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(lighten(p.hex), textOn(lighten(p.hex))), `${p.name} (lab)`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   test('default event types use distinct colours', () => {

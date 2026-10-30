@@ -90,8 +90,7 @@ export function ItemRow({ item, data, onOpen, compact }: { item: AgendaItem; dat
     <button
       type="button"
       onClick={() => onOpen(item)}
-      className="card flex w-full min-w-0 items-stretch overflow-hidden text-left hover:bg-[var(--surface-2)]"
-      aria-label={`${s.typeLabel}: ${s.title}. ${s.subtitle}${done ? '. Done' : ''}`}
+      className="card relative flex w-full min-w-0 items-stretch overflow-hidden text-left hover:bg-[var(--surface-2)]"
     >
       <span aria-hidden="true" className="w-1.5 shrink-0" style={{ background: s.stripe }} />
       <span className={`flex min-w-0 flex-1 items-center gap-3 ${compact ? 'px-2 py-1.5' : 'px-3 py-2.5'}`}>
@@ -103,7 +102,8 @@ export function ItemRow({ item, data, onOpen, compact }: { item: AgendaItem; dat
           {s.icon}
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`block truncate-safe font-semibold ${done ? 'line-through opacity-60' : ''}`} title={s.title}>
+          <span className={`block truncate-safe font-semibold ${done ? 'line-through' : ''}`} title={s.title}>
+            <span className="sr-only">{s.typeLabel}: </span>
             {s.title}
           </span>
           <span className="small muted block truncate-safe" title={s.subtitle}>

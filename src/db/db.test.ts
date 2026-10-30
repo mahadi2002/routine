@@ -25,12 +25,12 @@ describe('seed', () => {
 
 describe('colour uniqueness', () => {
   test('refuses a taken colour unless swapping, then swaps', async () => {
-    await db.courses.put(course({ id: 'c1', color: '#0284c7' }));
+    await db.courses.put(course({ id: 'c1', color: '#0369a1' }));
     const blocker = await assignColor(db, { kind: 'course', id: 'c1' }, '#dc2626', false);
     expect(blocker?.label).toBe('CT');
     await assignColor(db, { kind: 'course', id: 'c1' }, '#dc2626', true);
     expect((await db.courses.get('c1'))?.color).toBe('#dc2626');
-    expect((await eventTypes(db)).find((t) => t.id === 'ct')?.color).toBe('#0284c7');
+    expect((await eventTypes(db)).find((t) => t.id === 'ct')?.color).toBe('#0369a1');
   });
 });
 

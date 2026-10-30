@@ -49,6 +49,7 @@ for (const s of SIZES) {
     // A dialog (bottom sheet on phones) and a dark-mode pass.
     await page.goto('/#/courses');
     await page.getByRole('button', { name: '+ Add course' }).first().click();
+    await page.getByRole('dialog').waitFor(); // the form loads lazily
     await page.screenshot({ path: `e2e-screenshots/${s.name}/dialog-course.png` });
     const vw = await page.evaluate(() => document.documentElement.clientWidth);
     const box = await page.getByRole('dialog').boundingBox();

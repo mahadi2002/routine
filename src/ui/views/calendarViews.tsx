@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { textOn as textOnSafe } from '../../engine/colors';
-import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, formatTime, nowHMInDhaka, startOfMonth, startOfWeek, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
+import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, formatTime, nowHMInDhaka, startOfMonth, startOfWeek, MONTH_SHORT, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
 import { groupByDate } from '../../engine/agenda';
 import { calendarEnd, removalOn } from '../../engine/schedule';
 import { useActions } from '../actions';
 import { Empty } from '../components';
+import { DataSafetyNotice } from '../dataSafety';
 import { useData } from '../data';
 import { useLayout, useMedia } from '../hooks';
 import { styleOf } from '../items';
@@ -37,6 +38,7 @@ export function TodayView() {
           </button>
         </Empty>
       )}
+      {data.courses.length > 0 && <DataSafetyNotice />}
       {conflicts.length > 0 && (
         <section aria-label="Warnings" className="flex flex-col gap-2">
           {conflicts.map((c) => (
@@ -170,12 +172,14 @@ function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISOD
               role="tab"
               type="button"
               aria-selected={sel}
-              aria-label={`${formatDate(d, { weekday: true })}, ${count} items${off ? `, ${off.title}` : ''}`}
               onClick={() => setAnchor(d)}
-              className={`flex min-h-14 min-w-0 flex-col items-center justify-center rounded-lg ${sel ? 'bg-[var(--accent)] text-[var(--accent-text)]' : d === data.today ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--surface-2)]'}`}
+              className={`relative flex min-h-14 min-w-0 flex-col items-center justify-center overflow-hidden rounded-lg ${sel ? 'bg-[var(--accent)] text-[var(--accent-text)]' : d === data.today ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--surface-2)]'}`}
             >
               <span className="text-[0.7rem] font-semibold uppercase">{WEEKDAY_SHORT[weekdayOf(d)]}</span>
               <span className="font-bold tabular-nums">{Number(d.slice(8))}</span>
+              <span className="sr-only">
+                {` ${MONTH_SHORT[Number(d.slice(5, 7)) - 1]}, ${count} item${count === 1 ? '' : 's'}${off ? `, ${off.title}` : ''}`}
+              </span>
               <span aria-hidden="true" className="text-[0.6rem] leading-none">
                 {off ? '🌙' : count ? '•'.repeat(Math.min(count, 3)) : ' '}
               </span>
@@ -223,19 +227,19 @@ export function MonthView() {
               const list = byDay.get(d) ?? [];
               const inMonth = d.slice(0, 7) === month.slice(0, 7);
               const off = removalOn(data.calendar, d);
-              const label = `${formatDate(d, { weekday: true })}: ${list.length ? `${list.length} items` : 'nothing'}${off ? `, ${off.title}` : ''}`;
               return (
-                <div key={d} role="gridcell" className={`min-w-0 border-b border-l border-[var(--border)] first:border-l-0 ${inMonth ? '' : 'opacity-50'}`}>
+                <div key={d} role="gridcell" className={`min-w-0 border-b border-l border-[var(--border)] first:border-l-0 ${inMonth ? '' : 'bg-[var(--bg)]'}`}>
                   <button
                     type="button"
                     onClick={() => actions.show({ kind: 'day', date: d })}
-                    aria-label={label}
-                    className={`flex h-full min-h-14 w-full min-w-0 flex-col items-stretch gap-0.5 p-1 text-left hover:bg-[var(--surface-2)] ${chips ? 'min-h-24' : ''} ${off ? 'bg-[var(--surface-2)]' : ''}`}
+                    className={`relative flex h-full min-h-14 w-full min-w-0 flex-col items-stretch gap-0.5 overflow-hidden p-1 text-left hover:bg-[var(--surface-2)] ${chips ? 'min-h-24' : ''} ${off ? 'bg-[var(--surface-2)]' : ''}`}
                   >
                     <span
-                      className={`small self-center tabular-nums sm:self-start ${d === data.today ? 'grid h-6 w-6 place-items-center rounded-full bg-[var(--accent)] font-bold text-[var(--accent-text)]' : 'font-semibold'}`}
+                      className={`small self-center tabular-nums sm:self-start ${d === data.today ? 'grid h-6 w-6 place-items-center rounded-full bg-[var(--accent)] font-bold text-[var(--accent-text)]' : inMonth ? 'font-semibold' : 'muted'}`}
                     >
+                      <span className="sr-only">{WEEKDAY_SHORT[weekdayOf(d)]}, </span>
                       {Number(d.slice(8))}
+                      <span className="sr-only">{` ${MONTH_SHORT[Number(d.slice(5, 7)) - 1]}: ${list.length ? `${list.length} item${list.length === 1 ? '' : 's'}` : 'nothing'}${off ? `, ${off.title}` : ''}`}</span>
                     </span>
                     {chips ? (
                       <>
