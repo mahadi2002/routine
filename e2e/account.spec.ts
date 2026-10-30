@@ -13,5 +13,5 @@ test('privacy page is reachable from settings', async ({ page }) => {
   await start(page, 'settings');
   await page.getByRole('link', { name: 'Privacy' }).first().click();
   await expect(page.getByRole('heading', { name: 'Privacy', level: 1 })).toBeVisible();
-  await expect(page.getByText('We never ask for or store your student ID.')).toBeVisible();
+  await expect(page.getByText(/Your student ID is part of your profile/)).toBeVisible();
 });

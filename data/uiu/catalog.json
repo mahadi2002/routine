@@ -1,0 +1,26 @@
+{
+  "institution": "uiu",
+  "source": "Partial seed from the owner's Fall 2026 advising forms (program BSCSE). The full list of schools, departments and courses is to be filled in from https://www.uiu.ac.bd/academics/schools-institutes/ once that site is reachable.",
+  "schools": [
+    {
+      "id": "sse",
+      "name": "School of Science and Engineering",
+      "departments": [
+        {
+          "id": "cse",
+          "name": "Computer Science and Engineering",
+          "program": "BSCSE",
+          "calendar": "undergraduate",
+          "courses": [
+            { "code": "CSE 3421", "title": "Software Engineering", "kind": "theory" },
+            { "code": "CSE 3422", "title": "Software Engineering Laboratory", "kind": "lab" },
+            { "code": "CSE 3711", "title": "Computer Networks", "kind": "theory" },
+            { "code": "CSE 3712", "title": "Computer Networks Laboratory", "kind": "lab" },
+            { "code": "CSE 4000B", "title": "Final Year Design Project - II", "kind": "theory" },
+            { "code": "PHY 2105", "title": "Physics", "kind": "theory" }
+          ]
+        }
+      ]
+    }
+  ]
+}

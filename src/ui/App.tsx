@@ -5,6 +5,7 @@ import type { AgendaItem } from '../engine/agenda';
 import { formatDate } from '../engine/dates';
 import { platformInfo, requestPersistentStorage } from '../lib/platform';
 import { hasStoredSession, signingInFromLink, useAccount } from './account';
+import { ProfileSetup } from './profile';
 import { readWelcomeSkipped, Welcome } from './welcome';
 import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
 import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
@@ -151,6 +152,8 @@ export function App() {
   // A saved sign-in (even an expired one while offline) or a sign-in link in progress never shows it.
   if (account.configured && !account.user && !welcomeSkipped && route !== 'privacy' && !hasStoredSession() && !signingInFromLink())
     return <Welcome onSkip={() => setWelcomeSkipped(true)} />;
+  // Then the profile: it picks the department's calendar and course list.
+  if (!data.profile && route !== 'privacy') return <ProfileSetup />;
 
   return (
     <ActionsCtx value={actions}>
