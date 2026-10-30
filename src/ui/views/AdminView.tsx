@@ -644,7 +644,7 @@ function StaffRoles({ client }: { client: SupabaseClient }) {
         }}
       >
         <div className="min-w-0 flex-1 basis-56">
-          <Field label="Make a rep (they must have signed in once)">{(id) => <input id={id} type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="rep@example.com" />}</Field>
+          <Field label="Make a rep (they must have signed in once)">{(id) => <input id={id} type="email" autoComplete="off" spellCheck={false} className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="rep@example.com" />}</Field>
         </div>
         <button type="submit" className="btn btn-primary">
           Make rep

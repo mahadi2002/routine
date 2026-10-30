@@ -136,10 +136,9 @@ export function TimeGrid({ days, items, data }: { days: ISODate[]; items: Agenda
             type="button"
             onClick={() => actions.show({ kind: 'day', date: d })}
             className={`min-h-[var(--tap)] border-b border-l border-[var(--border)] px-2 py-1 text-left hover:bg-[var(--surface-2)] ${d === data.today ? 'bg-[var(--accent-soft)]' : ''}`}
-            aria-label={`Open ${formatDate(d, { weekday: true })}`}
           >
             <span className="small block font-bold">{WEEKDAY_SHORT[weekdayOf(d)]}</span>
-            <span className="small muted">{formatDate(d)}</span>
+            <span className={`small ${d === data.today ? '' : 'muted'}`}>{formatDate(d)}</span>
           </button>
         ))}
         {/* All-day row */}
@@ -191,14 +190,15 @@ function GridChip({ it, data, onOpen, fill }: { it: AgendaItem; data: AppData; o
       type="button"
       onClick={() => onOpen(it)}
       title={`${s.title}\n${s.subtitle}`}
-      aria-label={`${s.typeLabel}: ${s.title}. ${s.subtitle}`}
-      className={`flex w-full min-w-0 flex-col overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-left text-[0.75rem] leading-tight ${fill ? 'h-full' : ''} ${it.done ? 'opacity-60' : ''}`}
+      className={`relative flex w-full min-w-0 flex-col overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-left text-[0.75rem] leading-tight ${fill ? 'h-full' : 'min-h-6'}`}
       style={{ background: s.color, color: textOn(s.color), borderLeftColor: s.stripe }}
     >
-      <span className="truncate-safe font-semibold">
+      <span className={`truncate-safe font-semibold ${it.done ? 'line-through' : ''}`}>
+        <span className="sr-only">{s.typeLabel}: </span>
         <span aria-hidden="true">{s.icon}</span> {s.title}
+        {it.done && <span className="sr-only">, done</span>}
       </span>
-      {fill && <span className="truncate-safe opacity-90">{s.subtitle}</span>}
+      {fill ? <span className="truncate-safe">{s.subtitle}</span> : <span className="sr-only">{s.subtitle}</span>}
     </button>
   );
 }

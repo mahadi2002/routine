@@ -117,19 +117,19 @@ export function hmToMinutes(t: HM): number {
   return Number(h) * 60 + Number(m);
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** "Tue, 27 Oct 2026" style labels. */
 export function formatDate(d: ISODate, opts: { weekday?: boolean; year?: boolean } = {}): string {
   const x = toUTC(d);
-  const parts = [`${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]}`];
+  const parts = [`${x.getUTCDate()} ${MONTH_SHORT[x.getUTCMonth()]}`];
   if (opts.year) parts[0] += ` ${x.getUTCFullYear()}`;
   return opts.weekday ? `${WEEKDAY_SHORT[weekdayOf(d)]}, ${parts[0]}` : parts[0]!;
 }
 
 export function formatMonth(d: ISODate): string {
   const x = toUTC(d);
-  return `${MONTHS[x.getUTCMonth()]} ${x.getUTCFullYear()}`;
+  return `${MONTH_SHORT[x.getUTCMonth()]} ${x.getUTCFullYear()}`;
 }
 
 export function formatRange(start: ISODate, end?: ISODate): string {

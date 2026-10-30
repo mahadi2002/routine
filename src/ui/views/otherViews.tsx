@@ -9,6 +9,7 @@ import { useActions } from '../actions';
 import { ColorPicker, Dialog, Empty, Field, ICON_CHOICES, IconPicker, Toggle, useToast } from '../components';
 import { useData } from '../data';
 import { downloadBlob } from '../download';
+import { StorageStatus } from '../dataSafety';
 import { CourseCard } from '../details';
 import { AccountSection } from './accountViews';
 import { GroupedList, useItems, ViewHeader } from './shared';
@@ -140,7 +141,7 @@ export function SearchView({ query, setQuery }: { query: string; setQuery: (q: s
     <div className="flex min-w-0 flex-col gap-3">
       <ViewHeader title="Search" />
       <Field label="Search courses, assessments, events, tasks, rooms">
-        {(id) => <input id={id} type="search" className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. CT 1111, room 301, club" autoFocus />}
+        {(id) => <input id={id} type="search" className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. CT 1111, room 301, club" autoFocus={matchMedia('(pointer: fine)').matches} />}
       </Field>
       {query.trim() && (
         <p className="small muted" aria-live="polite">
@@ -264,7 +265,7 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
         <h2 id="s-data" className="h2">
           Your data
         </h2>
-        <p className="small muted">Everything is stored on this device only. Export a backup to move it or keep it safe.</p>
+        <StorageStatus />
         <div className="flex flex-wrap gap-2">
           <button
             type="button"

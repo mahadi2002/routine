@@ -24,6 +24,7 @@
     "rrule": "^2.8.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
     "@cloudflare/build-output-utils": "0.9.6",
     "@cloudflare/vite-plugin": "2.0.0-beta.v.8",
     "@electric-sql/pglite": "0.5.13",

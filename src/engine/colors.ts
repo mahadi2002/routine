@@ -9,7 +9,7 @@ export const PALETTE: readonly { hex: string; name: string }[] = [
   { hex: '#059669', name: 'Emerald' },
   { hex: '#0d9488', name: 'Teal' },
   { hex: '#0891b2', name: 'Cyan' },
-  { hex: '#0284c7', name: 'Sky' },
+  { hex: '#0369a1', name: 'Sky' },
   { hex: '#2563eb', name: 'Blue' },
   { hex: '#4f46e5', name: 'Indigo' },
   { hex: '#7c3aed', name: 'Violet' },
