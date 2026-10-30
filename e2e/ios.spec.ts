@@ -29,7 +29,8 @@ test('form fields use at least 16px text, so iOS does not zoom on focus', async 
   await page.goto('/#/courses');
   await page.getByRole('button', { name: '+ Add course' }).first().click();
   await page.getByRole('dialog').getByLabel('Course code').waitFor();
-  const sizes = await page.getByRole('dialog').locator('input, select, textarea').evaluateAll((els) =>
+  // Fields you type into or pick from; iOS does not zoom on checkboxes or radios.
+  const sizes = await page.getByRole('dialog').locator('input:not([type=checkbox]):not([type=radio]), select, textarea').evaluateAll((els) =>
     els.filter((e) => (e as HTMLElement).offsetParent).map((e) => parseFloat(getComputedStyle(e).fontSize)),
   );
   expect(sizes.length).toBeGreaterThan(3);

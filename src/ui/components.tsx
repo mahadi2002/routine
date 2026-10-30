@@ -168,7 +168,6 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
         <span className="block truncate-safe">{label}</span>
         {description && <span className="small muted block">{description}</span>}
       </span>
-      <span className="small muted shrink-0">{checked ? 'On' : 'Off'}</span>
     </button>
   );
 }

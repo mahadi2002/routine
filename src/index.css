@@ -77,6 +77,27 @@ body {
   outline-offset: 2px;
 }
 
+/* No scrollbars: wheel, touch and keyboard scrolling still work. The sideways-scrolling areas
+   (week grid, trimester table) show a thin one on hover so mouse users can find the extra columns. */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+[role='region']:hover {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+[role='region']:hover::-webkit-scrollbar {
+  display: block;
+  height: 6px;
+}
+[role='region']:hover::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
 @layer components {
   .card {
     background: var(--surface);

@@ -31,8 +31,8 @@ export function TodayView() {
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title="Today" sub={`${formatDate(today, { weekday: true, year: true })} · ${data.trimesterName}`} />
       {!data.courses.length && (
-        <Empty icon="📚" title="Start by adding your courses">
-          <p>Add each course once. Every class date for the trimester is built from the official calendar.</p>
+        <Empty icon="📚" title="Add your courses">
+          <p>Enter each course once. রুটিন fills in every class of the trimester from the official academic calendar.</p>
           <button type="button" className="btn btn-primary mt-3" onClick={() => actions.show({ kind: 'course' })}>
             + Add course
           </button>
@@ -56,20 +56,20 @@ export function TodayView() {
       )}
       {next && (
         <p className="small font-semibold text-[var(--accent)]">
-          Next: {styleOf(next, data).title} at {formatTime(next.start!)}
+          Next class: {styleOf(next, data).title} at {formatTime(next.start!)}
         </p>
       )}
       <section aria-labelledby="today-h" className="min-w-0">
         <h2 id="today-h" className="h2 mb-2">
           Schedule
         </h2>
-        <DayList items={todays} empty="Nothing today. Enjoy the free day!" />
+        <DayList items={todays} empty="No classes today." />
       </section>
       <section aria-labelledby="up-h" className="min-w-0">
         <h2 id="up-h" className="h2 mb-2">
-          Coming up (2 weeks)
+          Next 14 days
         </h2>
-        <DayList items={upcoming} empty="No assessments in the next two weeks." />
+        <DayList items={upcoming} empty="Nothing due in the next 14 days." />
       </section>
       {overdue.length > 0 && (
         <section aria-labelledby="od-h" className="min-w-0">

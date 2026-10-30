@@ -70,6 +70,7 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
   const [sessions, setSessions] = useState<Session[]>(
     course?.sessions.length ? course.sessions : [{ id: newId(), days: [], start: '08:30', end: '09:50', room: '' }],
   );
+  const [noSlot, setNoSlot] = useState(course?.noFixedSlot ?? false);
   const [templateId, setTemplateId] = useState(course?.templateId);
   const [error, setError] = useState<string | null>(null);
 
@@ -80,8 +81,8 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!code.trim() || !title.trim()) return setError('Course code and title are required.');
-    for (const s of sessions) {
-      if (!s.days.length) return setError('Pick at least one day for every class time.');
+    for (const s of noSlot ? [] : sessions) {
+      if (!s.days.length) return setError('Pick at least one day for every class time, or tick "No fixed time slot".');
       const t = timeError(s.start, s.end);
       if (t) return setError(t);
     }
@@ -100,7 +101,8 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
       linkedCourseId: kind === 'lab' && linked ? linked : undefined,
       color: keepColor,
       attendanceMin: minPct,
-      sessions: sessions.map((s) => ({ ...s, room: s.room?.trim() || undefined })),
+      sessions: noSlot ? [] : sessions.map((s) => ({ ...s, room: s.room?.trim() || undefined })),
+      noFixedSlot: noSlot || undefined,
       exceptions: course?.exceptions ?? [],
       link: safeUrl(link),
       hidden: course?.hidden,
@@ -194,7 +196,10 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
           </div>
         )}
 
-        {sessions.map((s, i) => (
+        <label className="flex min-h-[var(--tap)] items-center gap-2">
+          <input type="checkbox" className="h-5 w-5" checked={noSlot} onChange={(e) => setNoSlot(e.target.checked)} /> No fixed time slot (FYDP, thesis…)
+        </label>
+        {!noSlot && sessions.map((s, i) => (
           <fieldset key={s.id} className="card flex min-w-0 flex-col gap-3 p-3">
             <legend className="label px-1">Class time {sessions.length > 1 ? i + 1 : ''}</legend>
             <DayPicker days={s.days} onChange={(d) => patchSession(i, { days: d })} />
@@ -212,13 +217,15 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
             )}
           </fieldset>
         ))}
-        <button
-          type="button"
-          className="btn self-start"
-          onClick={() => setSessions((s) => [...s, { id: newId(), days: [], start: s.at(-1)?.start ?? '08:30', end: s.at(-1)?.end ?? '09:50', room: '' }])}
-        >
-          + Another class time
-        </button>
+        {!noSlot && (
+          <button
+            type="button"
+            className="btn self-start"
+            onClick={() => setSessions((s) => [...s, { id: newId(), days: [], start: s.at(-1)?.start ?? '08:30', end: s.at(-1)?.end ?? '09:50', room: '' }])}
+          >
+            + Another class time
+          </button>
+        )}
 
         {kind === 'lab' && linked ? (
           <p className="small muted">Colour: lighter shade of the linked theory course.</p>

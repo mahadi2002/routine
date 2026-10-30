@@ -363,7 +363,7 @@ export function CourseCard({ course }: { course: Course }) {
   const stats = attendanceStats(occ, data.logs, data.today, course.attendanceMin);
   const color = courseColor(course, data);
   const linked = course.linkedCourseId ? data.courseById.get(course.linkedCourseId) : undefined;
-  const statusText = { none: 'No ticks yet', ok: 'On track', close: 'Getting close to the minimum', below: 'Below the minimum' }[stats.status];
+  const statusText = { none: 'No attendance marked yet', ok: 'On track', close: 'Getting close to the minimum', below: 'Below the minimum' }[stats.status];
   const statusIcon = { none: '·', ok: '✓', close: '⚠️', below: '⛔' }[stats.status];
   return (
     <article className="card flex min-w-0 overflow-hidden">
@@ -386,11 +386,14 @@ export function CourseCard({ course }: { course: Course }) {
             {linked && `Linked to ${linked.code}`}
           </p>
         )}
-        {course.sessions.length === 0 && (
-          <p className="small rounded bg-[var(--warn-bg)] px-2 py-1 text-[var(--warn-text)]">
-            <span aria-hidden="true">⚠️</span> No class times yet. Edit to add them.
-          </p>
-        )}
+        {course.sessions.length === 0 &&
+          (course.noFixedSlot ? (
+            <p className="small muted">No fixed time slot</p>
+          ) : (
+            <p className="small rounded bg-[var(--warn-bg)] px-2 py-1 text-[var(--warn-text)]">
+              <span aria-hidden="true">⚠️</span> No class times yet. Edit to add them.
+            </p>
+          ))}
         <ul className="small muted">
           {course.sessions.map((s) => (
             <li key={s.id}>
@@ -408,8 +411,8 @@ export function CourseCard({ course }: { course: Course }) {
           </span>
         </div>
         <p className="small muted">
-          {stats.present} present · {stats.absent} absent · {stats.unmarked} not ticked · {occ.length} classes in total
-          {stats.pct !== null && ` · ${Math.max(stats.absencesLeft, 0)} more absences allowed`}
+          Present {stats.present} · Absent {stats.absent} · Not marked {stats.unmarked} · {occ.length} classes this trimester
+          {stats.pct !== null && ` · You can miss ${Math.max(stats.absencesLeft, 0)} more`}
         </p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn" onClick={() => actions.show({ kind: 'course', course })}>
@@ -447,7 +450,7 @@ export function AttendanceMeter({ pct, min }: { pct: number | null; min: number 
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(v)}
-        aria-valuetext={pct === null ? 'No ticks yet' : `${Math.round(v)}%, minimum ${min}%`}
+        aria-valuetext={pct === null ? 'No attendance marked yet' : `${Math.round(v)}%, minimum ${min}%`}
         className="relative h-2.5 min-w-16 flex-1 overflow-hidden rounded-full bg-[var(--surface-2)]"
       >
         <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${v}%`, background: below ? 'var(--danger)' : 'var(--accent)' }} />

@@ -215,7 +215,7 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
         <h2 id="s-layers" className="h2">
           Layers
         </h2>
-        <p className="small muted">Show or hide whole groups, like calendars in Google Calendar.</p>
+        <p className="small muted">Choose which courses and categories appear on your calendar.</p>
         <LayerToggles />
       </section>
 
