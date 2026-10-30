@@ -5,6 +5,7 @@ import { MIN_PASSWORD, passwordProblem, passwordStrength } from '../../engine/pa
 import { formatDate, formatTime } from '../../engine/dates';
 import { useAccount } from '../account';
 import { Dialog, Field, useToast } from '../components';
+import { ROLE_LABEL } from '../../engine/staff';
 import { ViewHeader } from './shared';
 
 function syncLine(a: ReturnType<typeof useAccount>): string {
@@ -391,7 +392,7 @@ export function AccountSection() {
         <>
           <p className="wrap-safe">
             Signed in as <strong>{a.user.email ?? 'your account'}</strong>
-            {a.isRep && <span className="small muted"> · rep</span>}
+            {a.staff && <span className="small muted"> · {ROLE_LABEL[a.staff.role]}</span>}
           </p>
           <p className="small muted" aria-live="polite">
             {syncLine(a)}

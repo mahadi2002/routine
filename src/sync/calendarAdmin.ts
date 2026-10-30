@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { StaffRole, StaffScope } from '../engine/staff';
 import { CALENDAR_COLUMNS, type CalendarRow } from './calendars';
 
 /** Staff operations on calendar versions. RLS and the workflow trigger enforce who may do what. */
@@ -11,6 +12,9 @@ export interface AuditEntry {
   entity: string;
   entity_id: string | null;
   details: Record<string, unknown>;
+  /** The area the entry belongs to ('calendar' series or 'subject' prefix); null for team changes. */
+  scope_kind: 'calendar' | 'subject' | null;
+  scope: string | null;
 }
 
 const fail = (e: { message: string } | null) => {
@@ -60,13 +64,30 @@ export async function listAudit(c: SupabaseClient, limit = 50): Promise<AuditEnt
   return data as AuditEntry[];
 }
 
-export async function listStaff(c: SupabaseClient): Promise<{ email: string; role: string }[]> {
-  const { data, error } = await c.rpc('list_staff');
-  fail(error);
-  return data as { email: string; role: string }[];
+export interface StaffMember {
+  user_id: string;
+  email: string;
+  role: StaffRole;
+  scopes: StaffScope[];
+  expires_at: string | null;
+  created_at: string;
+  is_you: boolean;
 }
 
-export async function setRole(c: SupabaseClient, email: string, role: 'editor' | 'admin' | null): Promise<void> {
-  const { error } = await c.rpc('set_user_role', { target_email: email, new_role: role });
+/** The team the caller manages, themself first: everyone for the super admin, their reps for an admin. */
+export async function listTeam(c: SupabaseClient): Promise<StaffMember[]> {
+  const { data, error } = await c.rpc('staff_list');
+  fail(error);
+  return data as StaffMember[];
+}
+
+/** Appoints or changes a staff member. The database refuses anything above the caller's own powers. */
+export async function setStaff(c: SupabaseClient, email: string, role: Exclude<StaffRole, 'super_admin'>, scopes: StaffScope[], expiresAt: string | null): Promise<void> {
+  const { error } = await c.rpc('staff_set', { target_email: email, new_role: role, new_scopes: scopes, new_expires_at: expiresAt });
+  fail(error);
+}
+
+export async function removeStaff(c: SupabaseClient, userId: string): Promise<void> {
+  const { error } = await c.rpc('staff_remove', { target: userId });
   fail(error);
 }

@@ -2,6 +2,7 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import Dexie from 'dexie';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { USER_TABLES, type RoutineDB } from '../db/db';
+import { staffCan, type StaffInfo, type StaffRole, type StaffScope } from '../engine/staff';
 import { supabaseBackend } from '../sync/supabaseBackend';
 import { pendingCount, resetSync, syncOnce } from '../sync/sync';
 
@@ -43,8 +44,12 @@ export interface Account {
   configured: boolean;
   ready: boolean;
   user: User | null;
-  /** Reps (app_metadata.role admin/editor) can verify section templates. */
-  isRep: boolean;
+  /** The signed-in user's staff record, or null for students. */
+  staff: StaffInfo | null;
+  /** Whether staff powers apply now (a staff record and a second factor on this session) for this area. */
+  can: (kind: StaffScope['kind'], scope: string, minRole?: StaffRole) => boolean;
+  /** Re-reads the staff record (after appointing someone or completing 2FA). */
+  refreshStaff: () => void;
   sync: { state: SyncState; lastSyncedAt?: string; error?: string; pending: number };
   signInWithEmail: (email: string) => Promise<void>;
   signInWithPassword: (email: string, password: string) => Promise<void>;
@@ -82,6 +87,8 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   const [ready, setReady] = useState(!accountsConfigured);
   const [user, setUser] = useState<User | null>(null);
   const [recovering, setRecovering] = useState(false);
+  const [staff, setStaff] = useState<StaffInfo | null>(null);
+  const [staffTick, setStaffTick] = useState(0);
   const [sync, setSync] = useState<Account['sync']>({ state: 'idle', pending: 0 });
   const running = useRef(false);
   const again = useRef(false);
@@ -98,11 +105,32 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       const { data: sub } = client.auth.onAuthStateChange((event, session) => {
         setUser(session?.user ?? null);
         if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+        // A second factor or refreshed token can change what the staff record allows.
+        if (event === 'MFA_CHALLENGE_VERIFIED' || event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN') setStaffTick((t) => t + 1);
       });
       unsub = () => sub.subscription.unsubscribe();
     });
     return () => unsub?.();
   }, []);
+
+  // Staff record: read from the database (roles are not in the token), refreshed when the session changes.
+  useEffect(() => {
+    if (!user) {
+      setStaff(null);
+      return;
+    }
+    let live = true;
+    void getClient()
+      .then((client) => client.rpc('my_staff'))
+      .then(({ data, error }) => {
+        if (!live) return;
+        const row = !error && Array.isArray(data) ? (data[0] as { role: StaffRole; scopes: StaffScope[]; mfa_ok: boolean } | undefined) : undefined;
+        setStaff(row ? { role: row.role, scopes: row.scopes, mfaOk: row.mfa_ok } : null);
+      });
+    return () => {
+      live = false;
+    };
+  }, [user, staffTick]);
 
   const run = useCallback(async () => {
     if (!user) return;
@@ -168,7 +196,9 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       configured: accountsConfigured,
       ready,
       user,
-      isRep: ['admin', 'editor'].includes((user?.app_metadata as { role?: string } | undefined)?.role ?? ''),
+      staff,
+      can: (kind, scope, minRole = 'rep') => staffCan(staff, kind, scope, minRole),
+      refreshStaff: () => setStaffTick((t) => t + 1),
       sync,
       async signInWithEmail(email) {
         const client = await getClient();
@@ -226,7 +256,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         setSync({ state: 'idle', pending: 0 });
       },
     };
-  }, [ready, user, sync, run, db, recovering]);
+  }, [ready, user, sync, run, db, recovering, staff]);
 
   return <Ctx value={value}>{children}</Ctx>;
 }

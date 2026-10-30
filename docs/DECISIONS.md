@@ -34,8 +34,20 @@ Choices made where `PLAN.md` was silent or ambiguous. Each is built and tested, 
 | ✓ | Decision | Alternative | Risk |
 |---|---|---|---|
 | [ ] | **Each calendar version is one JSON document**, an immutable snapshot. | Rows per rule | Medium |
-| [ ] | **The admin can draft and publish directly.** Editors (reps) must submit for approval. | Admin must also go through a draft | Low |
-| [ ] | **Role changes go through admin-only database functions.** A new role applies on the user's next token refresh or sign-in. | Edge Function | Low |
+| [ ] | **Admins (of that calendar) and the super admin can draft and publish directly.** Reps must submit for approval. | Admin must also go through a draft | Low |
+| [x] | ~~Role changes go through admin-only database functions; a new role applies on the next token refresh.~~ Replaced by staff roles v2 (below). | — | — |
+
+## Staff roles v2 (31 Oct 2026)
+
+| ✓ | Decision | Alternative | Risk |
+|---|---|---|---|
+| [x] | **Three tiers: super admin (the owner, exactly one), admins, reps.** Chosen by the owner. | Two tiers | Low |
+| [ ] | **Admins publish calendars in their own areas without the super admin's approval.** Every publish is audited. | Super admin approves every publish | Medium |
+| [ ] | **Areas are calendar series and course-code prefixes.** Section templates have no programme, only a course code, so template moderation follows the subject (CSE, PHY…). Programme catalogs move into the database in a later PR. | Areas by programme | Low |
+| [ ] | **Two-step sign-in (TOTP) is required for every staff power**, checked as `aal2` in the database rules. | Optional 2FA | Low |
+| [ ] | **Roles live in `staff` tables, not the token**, so removals apply on the next request. | `app_metadata` role | Low |
+| [ ] | **The super admin can only be changed with direct database access**, never through the app or API. | A transfer screen | Low |
+| [ ] | **Assignments can have an end date** (e.g. the trimester's last day). | Manual removal only | Low |
 | [ ] | **Calendar updates reach everyone, signed in or not.** | Signed-in users only | Low |
 | [ ] | **The audit log shows user ids, not emails.** | Admin-only email lookup | Low |
 

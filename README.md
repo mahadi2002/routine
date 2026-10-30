@@ -61,22 +61,27 @@ Without Supabase settings the app runs local-only (Phase 1 behaviour). To turn a
 2. **Configure the web app**: copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (Dashboard → Settings → API Keys). They are read at build time, so set them wherever you run `npm run build` before deploying.
 3. **Auth URLs**: Dashboard → Authentication → URL Configuration. Set the Site URL to your deployed origin and add `http://localhost:5173` for development.
 4. **Google sign-in (optional)**: create an OAuth client ("Web application") in Google Cloud Console with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, then paste the client ID and secret into Dashboard → Authentication → Sign In / Providers → Google. Magic-link email works without this.
-5. **Reps** (can mark section templates verified): set `app_metadata.role` to `editor` (or `admin` for the owner). Run this in the SQL editor:
-   ```sql
-   update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"editor"}' where email = 'rep@example.com';
-   ```
-   The user must sign out and in again to get the new role. Never use `user_metadata` for roles: users can edit it.
+5. **Staff** (super admin, admins, reps): see "Staff roles" below. Roles live in the `staff` tables, never in `user_metadata` (users can edit it) or `app_metadata`.
+6. **Two-step sign-in**: staff powers need it. In the dashboard, Authentication → Multi-Factor → enable **TOTP (authenticator app)** (free).
 
 How sync works: `src/sync/sync.ts`. Each record syncs on its own, and the newest edit wins. Deletions sync as tombstones. Sync runs on sign-in, on reconnect, when the tab regains focus, every minute, and two seconds after a local edit. RLS and sync are tested against the real migration in an in-process Postgres (`supabase/tests/`), so `npm run test` needs no Docker.
 
 ## Official calendar admin (Phase 3)
 
-- **Make yourself the admin (once).** Sign in to the app, then run this in the SQL editor and sign out and back in:
-  ```sql
-  update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}' where email = 'you@example.com';
-  ```
-- **Reps (editors):** the admin adds them under **Calendar admin → Reps** (`public.set_user_role`). A rep must have signed in once, and needs to sign out and back in for the role to take effect.
-- **Workflow:** a rep creates a draft from the latest published version and edits rules and deadlines in forms. The preview shows validation, classes per weekday and what changed. The rep attaches the official PDF, then submits. The admin publishes it, which assigns the next version number, or rejects it with a note. Published versions can't be changed. Every step is recorded in `audit_log`.
+### Staff roles
+
+| Role | Who | Can |
+|---|---|---|
+| **Super admin** | The owner. Exactly one. | Everything, everywhere. Appoints and removes admins and reps, reads the whole audit log. Can't be changed or removed from the app. |
+| **Admin** | Appointed by the super admin | Only in their **areas**: publish or reject calendar versions, verify section templates, appoint and remove reps with areas they have, read their areas' audit log. |
+| **Rep** | Appointed by the super admin or an area admin | Only in their areas: draft and submit calendar changes, verify section templates. |
+
+**Areas** are calendar series (Undergraduate, Graduate, Pharmacy) and course-code prefixes (CSE, PHY…) for section templates. Assignments can have an end date, such as the last day of the trimester.
+
+- **Becoming the super admin:** the migration `20261031000000_staff_roles_v2.sql` makes the project's single existing admin the super admin. On a new project, sign in once and run in the SQL editor: `insert into public.staff (user_id, role) select id, 'super_admin' from auth.users where email = 'you@example.com';`. To hand it over later, see the comment at the top of that migration.
+- **Appointing staff:** **Staff → Team** in the app (`public.staff_set` / `staff_remove`). The person must have signed in once. Changes apply on their next request; no sign-out needed. Nobody can grant a role equal to or above their own, give an area they don't have, or touch the super admin.
+- **Two-step sign-in:** the first time staff open **Staff**, they scan a QR code with an authenticator app. After that they enter its 6-digit code each sign-in. Without it the database treats them as a student (`aal2` is checked in every staff rule).
+- **Workflow:** a rep creates a draft from the latest published version and edits rules and deadlines in forms. The preview shows validation, classes per weekday and what changed. The rep attaches the official PDF, then submits. An admin of that calendar (or the super admin) publishes it, which assigns the next version number, or rejects it with a note. Published versions can't be changed. Every step is recorded in `audit_log` with its area.
 - **Students:** the app checks for a newer published version on start, on reconnect, when the tab regains focus, and every 6 hours. This works even without an account. It then shows **"Calendar updated: what changed"**: the rule changes, any of their classes added or removed, and new conflicts with their assessments.
 - `data/calendars/uiu-263.json` is seeded as published version 1 by the Phase 3 migration (`scripts/seed-calendar-sql.mjs`). `node scripts/check-migrations.mjs` applies every migration to an in-process Postgres for a quick check.
 

@@ -6,11 +6,12 @@ import { validateVersion } from '../../engine/calendar';
 import { describeRule, diffCalendars, weekdayClassCounts } from '../../engine/calendarDiff';
 import { formatDate, formatRange, isISODate, WEEK, WEEKDAY_SHORT } from '../../engine/dates';
 import type { CalendarRule, CalendarVersion, OfficialEvent, RemovalRuleType, Weekday } from '../../engine/types';
-import { attachPdf, createDraft, deleteDraft, listAudit, listStaff, listVersions, pdfUrl, setRole, updateVersion, type AuditEntry } from '../../sync/calendarAdmin';
+import { attachPdf, createDraft, deleteDraft, listAudit, listTeam, listVersions, pdfUrl, removeStaff, setStaff, updateVersion, type AuditEntry, type StaffMember } from '../../sync/calendarAdmin';
+import { CURRENT_TRIMESTER_CODE } from '../../db/repo';
+import { assignableScopes, CALENDAR_SERIES, ROLE_LABEL, scopeLabel, type StaffScope } from '../../engine/staff';
 import type { CalendarRow } from '../../sync/calendars';
 import { getClient, useAccount } from '../account';
 import { Dialog, Field, useToast } from '../components';
-import { useData } from '../data';
 import { ViewHeader } from './shared';
 
 type Content = CalendarRow['content'];
@@ -36,22 +37,151 @@ function asVersion(content: Content, version: number, trimesterId: string): Cale
 }
 
 export default function AdminView() {
-  const data = useData();
   const account = useAccount();
-  const toast = useToast();
-  const isAdmin = (account.user?.app_metadata as { role?: string } | undefined)?.role === 'admin';
-  const trimesterId = data.calendar.trimesterId;
+  const staff = account.staff!;
   const [client, setClient] = useState<SupabaseClient | null>(null);
-  const [rows, setRows] = useState<CalendarRow[] | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
   useEffect(() => {
     void getClient().then(setClient);
   }, []);
 
+  // Series this person works on: every series for the super admin, their assigned ones otherwise.
+  const series = CALENDAR_SERIES.filter((s) => staff.role === 'super_admin' || staff.scopes.some((sc) => sc.kind === 'calendar' && sc.scope === s.id));
+  const subjects = staff.scopes.filter((s) => s.kind === 'subject').map((s) => s.scope);
+  const tabs = [
+    ...(series.length ? [{ id: 'calendars', label: 'Calendars' }] : []),
+    ...(staff.role !== 'rep' ? [{ id: 'team', label: 'Team' }] : []),
+    { id: 'audit', label: 'Audit log' },
+  ] as const;
+  const [tab, setTab] = useState<(typeof tabs)[number]['id']>(tabs[0].id);
+  const [seriesId, setSeriesId] = useState<string>(series[0]?.id ?? 'undergraduate');
+
+  const areas = staff.role === 'super_admin' ? 'every area' : staff.scopes.map(scopeLabel).join(', ') || 'no areas yet';
+  return (
+    <div className="flex min-w-0 flex-col gap-[var(--space)]">
+      <ViewHeader title="Staff" sub={`${ROLE_LABEL[staff.role]} · ${areas}`} />
+      {!staff.mfaOk ? (
+        client && <TwoFactorGate client={client} onVerified={account.refreshStaff} />
+      ) : (
+        <>
+          <div role="tablist" aria-label="Staff sections" className="flex flex-wrap gap-1.5">
+            {tabs.map((t) => (
+              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`btn ${tab === t.id ? 'btn-primary' : ''}`} onClick={() => setTab(t.id)}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {subjects.length > 0 && (
+            <p className="small muted">
+              You verify section templates for {subjects.join(', ')} courses. Open a course in Courses to verify or fix its section.
+            </p>
+          )}
+          {tab === 'calendars' && client && (
+            <>
+              {series.length > 1 && (
+                <div className="flex flex-wrap gap-1.5" aria-label="Calendar">
+                  {series.map((s) => (
+                    <button key={s.id} type="button" aria-pressed={seriesId === s.id} className={`btn ${seriesId === s.id ? 'btn-primary' : ''}`} onClick={() => setSeriesId(s.id)}>
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <CalendarPanel
+                key={seriesId}
+                client={client}
+                trimesterId={seriesId === 'undergraduate' ? `uiu-${CURRENT_TRIMESTER_CODE}` : `uiu-${CURRENT_TRIMESTER_CODE}-${seriesId}`}
+                canPublish={account.can('calendar', seriesId, 'admin')}
+              />
+            </>
+          )}
+          {tab === 'team' && client && <TeamPanel client={client} />}
+          {tab === 'audit' && client && <AuditLog client={client} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Staff powers need a second factor: set up an authenticator app once, then enter its code each sign-in. */
+function TwoFactorGate({ client, onVerified }: { client: SupabaseClient; onVerified: () => void }) {
+  const [step, setStep] = useState<{ mode: 'loading' } | { mode: 'verify'; factorId: string } | { mode: 'enroll'; factorId: string; qr: string; secret: string }>({ mode: 'loading' });
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      const { data, error: e } = await client.auth.mfa.listFactors();
+      if (e) return setError(e.message);
+      const verified = data.totp.find((f) => f.status === 'verified');
+      if (verified) return setStep({ mode: 'verify', factorId: verified.id });
+      // Clear half-finished set-ups before starting a new one.
+      for (const f of data.all.filter((f) => f.factor_type === 'totp' && f.status !== 'verified')) await client.auth.mfa.unenroll({ factorId: f.id });
+      const enrolled = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'রুটিন staff' });
+      if (enrolled.error) return setError(enrolled.error.message);
+      setStep({ mode: 'enroll', factorId: enrolled.data.id, qr: enrolled.data.totp.qr_code, secret: enrolled.data.totp.secret });
+    })();
+  }, [client]);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (step.mode === 'loading') return;
+    setBusy(true);
+    setError(null);
+    const { error: e2 } = await client.auth.mfa.challengeAndVerify({ factorId: step.factorId, code: code.replace(/\s/g, '') });
+    setBusy(false);
+    if (e2) return setError(/invalid/i.test(e2.message) ? 'That code is not right. Check the time on your phone and try the newest code.' : e2.message);
+    onVerified();
+  }
+
+  return (
+    <section aria-labelledby="mfa-h" className="card pad flex max-w-[34rem] min-w-0 flex-col gap-3">
+      <h2 id="mfa-h" className="h2">
+        {step.mode === 'enroll' ? 'Set up two-step sign-in' : 'Enter your sign-in code'}
+      </h2>
+      {step.mode === 'loading' && !error && <p className="muted">Loading…</p>}
+      {step.mode === 'enroll' && (
+        <>
+          <p className="wrap-safe">
+            Staff changes reach every student, so staff tools need a second step. Scan this code with an authenticator app (Google Authenticator, Microsoft Authenticator or similar), then enter the
+            6-digit code it shows.
+          </p>
+          <img src={step.qr} alt="QR code for your authenticator app" width={180} height={180} className="rounded-lg bg-white p-2" />
+          <p className="small muted wrap-safe">
+            Can't scan? Enter this key in the app instead: <code className="select-all">{step.secret}</code>
+          </p>
+        </>
+      )}
+      {step.mode === 'verify' && <p>Open your authenticator app and enter the current 6-digit code for রুটিন.</p>}
+      {step.mode !== 'loading' && (
+        <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
+          <div className="min-w-0 flex-1 basis-40">
+            <Field label="6-digit code">
+              {(id) => <input id={id} className="input" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} />}
+            </Field>
+          </div>
+          <button type="submit" className="btn btn-primary" disabled={busy || code.replace(/\s/g, '').length !== 6}>
+            {step.mode === 'enroll' ? 'Turn on' : 'Continue'}
+          </button>
+        </form>
+      )}
+      {error && (
+        <p role="alert" className="font-semibold text-[var(--danger)]">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** Drafts, review and publishing for one calendar series. */
+function CalendarPanel({ client, trimesterId, canPublish }: { client: SupabaseClient; trimesterId: string; canPublish: boolean }) {
+  const toast = useToast();
+  const [rows, setRows] = useState<CalendarRow[] | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
   const reload = useCallback(async () => {
-    if (!client) return;
     try {
       setRows(await listVersions(client, trimesterId));
       setError(null);
@@ -65,7 +195,7 @@ export default function AdminView() {
   const current = rows?.find((r) => r.id === selected) ?? null;
 
   async function newDraft() {
-    if (!client || !latestPublished) return;
+    if (!latestPublished) return;
     try {
       const row = await createDraft(client, trimesterId, latestPublished.version, latestPublished.content, '');
       await reload();
@@ -77,27 +207,32 @@ export default function AdminView() {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-[var(--space)]">
-      <ViewHeader title="Calendar admin" sub={`${data.trimesterName} · you are ${isAdmin ? 'the admin' : 'an editor (rep)'}`}>
-        <button type="button" className="btn btn-primary" onClick={() => void newDraft()} disabled={!latestPublished}>
-          <Icon icon={Plus} /> New draft
-        </button>
-      </ViewHeader>
+    <>
       {error && (
         <p role="alert" className="font-semibold text-[var(--danger)]">
           {error}
         </p>
       )}
-      <p className="small muted">Editors draft and submit changes. The admin approves, which publishes a new version that every student receives with a "what changed" notice.</p>
-
+      <p className="small muted">
+        {canPublish
+          ? 'You can publish this calendar. Publishing sends every student on it the new version with a "what changed" notice.'
+          : 'Draft and submit changes; an admin of this calendar reviews and publishes them.'}
+      </p>
       <section aria-labelledby="adm-versions" className="card pad flex min-w-0 flex-col gap-2">
-        <h2 id="adm-versions" className="h2">
-          Versions
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="adm-versions" className="h2">
+            Versions
+          </h2>
+          <button type="button" className="btn btn-primary" onClick={() => void newDraft()} disabled={!latestPublished}>
+            <Icon icon={Plus} /> New draft
+          </button>
+        </div>
         {!rows ? (
           <p className="muted" aria-busy="true">
             Loading…
           </p>
+        ) : !latestPublished ? (
+          <p className="muted">This calendar has no published version in রুটিন yet. The super admin adds the first version.</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
             {rows.map((r) => (
@@ -122,13 +257,10 @@ export default function AdminView() {
         )}
       </section>
 
-      {current && client && latestPublished && (
-        <VersionEditor key={current.id} row={current} published={latestPublished} client={client} isAdmin={isAdmin} onChanged={reload} onDeleted={() => setSelected(null)} />
+      {current && latestPublished && (
+        <VersionEditor key={current.id} row={current} published={latestPublished} client={client} isAdmin={canPublish} onChanged={reload} onDeleted={() => setSelected(null)} />
       )}
-
-      {client && <AuditLog client={client} rows={rows} />}
-      {client && isAdmin && <StaffRoles client={client} />}
-    </div>
+    </>
   );
 }
 
@@ -589,13 +721,13 @@ function EventForm({ event, onSave, onClose }: { event?: OfficialEvent; onSave: 
   );
 }
 
-function AuditLog({ client, rows }: { client: SupabaseClient; rows: CalendarRow[] | null }) {
+function AuditLog({ client }: { client: SupabaseClient }) {
   const [log, setLog] = useState<AuditEntry[] | null>(null);
   useEffect(() => {
     void listAudit(client).then(setLog, () => setLog([]));
-  }, [client, rows]);
+  }, [client]);
   const label = (a: AuditEntry) =>
-    ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role' })[a.action] ?? a.action;
+    ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role', 'staff.set': 'appointed or changed a staff member', 'staff.removed': 'removed a staff member' })[a.action] ?? a.action;
   return (
     <section aria-labelledby="adm-audit" className="card pad flex min-w-0 flex-col gap-2">
       <h2 id="adm-audit" className="h2">
@@ -612,6 +744,7 @@ function AuditLog({ client, rows }: { client: SupabaseClient; rows: CalendarRow[
               <span className="muted tabular-nums">{new Date(a.at).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'medium', timeStyle: 'short' })}</span> · {a.actor ? `${a.actor.slice(0, 8)}…` : 'system'} {label(a)}
               {typeof a.details.version === 'number' ? ` (v${a.details.version})` : ''}
               {typeof a.details.role !== 'undefined' ? ` → ${String(a.details.role ?? 'student')}` : ''}
+              {a.scope ? ` · ${a.scope}` : ''}
               {typeof a.details.note === 'string' && a.details.note ? `: ${a.details.note}` : ''}
             </li>
           ))}
@@ -621,55 +754,180 @@ function AuditLog({ client, rows }: { client: SupabaseClient; rows: CalendarRow[
   );
 }
 
-function StaffRoles({ client }: { client: SupabaseClient }) {
+/** Appoint, change and remove staff. The super admin manages everyone; an admin manages reps in their own areas. */
+function TeamPanel({ client }: { client: SupabaseClient }) {
+  const account = useAccount();
   const toast = useToast();
-  const [staff, setStaff] = useState<{ email: string; role: string }[]>([]);
+  const staff = account.staff!;
+  const isOwner = staff.role === 'super_admin';
+  const own = assignableScopes(staff);
+  const [team, setTeam] = useState<StaffMember[] | null>(null);
   const [email, setEmail] = useState('');
-  const load = useCallback(() => void listStaff(client).then(setStaff, () => {}), [client]);
+  const [role, setRole] = useState<'admin' | 'rep'>('rep');
+  const [calendars, setCalendars] = useState<string[]>([]);
+  const [subjects, setSubjects] = useState('');
+  const [until, setUntil] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(() => void listTeam(client).then(setTeam, (e: unknown) => setError(e instanceof Error ? e.message : String(e))), [client]);
   useEffect(load, [load]);
-  const change = async (target: string, role: 'editor' | null) => {
+
+  const calendarChoices = CALENDAR_SERIES.filter((c) => own === 'any' || own.some((s) => s.kind === 'calendar' && s.scope === c.id));
+  const subjectChoices = own === 'any' ? null : own.filter((s) => s.kind === 'subject').map((s) => s.scope);
+
+  function edit(m: StaffMember) {
+    setEmail(m.email);
+    setRole(m.role === 'admin' ? 'admin' : 'rep');
+    setCalendars(m.scopes.filter((s) => s.kind === 'calendar').map((s) => s.scope));
+    setSubjects(m.scopes.filter((s) => s.kind === 'subject').map((s) => s.scope).join(', '));
+    setUntil(m.expires_at ? m.expires_at.slice(0, 10) : '');
+    setError(null);
+  }
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    const subjectList = [...new Set(subjects.split(/[\s,]+/).map((s) => s.trim().toUpperCase()).filter(Boolean))];
+    const bad = subjectList.find((s) => !/^[A-Z]{2,6}$/.test(s));
+    if (!email.trim()) return setError('Enter their email address.');
+    if (bad) return setError(`"${bad}" is not a course-code prefix like CSE or PHY.`);
+    const scopes: StaffScope[] = [...calendars.map((scope) => ({ kind: 'calendar' as const, scope })), ...subjectList.map((scope) => ({ kind: 'subject' as const, scope }))];
+    if (!scopes.length) return setError('Choose at least one area.');
     try {
-      await setRole(client, target, role);
-      toast(role ? `${target} is now a rep (editor). They need to sign out and in again.` : `${target} is no longer a rep.`);
+      // The end date covers the whole day in Dhaka.
+      await setStaff(client, email.trim(), isOwner ? role : 'rep', scopes, until ? `${until}T23:59:59+06:00` : null);
+      toast(`${email.trim()} is now ${isOwner && role === 'admin' ? 'an admin' : 'a rep'}. The change applies right away.`);
       setEmail('');
+      setCalendars([]);
+      setSubjects('');
+      setUntil('');
+      setError(null);
+      load();
+    } catch (e2) {
+      setError(e2 instanceof Error ? e2.message : String(e2));
+    }
+  }
+
+  async function remove(m: StaffMember) {
+    if (!confirm(`Remove ${m.email} from staff? Their staff tools stop working right away.`)) return;
+    try {
+      await removeStaff(client, m.user_id);
+      toast(`${m.email} is no longer staff.`);
       load();
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e));
     }
-  };
+  }
+
   return (
-    <section aria-labelledby="adm-staff" className="card pad flex min-w-0 flex-col gap-2">
-      <h2 id="adm-staff" className="h2">
-        Reps
-      </h2>
-      <ul className="flex flex-col gap-1.5">
-        {staff.map((s) => (
-          <li key={s.email} className="flex min-w-0 flex-wrap items-center gap-2">
-            <span className="wrap-safe min-w-0 flex-1">
-              {s.email} · {s.role}
-            </span>
-            {s.role === 'editor' && (
-              <button type="button" className="btn btn-danger" onClick={() => void change(s.email, null)}>
-                Remove rep
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      <form
-        className="flex flex-wrap items-end gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (email.trim()) void change(email.trim(), 'editor');
-        }}
-      >
-        <div className="min-w-0 flex-1 basis-56">
-          <Field label="Make a rep (they must have signed in once)">{(id) => <input id={id} type="email" autoComplete="off" spellCheck={false} className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="rep@example.com" />}</Field>
-        </div>
-        <button type="submit" className="btn btn-primary">
-          Make rep
-        </button>
-      </form>
-    </section>
+    <>
+      <section aria-labelledby="team-h" className="card pad flex min-w-0 flex-col gap-2">
+        <h2 id="team-h" className="h2">
+          {isOwner ? 'Team' : 'Your reps'}
+        </h2>
+        {!team ? (
+          <p className="muted">Loading…</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {team.map((m) => (
+              <li key={m.user_id} className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] p-2">
+                <span className="min-w-0 flex-1 basis-56">
+                  <span className="block font-semibold wrap-safe">
+                    {m.email}
+                    {m.is_you ? ' (you)' : ''}
+                  </span>
+                  <span className="small muted block wrap-safe">
+                    {ROLE_LABEL[m.role]} · {m.role === 'super_admin' ? 'every area' : m.scopes.map(scopeLabel).join(', ')}
+                    {m.expires_at ? ` · until ${formatDate(m.expires_at.slice(0, 10))}` : ''}
+                  </span>
+                </span>
+                {!m.is_you && m.role !== 'super_admin' && (
+                  <span className="flex gap-2">
+                    <button type="button" className="btn" onClick={() => edit(m)}>
+                      Change
+                    </button>
+                    <button type="button" className="btn btn-danger" onClick={() => void remove(m)}>
+                      Remove
+                    </button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="appoint-h" className="card pad flex min-w-0 flex-col gap-3">
+        <h2 id="appoint-h" className="h2">
+          {isOwner ? 'Appoint an admin or rep' : 'Appoint a rep'}
+        </h2>
+        <p className="small muted">They must have signed in to রুটিন once. Staff tools ask them to set up two-step sign-in.</p>
+        <form onSubmit={save} className="flex flex-col gap-3" noValidate>
+          <Field label="Email">{(id) => <input id={id} type="email" autoComplete="off" spellCheck={false} className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />}</Field>
+          {isOwner && (
+            <fieldset className="min-w-0">
+              <legend className="label">Role</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(['admin', 'rep'] as const).map((r) => (
+                  <button key={r} type="button" aria-pressed={role === r} className={`btn ${role === r ? 'btn-primary' : ''}`} onClick={() => setRole(r)}>
+                    {ROLE_LABEL[r]}
+                  </button>
+                ))}
+              </div>
+              <p className="small muted mt-1">
+                {role === 'admin' ? 'Admins publish calendars and appoint reps, only in the areas below.' : 'Reps draft calendar changes and verify section templates in the areas below.'}
+              </p>
+            </fieldset>
+          )}
+          {calendarChoices.length > 0 && (
+            <fieldset className="min-w-0">
+              <legend className="label">Calendars</legend>
+              <div className="flex flex-wrap gap-1.5">
+                {calendarChoices.map((c) => {
+                  const on = calendars.includes(c.id);
+                  return (
+                    <button key={c.id} type="button" aria-pressed={on} className={`btn ${on ? 'btn-primary' : ''}`} onClick={() => setCalendars(on ? calendars.filter((x) => x !== c.id) : [...calendars, c.id])}>
+                      {c.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+          {subjectChoices === null ? (
+            <Field label="Section templates for course codes" hint="Prefixes separated by commas, e.g. CSE, PHY. Leave empty for none.">
+              {(id) => <input id={id} className="input" value={subjects} onChange={(e) => setSubjects(e.target.value)} placeholder="CSE, PHY" autoComplete="off" />}
+            </Field>
+          ) : (
+            subjectChoices.length > 0 && (
+              <fieldset className="min-w-0">
+                <legend className="label">Section templates</legend>
+                <div className="flex flex-wrap gap-1.5">
+                  {subjectChoices.map((s) => {
+                    const list = subjects.split(/[\s,]+/).filter(Boolean);
+                    const on = list.includes(s);
+                    return (
+                      <button key={s} type="button" aria-pressed={on} className={`btn ${on ? 'btn-primary' : ''}`} onClick={() => setSubjects((on ? list.filter((x) => x !== s) : [...list, s]).join(', '))}>
+                        {s}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )
+          )}
+          <Field label="Access ends (optional)" hint="For example the last day of the trimester.">
+            {(id) => <input id={id} type="date" className="input" value={until} onChange={(e) => setUntil(e.target.value)} />}
+          </Field>
+          {error && (
+            <p role="alert" className="font-semibold text-[var(--danger)]">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="btn btn-primary self-start">
+            Save
+          </button>
+        </form>
+      </section>
+    </>
   );
 }
