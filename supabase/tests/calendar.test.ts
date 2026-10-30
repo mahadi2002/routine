@@ -12,8 +12,10 @@ import { contentOf, refreshCalendar, rowToCalendar, type CalendarRow, type Calen
 const ADMIN = '00000000-0000-4000-8000-0000000000ad';
 const REP = '00000000-0000-4000-8000-0000000000ed';
 const OTHER_REP = '00000000-0000-4000-8000-0000000000ee';
+const GRAD_ADMIN = '00000000-0000-4000-8000-0000000000a9';
 const STUDENT = '00000000-0000-4000-8000-00000000005d';
-const ROLES: Record<string, string | undefined> = { [ADMIN]: 'admin', [REP]: 'editor', [OTHER_REP]: 'editor' };
+/** Staff in these tests: ADMIN is the super admin; the reps work on the undergraduate calendar. */
+const STAFF = new Set([ADMIN, REP, OTHER_REP, GRAD_ADMIN]);
 
 let pg: PGlite;
 type Q = PGlite['query'];
@@ -26,18 +28,22 @@ beforeAll(async () => {
     [ADMIN, 'owner@example.com'],
     [REP, 'rep@example.com'],
     [OTHER_REP, 'rep2@example.com'],
+    [GRAD_ADMIN, 'grad-admin@example.com'],
     [STUDENT, 'student@example.com'],
   ]) {
-    await pg.query(`insert into auth.users (id, email, raw_app_meta_data) values ($1, $2, $3)`, [id, email, JSON.stringify(ROLES[id!] ? { role: ROLES[id!] } : {})]);
+    await pg.query(`insert into auth.users (id, email) values ($1, $2)`, [id, email]);
   }
+  await pg.exec(`
+    insert into public.staff (user_id, role) values ('${ADMIN}', 'super_admin'), ('${REP}', 'rep'), ('${OTHER_REP}', 'rep'), ('${GRAD_ADMIN}', 'admin');
+    insert into public.staff_scopes values ('${REP}', 'calendar', 'undergraduate'), ('${OTHER_REP}', 'calendar', 'undergraduate'), ('${GRAD_ADMIN}', 'calendar', 'graduate');
+  `);
 });
 afterAll(() => pg.close());
 
-/** Acts as a user; the role claim comes from app_metadata like a real Supabase JWT. */
-function as<T>(user: string | null, fn: (q: Q) => Promise<T>, roleOverride?: string): Promise<T> {
+/** Acts as a user. Staff sign in with a second factor (aal2) unless `aal` says otherwise. */
+function as<T>(user: string | null, fn: (q: Q) => Promise<T>, aal?: 'aal1' | 'aal2'): Promise<T> {
   const role = user ? 'authenticated' : 'anon';
-  const appRole = roleOverride ?? (user ? ROLES[user] : undefined);
-  const claims = user ? { sub: user, role, app_metadata: appRole ? { role: appRole } : {} } : { role };
+  const claims = user ? { sub: user, role, app_metadata: {}, aal: aal ?? (STAFF.has(user) ? 'aal2' : 'aal1') } : { role };
   return pg.transaction(async (tx) => {
     await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims)]);
     await tx.query(`set local role ${role}`);
@@ -100,15 +106,27 @@ describe('roles and the publish workflow', () => {
     expect(row.rows[0]!.submitted_at).not.toBeNull();
   });
 
-  test('editors cannot publish; a forged user_metadata role does not help', async () => {
-    await expect(as(REP, (q) => q(`update public.calendar_versions set status = 'published' where id = $1`, [draftId]))).rejects.toThrow(/only the admin/);
-    await expect(
-      pg.transaction(async (tx) => {
-        await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: REP, role: 'authenticated', user_metadata: { role: 'admin' }, app_metadata: { role: 'editor' } })]);
-        await tx.query('set local role authenticated');
-        await tx.query(`update public.calendar_versions set status = 'published' where id = $1`, [draftId]);
-      }),
-    ).rejects.toThrow(/only the admin/);
+  test('reps cannot publish; forged metadata roles do not help', async () => {
+    await expect(as(REP, (q) => q(`update public.calendar_versions set status = 'published' where id = $1`, [draftId]))).rejects.toThrow(/only an admin of this calendar/);
+    const forged = await pg.transaction(async (tx) => {
+      await tx.query(`select set_config('request.jwt.claims', $1, true)`, [
+        JSON.stringify({ sub: STUDENT, role: 'authenticated', aal: 'aal2', user_metadata: { role: 'admin' }, app_metadata: { role: 'admin' } }),
+      ]);
+      await tx.query('set local role authenticated');
+      return tx.query(`update public.calendar_versions set status = 'published' where id = $1`, [draftId]);
+    });
+    expect(forged.affectedRows).toBe(0);
+  });
+
+  test('an admin of another calendar series cannot see or publish this one', async () => {
+    expect((await as(GRAD_ADMIN, (q) => q(`select id from public.calendar_versions where id = $1`, [draftId]))).rows).toHaveLength(0);
+    const r = await as(GRAD_ADMIN, (q) => q(`update public.calendar_versions set status = 'published' where id = $1`, [draftId]));
+    expect(r.affectedRows).toBe(0);
+  });
+
+  test('without a second factor the super admin has no staff powers', async () => {
+    const r = await as(ADMIN, (q) => q(`update public.calendar_versions set status = 'published' where id = $1`, [draftId]), 'aal1');
+    expect(r.affectedRows).toBe(0);
   });
 
   test('the admin approves: it becomes the next version and is immutable', async () => {
@@ -142,19 +160,75 @@ describe('roles and the publish workflow', () => {
     expect(r.rows[0]!.status).toBe('draft');
   });
 
-  test('only the admin manages roles; changes are audited', async () => {
-    await expect(as(REP, (q) => q(`select public.set_user_role('student@example.com', 'editor')`))).rejects.toThrow(/only the admin/);
-    await expect(as(null, (q) => q(`select public.set_user_role('student@example.com', 'editor')`))).rejects.toThrow(/permission denied/);
-    await as(ADMIN, (q) => q(`select public.set_user_role('Student@Example.com', 'editor')`));
-    const u = await pg.query<{ raw_app_meta_data: { role?: string } }>(`select raw_app_meta_data from auth.users where id = $1`, [STUDENT]);
-    expect(u.rows[0]!.raw_app_meta_data.role).toBe('editor');
-    const staff = await as(ADMIN, (q) => q<{ email: string; role: string }>(`select * from public.list_staff()`));
-    expect(staff.rows.map((s) => s.email)).toContain('student@example.com');
-    await as(ADMIN, (q) => q(`select public.set_user_role('student@example.com', null)`));
-    await expect(as(ADMIN, (q) => q(`select public.set_user_role('owner@example.com', 'editor')`))).rejects.toThrow(/own admin role/);
-    await expect(as(REP, (q) => q(`select * from public.list_staff()`))).rejects.toThrow(/only the admin/);
-    const log = await as(ADMIN, (q) => q<{ action: string }>(`select action from public.audit_log where entity = 'user'`));
-    expect(log.rows).toHaveLength(2);
+  test('the team: the super admin appoints admins and reps; changes are audited and take effect at once', async () => {
+    const set = (who: string | null, email: string, role: string, scopes: object[]) =>
+      as(who, (q) => q(`select public.staff_set($1, $2, $3::jsonb)`, [email, role, JSON.stringify(scopes)]));
+    const UG = [{ kind: 'calendar', scope: 'undergraduate' }];
+    await expect(set(REP, 'student@example.com', 'rep', UG)).rejects.toThrow(/only admins/);
+    await expect(set(null, 'student@example.com', 'rep', UG)).rejects.toThrow(/permission denied/);
+    await expect(set(ADMIN, 'student@example.com', 'super_admin', UG)).rejects.toThrow(/admin or rep/);
+    await expect(set(ADMIN, 'student@example.com', 'rep', [])).rejects.toThrow(/at least one area/);
+    await expect(set(ADMIN, 'nobody@example.com', 'rep', UG)).rejects.toThrow(/signed in yet/);
+
+    await set(ADMIN, 'Student@Example.com', 'rep', [...UG, { kind: 'subject', scope: 'CSE' }]);
+    const mine = await as(STUDENT, (q) => q<{ role: string; scopes: object[]; mfa_ok: boolean }>(`select * from public.my_staff()`));
+    expect(mine.rows[0]).toMatchObject({ role: 'rep', mfa_ok: false, scopes: [{ kind: 'calendar', scope: 'undergraduate' }, { kind: 'subject', scope: 'CSE' }] });
+
+    const team = await as(ADMIN, (q) => q<{ email: string; role: string; is_you: boolean }>(`select * from public.staff_list()`));
+    expect(team.rows[0]).toMatchObject({ email: 'owner@example.com', role: 'super_admin', is_you: true });
+    expect(team.rows.map((r) => r.email)).toEqual(expect.arrayContaining(['student@example.com', 'grad-admin@example.com', 'rep@example.com']));
+
+    // Removal applies on the next request, not at the next token refresh.
+    await as(ADMIN, (q) => q(`select public.staff_remove($1)`, [STUDENT]));
+    expect((await as(STUDENT, (q) => q(`select * from public.my_staff()`))).rows).toHaveLength(0);
+
+    const log = await as(ADMIN, (q) => q<{ action: string }>(`select action from public.audit_log where entity = 'user' order by id`));
+    expect(log.rows.map((r) => r.action)).toEqual(['staff.set', 'staff.removed']);
+  });
+
+  test('nobody can change or remove the super admin, or their own role', async () => {
+    await expect(as(GRAD_ADMIN, (q) => q(`select public.staff_set('owner@example.com', 'rep', '[{"kind":"calendar","scope":"graduate"}]'::jsonb)`))).rejects.toThrow(
+      /super admin cannot be changed/,
+    );
+    await expect(as(GRAD_ADMIN, (q) => q(`select public.staff_remove($1)`, [ADMIN]))).rejects.toThrow(/cannot remove this person/);
+    await expect(as(ADMIN, (q) => q(`select public.staff_remove($1)`, [ADMIN]))).rejects.toThrow(/cannot remove yourself/);
+    await expect(as(ADMIN, (q) => q(`select public.staff_set('owner@example.com', 'admin', '[{"kind":"calendar","scope":"graduate"}]'::jsonb)`))).rejects.toThrow(
+      /your own role/,
+    );
+    // A second super admin is impossible even with direct table access.
+    await expect(pg.query(`insert into public.staff (user_id, role) values ($1, 'super_admin')`, [STUDENT])).rejects.toThrow(/duplicate key/);
+  });
+
+  test('an admin manages reps only, only in their own areas, and only their own reps', async () => {
+    const GRAD = [{ kind: 'calendar', scope: 'graduate' }];
+    await expect(as(GRAD_ADMIN, (q) => q(`select public.staff_set('student@example.com', 'admin', $1::jsonb)`, [JSON.stringify(GRAD)]))).rejects.toThrow(
+      /reps only/,
+    );
+    await expect(
+      as(GRAD_ADMIN, (q) => q(`select public.staff_set('student@example.com', 'rep', '[{"kind":"calendar","scope":"undergraduate"}]'::jsonb)`)),
+    ).rejects.toThrow(/areas you have yourself/);
+    await as(GRAD_ADMIN, (q) => q(`select public.staff_set('student@example.com', 'rep', $1::jsonb)`, [JSON.stringify(GRAD)]));
+    // The undergraduate reps belong to someone else.
+    await expect(as(GRAD_ADMIN, (q) => q(`select public.staff_remove($1)`, [REP]))).rejects.toThrow(/cannot remove this person/);
+    await expect(as(GRAD_ADMIN, (q) => q(`select public.staff_set('rep@example.com', 'rep', $1::jsonb)`, [JSON.stringify(GRAD)]))).rejects.toThrow(
+      /managed by someone else/,
+    );
+    const team = await as(GRAD_ADMIN, (q) => q<{ email: string }>(`select email from public.staff_list()`));
+    expect(team.rows.map((r) => r.email).sort()).toEqual(['grad-admin@example.com', 'student@example.com']);
+    // The admin reads the audit log of their own areas and actions, not the undergraduate calendar's.
+    const log = await as(GRAD_ADMIN, (q) => q<{ scope: string | null; actor: string }>(`select scope, actor from public.audit_log`));
+    expect(log.rows.every((r) => r.scope === 'graduate' || r.actor === GRAD_ADMIN)).toBe(true);
+    await as(GRAD_ADMIN, (q) => q(`select public.staff_remove($1)`, [STUDENT]));
+  });
+
+  test('assignments can expire', async () => {
+    await as(ADMIN, (q) =>
+      q(`select public.staff_set('student@example.com', 'rep', '[{"kind":"calendar","scope":"undergraduate"}]'::jsonb, now() + interval '1 day')`),
+    );
+    expect((await as(STUDENT, (q) => q(`select * from public.my_staff()`))).rows).toHaveLength(1);
+    await pg.query(`update public.staff set expires_at = now() - interval '1 minute' where user_id = $1`, [STUDENT]);
+    expect((await as(STUDENT, (q) => q(`select * from public.my_staff()`))).rows).toHaveLength(0);
+    await as(ADMIN, (q) => q(`select public.staff_remove($1)`, [STUDENT]));
   });
 
   test('official PDFs: staff upload, students cannot', async () => {

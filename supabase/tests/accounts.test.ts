@@ -14,12 +14,14 @@ beforeAll(async () => {
   await db.exec(readFileSync('supabase/tests/auth-shim.sql', 'utf8'));
   for (const f of readdirSync('supabase/migrations').sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
   await db.exec(`insert into auth.users (id) values ('${ALICE}'), ('${BOB}'), ('${REP}')`);
+  // REP is a rep for CSE section templates (staff powers need a second factor: aal2).
+  await db.exec(`insert into public.staff (user_id, role) values ('${REP}', 'rep'); insert into public.staff_scopes values ('${REP}', 'subject', 'CSE')`);
 });
 afterAll(() => db.close());
 
-async function as<T>(user: string | null, fn: (q: PGlite['query']) => Promise<T>, appMeta: Record<string, string> = {}): Promise<T> {
+async function as<T>(user: string | null, fn: (q: PGlite['query']) => Promise<T>, extraClaims: Record<string, unknown> = {}): Promise<T> {
   const role = user ? 'authenticated' : 'anon';
-  const claims = JSON.stringify(user ? { sub: user, role, app_metadata: appMeta } : { role });
+  const claims = JSON.stringify(user ? { sub: user, role, app_metadata: {}, ...extraClaims } : { role });
   return db.transaction(async (tx) => {
     await tx.query(`select set_config('request.jwt.claims', $1, true)`, [claims]);
     await tx.query(`set local role ${role}`);
@@ -69,11 +71,11 @@ describe('template author name', () => {
     const seen = await as(null, (q) => q<{ author_name: string }>(`select author_name from public.section_templates where id = $1`, [id]));
     expect(seen.rows).toEqual([{ author_name: 'Test Student' }]);
 
-    await expect(as(REP, (q) => q(`update public.section_templates set author_name = 'Someone else' where id = $1`, [id]), { role: 'admin' })).rejects.toThrow(
+    await expect(as(REP, (q) => q(`update public.section_templates set author_name = 'Someone else' where id = $1`, [id]), { aal: 'aal2' })).rejects.toThrow(
       /only the publisher/,
     );
     // A rep can still edit the content.
-    await as(REP, (q) => q(`update public.section_templates set title = 'Software Engineering (rev)' where id = $1`, [id]), { role: 'admin' });
+    await as(REP, (q) => q(`update public.section_templates set title = 'Software Engineering (rev)' where id = $1`, [id]), { aal: 'aal2' });
     await as(ALICE, (q) => q(`update public.section_templates set author_name = null where id = $1`, [id]));
   });
 
