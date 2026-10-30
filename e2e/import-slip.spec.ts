@@ -123,6 +123,7 @@ test('imports a UIU advising form: sections, both meeting days, rooms, and the l
 
   await dlg.getByRole('button', { name: 'Add 6 courses' }).click();
   await expect(page.getByText(/Added 6 courses. 1 need class times/)).toBeVisible();
-  await expect(page.getByRole('article').filter({ hasText: 'CSE 3422' })).toContainText('Linked to CSE 3421');
-  await expect(page.getByRole('article').filter({ hasText: 'CSE 3711' })).toContainText('Sun + Wed');
+  const card = (code: string) => page.getByRole('article').filter({ has: page.getByRole('heading', { name: code, exact: true }) });
+  await expect(card('CSE 3422')).toContainText('Linked to CSE 3421');
+  await expect(card('CSE 3711')).toContainText('Sun + Wed');
 });
