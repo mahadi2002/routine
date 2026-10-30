@@ -1,10 +1,11 @@
 // Prints SQL that seeds a hand-entered calendar file as its published version.
-// Usage: node scripts/seed-calendar-sql.mjs data/calendars/uiu-263.json
+// Usage: node scripts/seed-calendar-sql.mjs data/calendars/uiu-263.json ["change note"]
 import { readFileSync } from 'node:fs';
 
 const f = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const v = f.version;
 const lit = (s) => `'${String(s).replace(/'/g, "''")}'`;
+const note = process.argv[3] ?? 'Initial calendar from the official PDF';
 const content = { classesStart: v.classesStart, classesEnd: v.classesEnd, rules: v.rules, events: v.events, source: v.source };
 
 process.stdout.write(`
@@ -21,9 +22,10 @@ insert into public.trimesters (id, institution_id, code, name)
 values (${lit(f.trimester.id)}, ${lit(f.trimester.institutionId)}, ${lit(f.trimester.code)}, ${lit(f.trimester.name)})
 on conflict (id) do nothing;
 
-insert into public.calendar_versions (trimester_id, status, version, content, note, published_at, created_by)
-select ${lit(f.trimester.id)}, 'published', ${Number(v.version)}, ${lit(JSON.stringify(content))}::jsonb,
-       'Initial calendar from the official PDF', ${lit(`${v.publishedAt}T00:00:00+06:00`)}, null
+insert into public.calendar_versions (trimester_id, status, version, based_on, content, note, published_at, created_by)
+select ${lit(f.trimester.id)}, 'published', ${Number(v.version)},
+       ${Number(v.version) > 1 ? Number(v.version) - 1 : 'null'},
+       ${lit(JSON.stringify(content))}::jsonb, ${lit(note)}, ${lit(`${v.publishedAt}T00:00:00+06:00`)}, null
 where not exists (
   select 1 from public.calendar_versions where trimester_id = ${lit(f.trimester.id)} and version = ${Number(v.version)}
 );

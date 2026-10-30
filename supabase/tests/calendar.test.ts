@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { RoutineDB } from '../../src/db/db';
 import { latestCalendar, saveAssessment, saveCourse, seed } from '../../src/db/repo';
 import { calendarUpdate } from '../../src/engine/calendarDiff';
-import { course } from '../../src/engine/test-helpers';
+import { CAL, course } from '../../src/engine/test-helpers';
 import type { CalendarRule } from '../../src/engine/types';
 import { contentOf, refreshCalendar, rowToCalendar, type CalendarRow, type CalendarSource } from '../../src/sync/calendars';
 
@@ -45,6 +45,8 @@ function as<T>(user: string | null, fn: (q: Q) => Promise<T>, roleOverride?: str
   });
 }
 
+/** The bundled calendar is the latest version the migrations publish; revisions in these tests come after it. */
+const B = CAL.version;
 const published = (q: Q) => q<CalendarRow>(`select * from public.calendar_versions where trimester_id = 'uiu-263' and status = 'published' order by version desc limit 1`);
 
 /** What the app's Supabase source does, against SQL, as a signed-out student. */
@@ -58,9 +60,9 @@ const sqlSource: CalendarSource = {
 describe('roles and the publish workflow', () => {
   let draftId = '';
 
-  test('the bundled calendar is published version 1 and readable by everyone', async () => {
+  test('the bundled calendar is the latest published version and readable by everyone', async () => {
     const r = await as(null, published);
-    expect(r.rows[0]).toMatchObject({ version: 1, status: 'published' });
+    expect(r.rows[0]).toMatchObject({ version: B, status: 'published' });
     expect(r.rows[0]!.content.rules).toHaveLength(12);
   });
 
@@ -75,8 +77,8 @@ describe('roles and the publish workflow', () => {
     rules.push({ id: 'h-2026-11-10', type: 'HOLIDAY', title: 'Special holiday', start: '2026-11-10' });
     const r = await as(REP, (q) =>
       q<{ id: string; status: string }>(
-        `insert into public.calendar_versions (trimester_id, based_on, content, note) values ('uiu-263', 1, $1, 'Revised 03.11.26') returning id, status`,
-        [JSON.stringify({ ...v1.content, rules })],
+        `insert into public.calendar_versions (trimester_id, based_on, content, note) values ('uiu-263', $2, $1, 'Revised 03.11.26') returning id, status`,
+        [JSON.stringify({ ...v1.content, rules }), B],
       ),
     );
     draftId = r.rows[0]!.id;
@@ -109,10 +111,10 @@ describe('roles and the publish workflow', () => {
     ).rejects.toThrow(/only the admin/);
   });
 
-  test('the admin approves: it becomes version 2 and is immutable', async () => {
+  test('the admin approves: it becomes the next version and is immutable', async () => {
     await as(ADMIN, (q) => q(`update public.calendar_versions set status = 'published', review_note = 'Approved' where id = $1`, [draftId]));
     const v = (await as(null, published)).rows[0]!;
-    expect(v).toMatchObject({ id: draftId, version: 2, status: 'published' });
+    expect(v).toMatchObject({ id: draftId, version: B + 1, status: 'published' });
     expect(v.published_at).not.toBeNull();
     // Published rows are filtered out of every update (RLS), and the workflow trigger refuses them too.
     const upd = await as(ADMIN, (q) => q(`update public.calendar_versions set note = 'edit' where id = $1`, [draftId]));
@@ -132,7 +134,7 @@ describe('roles and the publish workflow', () => {
 
   test('rejected drafts go back to draft when edited', async () => {
     const v2 = (await as(null, published)).rows[0]!;
-    const id = (await as(REP, (q) => q<{ id: string }>(`insert into public.calendar_versions (trimester_id, based_on, content) values ('uiu-263', 2, $1) returning id`, [JSON.stringify(v2.content)]))).rows[0]!.id;
+    const id = (await as(REP, (q) => q<{ id: string }>(`insert into public.calendar_versions (trimester_id, based_on, content) values ('uiu-263', $2, $1) returning id`, [JSON.stringify(v2.content), B + 1]))).rows[0]!.id;
     await as(REP, (q) => q(`update public.calendar_versions set status = 'submitted' where id = $1`, [id]));
     await as(ADMIN, (q) => q(`update public.calendar_versions set status = 'rejected', review_note = 'Wrong date' where id = $1`, [id]));
     await as(REP, (q) => q(`update public.calendar_versions set content = $2 where id = $1`, [id, JSON.stringify({ ...v2.content, classesEnd: '2027-01-21' })]));
@@ -162,18 +164,18 @@ describe('roles and the publish workflow', () => {
 });
 
 describe('done when: a rep drafts, the admin approves, students see the change notice', () => {
-  test('a student device on version 1 picks up version 2 and learns what changed for them', async () => {
+  test('a student device on the bundled version picks up the next one and learns what changed for them', async () => {
     const phone = new RoutineDB(`student-${Math.random()}`);
     await seed(phone);
     await saveCourse(phone, course({ id: 'cse', code: 'CSE 1111', days: ['SAT', 'TUE'] }));
     await saveAssessment(phone, { id: 'ct', courseId: 'cse', type: 'ct', date: '2026-11-10', history: [], createdAt: '', updatedAt: '' });
     const before = (await latestCalendar(phone, 'uiu-263'))!;
-    expect(before.version).toBe(1);
+    expect(before.version).toBe(B);
 
     const got = await refreshCalendar(phone, sqlSource, 'uiu-263');
-    expect(got?.version).toBe(2);
+    expect(got?.version).toBe(B + 1);
     const after = (await latestCalendar(phone, 'uiu-263'))!;
-    expect(after.version).toBe(2);
+    expect(after.version).toBe(B + 1);
     expect(await refreshCalendar(phone, sqlSource, 'uiu-263')).toBeNull(); // nothing new the second time
 
     const update = calendarUpdate(before, after, await phone.courses.toArray(), await phone.assessments.toArray());

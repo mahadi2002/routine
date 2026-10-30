@@ -92,7 +92,7 @@ export function ImportSlipDialog({ onClose }: { onClose: () => void }) {
       const sessions = t
         ? t.sessions.map((s) => ({ id: newId(), days: s.days, start: s.start, end: s.end, room: s.room }))
         : r.days.length && r.start && r.end
-          ? [{ id: newId(), days: r.days, start: r.start, end: r.end, room: r.room }]
+          ? [{ id: newId(), days: r.days, start: r.start, end: r.end, room: r.room }, ...r.more.map((m) => ({ id: newId(), ...m }))]
           : [];
       made.push({
         id: newId(),
@@ -141,7 +141,7 @@ export function ImportSlipDialog({ onClose }: { onClose: () => void }) {
       }
     >
       <p className="small rounded-lg bg-[var(--surface-2)] p-2">
-        🔒 The PDF is read on this device and never uploaded. Student IDs, phone numbers and emails are removed before anything is read, and nothing from the
+        🔒 The PDF is read on this device and never uploaded. Names, student IDs, phone numbers and emails are removed before anything is read, and nothing from the
         file is stored except the courses you choose.
       </p>
       {state !== 'preview' && (
@@ -234,7 +234,7 @@ export function ImportSlipDialog({ onClose }: { onClose: () => void }) {
                       );
                     })}
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))]">
                     <label className="min-w-0">
                       <span className="label">Starts</span>
                       <input type="time" className="input" value={r.start ?? ''} onChange={(e) => patch(r.key, { start: e.target.value || undefined })} />
@@ -243,7 +243,16 @@ export function ImportSlipDialog({ onClose }: { onClose: () => void }) {
                       <span className="label">Ends</span>
                       <input type="time" className="input" value={r.end ?? ''} onChange={(e) => patch(r.key, { end: e.target.value || undefined })} />
                     </label>
+                    <label className="min-w-0">
+                      <span className="label">Room</span>
+                      <input className="input" value={r.room ?? ''} onChange={(e) => patch(r.key, { room: e.target.value || undefined })} />
+                    </label>
                   </div>
+                  {r.more.length > 0 && (
+                    <p className="small muted mt-2 wrap-safe">
+                      Also meets: {r.more.map((m) => `${m.days.map((d) => WEEKDAY_SHORT[d]).join(' + ')} ${m.start}–${m.end}${m.room ? ` · ${m.room}` : ''}`).join('; ')}. You can edit it after adding.
+                    </p>
+                  )}
                 </fieldset>
               )}
             </li>

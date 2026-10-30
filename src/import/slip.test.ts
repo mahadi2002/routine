@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { detectCourses, parseDays, parseTimeRange, readSlip, redact, toLines, type TextItem } from './slip';
+import uiuForm from './__fixtures__/uiu-advising-form.json';
+import { detectCourses, parseDays, parseTimeRange, readSlip, redact, redactLines, toLines, type TextItem } from './slip';
 
 /** Builds text items for a synthetic table: each row is cells at fixed x positions. NOT a real UIU slip. */
 function table(rows: string[][], xs = [40, 120, 160, 420, 520], startY = 700): TextItem[] {
@@ -58,14 +59,53 @@ describe('slip reading (generic, synthetic data)', () => {
       ]),
     );
     expect(found).toEqual([
-      { code: 'CSE 1111', section: 'A', title: 'Structured Programming Language', kind: 'theory', days: ['SAT', 'TUE'], start: '08:30', end: '09:50', missing: [] },
-      { code: 'CSE 1112', section: 'A', title: 'Structured Programming Language Laboratory', kind: 'lab', days: ['THU'], start: '11:11', end: '13:50', missing: [] },
-      { code: 'MATH 1151', section: 'B', title: 'Fundamental Calculus', kind: 'theory', days: [], start: undefined, end: undefined, missing: ['days', 'time'] },
+      { code: 'CSE 1111', section: 'A', title: 'Structured Programming Language', kind: 'theory', days: ['SAT', 'TUE'], start: '08:30', end: '09:50', room: undefined, more: [], missing: [] },
+      { code: 'CSE 1112', section: 'A', title: 'Structured Programming Language Laboratory', kind: 'lab', days: ['THU'], start: '11:11', end: '13:50', room: undefined, more: [], missing: [] },
+      { code: 'MATH 1151', section: 'B', title: 'Fundamental Calculus', kind: 'theory', days: [], start: undefined, end: undefined, room: undefined, more: [], missing: ['days', 'time'] },
     ]);
   });
 
   test('"Section: B" style and lines without a course are handled', () => {
     const lines = toLines(table([['Registration slip', 'Fall 2026'], ['EEE 2101', 'Section: C', 'Electrical Circuits']], [40, 120, 220]));
     expect(detectCourses(lines)).toMatchObject([{ code: 'EEE 2101', section: 'C', title: 'Electrical Circuits', missing: ['days', 'time'] }]);
+  });
+});
+
+describe('UIU "Final Advising Request Form" (layout of a real slip; ID, name and fees replaced)', () => {
+  const items = uiuForm as TextItem[];
+
+  test('reads every course with section, all meeting days, 24-hour times and room', () => {
+    expect(readSlip(items)).toEqual([
+      { code: 'CSE 3421', section: 'A', title: 'Software Engineering', kind: 'theory', days: ['SAT', 'TUE'], start: '08:30', end: '09:50', room: '330', more: [], missing: [] },
+      { code: 'CSE 3422', section: 'H', title: 'Software Engineering Laboratory', kind: 'lab', days: ['SAT'], start: '11:11', end: '13:40', room: '528', more: [], missing: [] },
+      { code: 'CSE 3711', section: 'J', title: 'Computer Networks', kind: 'theory', days: ['SUN', 'WED'], start: '13:51', end: '15:10', room: '401', more: [], missing: [] },
+      { code: 'CSE 3712', section: 'J', title: 'Computer Networks Laboratory', kind: 'lab', days: ['WED'], start: '11:11', end: '13:40', room: '530', more: [], missing: [] },
+      // The final-year project has no class times on the slip.
+      { code: 'CSE 4000B', section: 'X', title: 'Final Year Design Project - II', kind: 'theory', days: [], start: undefined, end: undefined, room: undefined, more: [], missing: ['days', 'time'] },
+      { code: 'PHY 2105', section: 'O', title: 'Physics', kind: 'theory', days: ['SUN', 'WED'], start: '15:11', end: '16:30', room: '631', more: [], missing: [] },
+    ]);
+  });
+
+  test('the student ID and name are gone before parsing', () => {
+    const text = redactLines(toLines(items))
+      .map((l) => l.text)
+      .join('\n');
+    expect(text).toContain('ID: [number]');
+    expect(text).toContain('Name: [name]');
+    expect(text).not.toContain('0000000000');
+    expect(text).not.toContain('Test Student');
+  });
+
+  test('a meeting time that differs from the first one is kept separately', () => {
+    // PHY 2105 meets Wed at a different time on this variant.
+    const shifted = items.map((i) => (i.y === 271 && i.str.includes('PM') ? { ...i, str: '09:51:AM - 11:10:AM' } : i));
+    const phy = readSlip(shifted).find((c) => c.code === 'PHY 2105')!;
+    expect(phy).toMatchObject({ days: ['SUN'], start: '15:11', end: '16:30', more: [{ days: ['WED'], start: '09:51', end: '11:10', room: '631' }] });
+  });
+
+  test('UIU time format and AM/PM are not mistaken for course codes', () => {
+    expect(parseTimeRange('01:51:PM - 03:10:PM')).toEqual({ start: '13:51', end: '15:10' });
+    expect(parseTimeRange('11:11:AM - 01:40:PM')).toEqual({ start: '11:11', end: '13:40' });
+    expect(detectCourses([{ page: 1, y: 0, cells: ['Tue 08:30:AM - 09:50:AM', '330'], text: 'Tue 08:30:AM - 09:50:AM 330' }])).toEqual([]);
   });
 });

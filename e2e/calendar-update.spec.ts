@@ -33,15 +33,15 @@ test('students see "Calendar updated: what changed" after a new version is publi
   const v1 = JSON.parse(readFileSync('data/calendars/uiu-263.json', 'utf8')).version;
   await storeVersion(page, {
     ...v1,
-    id: 'uiu-263-v2',
-    version: 2,
+    id: 'uiu-263-next',
+    version: v1.version + 1,
     publishedAt: '2026-11-02',
     rules: [...v1.rules, { id: 'h-2026-11-10', type: 'HOLIDAY', title: 'Special holiday', start: '2026-11-10' }],
   });
   await page.reload();
 
   const banner = page.getByRole('status').filter({ hasText: 'Calendar updated' });
-  await expect(banner).toContainText('version 2');
+  await expect(banner).toContainText(`version ${v1.version + 1}`);
   await banner.getByRole('button', { name: 'See what changed' }).click();
   const dialog = page.getByRole('dialog', { name: /what changed/ });
   await expect(dialog.getByText('Your CT for CSE 1111 is now on a holiday (Special holiday).')).toBeVisible();
@@ -53,7 +53,7 @@ test('students see "Calendar updated: what changed" after a new version is publi
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
   await expect(page.getByText('Calendar updated')).toHaveCount(0);
-  // The schedule now uses version 2: no CSE 1111 class on 10 Nov.
+  // The schedule now uses the new version: no CSE 1111 class on 10 Nov.
   await page.goto('/#/trimester');
-  await expect(page.getByText(/calendar v2/)).toBeVisible();
+  await expect(page.getByText(`calendar v${v1.version + 1}`)).toBeVisible();
 });
