@@ -5,13 +5,14 @@ import { start } from './helpers';
 test('add a course, add a CT, tick attendance, export .ics', async ({ page }) => {
   await start(page, 'courses');
 
-  // Add a course (Sat + Tue shortcut).
+  // Add a course (Sat + Tue).
   await page.getByRole('button', { name: 'Add course' }).first().click();
   const dlg = page.getByRole('dialog');
   await dlg.getByLabel('Course code').fill('cse 1111');
   await dlg.getByLabel('Section').fill('a');
   await dlg.getByLabel('Title').fill('Structured Programming Language');
-  await dlg.getByRole('button', { name: 'Sat + Tue' }).click();
+  await dlg.getByRole('button', { name: 'Sat', exact: true }).click();
+  await dlg.getByRole('button', { name: 'Tue', exact: true }).click();
   await dlg.getByLabel('Starts').fill('08:30');
   await dlg.getByLabel('Ends').fill('09:50');
   await dlg.getByLabel('Room').fill('301');
@@ -53,7 +54,8 @@ test('quick add a CT from the + button in 3 taps', async ({ page }) => {
   const dlg = page.getByRole('dialog');
   await dlg.getByLabel('Course code').fill('CSE 2213');
   await dlg.getByLabel('Title').fill('Discrete Mathematics');
-  await dlg.getByRole('button', { name: 'Sun + Wed' }).click();
+  await dlg.getByRole('button', { name: 'Sun', exact: true }).click();
+  await dlg.getByRole('button', { name: 'Wed', exact: true }).click();
   await dlg.getByRole('button', { name: 'Save course' }).click();
 
   await page.getByRole('button', { name: 'Add', exact: true }).click(); // 1

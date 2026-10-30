@@ -14,7 +14,8 @@ import { ItemDetail } from './details';
 import { go, isCalendarView, useLayout, useRoute, type Route } from './hooks';
 import { Icon } from './icons';
 import { CalendarShell } from './calendarShell';
-import { AgendaView, DaySheetBody, DayView, MonthView, TodayView, TrimesterView, WeekView } from './views/calendarViews';
+import { AgendaView, DaySheetBody, DayView, MonthView, TrimesterView, WeekView } from './views/calendarViews';
+import { TodayView } from './views/TodayView';
 import { PrivacyView, SyncStatus } from './views/accountViews';
 import { CoursesView, SearchView, SettingsView, TasksView } from './views/otherViews';
 
