@@ -3,7 +3,8 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AgendaItem } from '../engine/agenda';
 import { formatDate } from '../engine/dates';
 import { platformInfo, requestPersistentStorage } from '../lib/platform';
-import { useAccount } from './account';
+import { hasStoredSession, signingInFromLink, useAccount } from './account';
+import { readWelcomeSkipped, Welcome } from './welcome';
 import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
 import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
 import { Dialog, useToast } from './components';
@@ -43,6 +44,7 @@ export function App() {
   const data = useData();
   const account = useAccount();
   const route = useRoute();
+  const [welcomeSkipped, setWelcomeSkipped] = useState(readWelcomeSkipped);
   useCalendarRefresh();
   const layout = useLayout();
   // 1024–1279px: the detail panel only opens when something is selected, so the week grid has room.
@@ -140,6 +142,11 @@ export function App() {
       +
     </button>
   );
+
+  // Sign-in comes first for new visitors (when accounts are set up); the privacy page stays reachable.
+  // A saved sign-in (even an expired one while offline) or a sign-in link in progress never shows it.
+  if (account.configured && !account.user && !welcomeSkipped && route !== 'privacy' && !hasStoredSession() && !signingInFromLink())
+    return <Welcome onSkip={() => setWelcomeSkipped(true)} />;
 
   return (
     <ActionsCtx value={actions}>
