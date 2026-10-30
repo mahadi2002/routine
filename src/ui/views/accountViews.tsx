@@ -496,7 +496,7 @@ export function PrivacyView() {
       <section className="card pad flex flex-col gap-2">
         <h2 className="h2">Without an account</h2>
         <p>
-          Everything you enter, including your profile (name, department, student ID and admission trimester), stays in this browser on this device. Nothing is sent anywhere.
+          Everything you enter, including your profile (name, programme and student ID), stays in this browser on this device. Nothing is sent anywhere.
           Clearing site data deletes it, so export a backup now and then.
         </p>
       </section>

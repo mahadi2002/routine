@@ -1,15 +1,13 @@
 import { Lock } from 'lucide-react';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
-import { CATALOG, CURRENT_TRIMESTER_CODE, nowIso, saveProfile } from '../db/repo';
+import { CATALOG, nowIso, saveProfile } from '../db/repo';
 import { allDepartments, findDepartment } from '../engine/catalog';
-import { normalizeStudentId, recentTrimesters, trimesterLabel, validateProfile, type Profile, type ProfileErrors } from '../engine/profile';
+import { normalizeStudentId, validateProfile, type Profile, type ProfileErrors } from '../engine/profile';
 import { useToast } from './components';
 import { useData } from './data';
 import { Icon } from './icons';
 
 const DEPARTMENT_IDS = new Set(allDepartments(CATALOG).map((d) => d.id));
-/** Admission trimesters offered: the current one and the 8 years before it. */
-const ADMISSION_CODES = recentTrimesters(CURRENT_TRIMESTER_CODE, 27);
 
 function Labelled({ label, error, hint, children }: { label: string; error?: string; hint?: ReactNode; children: (id: string, describedBy?: string) => ReactNode }) {
   const id = useId();
@@ -35,7 +33,7 @@ function Labelled({ label, error, hint, children }: { label: string; error?: str
   );
 }
 
-/** Name, department, student ID and admission trimester. Used for first-run setup and in Settings. */
+/** Name, programme and student ID. Used for first-run setup and in Settings. */
 export function ProfileForm({ submitLabel, onSaved, footer }: { submitLabel: string; onSaved?: () => void; footer?: ReactNode }) {
   const data = useData();
   const toast = useToast();
@@ -43,21 +41,20 @@ export function ProfileForm({ submitLabel, onSaved, footer }: { submitLabel: str
   const [name, setName] = useState(p?.name ?? '');
   const [departmentId, setDepartmentId] = useState(p?.departmentId ?? '');
   const [studentId, setStudentId] = useState(p?.studentId ?? '');
-  const [admitted, setAdmitted] = useState(p?.admitted ?? '');
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [saving, setSaving] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const found = validateProfile({ name, departmentId, studentId, admitted }, DEPARTMENT_IDS);
+    const found = validateProfile({ name, departmentId, studentId }, DEPARTMENT_IDS);
     setErrors(found);
     if (Object.keys(found).length) return;
     setSaving(true);
-    const profile: Profile = { name: name.trim(), departmentId, studentId: normalizeStudentId(studentId), admitted, avatarPath: p?.avatarPath, updatedAt: nowIso() };
+    const profile: Profile = { name: name.trim(), departmentId, studentId: normalizeStudentId(studentId), avatarPath: p?.avatarPath, updatedAt: nowIso() };
     const { calendarFound } = await saveProfile(data.db, profile);
     setSaving(false);
     const dept = findDepartment(CATALOG, departmentId);
-    toast(calendarFound ? 'Profile saved' : `Profile saved. The ${dept?.name ?? 'department'} calendar isn't in রুটিন yet, so the undergraduate calendar is used.`);
+    toast(calendarFound ? 'Profile saved' : `Profile saved. The ${dept?.level === 'graduate' ? 'graduate' : (dept?.name ?? 'programme')} academic calendar isn't in রুটিন yet, so the undergraduate calendar is used for now.`);
     onSaved?.();
   }
 
@@ -68,20 +65,26 @@ export function ProfileForm({ submitLabel, onSaved, footer }: { submitLabel: str
           <input id={id} className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} aria-invalid={!!errors.name} aria-describedby={d} />
         )}
       </Labelled>
-      <Labelled label="Department" error={errors.departmentId}>
+      <Labelled label="Programme" error={errors.departmentId}>
         {(id, d) => (
           <select id={id} className="input" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} aria-invalid={!!errors.departmentId} aria-describedby={d}>
             <option value="">Choose…</option>
-            {CATALOG.schools.map((s) => (
-              <optgroup key={s.id} label={s.name}>
-                {s.departments.map((dep) => (
-                  <option key={dep.id} value={dep.id}>
-                    {dep.name}
-                    {dep.program ? ` (${dep.program})` : ''}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
+            {(['undergraduate', 'graduate'] as const).flatMap((level) =>
+              CATALOG.schools
+                .filter((s) => s.departments.some((dep) => dep.level === level))
+                .map((s) => (
+                  <optgroup key={`${level}-${s.id}`} label={`${level === 'undergraduate' ? 'Undergraduate' : 'Graduate'} · ${s.name}`}>
+                    {s.departments
+                      .filter((dep) => dep.level === level)
+                      .map((dep) => (
+                        <option key={dep.id} value={dep.id}>
+                          {dep.name}
+                          {dep.program ? ` (${dep.program})` : ''}
+                        </option>
+                      ))}
+                  </optgroup>
+                )),
+            )}
           </select>
         )}
       </Labelled>
@@ -109,18 +112,6 @@ export function ProfileForm({ submitLabel, onSaved, footer }: { submitLabel: str
           />
         )}
       </Labelled>
-      <Labelled label="Admitted in" error={errors.admitted}>
-        {(id, d) => (
-          <select id={id} className="input" value={admitted} onChange={(e) => setAdmitted(e.target.value)} aria-invalid={!!errors.admitted} aria-describedby={d}>
-            <option value="">Choose…</option>
-            {ADMISSION_CODES.map((c) => (
-              <option key={c} value={c}>
-                {trimesterLabel(c)} ({c})
-              </option>
-            ))}
-          </select>
-        )}
-      </Labelled>
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {submitLabel}
@@ -137,7 +128,7 @@ export function ProfileSetup() {
     <main id="main" className="safe-x mx-auto flex min-h-dvh w-full max-w-[30rem] min-w-0 flex-col justify-center gap-[var(--space)] py-8">
       <header className="flex flex-col gap-2">
         <h1 className="h1">Set up your profile</h1>
-        <p className="muted wrap-safe">Your department decides which academic calendar রুটিন uses and which courses it suggests when you add one.</p>
+        <p className="muted wrap-safe">Your programme decides which academic calendar রুটিন uses and which courses it suggests when you add one. Calendars are updated every trimester.</p>
       </header>
       <section className="card pad">
         <ProfileForm submitLabel="Continue" />

@@ -13,7 +13,7 @@ test('new students fill in their profile first; it picks the calendar and sugges
   // Every field is required.
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Enter your name.')).toBeVisible();
-  await expect(page.getByText('Choose your department.')).toBeVisible();
+  await expect(page.getByText('Choose your programme.')).toBeVisible();
   await expect(page.getByText('Enter your student ID.')).toBeVisible();
   await expect(page.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
   await page.getByLabel('Student ID').fill('12ab');
@@ -21,9 +21,8 @@ test('new students fill in their profile first; it picks the calendar and sugges
   await expect(page.getByText('A student ID is 6 to 12 digits.')).toBeVisible();
 
   await page.getByLabel('Name').fill('Test Student');
-  await page.getByLabel('Department').selectOption({ label: 'Computer Science and Engineering (BSCSE)' });
+  await page.getByLabel('Programme').selectOption({ label: 'Computer Science and Engineering (BSCSE)' });
   await page.getByLabel('Student ID').fill('011 201 234');
-  await page.getByLabel('Admitted in').selectOption({ label: 'Fall 2022 (223)' });
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
 
@@ -36,7 +35,7 @@ test('new students fill in their profile first; it picks the calendar and sugges
   const profile = page.getByRole('region', { name: 'Profile' });
   await expect(profile.getByText('Computer Science and Engineering')).toBeVisible();
   await expect(profile.getByText('011201234')).toBeVisible();
-  await expect(profile.getByText('Fall 2022')).toBeVisible();
+  await expect(profile.getByText('Admitted in')).toHaveCount(0);
   await expect(profile.getByText('Fall 2026')).toBeVisible();
 
   // Adding a course: a code from the department's list fills in the title and type.
