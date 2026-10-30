@@ -28,7 +28,18 @@ The site is a Worker that only serves static files: no server code. `cloudflare.
 
 `npm run e2e` serves the build in workerd (`vite preview` with the Cloudflare plugin), so every e2e test runs under the real headers and fails on any CSP violation.
 
-To deploy (needs a Cloudflare account; the first run opens a browser to sign in):
+**Automatic deploys (recommended).** `.github/workflows/deploy.yml` publishes `main` after CI passes on it (or on demand: Actions → Deploy → Run workflow). Set these once in GitHub → Settings → Secrets and variables → Actions:
+
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → template "Edit Cloudflare Workers" |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages (right sidebar) |
+| Variable | `VITE_SUPABASE_URL` | your project URL |
+| Variable | `VITE_SUPABASE_PUBLISHABLE_KEY` | your publishable key (public) |
+
+Until the token is set, the workflow notes "Not deployed" and stops.
+
+**By hand** (needs a Cloudflare account; the first run opens a browser to sign in):
 ```bash
 npm run build
 npx cf deploy --prebuilt
