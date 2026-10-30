@@ -1,3 +1,5 @@
+import { CircleCheck, CreditCard, ExternalLink, FileText, Landmark, type LucideIcon, Paperclip, Pencil, Plus, Send, Undo2 } from 'lucide-react';
+import { Icon } from '../icons';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { validateVersion } from '../../engine/calendar';
@@ -13,7 +15,20 @@ import { ViewHeader } from './shared';
 
 type Content = CalendarRow['content'];
 
-const STATUS_LABEL: Record<CalendarRow['status'], string> = { draft: '✏️ Draft', submitted: '📨 Waiting for approval', published: '✅ Published', rejected: '↩️ Rejected' };
+const STATUS: Record<CalendarRow['status'], { label: string; icon: LucideIcon }> = {
+  draft: { label: 'Draft', icon: Pencil },
+  submitted: { label: 'Waiting for approval', icon: Send },
+  published: { label: 'Published', icon: CircleCheck },
+  rejected: { label: 'Rejected', icon: Undo2 },
+};
+function StatusLabel({ status }: { status: CalendarRow['status'] }) {
+  return (
+    <>
+      <Icon icon={STATUS[status].icon} size={16} className="mr-1 inline align-[-3px]" />
+      {STATUS[status].label}
+    </>
+  );
+}
 const newRuleId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
 function asVersion(content: Content, version: number, trimesterId: string): CalendarVersion {
@@ -65,7 +80,7 @@ export default function AdminView() {
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title="Calendar admin" sub={`${data.trimesterName} · you are ${isAdmin ? 'the admin' : 'an editor (rep)'}`}>
         <button type="button" className="btn btn-primary" onClick={() => void newDraft()} disabled={!latestPublished}>
-          + New draft
+          <Icon icon={Plus} /> New draft
         </button>
       </ViewHeader>
       {error && (
@@ -97,7 +112,9 @@ export default function AdminView() {
                     {r.status === 'published' ? `Version ${r.version}` : `Draft from v${r.based_on ?? '?'}`}
                     {r.note ? ` · ${r.note}` : ''}
                   </span>
-                  <span className="small shrink-0">{STATUS_LABEL[r.status]}</span>
+                  <span className="small shrink-0">
+                    <StatusLabel status={r.status} />
+                  </span>
                 </button>
               </li>
             ))}
@@ -167,7 +184,9 @@ function VersionEditor({
         <h2 id="adm-edit" className="h2 flex-1">
           {row.status === 'published' ? `Version ${row.version}` : `Draft based on version ${row.based_on}`}
         </h2>
-        <span className="small">{STATUS_LABEL[row.status]}</span>
+        <span className="small">
+          <StatusLabel status={row.status} />
+        </span>
       </div>
       {row.review_note && row.status === 'rejected' && <p className="rounded-lg bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">Admin: {row.review_note}</p>}
 
@@ -201,7 +220,7 @@ function VersionEditor({
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Add a rule">
             {(['HOLIDAY', 'EXAM_WINDOW', 'SUSPENSION', 'BREAK', 'MAKEUP_DAY', 'MOVE_COURSE'] as const).map((t) => (
               <button key={t} type="button" className="btn" onClick={() => setEditing({ kind: 'rule', type: t })}>
-                + {RULE_LABEL[t]}
+                <Icon icon={Plus} /> {RULE_LABEL[t]}
               </button>
             ))}
           </div>
@@ -218,7 +237,8 @@ function VersionEditor({
             .map((e) => (
               <li key={e.id} className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] p-2">
                 <span className="wrap-safe min-w-0 flex-1 basis-56">
-                  {e.kind === 'PAYMENT' ? '💳' : '🏛️'} {e.title}, {formatRange(e.start, e.end)}
+                  <Icon icon={e.kind === 'PAYMENT' ? CreditCard : Landmark} size={16} className="mr-1 inline align-[-3px]" />
+                  {e.title}, {formatRange(e.start, e.end)}
                 </span>
                 {!readOnly && (
                   <>
@@ -235,7 +255,7 @@ function VersionEditor({
         </ul>
         {!readOnly && (
           <button type="button" className="btn self-start" onClick={() => setEditing({ kind: 'event' })}>
-            + Deadline or notice
+            <Icon icon={Plus} /> Deadline or notice
           </button>
         )}
       </section>
@@ -284,7 +304,7 @@ function VersionEditor({
       <div className="flex flex-wrap items-center gap-2">
         {row.pdf_path ? (
           <a className="btn" href={pdfUrl(client, row.pdf_path)} target="_blank" rel="noopener noreferrer">
-            📄 Official PDF ↗
+            <Icon icon={FileText} /> Official PDF <Icon icon={ExternalLink} size={16} />
           </a>
         ) : (
           <span className="small muted">No official PDF attached.</span>
@@ -292,7 +312,7 @@ function VersionEditor({
         {!readOnly && (
           <>
             <button type="button" className="btn" onClick={() => fileRef.current?.click()} disabled={busy}>
-              📎 {row.pdf_path ? 'Replace PDF' : 'Attach official PDF'}
+              <Icon icon={Paperclip} /> {row.pdf_path ? 'Replace PDF' : 'Attach official PDF'}
             </button>
             <input
               ref={fileRef}
@@ -363,7 +383,7 @@ function VersionEditor({
                 });
               }}
             >
-              ✅ Approve and publish
+              <Icon icon={CircleCheck} /> Approve and publish
             </button>
             <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void act('Sent back to the editor', () => updateVersion(client, row.id, { status: 'rejected', review_note: reviewNote || null }))}>
               Reject
@@ -548,8 +568,8 @@ function EventForm({ event, onSave, onClose }: { event?: OfficialEvent; onSave: 
         <Field label="Kind">
           {(id) => (
             <select id={id} className="input" value={kind} onChange={(e) => setKind(e.target.value as OfficialEvent['kind'])}>
-              <option value="ACADEMIC">🏛️ Academic deadline or notice</option>
-              <option value="PAYMENT">💳 Payment deadline</option>
+              <option value="ACADEMIC">Academic deadline or notice</option>
+              <option value="PAYMENT">Payment deadline</option>
             </select>
           )}
         </Field>

@@ -1,3 +1,4 @@
+import { Check, type LucideIcon, X } from 'lucide-react';
 import {
   createContext,
   use,
@@ -8,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { Icon } from './icons';
 import { PALETTE, colorName, colorOwner, normalizeHex, textOn, type ColorOwner } from '../engine/colors';
 import type { EditScope } from '../engine/edits';
 
@@ -59,7 +61,7 @@ export function Dialog({
           {title}
         </h2>
         <button type="button" className="btn btn-ghost" onClick={onClose} aria-label="Close">
-          ✕
+          <Icon icon={X} size={20} />
         </button>
       </div>
       {/* Only the body scrolls, so the header and footer never cover a focused control. */}
@@ -172,12 +174,10 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
   );
 }
 
-export function Empty({ icon, title, children }: { icon: string; title: string; children?: ReactNode }) {
+export function Empty({ icon, title, children }: { icon: LucideIcon; title: string; children?: ReactNode }) {
   return (
     <div className="card pad flex flex-col items-center gap-2 text-center">
-      <span aria-hidden="true" className="text-3xl">
-        {icon}
-      </span>
+      <Icon icon={icon} size={32} className="text-[var(--muted)]" />
       <p className="font-semibold">{title}</p>
       {children && <div className="small muted">{children}</div>}
     </div>
@@ -242,7 +242,7 @@ export function ColorPicker({
               className="relative grid aspect-square min-h-[var(--tap)] place-items-center rounded-lg border-2 text-sm font-bold"
               style={{ background: p.hex, color: textOn(p.hex), borderColor: selected ? 'var(--text)' : 'transparent' }}
             >
-              {selected ? '✓' : owner ? <span aria-hidden="true">•</span> : null}
+              {selected ? <Icon icon={Check} size={18} /> : owner ? <span aria-hidden="true">•</span> : null}
             </button>
           );
         })}

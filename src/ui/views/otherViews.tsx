@@ -1,3 +1,5 @@
+import { BookOpen, Check, Download, FileUp, ListChecks, Monitor, Moon, Plus, Smartphone, Sun, Upload } from 'lucide-react';
+import { Icon } from '../icons';
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { exportBackup, importBackup, parseBackup, BackupError } from '../../db/backup';
 import { assignColor, newId, nowIso, ownersOf, setSetting, toggleTask } from '../../db/repo';
@@ -26,14 +28,14 @@ export function CoursesView() {
     <div className="flex min-w-0 flex-col gap-3">
       <ViewHeader title="Courses" sub={`${data.courses.length} courses · ${data.trimesterName}`}>
         <button type="button" className="btn" onClick={() => setImporting(true)}>
-          📄 Import slip
+          <Icon icon={FileUp} /> Import slip
         </button>
         <button type="button" className="btn btn-primary" onClick={() => actions.show({ kind: 'course' })}>
-          + Add course
+          <Icon icon={Plus} /> Add course
         </button>
       </ViewHeader>
       {data.courses.length === 0 ? (
-        <Empty icon="📚" title="No courses yet">
+        <Empty icon={BookOpen} title="No courses yet">
           Add a theory course, then its lab, or import them from your registration slip (PDF, read on this device). Labs are linked to their theory course
           automatically.
         </Empty>
@@ -71,7 +73,7 @@ export function TasksView() {
     <div className="flex min-w-0 flex-col gap-3">
       <ViewHeader title="Tasks">
         <button type="button" className="btn btn-primary" onClick={() => actions.show({ kind: 'task' })}>
-          + Add task
+          <Icon icon={Plus} /> Add task
         </button>
       </ViewHeader>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by category">
@@ -84,7 +86,7 @@ export function TasksView() {
           </button>
         ))}
       </div>
-      {tasks.length === 0 && <Empty icon="✅" title="No tasks">Club work, TA/job duties, personal errands and study goals go here.</Empty>}
+      {tasks.length === 0 && <Empty icon={ListChecks} title="No tasks">Club work, TA/job duties, personal errands and study goals go here.</Empty>}
       {groups.map(
         ([label, list]) =>
           list.length > 0 && (
@@ -106,7 +108,7 @@ export function TasksView() {
                         className="grid min-h-[var(--tap)] min-w-[var(--tap)] place-items-center"
                       >
                         <span className={`grid h-6 w-6 place-items-center rounded-md border-2 ${t.done ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--muted)]'}`}>
-                          {t.done ? '✓' : ''}
+                          {t.done && <Icon icon={Check} size={16} />}
                         </span>
                       </button>
                       <button type="button" className="min-h-[var(--tap)] min-w-0 flex-1 py-1 text-left" onClick={() => actions.show({ kind: 'task', task: t })}>
@@ -205,7 +207,8 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
                 applyTheme(t);
               }}
             >
-              {t === 'system' ? '🖥️ System' : t === 'light' ? '☀️ Light' : '🌙 Dark'}
+              <Icon icon={t === 'system' ? Monitor : t === 'light' ? Sun : Moon} />
+              {t === 'system' ? 'System' : t === 'light' ? 'Light' : 'Dark'}
             </button>
           ))}
         </div>
@@ -257,7 +260,7 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
           ))}
         </ul>
         <button type="button" className="btn self-start" onClick={() => setEditCat('new')}>
-          + Category
+          <Icon icon={Plus} /> Category
         </button>
       </section>
 
@@ -275,10 +278,10 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
               downloadBlob(new Blob([JSON.stringify(b, null, 2)], { type: 'application/json' }), `routine-backup-${data.today}.json`);
             }}
           >
-            ⬇ Export JSON backup
+            <Icon icon={Download} /> Export JSON backup
           </button>
           <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
-            ⬆ Import backup
+            <Icon icon={Upload} /> Import backup
           </button>
           <input
             ref={fileRef}
@@ -303,7 +306,7 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
           />
           {installPrompt && (
             <button type="button" className="btn btn-primary" onClick={installPrompt}>
-              📲 Install app
+              <Icon icon={Smartphone} /> Install app
             </button>
           )}
         </div>
@@ -436,8 +439,8 @@ export function LayerToggles() {
           }
         />
       ))}
-      <Toggle checked={data.layers.showTasks} onChange={(v) => void setSetting(data.db, 'showTasks', v)} label="✅ Tasks" />
-      <Toggle checked={data.layers.showOfficial} onChange={(v) => void setSetting(data.db, 'showOfficial', v)} label="🏛️ Official calendar" />
+      <Toggle checked={data.layers.showTasks} onChange={(v) => void setSetting(data.db, 'showTasks', v)} label="Tasks" />
+      <Toggle checked={data.layers.showOfficial} onChange={(v) => void setSetting(data.db, 'showOfficial', v)} label="Official calendar" />
     </div>
   );
 }

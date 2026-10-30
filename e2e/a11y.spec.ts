@@ -4,11 +4,11 @@ import { expect, test } from './test';
 import { importSample } from './helpers';
 
 /** Automated WCAG 2.2 AA checks (axe-core) on every view and every dialog, light and dark. */
-const VIEWS = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'downloads', 'settings', 'search', 'privacy'];
+const VIEWS = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'export', 'day', 'settings', 'search', 'privacy'];
 const DIALOGS: { view: string; open: string; name: RegExp }[] = [
-  { view: 'courses', open: '+ Add course', name: /course/i },
-  { view: 'courses', open: '📄 Import slip', name: /registration slip/i },
-  { view: 'tasks', open: '+ Add task', name: /task/i },
+  { view: 'courses', open: 'Add course', name: /course/i },
+  { view: 'courses', open: 'Import slip', name: /registration slip/i },
+  { view: 'tasks', open: 'Add task', name: /task/i },
 ];
 
 async function scan(page: Page, where: string, include?: string) {

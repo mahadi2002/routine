@@ -27,7 +27,7 @@ test('iPhone Safari: warns that local data can be cleared, and explains Add to H
 test('form fields use at least 16px text, so iOS does not zoom on focus', async ({ page }) => {
   await importSample(page);
   await page.goto('/#/courses');
-  await page.getByRole('button', { name: '+ Add course' }).first().click();
+  await page.getByRole('button', { name: 'Add course' }).first().click();
   await page.getByRole('dialog').getByLabel('Course code').waitFor();
   // Fields you type into or pick from; iOS does not zoom on checkboxes or radios.
   const sizes = await page.getByRole('dialog').locator('input:not([type=checkbox]):not([type=radio]), select, textarea').evaluateAll((els) =>

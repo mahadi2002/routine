@@ -1,3 +1,5 @@
+import { Plus, X } from 'lucide-react';
+import { Icon } from './icons';
 import { useState, type FormEvent } from 'react';
 import { assignColor, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
 import { nextFreeColor, type ColorOwner } from '../engine/colors';
@@ -137,7 +139,7 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
           <div className="grid grid-cols-2 gap-2">
             {(['theory', 'lab'] as const).map((k) => (
               <button key={k} type="button" aria-pressed={kind === k} className={`btn ${kind === k ? 'btn-primary' : ''}`} onClick={() => setKind(k)}>
-                {k === 'theory' ? '📘 Theory' : '🧪 Lab'}
+                {k === 'theory' ? 'Theory' : 'Lab'}
               </button>
             ))}
           </div>
@@ -223,7 +225,7 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
             className="btn self-start"
             onClick={() => setSessions((s) => [...s, { id: newId(), days: [], start: s.at(-1)?.start ?? '08:30', end: s.at(-1)?.end ?? '09:50', room: '' }])}
           >
-            + Another class time
+            <Icon icon={Plus} /> Another class time
           </button>
         )}
 
@@ -616,7 +618,7 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
           <div className="grid grid-cols-3 gap-2">
             {(['low', 'medium', 'high'] as const).map((p) => (
               <button key={p} type="button" aria-pressed={p === priority} className={`btn ${p === priority ? 'btn-primary' : ''}`} onClick={() => setPriority(p)}>
-                {p === 'high' ? '‼️ High' : p === 'medium' ? '❗ Medium' : '· Low'}
+                {p === 'high' ? 'High' : p === 'medium' ? 'Medium' : 'Low'}
               </button>
             ))}
           </div>
@@ -658,12 +660,12 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
                 onChange={(e) => setSubtasks((all) => all.map((x) => (x.id === s.id ? { ...x, title: e.target.value } : x)))}
               />
               <button type="button" className="btn" aria-label={`Remove subtask ${i + 1}`} onClick={() => setSubtasks((all) => all.filter((x) => x.id !== s.id))}>
-                ✕
+                <Icon icon={X} />
               </button>
             </div>
           ))}
           <button type="button" className="btn self-start" onClick={() => setSubtasks((all) => [...all, { id: newId(), title: '', done: false }])}>
-            + Subtask
+            <Icon icon={Plus} /> Subtask
           </button>
         </fieldset>
         <Field label="Notes">{(id) => <textarea id={id} className="input min-h-20" value={notes} onChange={(e) => setNotes(e.target.value)} />}</Field>

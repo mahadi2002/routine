@@ -1,3 +1,4 @@
+import { BookOpen, CalendarDays, CalendarPlus, ClipboardPen, Download, House, ListChecks, Lock, type LucideIcon, Menu, Plus, Search, Settings, Wrench } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AgendaItem } from '../engine/agenda';
@@ -10,10 +11,12 @@ import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
 import { Dialog, useToast } from './components';
 import { useData } from './data';
 import { ItemDetail } from './details';
-import { go, useLayout, useRoute, type Route } from './hooks';
-import { AgendaView, DaySheetBody, MonthView, TodayView, TrimesterView, WeekView } from './views/calendarViews';
+import { go, isCalendarView, useLayout, useRoute, type Route } from './hooks';
+import { Icon } from './icons';
+import { CalendarShell } from './calendarShell';
+import { AgendaView, DaySheetBody, DayView, MonthView, TodayView, TrimesterView, WeekView } from './views/calendarViews';
 import { PrivacyView, SyncStatus } from './views/accountViews';
-import { CoursesView, LayerToggles, SearchView, SettingsView, TasksView } from './views/otherViews';
+import { CoursesView, SearchView, SettingsView, TasksView } from './views/otherViews';
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
 const AdminView = lazy(() => import('./views/AdminView'));
@@ -23,18 +26,18 @@ const AssessmentForm = lazy(() => import('./forms').then((m) => ({ default: m.As
 const EventForm = lazy(() => import('./forms').then((m) => ({ default: m.EventForm })));
 const TaskForm = lazy(() => import('./forms').then((m) => ({ default: m.TaskForm })));
 
-const NAV: { route: Route; label: string; icon: string }[] = [
-  { route: 'today', label: 'Today', icon: '🏠' },
-  { route: 'week', label: 'Week', icon: '📅' },
-  { route: 'month', label: 'Month', icon: '🗓️' },
-  { route: 'agenda', label: 'Agenda', icon: '📋' },
-  { route: 'trimester', label: 'Trimester', icon: '📈' },
-  { route: 'courses', label: 'Courses', icon: '📚' },
-  { route: 'tasks', label: 'Tasks', icon: '✅' },
-  { route: 'downloads', label: 'Downloads', icon: '⬇️' },
-  { route: 'settings', label: 'Settings', icon: '⚙️' },
+type NavKey = 'today' | 'calendar' | 'courses' | 'tasks' | 'export' | 'settings' | 'admin';
+const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
+  { key: 'today', label: 'Today', icon: House },
+  { key: 'calendar', label: 'Calendar', icon: CalendarDays },
+  { key: 'courses', label: 'Courses', icon: BookOpen },
+  { key: 'tasks', label: 'Tasks', icon: ListChecks },
+  { key: 'export', label: 'Export', icon: Download },
+  { key: 'settings', label: 'Settings', icon: Settings },
 ];
-const PHONE_TABS: Route[] = ['today', 'week', 'month', 'agenda'];
+const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'tasks'];
+/** The nav item a route belongs to: every calendar view lights up "Calendar". */
+const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : (NAV.some((n) => n.key === r) || r === 'admin' ? (r as NavKey) : null));
 
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
@@ -97,13 +100,14 @@ export function App() {
 
   const view: Record<Route, ReactNode> = {
     today: <TodayView />,
+    day: <DayView />,
     week: <WeekView />,
     month: <MonthView />,
     agenda: <AgendaView />,
     trimester: <TrimesterView />,
     courses: <CoursesView />,
     tasks: <TasksView />,
-    downloads: (
+    export: (
       <Suspense fallback={<p className="muted">Loading…</p>}>
         <DownloadsView />
       </Suspense>
@@ -119,7 +123,8 @@ export function App() {
       <p>This page is for reps and the admin. Sign in with a staff account.</p>
     ),
   };
-  const nav = account.isRep ? [...NAV, { route: 'admin' as const, label: 'Calendar admin', icon: '🛠️' }] : NAV;
+  const nav = account.isRep ? [...NAV, { key: 'admin' as const, label: 'Calendar admin', icon: Wrench }] : NAV;
+  const current = navKeyOf(route);
 
   const detail = selected ? (
     <ItemDetail key={selected.id} item={selected} />
@@ -137,7 +142,7 @@ export function App() {
       className="no-print btn btn-primary fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 h-14 w-14 rounded-full text-2xl shadow-lg sm:bottom-6"
       aria-label="Add"
     >
-      +
+      <Icon icon={Plus} size={26} />
     </button>
   );
 
@@ -166,24 +171,22 @@ export function App() {
               aria-current={route === 'search' ? 'page' : undefined}
               title={layout === 'tablet' ? 'Search' : undefined}
             >
-              <span aria-hidden="true">🔍</span> <span className={layout === 'tablet' ? 'sr-only' : ''}>Search</span>
+              <Icon icon={Search} size={layout === 'tablet' ? 20 : 18} /> <span className={layout === 'tablet' ? 'sr-only' : ''}>Search</span>
             </button>
             {nav.map((n) => (
               <a
-                key={n.route}
-                href={`#/${n.route}`}
-                aria-current={route === n.route ? 'page' : undefined}
+                key={n.key}
+                href={`#/${n.key}`}
+                aria-current={current === n.key ? 'page' : undefined}
                 title={layout === 'tablet' ? n.label : undefined}
-                className={`flex min-h-[var(--tap)] items-center gap-2 rounded-lg px-3 font-semibold hover:bg-[var(--surface-2)] aria-[current=page]:bg-[var(--accent-soft)] ${layout === 'tablet' ? 'justify-center px-1 text-xl' : ''}`}
+                className={`flex min-h-[var(--tap)] items-center gap-2 rounded-lg px-3 font-semibold hover:bg-[var(--surface-2)] aria-[current=page]:bg-[var(--accent-soft)] ${layout === 'tablet' ? 'justify-center px-1' : ''}`}
               >
-                <span aria-hidden="true">{n.icon}</span>
+                <Icon icon={n.icon} size={layout === 'tablet' ? 22 : 18} />
                 <span className={layout === 'tablet' ? 'sr-only' : 'truncate-safe max-w-full'}>{n.label}</span>
               </a>
             ))}
             {layout === 'desktop' && (
               <>
-                <h2 className="small mt-4 px-3 font-bold uppercase tracking-wide text-[var(--muted)]">Layers</h2>
-                <LayerToggles />
                 <div className="mt-auto pt-4">
                   <SyncStatus />
                   <a href="#/privacy" className="small flex min-h-[var(--tap)] items-center px-3 underline">
@@ -201,7 +204,7 @@ export function App() {
             <header className="no-print safe-x sticky top-0 z-20 flex items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)] py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
               <Brand />
               <button type="button" className="btn btn-ghost ml-auto" onClick={() => go('search')} aria-label="Search">
-                🔍
+                <Icon icon={Search} size={20} />
               </button>
             </header>
           )}
@@ -212,7 +215,7 @@ export function App() {
               tabIndex={-1}
             >
               <CalendarNotice />
-              {view[route]}
+              {isCalendarView(route) ? <CalendarShell view={route}>{view[route]}</CalendarShell> : view[route]}
             </main>
             {/* The details panel opens only when something is selected; an empty panel just took space. */}
             {layout === 'desktop' && detail && (
@@ -239,18 +242,16 @@ export function App() {
 
       {layout === 'phone' && (
         <nav aria-label="Main" className="no-print safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[var(--border)] bg-[var(--surface)]">
-          {PHONE_TABS.map((r) => {
-            const n = NAV.find((x) => x.route === r)!;
+          {PHONE_TABS.map((k) => {
+            const n = NAV.find((x) => x.key === k)!;
             return (
               <a
-                key={r}
-                href={`#/${r}`}
-                aria-current={route === r ? 'page' : undefined}
-                className="flex min-h-14 min-w-0 flex-col items-center justify-center text-[0.7rem] font-semibold aria-[current=page]:text-[var(--accent)]"
+                key={k}
+                href={`#/${k}`}
+                aria-current={current === k ? 'page' : undefined}
+                className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-semibold aria-[current=page]:text-[var(--accent)]"
               >
-                <span aria-hidden="true" className="text-lg leading-none">
-                  {n.icon}
-                </span>
+                <Icon icon={n.icon} size={22} />
                 <span className="truncate-safe max-w-full">{n.label}</span>
               </a>
             );
@@ -258,12 +259,10 @@ export function App() {
           <button
             type="button"
             onClick={() => setMoreOpen(true)}
-            aria-current={!PHONE_TABS.includes(route) ? 'page' : undefined}
-            className="flex min-h-14 flex-col items-center justify-center text-[0.7rem] font-semibold aria-[current=page]:text-[var(--accent)]"
+            aria-current={current && !PHONE_TABS.includes(current) ? 'page' : undefined}
+            className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-semibold aria-[current=page]:text-[var(--accent)]"
           >
-            <span aria-hidden="true" className="text-lg leading-none">
-              ☰
-            </span>
+            <Icon icon={Menu} size={22} />
             More
           </button>
         </nav>
@@ -273,15 +272,15 @@ export function App() {
       {moreOpen && (
         <Dialog title="More" onClose={() => setMoreOpen(false)}>
           <div className="grid grid-cols-2 gap-2">
-            {nav.filter((n) => !PHONE_TABS.includes(n.route)).map((n) => (
-              <a key={n.route} href={`#/${n.route}`} className="btn justify-start" onClick={() => setMoreOpen(false)} aria-current={route === n.route ? 'page' : undefined}>
-                <span aria-hidden="true">{n.icon}</span> {n.label}
+            {nav.filter((n) => !PHONE_TABS.includes(n.key)).map((n) => (
+              <a key={n.key} href={`#/${n.key}`} className="btn justify-start" onClick={() => setMoreOpen(false)} aria-current={current === n.key ? 'page' : undefined}>
+                <Icon icon={n.icon} /> {n.label}
               </a>
             ))}
           </div>
           <SyncStatus />
           <a href="#/privacy" className="btn justify-start" onClick={() => setMoreOpen(false)}>
-            <span aria-hidden="true">🔒</span> Privacy
+            <Icon icon={Lock} /> Privacy
           </a>
           <p className="small muted">Unofficial · not affiliated with any university</p>
         </Dialog>
@@ -340,10 +339,10 @@ function ModalView({ modal, onClose }: { modal: Modal; onClose: () => void }) {
           <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
             {(
               [
-                ['assessment', '📝', 'CT / assessment'],
-                ['event', '📌', 'Event'],
-                ['task', '✅', 'Task'],
-                ['course', '📚', 'Course'],
+                ['assessment', ClipboardPen, 'CT / assessment'],
+                ['event', CalendarPlus, 'Event'],
+                ['task', ListChecks, 'Task'],
+                ['course', BookOpen, 'Course'],
               ] as const
             ).map(([kind, icon, label]) => (
               <button
@@ -359,9 +358,7 @@ function ModalView({ modal, onClose }: { modal: Modal; onClose: () => void }) {
                   else actions.show({ kind });
                 }}
               >
-                <span aria-hidden="true" className="text-xl">
-                  {icon}
-                </span>
+                <Icon icon={icon} size={22} />
                 {label}
               </button>
             ))}

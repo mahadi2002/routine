@@ -125,11 +125,11 @@ test('a rep drafts a revision, the admin approves it, and the app picks up the n
   await expect(page.getByRole('heading', { name: 'Calendar admin' })).toBeVisible();
   await expect(page.getByRole('button', { name: new RegExp(`Version ${B}`) })).toBeVisible();
 
-  await page.getByRole('button', { name: '+ New draft' }).click();
+  await page.getByRole('button', { name: 'New draft' }).click();
   await expect(page.getByRole('heading', { name: `Draft based on version ${B}` })).toBeVisible();
 
   // Add a holiday with the form.
-  await page.getByRole('button', { name: '+ Holiday' }).click();
+  await page.getByRole('button', { name: 'Holiday', exact: true }).click();
   const form = page.getByRole('dialog', { name: 'Add holiday' });
   await form.getByLabel('Title').fill('Special holiday');
   await form.getByLabel('From').fill('2026-11-10');
@@ -155,7 +155,7 @@ test('a rep drafts a revision, the admin approves it, and the app picks up the n
   expect(rows.find((r) => r.id !== 'v1')?.status).toBe('submitted');
 
   page.once('dialog', (d) => void d.accept());
-  await page.getByRole('button', { name: '✅ Approve and publish' }).click();
+  await page.getByRole('button', { name: 'Approve and publish' }).click();
   await expect(page.getByText('Published. Students will see the update notice.')).toBeVisible();
   expect(rows.find((r) => r.id !== 'v1')).toMatchObject({ status: 'published', version: B + 1 });
   await expect(page.getByRole('heading', { name: 'Audit log' }).locator('..')).toContainText('published');
@@ -171,7 +171,7 @@ test('an editor (rep) cannot see the approve buttons', async ({ page }) => {
   await signInAs(page, 'editor');
   mockSupabase(page);
   await page.goto('/#/admin');
-  await page.getByRole('button', { name: '+ New draft' }).click();
+  await page.getByRole('button', { name: 'New draft' }).click();
   await expect(page.getByRole('button', { name: 'Submit for approval' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Approve and publish/ })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Reps' })).toHaveCount(0);

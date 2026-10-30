@@ -19,12 +19,52 @@ export function useLayout(): 'phone' | 'tablet' | 'desktop' {
   return desktop ? 'desktop' : tablet ? 'tablet' : 'phone';
 }
 
-export type Route = 'today' | 'week' | 'month' | 'agenda' | 'trimester' | 'courses' | 'tasks' | 'downloads' | 'settings' | 'search' | 'privacy' | 'admin';
-const ROUTES: readonly Route[] = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'downloads', 'settings', 'search', 'privacy', 'admin'];
+export type Route =
+  | 'today'
+  | 'day'
+  | 'week'
+  | 'month'
+  | 'agenda'
+  | 'trimester'
+  | 'courses'
+  | 'tasks'
+  | 'export'
+  | 'settings'
+  | 'search'
+  | 'privacy'
+  | 'admin';
+const ROUTES: readonly Route[] = ['today', 'day', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'export', 'settings', 'search', 'privacy', 'admin'];
+
+/** The views behind the single "Calendar" nav item. */
+export const CALENDAR_VIEWS = ['day', 'week', 'month', 'agenda', 'trimester'] as const;
+export type CalendarView = (typeof CALENDAR_VIEWS)[number];
+export const isCalendarView = (r: Route): r is CalendarView => (CALENDAR_VIEWS as readonly Route[]).includes(r);
+
+const LAST_VIEW = 'routine-calendar-view';
+/** The calendar view this device used last (Calendar opens on it). */
+export function lastCalendarView(): CalendarView {
+  try {
+    const v = localStorage.getItem(LAST_VIEW) as CalendarView | null;
+    if (v && (CALENDAR_VIEWS as readonly string[]).includes(v)) return v;
+  } catch {
+    // Storage blocked: fall back to the week.
+  }
+  return 'week';
+}
+export function rememberCalendarView(v: CalendarView) {
+  try {
+    localStorage.setItem(LAST_VIEW, v);
+  } catch {
+    // Not remembered; harmless.
+  }
+}
 
 function readHash(): Route {
-  const h = location.hash.replace(/^#\/?/, '') as Route;
-  return ROUTES.includes(h) ? h : 'today';
+  const h = location.hash.replace(/^#\/?/, '');
+  // Older links: #/downloads is now Export; #/calendar opens the last-used view.
+  if (h === 'downloads') return 'export';
+  if (h === 'calendar') return lastCalendarView();
+  return (ROUTES as readonly string[]).includes(h) ? (h as Route) : 'today';
 }
 
 function subscribeHash(cb: () => void) {
