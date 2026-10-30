@@ -21,7 +21,7 @@ const SIZES = [
   { name: '640-large-text', width: 640, height: 900, fontScale: 1.25 },
 ] as { name: string; width: number; height: number; fontScale?: number }[];
 
-const VIEWS = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'export', 'day', 'settings', 'search', 'privacy'];
+const VIEWS = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'export', 'day', 'settings', 'search', 'privacy', 'courses/c1', 'courses/c2'];
 
 async function check(page: Page, size: string, view: string) {
   await page.goto(`/#/${view}`);

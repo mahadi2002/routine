@@ -68,7 +68,9 @@ test('import courses from a slip PDF on the device, with an editable preview', a
   await expect(page.getByText('Added 3 courses')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'CSE 1111' })).toBeVisible();
   // The lab was linked to its theory course automatically.
-  await expect(page.getByRole('article').filter({ hasText: 'CSE 1112' })).toContainText('Linked to CSE 1111');
+  // The lab is grouped inside its theory course's card.
+  const cse1111 = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'CSE 1111', level: 3 }) });
+  await expect(cse1111.getByRole('heading', { name: 'CSE 1112', level: 4 })).toBeVisible();
   await expect(page.getByRole('article').filter({ hasText: 'MATH 1151' })).toContainText('Sun + Wed');
 
   // Nothing left the device: every request was a same-origin GET for app files.
@@ -124,7 +126,7 @@ test('imports a UIU advising form: sections, both meeting days, rooms, and the l
 
   await dlg.getByRole('button', { name: 'Add 6 courses' }).click();
   await expect(page.getByText(/Added 6 courses. 1 need class times/)).toBeVisible();
-  const card = (code: string) => page.getByRole('article').filter({ has: page.getByRole('heading', { name: code, exact: true }) });
-  await expect(card('CSE 3422')).toContainText('Linked to CSE 3421');
+  const card = (code: string) => page.getByRole('article').filter({ has: page.getByRole('heading', { name: code, exact: true, level: 3 }) });
+  await expect(card('CSE 3421').getByRole('heading', { name: 'CSE 3422', level: 4 })).toBeVisible();
   await expect(card('CSE 3711')).toContainText('Sun + Wed');
 });
