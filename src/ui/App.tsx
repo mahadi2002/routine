@@ -5,6 +5,7 @@ import type { AgendaItem } from '../engine/agenda';
 import { formatDate } from '../engine/dates';
 import { platformInfo, requestPersistentStorage } from '../lib/platform';
 import { hasStoredSession, signingInFromLink, useAccount } from './account';
+import { ProfileSetup } from './profile';
 import { readWelcomeSkipped, Welcome } from './welcome';
 import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
 import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
@@ -14,8 +15,10 @@ import { ItemDetail } from './details';
 import { go, isCalendarView, useLayout, useRoute, type Route } from './hooks';
 import { Icon } from './icons';
 import { CalendarShell } from './calendarShell';
-import { AgendaView, DaySheetBody, DayView, MonthView, TodayView, TrimesterView, WeekView } from './views/calendarViews';
-import { PrivacyView, SyncStatus } from './views/accountViews';
+import { AgendaView, DaySheetBody, DayView, MonthView, TrimesterView, WeekView } from './views/calendarViews';
+import { TodayView } from './views/TodayView';
+import { CoursePage } from './views/CoursePage';
+import { PasswordPrompts, PrivacyView, SyncStatus } from './views/accountViews';
 import { CoursesView, SearchView, SettingsView, TasksView } from './views/otherViews';
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
@@ -37,7 +40,7 @@ const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
 ];
 const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'tasks'];
 /** The nav item a route belongs to: every calendar view lights up "Calendar". */
-const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : (NAV.some((n) => n.key === r) || r === 'admin' ? (r as NavKey) : null));
+const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : (NAV.some((n) => n.key === r) || r === 'admin' ? (r as NavKey) : null));
 
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
@@ -106,6 +109,7 @@ export function App() {
     agenda: <AgendaView />,
     trimester: <TrimesterView />,
     courses: <CoursesView />,
+    course: <CoursePage />,
     tasks: <TasksView />,
     export: (
       <Suspense fallback={<p className="muted">Loading…</p>}>
@@ -150,9 +154,12 @@ export function App() {
   // A saved sign-in (even an expired one while offline) or a sign-in link in progress never shows it.
   if (account.configured && !account.user && !welcomeSkipped && route !== 'privacy' && !hasStoredSession() && !signingInFromLink())
     return <Welcome onSkip={() => setWelcomeSkipped(true)} />;
+  // Then the profile: it picks the department's calendar and course list.
+  if (!data.profile && route !== 'privacy') return <ProfileSetup />;
 
   return (
     <ActionsCtx value={actions}>
+      <PasswordPrompts />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-[var(--surface)] focus:p-2">
         Skip to content
       </a>

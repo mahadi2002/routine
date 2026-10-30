@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { RoutineDB } from '../db/db';
 import { DEFAULT_TRIMESTER_ID, eventTypes, latestCalendar, seed } from '../db/repo';
+import type { Profile } from '../engine/profile';
 import type { Layers } from '../engine/agenda';
 import { detectConflicts, type Conflict } from '../engine/conflicts';
 import { todayInDhaka } from '../engine/dates';
@@ -42,6 +43,8 @@ export interface AppData {
   calendarHistory: CalendarVersion[];
   /** Calendar version the student has acknowledged (undefined before the first run). */
   seenCalendarVersion?: number;
+  /** Undefined until the student fills in the profile step. */
+  profile?: Profile;
 }
 
 const DataCtx = createContext<AppData | null>(null);
@@ -86,7 +89,7 @@ export function DataProvider({ db, children }: { db: RoutineDB; children: ReactN
       db.categories.toArray(),
       db.classLogs.toArray(),
       eventTypes(db),
-      db.settings.bulkGet(['showOfficial', 'showTasks', seenKey(active)]),
+      db.settings.bulkGet(['showOfficial', 'showTasks', seenKey(active), 'profile']),
     ]);
     const history = await db.calendarVersions.where('trimesterId').equals(active).toArray();
     return { calendar, trimester, courses, assessments, events, tasks, categories, logs, types, layerSettings, history };
@@ -97,7 +100,7 @@ export function DataProvider({ db, children }: { db: RoutineDB; children: ReactN
     const { calendar, courses, categories, types } = snapshot;
     const courseIds = new Set(courses.map((c) => c.id));
     const assessments = snapshot.assessments.filter((a) => courseIds.has(a.courseId));
-    const [showOfficial, showTasks, seen] = snapshot.layerSettings;
+    const [showOfficial, showTasks, seen, profile] = snapshot.layerSettings;
     return {
       db,
       calendar,
@@ -123,6 +126,7 @@ export function DataProvider({ db, children }: { db: RoutineDB; children: ReactN
       today,
       calendarHistory: [...snapshot.history].sort((a, b) => b.version - a.version),
       seenCalendarVersion: seen?.value as number | undefined,
+      profile: profile?.value as Profile | undefined,
     };
   }, [snapshot, db, today]);
 

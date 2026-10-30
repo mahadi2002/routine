@@ -46,3 +46,26 @@ export function suggestTheoryLink(
   }
   return best?.c;
 }
+
+export interface CourseGroup<C extends Pick<Course, 'id' | 'kind' | 'linkedCourseId'>> {
+  /** The theory course, or a lab with no theory course in the list. */
+  main: C;
+  /** Labs linked to `main`. */
+  labs: C[];
+}
+
+/** Theory courses with their linked labs, in the given order; a lab whose theory course isn't listed stands alone. */
+export function groupCourses<C extends Pick<Course, 'id' | 'kind' | 'linkedCourseId'>>(courses: readonly C[]): CourseGroup<C>[] {
+  const ids = new Set(courses.map((c) => c.id));
+  const labsOf = new Map<string, C[]>();
+  for (const c of courses) {
+    if (c.kind === 'lab' && c.linkedCourseId && ids.has(c.linkedCourseId)) {
+      const list = labsOf.get(c.linkedCourseId) ?? [];
+      list.push(c);
+      labsOf.set(c.linkedCourseId, list);
+    }
+  }
+  return courses
+    .filter((c) => !(c.kind === 'lab' && c.linkedCourseId && ids.has(c.linkedCourseId)))
+    .map((c) => ({ main: c, labs: labsOf.get(c.id) ?? [] }));
+}

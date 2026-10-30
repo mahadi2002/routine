@@ -13,6 +13,7 @@ import { safeUrl } from '../lib/safeUrl';
 import { useActions } from './actions';
 import { Field, ScopeDialog, useToast } from './components';
 import { useData, type AppData } from './data';
+import { courseHref } from './hooks';
 import { courseColor, styleOf } from './items';
 import { TemplateActions } from './templates';
 
@@ -357,7 +358,8 @@ function OfficialDetail({ item, data }: { item: AgendaItem; data: AppData }) {
 
 // ---------- Course card (Courses view) ----------
 
-export function CourseCard({ course }: { course: Course }) {
+/** A course card; `labs` are linked labs shown inside it (the theory + lab group). */
+export function CourseCard({ course, labs = [], nested = false }: { course: Course; labs?: readonly Course[]; nested?: boolean }) {
   const data = useData();
   const actions = useActions();
   const toast = useToast();
@@ -367,14 +369,17 @@ export function CourseCard({ course }: { course: Course }) {
   const linked = course.linkedCourseId ? data.courseById.get(course.linkedCourseId) : undefined;
   const statusText = { none: 'No attendance marked yet', ok: 'On track', close: 'Getting close to the minimum', below: 'Below the minimum' }[stats.status];
   const statusIcon = { none: Minus, ok: CircleCheck, close: TriangleAlert, below: CircleX }[stats.status];
+  const Heading = nested ? 'h4' : 'h3';
   return (
-    <article className="card flex min-w-0 overflow-hidden">
+    <article className={`flex min-w-0 overflow-hidden ${nested ? 'rounded-lg border border-[var(--border)]' : 'card'}`}>
       <span aria-hidden="true" className="w-2 shrink-0" style={{ background: color }} />
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-3">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-          <h3 className="h2 truncate-safe" title={`${course.code} · ${course.title}`}>
-            {course.code}
-          </h3>
+          <Heading className="h2 truncate-safe" title={`${course.code} · ${course.title}`}>
+            <a href={courseHref(course.id)} className="underline-offset-4 hover:underline">
+              {course.code}
+            </a>
+          </Heading>
           <span className="small muted">
             {course.kind === 'lab' ? 'Lab' : 'Theory'}
             {course.section && ` · Sec ${course.section}`}
@@ -384,8 +389,8 @@ export function CourseCard({ course }: { course: Course }) {
         {(course.teacher || linked) && (
           <p className="small muted wrap-safe">
             {course.teacher}
-            {course.teacher && linked && ' · '}
-            {linked && `Linked to ${linked.code}`}
+            {course.teacher && linked && !nested && ' · '}
+            {linked && !nested && `Linked to ${linked.code}`}
           </p>
         )}
         {course.sessions.length === 0 &&
@@ -437,6 +442,9 @@ export function CourseCard({ course }: { course: Course }) {
           </button>
         </div>
         <TemplateActions course={course} />
+        {labs.map((lab) => (
+          <CourseCard key={lab.id} course={lab} nested />
+        ))}
       </div>
     </article>
   );

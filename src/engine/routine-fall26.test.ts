@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { groupCourses } from './linking';
 import { generateSchedule } from './schedule';
 import { CAL, course } from './test-helpers';
 
@@ -36,5 +37,20 @@ describe("Fall 2026 routine (CSE, 6 courses incl. FYDP with no fixed slot)", () 
     expect(on('2026-11-05')).toEqual(['se', 'se-lab']);
     expect(on('2026-11-26')).toEqual(['cn', 'phy']);
     expect(on('2026-12-17')).toEqual(['cn', 'cn-lab', 'phy']);
+  });
+});
+
+describe('course groups', () => {
+  test('each theory course carries its linked lab; FYDP and PHY stand alone', () => {
+    const groups = groupCourses(routine).map((g) => [g.main.id, g.labs.map((l) => l.id)]);
+    expect(groups).toEqual([
+      ['se', ['se-lab']],
+      ['cn', ['cn-lab']],
+      ['phy', []],
+      ['fydp', []],
+    ]);
+  });
+  test('a lab whose theory course is missing is shown on its own', () => {
+    expect(groupCourses(routine.filter((c) => c.id !== 'cn')).map((g) => g.main.id)).toEqual(['se', 'cn-lab', 'phy', 'fydp']);
   });
 });

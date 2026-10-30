@@ -1,10 +1,31 @@
-import { expect, test as base } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
+
+/** Fills the first-run profile step whenever it appears. */
+export async function completeProfileWhenAsked(page: Page) {
+  await page.addLocatorHandler(page.getByRole('heading', { name: 'Set up your profile' }), async () => {
+    await page.getByLabel('Name').fill('Test Student');
+    await page.getByLabel('Department').selectOption('cse');
+    await page.getByLabel('Student ID').fill('011201234');
+    await page.getByLabel('Admitted in').selectOption('223');
+    await page.getByRole('button', { name: 'Continue' }).click();
+  });
+}
+
 
 /**
  * Every test fails if the page breaks the Content-Security-Policy from `_headers`. The main
  * e2e server is the Cloudflare preview (workerd), so the real deployed headers apply.
  */
-export const test = base.extend<{ cspViolations: void }>({
+export const test = base.extend<{ cspViolations: void; autoProfile: boolean; profileHandler: void }>({
+  /** Set to false to test the profile step itself. */
+  autoProfile: [true, { option: true }],
+  profileHandler: [
+    async ({ page, autoProfile }, use) => {
+      if (autoProfile) await completeProfileWhenAsked(page);
+      await use();
+    },
+    { auto: true },
+  ],
   cspViolations: [
     async ({ page }, use) => {
       const seen: string[] = [];

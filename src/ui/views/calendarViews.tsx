@@ -1,89 +1,17 @@
-import { BookOpen, CalendarCheck, ChevronLeft, ChevronRight, Moon, Plus, TriangleAlert } from 'lucide-react';
+import { CalendarCheck, ChevronLeft, ChevronRight, Moon, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { textOn as textOnSafe } from '../../engine/colors';
-import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, formatTime, nowHMInDhaka, startOfMonth, startOfWeek, MONTH_SHORT, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
+import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, startOfMonth, startOfWeek, MONTH_SHORT, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
 import { groupByDate } from '../../engine/agenda';
 import { calendarEnd, removalOn } from '../../engine/schedule';
 import { useActions } from '../actions';
 import { Empty } from '../components';
 import { Icon } from '../icons';
-import { DataSafetyNotice } from '../dataSafety';
 import { useData } from '../data';
 import { useLayout, useMedia } from '../hooks';
 import { styleOf } from '../items';
 import { DayList, Dot, GroupedList, TimeGrid, useItems, ViewHeader } from './shared';
 import type { ISODate } from '../../engine/types';
-
-// ---------- Today ----------
-
-export function TodayView() {
-  const data = useData();
-  const actions = useActions();
-  const today = data.today;
-  const todays = useItems(today, today, true);
-  const upcoming = useItems(addDays(today, 1), addDays(today, 14)).filter((i) => i.kind === 'assessment' && !i.done);
-  const pastItems = useItems(data.calendar.classesStart, addDays(today, -1));
-  const overdue = pastItems.filter((i) => i.kind === 'task' && !i.done);
-  const now = nowHMInDhaka();
-  const next = todays.find((i) => i.kind === 'class' && i.end && i.end > now);
-  const off = removalOn(data.calendar, today);
-  const conflicts = data.conflicts.filter((c) => c.date >= today);
-
-  return (
-    <div className="flex min-w-0 flex-col gap-[var(--space)]">
-      <ViewHeader title="Today" sub={`${formatDate(today, { weekday: true, year: true })} · ${data.trimesterName}`} />
-      {!data.courses.length && (
-        <Empty icon={BookOpen} title="Add your courses">
-          <p>Enter each course once. রুটিন fills in every class of the trimester from the official academic calendar.</p>
-          <button type="button" className="btn btn-primary mt-3" onClick={() => actions.show({ kind: 'course' })}>
-            <Icon icon={Plus} /> Add course
-          </button>
-        </Empty>
-      )}
-      {data.courses.length > 0 && <DataSafetyNotice />}
-      {conflicts.length > 0 && (
-        <section aria-label="Warnings" className="flex flex-col gap-2">
-          {conflicts.map((c) => (
-            <p key={c.id} role="alert" className="wrap-safe rounded-lg bg-[var(--warn-bg)] p-3 text-[var(--warn-text)]">
-              <Icon icon={TriangleAlert} className="mr-1 inline align-[-3px]" /> {c.message}
-            </p>
-          ))}
-        </section>
-      )}
-      {off && (
-        <p className="card pad">
-          <Icon icon={Moon} className="mr-1 inline align-[-3px]" /> No classes today: {off.title}
-          {off.tentative ? ' (tentative)' : ''}.
-        </p>
-      )}
-      {next && (
-        <p className="small font-semibold text-[var(--accent)]">
-          Next class: {styleOf(next, data).title} at {formatTime(next.start!)}
-        </p>
-      )}
-      <section aria-labelledby="today-h" className="min-w-0">
-        <h2 id="today-h" className="h2 mb-2">
-          Schedule
-        </h2>
-        <DayList items={todays} empty="No classes today." />
-      </section>
-      <section aria-labelledby="up-h" className="min-w-0">
-        <h2 id="up-h" className="h2 mb-2">
-          Next 14 days
-        </h2>
-        <DayList items={upcoming} empty="Nothing due in the next 14 days." />
-      </section>
-      {overdue.length > 0 && (
-        <section aria-labelledby="od-h" className="min-w-0">
-          <h2 id="od-h" className="h2 mb-2">
-            Overdue tasks
-          </h2>
-          <DayList items={overdue} />
-        </section>
-      )}
-    </div>
-  );
-}
 
 // ---------- Day ----------
 

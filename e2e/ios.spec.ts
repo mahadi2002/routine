@@ -1,4 +1,4 @@
-import { expect, test } from './test';
+import { completeProfileWhenAsked, expect, test } from './test';
 import { importSample } from './helpers';
 
 // Chromium with an iPhone user agent: checks the app's iOS handling, not WebKit itself.
@@ -39,6 +39,7 @@ test('form fields use at least 16px text, so iOS does not zoom on focus', async 
 
 test('no iPhone notice on other platforms', async ({ browser }) => {
   const page = await browser.newPage({ userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36' });
+  await completeProfileWhenAsked(page);
   await importSample(page);
   await page.goto('/#/today');
   await page.getByRole('heading', { level: 1 }).first().waitFor();

@@ -2,7 +2,10 @@ import { BookOpen, Check, Download, FileUp, ListChecks, Monitor, Moon, Plus, Sma
 import { Icon } from '../icons';
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { exportBackup, importBackup, parseBackup, BackupError } from '../../db/backup';
-import { assignColor, newId, nowIso, ownersOf, setSetting, toggleTask } from '../../db/repo';
+import { assignColor, CATALOG, newId, nowIso, ownersOf, setSetting, toggleTask } from '../../db/repo';
+import { findDepartment } from '../../engine/catalog';
+import { groupCourses } from '../../engine/linking';
+import { trimesterLabel } from '../../engine/profile';
 import { nextFreeColor } from '../../engine/colors';
 import { search } from '../../engine/agenda';
 import { formatDate } from '../../engine/dates';
@@ -14,6 +17,8 @@ import { downloadBlob } from '../download';
 import { StorageStatus } from '../dataSafety';
 import { CourseCard } from '../details';
 import { AccountSection } from './accountViews';
+import { ProfileForm } from '../profile';
+import { AvatarControls } from '../avatar';
 import { GroupedList, useItems, ViewHeader } from './shared';
 
 const ImportSlipDialog = lazy(() => import('../importSlip').then((m) => ({ default: m.ImportSlipDialog })));
@@ -41,8 +46,8 @@ export function CoursesView() {
         </Empty>
       ) : (
         <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))]">
-          {data.courses.map((c) => (
-            <CourseCard key={c.id} course={c} />
+          {groupCourses(data.courses).map((g) => (
+            <CourseCard key={g.main.id} course={g.main} labs={g.labs} />
           ))}
         </div>
       )}
@@ -189,6 +194,7 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title="Settings" />
+      <ProfileSection />
       <AccountSection />
 
       <section className="card pad flex flex-col gap-2" aria-labelledby="s-theme">
@@ -442,5 +448,44 @@ export function LayerToggles() {
       <Toggle checked={data.layers.showTasks} onChange={(v) => void setSetting(data.db, 'showTasks', v)} label="Tasks" />
       <Toggle checked={data.layers.showOfficial} onChange={(v) => void setSetting(data.db, 'showOfficial', v)} label="Official calendar" />
     </div>
+  );
+}
+
+function ProfileSection() {
+  const data = useData();
+  const [editing, setEditing] = useState(false);
+  const p = data.profile;
+  const dept = p ? findDepartment(CATALOG, p.departmentId) : undefined;
+  return (
+    <section className="card pad flex flex-col gap-2" aria-labelledby="s-profile">
+      <h2 id="s-profile" className="h2">
+        Profile
+      </h2>
+      <AvatarControls />
+      {p && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+          <dt className="muted">Name</dt>
+          <dd className="wrap-safe">{p.name}</dd>
+          <dt className="muted">Department</dt>
+          <dd className="wrap-safe">{dept?.name ?? p.departmentId}</dd>
+          <dt className="muted">Student ID</dt>
+          <dd>
+            {p.studentId} <span className="small muted">(private)</span>
+          </dd>
+          <dt className="muted">Admitted in</dt>
+          <dd>{trimesterLabel(p.admitted) ?? p.admitted}</dd>
+          <dt className="muted">Calendar</dt>
+          <dd className="wrap-safe">{data.trimesterName}</dd>
+        </dl>
+      )}
+      <button type="button" className="btn self-start" onClick={() => setEditing(true)}>
+        Edit profile
+      </button>
+      {editing && (
+        <Dialog title="Edit profile" onClose={() => setEditing(false)}>
+          <ProfileForm submitLabel="Save profile" onSaved={() => setEditing(false)} />
+        </Dialog>
+      )}
+    </section>
   );
 }

@@ -1,13 +1,15 @@
-import { Plus, X } from 'lucide-react';
+import { Plus, TriangleAlert, X } from 'lucide-react';
 import { Icon } from './icons';
 import { useState, type FormEvent } from 'react';
-import { assignColor, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
+import { assignColor, CATALOG, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
+import { findCatalogCourse, findDepartment } from '../engine/catalog';
 import { nextFreeColor, type ColorOwner } from '../engine/colors';
-import { formatDate, isHM, isISODate, WEEK, WEEKDAY_SHORT, hmToMinutes } from '../engine/dates';
+import { formatDate, formatTime, isHM, isISODate, WEEK, WEEKDAY_SHORT, hmToMinutes } from '../engine/dates';
 import { editEvent, type EditScope } from '../engine/edits';
-import { ASSESSMENT_TYPES, DAY_SHORTCUTS, assessmentLabel } from '../engine/eventTypes';
+import { ASSESSMENT_TYPES, assessmentLabel } from '../engine/eventTypes';
 import { suggestTheoryLink } from '../engine/linking';
-import { nextClass } from '../engine/schedule';
+import { classTimeOn, nextClass } from '../engine/schedule';
+import { detectConflicts } from '../engine/conflicts';
 import type { Assessment, Course, CourseKind, CustomEvent, EventTypeId, Priority, Session, Task, Weekday } from '../engine/types';
 import { safeUrl } from '../lib/safeUrl';
 import { ColorPicker, Dialog, Field, ScopeDialog, useToast } from './components';
@@ -19,13 +21,6 @@ export function DayPicker({ days, onChange, legend = 'Days' }: { days: Weekday[]
   return (
     <fieldset className="min-w-0">
       <legend className="label">{legend}</legend>
-      <div className="mb-2 flex flex-wrap gap-1.5">
-        {DAY_SHORTCUTS.map((s) => (
-          <button key={s.label} type="button" className="btn" onClick={() => onChange(s.days)}>
-            {s.label}
-          </button>
-        ))}
-      </div>
       <div className="grid grid-cols-7 gap-1">
         {WEEK.map((d) => {
           const on = days.includes(d);
@@ -76,6 +71,7 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
   const [templateId, setTemplateId] = useState(course?.templateId);
   const [error, setError] = useState<string | null>(null);
 
+  const dept = data.profile ? findDepartment(CATALOG, data.profile.departmentId) : undefined;
   const suggestion = kind === 'lab' && !linked ? suggestTheoryLink({ code, title, kind }, data.courses.filter((c) => c.id !== course?.id)) : undefined;
   const theories = data.courses.filter((c) => c.kind === 'theory' && c.id !== course?.id);
   const patchSession = (i: number, p: Partial<Session>) => setSessions((s) => s.map((x, j) => (j === i ? { ...x, ...p } : x)));
@@ -146,7 +142,38 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
         </fieldset>
         <div className="grid gap-3 sm:grid-cols-[1fr_6rem]">
           <Field label="Course code">
-            {(id) => <input id={id} className="input" value={code} onChange={(e) => setCode(e.target.value)} placeholder="CSE 1111" autoComplete="off" required />}
+            {(id) => (
+              <>
+                <input
+                  id={id}
+                  className="input"
+                  value={code}
+                  onChange={(e) => {
+                    setCode(e.target.value);
+                    // Picking a course from the department's list fills in its title and type.
+                    const hit = !course ? findCatalogCourse(dept, e.target.value) : undefined;
+                    if (hit) {
+                      setCode(hit.code);
+                      if (!title.trim()) setTitle(hit.title);
+                      setKind(hit.kind);
+                    }
+                  }}
+                  placeholder="CSE 1111"
+                  autoComplete="off"
+                  list={dept?.courses.length ? `${id}-catalog` : undefined}
+                  required
+                />
+                {dept && (
+                  <datalist id={`${id}-catalog`}>
+                    {dept.courses.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </datalist>
+                )}
+              </>
+            )}
           </Field>
           <Field label="Section">
             {(id) => <input id={id} className="input" value={section} onChange={(e) => setSection(e.target.value)} placeholder="A" autoComplete="off" />}
@@ -280,8 +307,13 @@ export function AssessmentForm({ assessment, preset, onClose }: { assessment?: A
   const [date, setDate] = useState(assessment?.date ?? preset?.date ?? defaultDate(firstCourse));
   const [dateTouched, setDateTouched] = useState(!!(assessment || preset?.date));
   const [more, setMore] = useState(!!assessment);
-  const [start, setStart] = useState(assessment?.start ?? '');
-  const [end, setEnd] = useState(assessment?.end ?? '');
+  const [startInput, setStart] = useState(assessment?.start ?? '');
+  const [endInput, setEnd] = useState(assessment?.end ?? '');
+  // A new assessment takes the course's class time on the chosen date, until the times are edited.
+  const [timeTouched, setTimeTouched] = useState(!!assessment);
+  const classTime = classTimeOn(data.schedule.occurrences, courseId, date);
+  const start = timeTouched ? startInput : (classTime?.start ?? '');
+  const end = timeTouched ? endInput : (classTime?.end ?? '');
   const [title, setTitle] = useState(assessment?.title ?? '');
   const [notes, setNotes] = useState(assessment?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -300,6 +332,18 @@ export function AssessmentForm({ assessment, preset, onClose }: { assessment?: A
     if (!ASSESSMENT_TYPES[k].includes(type)) setType(ASSESSMENT_TYPES[k][0]!);
     if (!dateTouched) setDate(defaultDate(id));
   }
+
+  // Conflicts this assessment would cause (holiday, outside the exam window, another exam that day), before saving.
+  const draftId = assessment?.id ?? 'draft';
+  const warnings =
+    course && isISODate(date)
+      ? detectConflicts(
+          data.calendar,
+          data.courses,
+          [...data.assessments.filter((a) => a.id !== draftId), { id: draftId, courseId, type, date, start: start || undefined, end: end || undefined, history: [], createdAt: '', updatedAt: '' }],
+          data.types,
+        ).filter((c) => c.assessmentIds.includes(draftId))
+      : [];
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -392,16 +436,54 @@ export function AssessmentForm({ assessment, preset, onClose }: { assessment?: A
             />
           )}
         </Field>
+        {!more && !timeTouched && (
+          <p className="small muted">
+            {classTime ? `At the class time, ${formatTime(classTime.start)}–${formatTime(classTime.end)}.` : 'No class that day, so no time is set.'} Change it under More options.
+          </p>
+        )}
         {more && (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Starts (optional)">{(id) => <input id={id} type="time" className="input" value={start} onChange={(e) => setStart(e.target.value)} />}</Field>
-              <Field label="Ends (optional)">{(id) => <input id={id} type="time" className="input" value={end} onChange={(e) => setEnd(e.target.value)} />}</Field>
+              <Field label="Starts (optional)">
+                {(id) => (
+                  <input
+                    id={id}
+                    type="time"
+                    className="input"
+                    value={start}
+                    onChange={(e) => {
+                      if (!timeTouched) setEnd(end);
+                      setTimeTouched(true);
+                      setStart(e.target.value);
+                    }}
+                  />
+                )}
+              </Field>
+              <Field label="Ends (optional)">
+                {(id) => (
+                  <input
+                    id={id}
+                    type="time"
+                    className="input"
+                    value={end}
+                    onChange={(e) => {
+                      if (!timeTouched) setStart(start);
+                      setTimeTouched(true);
+                      setEnd(e.target.value);
+                    }}
+                  />
+                )}
+              </Field>
             </div>
             <Field label="Title (optional)">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Chapters 1–3" />}</Field>
             <Field label="Notes">{(id) => <textarea id={id} className="input min-h-24" value={notes} onChange={(e) => setNotes(e.target.value)} />}</Field>
           </>
         )}
+        {warnings.map((w) => (
+          <p key={w.id} role="status" className="wrap-safe rounded-lg bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">
+            <Icon icon={TriangleAlert} className="mr-1 inline align-[-3px]" /> {w.message} You can still save it.
+          </p>
+        ))}
         {error && (
           <p role="alert" className="font-semibold text-[var(--danger)]">
             {error}

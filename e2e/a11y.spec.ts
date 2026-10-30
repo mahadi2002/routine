@@ -4,7 +4,7 @@ import { expect, test } from './test';
 import { importSample } from './helpers';
 
 /** Automated WCAG 2.2 AA checks (axe-core) on every view and every dialog, light and dark. */
-const VIEWS = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'export', 'day', 'settings', 'search', 'privacy'];
+const VIEWS = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'export', 'day', 'settings', 'search', 'privacy', 'courses/c1', 'courses/c2'];
 const DIALOGS: { view: string; open: string; name: RegExp }[] = [
   { view: 'courses', open: 'Add course', name: /course/i },
   { view: 'courses', open: 'Import slip', name: /registration slip/i },
