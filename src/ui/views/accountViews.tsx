@@ -1,3 +1,5 @@
+import { Cloud, CloudOff, LogIn, RefreshCw, TriangleAlert } from 'lucide-react';
+import { Icon } from '../icons';
 import { useState, type FormEvent } from 'react';
 import { formatDate, formatTime } from '../../engine/dates';
 import { useAccount } from '../account';
@@ -19,10 +21,10 @@ function syncLine(a: ReturnType<typeof useAccount>): string {
 export function SyncStatus() {
   const a = useAccount();
   if (!a.configured || !a.user) return null;
-  const icon = { idle: '☁️', syncing: '🔄', offline: '📴', error: '⚠️' }[a.sync.state];
+  const icon = { idle: Cloud, syncing: RefreshCw, offline: CloudOff, error: TriangleAlert }[a.sync.state];
   return (
     <a href="#/settings" className="small muted flex min-h-[var(--tap)] min-w-0 items-center gap-2 px-3" aria-live="polite">
-      <span aria-hidden="true">{icon}</span>
+      <Icon icon={icon} size={16} />
       <span className="truncate-safe" title={syncLine(a)}>
         {syncLine(a)}
       </span>
@@ -96,7 +98,7 @@ export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolea
       </form>
       {googleEnabled && (
         <button type="button" className="btn self-start" disabled={busy} onClick={() => void guard(a.signInWithGoogle)}>
-          <span aria-hidden="true">🔑</span> Continue with Google
+          <Icon icon={LogIn} /> Continue with Google
         </button>
       )}
     </div>
@@ -147,7 +149,7 @@ export function AccountSection() {
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn" disabled={a.sync.state === 'syncing'} onClick={a.syncNow}>
-              🔄 Sync now
+              <Icon icon={RefreshCw} /> Sync now
             </button>
             <button type="button" className="btn" onClick={() => setSigningOut(true)}>
               Sign out

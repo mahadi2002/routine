@@ -1,3 +1,5 @@
+import { CalendarArrowDown, List, type LucideIcon, Moon, Smartphone, Sun, Table, X } from 'lucide-react';
+import { Icon } from '../icons';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type ReactNode } from 'react';
 import { newId, nowIso } from '../../db/repo';
@@ -128,7 +130,7 @@ export default function DownloadsView() {
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
-      <ViewHeader title="Downloads" sub="Everything is generated on your device." />
+      <ViewHeader title="Export" sub="Files are made on your device; nothing is uploaded." />
 
       <section className="card pad flex flex-col gap-3" aria-labelledby="dl-filters">
         <h2 id="dl-filters" className="h2">
@@ -183,7 +185,7 @@ export default function DownloadsView() {
           <div className="flex flex-wrap gap-1.5">
             {(['theory', 'lab'] as CourseKind[]).map((k) => (
               <button key={k} type="button" aria-pressed={f.courseKinds.includes(k)} className={`btn ${f.courseKinds.includes(k) ? 'btn-primary' : ''}`} onClick={() => setF({ ...f, courseKinds: toggleIn(f.courseKinds, k) })}>
-                {k === 'theory' ? '📘 Theory' : '🧪 Lab'}
+                {k === 'theory' ? 'Theory' : 'Lab'}
               </button>
             ))}
           </div>
@@ -229,7 +231,7 @@ export default function DownloadsView() {
                   {p.name}
                 </button>
                 <button type="button" className="btn rounded-l-none border-l-0" aria-label={`Delete preset ${p.name}`} onClick={() => void data.db.presets.delete(p.id)}>
-                  ✕
+                  <Icon icon={X} />
                 </button>
               </li>
             ))}
@@ -238,7 +240,7 @@ export default function DownloadsView() {
       </section>
 
       <section className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))]" aria-label="Downloads">
-        <DownloadCard icon="📅" title="Calendar file (.ics)" text="Import into Google or Apple Calendar. Classes keep their repeat rules.">
+        <DownloadCard icon={CalendarArrowDown} title="Calendar file (.ics)" text="Import into Google or Apple Calendar. Classes keep their repeat rules.">
           <button
             type="button"
             className="btn btn-primary"
@@ -254,7 +256,7 @@ export default function DownloadsView() {
           </button>
         </DownloadCard>
 
-        <DownloadCard icon="🧾" title="Agenda (CSV or PDF)" text="A list, e.g. all my CTs this month.">
+        <DownloadCard icon={List} title="Agenda (CSV or PDF)" text="A list, e.g. all my CTs this month.">
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -291,7 +293,7 @@ export default function DownloadsView() {
           </div>
         </DownloadCard>
 
-        <DownloadCard icon="🗓️" title="Weekly routine (PDF)" text="Your class grid for printing or sharing. Uses the course, theory/lab, room and teacher filters.">
+        <DownloadCard icon={Table} title="Weekly routine (PDF)" text="Your class grid for printing or sharing. Uses the course, theory/lab, room and teacher filters.">
           <button
             type="button"
             className="btn"
@@ -308,7 +310,7 @@ export default function DownloadsView() {
           </button>
         </DownloadCard>
 
-        <DownloadCard icon="📱" title="Phone wallpaper (PNG)" text="Lock-screen routine with space left for the clock.">
+        <DownloadCard icon={Smartphone} title="Phone wallpaper (PNG)" text="Lock-screen routine with space left for the clock.">
           <Field label="Phone size">
             {(id) => (
               <select id={id} className="input" value={size} onChange={(e) => setSize(e.target.value)}>
@@ -328,10 +330,10 @@ export default function DownloadsView() {
               This week
             </button>
             <button type="button" aria-pressed={!dark} className={`btn ${!dark ? 'btn-primary' : ''}`} onClick={() => setDark(false)}>
-              ☀️ Light
+              <Icon icon={Sun} /> Light
             </button>
             <button type="button" aria-pressed={dark} className={`btn ${dark ? 'btn-primary' : ''}`} onClick={() => setDark(true)}>
-              🌙 Dark
+              <Icon icon={Moon} /> Dark
             </button>
           </div>
           <button
@@ -370,11 +372,11 @@ export default function DownloadsView() {
   );
 }
 
-function DownloadCard({ icon, title, text, children }: { icon: string; title: string; text: string; children: ReactNode }) {
+function DownloadCard({ icon, title, text, children }: { icon: LucideIcon; title: string; text: string; children: ReactNode }) {
   return (
     <article className="card pad flex min-w-0 flex-col gap-3">
       <h3 className="h2 flex items-center gap-2">
-        <span aria-hidden="true">{icon}</span> {title}
+        <Icon icon={icon} size={20} /> {title}
       </h3>
       <p className="small muted">{text}</p>
       {children}

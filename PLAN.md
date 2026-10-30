@@ -120,7 +120,7 @@ including tablets, foldables, 200% browser zoom and enlarged system font size.
 **Testing:** a Playwright test at 320, 375, 414, 768 (portrait and landscape), 1024, 1280, 1440, 1920 and
 2560px checks for no horizontal overflow and that nothing overlaps or gets clipped, and takes screenshots of every main view.
 
-## Downloads (all generated in the browser)
+## Export (all generated in the browser)
 
 | Format | Use |
 |---|---|

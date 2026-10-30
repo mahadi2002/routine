@@ -21,7 +21,7 @@ const SIZES = [
   { name: '640-large-text', width: 640, height: 900, fontScale: 1.25 },
 ] as { name: string; width: number; height: number; fontScale?: number }[];
 
-const VIEWS = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'downloads', 'settings', 'search', 'privacy'];
+const VIEWS = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'export', 'day', 'settings', 'search', 'privacy'];
 
 async function check(page: Page, size: string, view: string) {
   await page.goto(`/#/${view}`);
@@ -48,7 +48,7 @@ for (const s of SIZES) {
     for (const v of VIEWS) problems.push(...(await check(page, s.name, v)));
     // A dialog (bottom sheet on phones) and a dark-mode pass.
     await page.goto('/#/courses');
-    await page.getByRole('button', { name: '+ Add course' }).first().click();
+    await page.getByRole('button', { name: 'Add course' }).first().click();
     await page.getByRole('dialog').waitFor(); // the form loads lazily
     await page.screenshot({ path: `e2e-screenshots/${s.name}/dialog-course.png` });
     const vw = await page.evaluate(() => document.documentElement.clientWidth);
@@ -104,7 +104,7 @@ for (const s of [
     await page.goto('/#/today');
     await page.getByRole('heading', { level: 1 }).first().waitFor();
     const nav = page.getByRole('navigation', { name: 'Main' }).first();
-    for (const label of ['Today', 'Week', 'Courses', 'Settings']) {
+    for (const label of ['Today', 'Calendar', 'Courses', 'Settings']) {
       const link = nav.getByRole('link', { name: label });
       await expect(link).toHaveAttribute('title', label);
       expect((await link.boundingBox())?.height ?? 0, `${label} height`).toBeGreaterThanOrEqual(43.5);

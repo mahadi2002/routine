@@ -6,7 +6,7 @@ test('add a course, add a CT, tick attendance, export .ics', async ({ page }) =>
   await start(page, 'courses');
 
   // Add a course (Sat + Tue shortcut).
-  await page.getByRole('button', { name: '+ Add course' }).first().click();
+  await page.getByRole('button', { name: 'Add course' }).first().click();
   const dlg = page.getByRole('dialog');
   await dlg.getByLabel('Course code').fill('cse 1111');
   await dlg.getByLabel('Section').fill('a');
@@ -23,12 +23,12 @@ test('add a course, add a CT, tick attendance, export .ics', async ({ page }) =>
   await page.goto('/#/today');
   await page.getByRole('button', { name: /Class: CSE 1111/ }).click();
   const details = page.getByRole('dialog', { name: 'Details' });
-  await details.getByRole('button', { name: '+ CT' }).click();
+  await details.getByRole('button', { name: 'CT', exact: true }).click();
   await expect(page.getByText('Added CT for CSE 1111 on 3 Nov')).toBeVisible();
 
   // Tick attendance in the same sheet.
-  await details.getByRole('button', { name: '✓ Present' }).click();
-  await expect(details.getByRole('button', { name: '✓ Present' })).toHaveAttribute('aria-pressed', 'true');
+  await details.getByRole('button', { name: 'Present', exact: true }).click();
+  await expect(details.getByRole('button', { name: 'Present', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(details.getByText('100% attended')).toBeVisible();
   await details.getByRole('button', { name: 'Close' }).click();
 
@@ -49,7 +49,7 @@ test('add a course, add a CT, tick attendance, export .ics', async ({ page }) =>
 
 test('quick add a CT from the + button in 3 taps', async ({ page }) => {
   await start(page, 'courses');
-  await page.getByRole('button', { name: '+ Add course' }).first().click();
+  await page.getByRole('button', { name: 'Add course' }).first().click();
   const dlg = page.getByRole('dialog');
   await dlg.getByLabel('Course code').fill('CSE 2213');
   await dlg.getByLabel('Title').fill('Discrete Mathematics');
@@ -64,7 +64,7 @@ test('quick add a CT from the + button in 3 taps', async ({ page }) => {
 
 test('a course with no fixed time slot (FYDP) can be saved and edited', async ({ page }) => {
   await start(page, 'courses');
-  await page.getByRole('button', { name: '+ Add course' }).first().click();
+  await page.getByRole('button', { name: 'Add course' }).first().click();
   const dlg = page.getByRole('dialog');
   await dlg.getByLabel('Course code').fill('CSE 4000B');
   await dlg.getByLabel('Section').fill('X');

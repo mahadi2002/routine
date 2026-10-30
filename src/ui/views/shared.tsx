@@ -33,7 +33,8 @@ export function useItems(from: ISODate, to: ISODate, spread = false): AgendaItem
 export function ViewHeader({ title, sub, children }: { title: string; sub?: ReactNode; children?: ReactNode }) {
   return (
     <header className="mb-[var(--space)] flex min-w-0 flex-wrap items-end gap-x-4 gap-y-2">
-      <div className="min-w-0 flex-1">
+      {/* At least 12rem for the title, so header buttons wrap below it instead of squeezing it. */}
+      <div className="min-w-0 flex-1 basis-[min(100%,12rem)]">
         <h1 className="h1 wrap-safe">{title}</h1>
         {sub && <p className="small muted wrap-safe">{sub}</p>}
       </div>

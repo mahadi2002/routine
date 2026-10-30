@@ -1,3 +1,5 @@
+import { Megaphone, TriangleAlert } from 'lucide-react';
+import { Icon } from './icons';
 import { useEffect, useMemo, useState } from 'react';
 import { setSetting } from '../db/repo';
 import { calendarUpdate } from '../engine/calendarDiff';
@@ -62,9 +64,7 @@ export function CalendarNotice() {
   return (
     <>
       <div role="status" className="no-print mb-[var(--space)] flex flex-wrap items-center gap-2 rounded-xl border-2 border-[var(--accent)] bg-[var(--accent-soft)] p-3">
-        <span aria-hidden="true" className="text-xl">
-          📣
-        </span>
+        <Icon icon={Megaphone} size={22} />
         <p className="min-w-0 flex-1 basis-48">
           <strong>Calendar updated</strong> (version {update.to}): {update.changes.length} change{update.changes.length === 1 ? '' : 's'}
           {mine ? `, ${mine} of your classes affected` : ''}
@@ -91,7 +91,7 @@ export function CalendarNotice() {
             <section aria-label="New warnings" className="flex flex-col gap-2">
               {update.newConflicts.map((c) => (
                 <p key={c.id} role="alert" className="wrap-safe rounded-lg bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">
-                  <span aria-hidden="true">⚠️</span> {c.message}
+                  <Icon icon={TriangleAlert} size={16} className="mr-1 inline align-[-3px]" /> {c.message}
                 </p>
               ))}
             </section>

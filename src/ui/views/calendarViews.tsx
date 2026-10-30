@@ -1,3 +1,4 @@
+import { BookOpen, CalendarCheck, ChevronLeft, ChevronRight, Moon, Plus, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { textOn as textOnSafe } from '../../engine/colors';
 import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, formatTime, nowHMInDhaka, startOfMonth, startOfWeek, MONTH_SHORT, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
@@ -5,6 +6,7 @@ import { groupByDate } from '../../engine/agenda';
 import { calendarEnd, removalOn } from '../../engine/schedule';
 import { useActions } from '../actions';
 import { Empty } from '../components';
+import { Icon } from '../icons';
 import { DataSafetyNotice } from '../dataSafety';
 import { useData } from '../data';
 import { useLayout, useMedia } from '../hooks';
@@ -31,10 +33,10 @@ export function TodayView() {
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title="Today" sub={`${formatDate(today, { weekday: true, year: true })} · ${data.trimesterName}`} />
       {!data.courses.length && (
-        <Empty icon="📚" title="Add your courses">
+        <Empty icon={BookOpen} title="Add your courses">
           <p>Enter each course once. রুটিন fills in every class of the trimester from the official academic calendar.</p>
           <button type="button" className="btn btn-primary mt-3" onClick={() => actions.show({ kind: 'course' })}>
-            + Add course
+            <Icon icon={Plus} /> Add course
           </button>
         </Empty>
       )}
@@ -43,14 +45,14 @@ export function TodayView() {
         <section aria-label="Warnings" className="flex flex-col gap-2">
           {conflicts.map((c) => (
             <p key={c.id} role="alert" className="wrap-safe rounded-lg bg-[var(--warn-bg)] p-3 text-[var(--warn-text)]">
-              <span aria-hidden="true">⚠️</span> {c.message}
+              <Icon icon={TriangleAlert} className="mr-1 inline align-[-3px]" /> {c.message}
             </p>
           ))}
         </section>
       )}
       {off && (
         <p className="card pad">
-          <span aria-hidden="true">🌙</span> No classes today: {off.title}
+          <Icon icon={Moon} className="mr-1 inline align-[-3px]" /> No classes today: {off.title}
           {off.tentative ? ' (tentative)' : ''}.
         </p>
       )}
@@ -83,19 +85,41 @@ export function TodayView() {
   );
 }
 
+// ---------- Day ----------
+
+export function DayView() {
+  const data = useData();
+  const [day, setDay] = useState<ISODate>(data.today);
+  const off = removalOn(data.calendar, day);
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <ViewHeader title={formatDate(day, { weekday: true, year: true })} sub={day === data.today ? 'Today' : undefined}>
+        <Pager label="" onPrev={() => setDay(addDays(day, -1))} onNext={() => setDay(addDays(day, 1))} onToday={() => setDay(data.today)} />
+      </ViewHeader>
+      {off && (
+        <p className="card pad">
+          No classes: {off.title}
+          {off.tentative ? ' (tentative)' : ''}.
+        </p>
+      )}
+      <DaySheetBody date={day} />
+    </div>
+  );
+}
+
 // ---------- Week ----------
 
 function Pager({ label, onPrev, onNext, onToday }: { label: string; onPrev: () => void; onNext: () => void; onToday: () => void }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" className="btn" onClick={onPrev} aria-label="Previous">
-        ‹
+        <Icon icon={ChevronLeft} />
       </button>
       <button type="button" className="btn" onClick={onToday}>
         Today
       </button>
       <button type="button" className="btn" onClick={onNext} aria-label="Next">
-        ›
+        <Icon icon={ChevronRight} />
       </button>
       <span className="small muted" aria-live="polite">
         {label}
@@ -155,10 +179,10 @@ function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISOD
     >
       <ViewHeader title="Week" sub={`${formatDate(days[0]!)} – ${formatDate(days[6]!, { year: true })}`}>
         <button type="button" className="btn" aria-label="Previous week" onClick={() => setAnchor(addDays(anchor, -7))}>
-          ‹
+          <Icon icon={ChevronLeft} />
         </button>
         <button type="button" className="btn" aria-label="Next week" onClick={() => setAnchor(addDays(anchor, 7))}>
-          ›
+          <Icon icon={ChevronRight} />
         </button>
       </ViewHeader>
       <div role="tablist" aria-label="Days of the week" className="grid grid-cols-7 gap-0.5">
@@ -180,8 +204,8 @@ function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISOD
               <span className="sr-only">
                 {` ${MONTH_SHORT[Number(d.slice(5, 7)) - 1]}, ${count} item${count === 1 ? '' : 's'}${off ? `, ${off.title}` : ''}`}
               </span>
-              <span aria-hidden="true" className="text-[0.6rem] leading-none">
-                {off ? '🌙' : count ? '•'.repeat(Math.min(count, 3)) : ' '}
+              <span aria-hidden="true" className="flex h-3 items-center text-[0.6rem] leading-none">
+                {off ? <Icon icon={Moon} size={12} /> : count ? '•'.repeat(Math.min(count, 3)) : ' '}
               </span>
             </button>
           );
@@ -281,7 +305,7 @@ export function DaySheetBody({ date }: { date: ISODate }) {
       <DayList items={items} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn" onClick={() => actions.show({ kind: 'new', date })}>
-          + Add on this day
+          <Icon icon={Plus} /> Add on this day
         </button>
       </div>
     </>
@@ -308,7 +332,7 @@ export function AgendaView() {
           {showPast ? 'Hide past' : 'Show past'}
         </button>
       </ViewHeader>
-      {items.length ? <GroupedList items={items} /> : <Empty icon="🗒️" title="Nothing coming up" />}
+      {items.length ? <GroupedList items={items} /> : <Empty icon={CalendarCheck} title="Nothing coming up" />}
     </div>
   );
 }

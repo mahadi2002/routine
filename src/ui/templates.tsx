@@ -1,3 +1,5 @@
+import { BadgeCheck, Share2, TriangleAlert } from 'lucide-react';
+import { Icon } from './icons';
 import { useEffect, useState } from 'react';
 import { saveCourse } from '../db/repo';
 import { formatTime, WEEKDAY_SHORT } from '../engine/dates';
@@ -12,8 +14,20 @@ function describeSessions(t: SectionTemplate): string {
 }
 
 export function TemplateBadge({ t }: { t: SectionTemplate }) {
-  if (t.verified) return <span className="small font-semibold">✓ Verified by a rep</span>;
-  if (t.report_count) return <span className="small font-semibold">⚠️ {t.report_count} reported it wrong</span>;
+  if (t.verified)
+    return (
+      <span className="small font-semibold">
+        <Icon icon={BadgeCheck} size={16} className="mr-1 inline align-[-3px]" />
+        Verified by a rep
+      </span>
+    );
+  if (t.report_count)
+    return (
+      <span className="small font-semibold">
+        <Icon icon={TriangleAlert} size={16} className="mr-1 inline align-[-3px]" />
+        {t.report_count} reported it wrong
+      </span>
+    );
   return <span className="small muted">Not verified yet</span>;
 }
 
@@ -106,7 +120,7 @@ export function TemplateActions({ course }: { course: Course }) {
           })
         }
       >
-        📤 Share as section template
+        <Icon icon={Share2} /> Share as section template
       </button>
     );
   }
@@ -128,7 +142,7 @@ export function TemplateActions({ course }: { course: Course }) {
             })
           }
         >
-          {t.verified ? 'Remove verification' : '✓ Mark verified'}
+          {t.verified ? 'Remove verification' : 'Mark verified'}
         </button>
       )}
       {reporting && (

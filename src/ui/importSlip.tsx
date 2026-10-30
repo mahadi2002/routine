@@ -1,3 +1,5 @@
+import { FileUp, Lock } from 'lucide-react';
+import { Icon } from './icons';
 import { useEffect, useRef, useState } from 'react';
 import { newId, nowIso, ownersOf, saveCourse } from '../db/repo';
 import { nextFreeColor } from '../engine/colors';
@@ -141,13 +143,20 @@ export function ImportSlipDialog({ onClose }: { onClose: () => void }) {
       }
     >
       <p className="small rounded-lg bg-[var(--surface-2)] p-2">
-        🔒 The PDF is read on this device and never uploaded. Names, student IDs, phone numbers and emails are removed before anything is read, and nothing from the
+        <Icon icon={Lock} size={16} className="mr-1 inline align-[-3px]" />
+        The PDF is read on this device and never uploaded. Names, student IDs, phone numbers and emails are removed before anything is read, and nothing from the
         file is stored except the courses you choose.
       </p>
       {state !== 'preview' && (
         <>
           <button type="button" className="btn btn-primary self-start" disabled={state === 'reading'} onClick={() => fileRef.current?.click()}>
-            {state === 'reading' ? 'Reading…' : '📄 Choose registration slip (PDF)'}
+            {state === 'reading' ? (
+              'Reading…'
+            ) : (
+              <>
+                <Icon icon={FileUp} /> Choose registration slip (PDF)
+              </>
+            )}
           </button>
           <input
             ref={fileRef}

@@ -33,7 +33,7 @@ test('import courses from a slip PDF on the device, with an editable preview', a
   const requests: string[] = [];
   page.on('request', (r) => requests.push(`${r.method()} ${r.url()}`));
 
-  await page.getByRole('button', { name: '📄 Import slip' }).click();
+  await page.getByRole('button', { name: 'Import slip' }).click();
   const dlg = page.getByRole('dialog', { name: 'Import from registration slip' });
   await dlg.getByLabel('Registration slip PDF').setInputFiles({ name: 'slip.pdf', mimeType: 'application/pdf', buffer: syntheticSlip() });
 
@@ -76,7 +76,7 @@ test('import courses from a slip PDF on the device, with an editable preview', a
   expect(requests.filter((r) => !r.startsWith(`GET ${origin}/`))).toEqual([]);
 
   // Importing the same slip again marks existing courses and selects nothing.
-  await page.getByRole('button', { name: '📄 Import slip' }).click();
+  await page.getByRole('button', { name: 'Import slip' }).click();
   await dlg.getByLabel('Registration slip PDF').setInputFiles({ name: 'slip.pdf', mimeType: 'application/pdf', buffer: syntheticSlip() });
   await expect(dlg.getByText('Already in your courses.')).toHaveCount(3);
   await expect(dlg.getByRole('button', { name: 'Add 0 courses' })).toBeDisabled();
@@ -86,7 +86,7 @@ test('a PDF without courses explains that manual entry still works', async ({ pa
   await start(page, 'courses');
   const doc = new jsPDF();
   doc.text('Just a letter, no courses here.', 20, 20);
-  await page.getByRole('button', { name: '📄 Import slip' }).click();
+  await page.getByRole('button', { name: 'Import slip' }).click();
   const dlg = page.getByRole('dialog', { name: 'Import from registration slip' });
   await dlg.getByLabel('Registration slip PDF').setInputFiles({ name: 'x.pdf', mimeType: 'application/pdf', buffer: Buffer.from(doc.output('arraybuffer')) });
   await expect(dlg.getByRole('alert')).toContainText('No courses were found');
@@ -105,7 +105,7 @@ function uiuSlip(): Buffer {
 
 test('imports a UIU advising form: sections, both meeting days, rooms, and the lab link', async ({ page }) => {
   await start(page, 'courses');
-  await page.getByRole('button', { name: '📄 Import slip' }).click();
+  await page.getByRole('button', { name: 'Import slip' }).click();
   const dlg = page.getByRole('dialog', { name: 'Import from registration slip' });
   await dlg.getByLabel('Registration slip PDF').setInputFiles({ name: 'slip.pdf', mimeType: 'application/pdf', buffer: uiuSlip() });
 

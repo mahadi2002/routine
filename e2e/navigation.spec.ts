@@ -1,0 +1,71 @@
+import { expect, test } from './test';
+import { importSample } from './helpers';
+
+test('Calendar: one nav item, a view switcher, deep links and the last view remembered', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await importSample(page);
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  for (const label of ['Today', 'Calendar', 'Courses', 'Tasks', 'Export', 'Settings']) await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible();
+  for (const gone of ['Week', 'Month', 'Agenda', 'Trimester', 'Downloads']) await expect(nav.getByRole('link', { name: gone, exact: true })).toHaveCount(0);
+  // No layer list in the sidebar any more.
+  await expect(nav.getByRole('switch')).toHaveCount(0);
+
+  await nav.getByRole('link', { name: 'Calendar', exact: true }).click();
+  const views = page.getByRole('navigation', { name: 'Calendar views' });
+  await expect(views.getByRole('link', { name: 'Week' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Calendar', exact: true })).toHaveAttribute('aria-current', 'page');
+
+  await views.getByRole('link', { name: 'Month' }).click();
+  await expect(page).toHaveURL(/#\/month$/);
+  await expect(views.getByRole('link', { name: 'Month' })).toHaveAttribute('aria-current', 'page');
+  await views.getByRole('link', { name: 'Day' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Tue, 3 Nov 2026');
+
+  // Calendar reopens on the last view; old links still work.
+  await page.goto('/#/today');
+  await nav.getByRole('link', { name: 'Calendar', exact: true }).click();
+  await expect(page).toHaveURL(/#\/calendar$/);
+  await expect(views.getByRole('link', { name: 'Day' })).toHaveAttribute('aria-current', 'page');
+  await page.goto('/#/trimester');
+  await expect(views.getByRole('link', { name: 'Trimester' })).toHaveAttribute('aria-current', 'page');
+  await page.goto('/#/downloads');
+  await expect(page.getByRole('heading', { name: 'Export', level: 1 })).toBeVisible();
+});
+
+test('Filter hides a course from the calendar without deleting it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await importSample(page);
+  await page.goto('/#/agenda');
+  await expect(page.getByRole('main').getByText(/Loops and arrays/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Filter' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Show on the calendar' });
+  await dlg.getByRole('switch', { name: /CSE 1111/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /Filter.*1 hidden/ })).toBeVisible();
+  await expect(page.getByRole('main').getByText(/Loops and arrays/)).toHaveCount(0);
+  await page.goto('/#/courses');
+  await expect(page.getByRole('heading', { name: 'CSE 1111' })).toBeVisible();
+});
+
+test('phone: bottom tabs are Today, Calendar, Courses, Tasks and More', async ({ page }) => {
+  await importSample(page);
+  const tabs = page.getByRole('navigation', { name: 'Main' });
+  for (const label of ['Today', 'Calendar', 'Courses', 'Tasks']) await expect(tabs.getByRole('link', { name: label, exact: true })).toBeVisible();
+  await tabs.getByRole('button', { name: 'More' }).click();
+  const more = page.getByRole('dialog', { name: 'More' });
+  await expect(more.getByRole('link', { name: 'Export' })).toBeVisible();
+  await expect(more.getByRole('link', { name: 'Settings' })).toBeVisible();
+});
+
+// Sat–Thu fits without sideways scrolling on laptop widths (Friday shows only when something is on it).
+for (const width of [1024, 1280, 1366]) {
+  test(`week grid needs no sideways scroll at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await importSample(page);
+    await page.goto('/#/week');
+    const grid = page.getByRole('region', { name: 'Week grid' });
+    await grid.waitFor();
+    const { scroll, client } = await grid.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(scroll, `${scroll} > ${client}`).toBeLessThanOrEqual(client + 1);
+  });
+}

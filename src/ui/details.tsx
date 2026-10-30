@@ -1,3 +1,5 @@
+import { Check, CircleCheck, CircleX, ExternalLink, Minus, Plus, TriangleAlert, Undo2, X } from 'lucide-react';
+import { Icon } from './icons';
 import { useState } from 'react';
 import { deleteCourse, newId, nowIso, postponeAssessment, saveAssessment, saveCourse, setAttendance, setClassNote, toggleTask } from '../db/repo';
 import type { AgendaItem } from '../engine/agenda';
@@ -93,7 +95,7 @@ function ClassDetail({ item, data }: { item: AgendaItem; data: AppData }) {
         <legend className="label">Attendance</legend>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" aria-pressed={log?.status === 'present'} onClick={() => mark('present')} className={`btn ${log?.status === 'present' ? 'btn-primary' : ''}`}>
-            ✓ Present
+            <Icon icon={Check} /> Present
           </button>
           <button
             type="button"
@@ -101,7 +103,7 @@ function ClassDetail({ item, data }: { item: AgendaItem; data: AppData }) {
             onClick={() => mark('absent')}
             className={`btn ${log?.status === 'absent' ? 'border-[var(--danger)] bg-[var(--danger)] text-white' : ''}`}
           >
-            ✕ Absent
+            <Icon icon={X} /> Absent
           </button>
         </div>
         <p className="small muted mt-1">
@@ -115,7 +117,7 @@ function ClassDetail({ item, data }: { item: AgendaItem; data: AppData }) {
             const st = data.typeById.get(t);
             return (
               <button key={t} type="button" className="btn" onClick={() => void quickAdd(t)}>
-                <span aria-hidden="true">{st?.icon}</span> + {assessmentLabel(t, course.kind, data.types)}
+                <span aria-hidden="true">{st?.icon}</span> {assessmentLabel(t, course.kind, data.types)}
               </button>
             );
           })}
@@ -135,7 +137,7 @@ function ClassDetail({ item, data }: { item: AgendaItem; data: AppData }) {
       </Field>
       {course.link && (
         <a className="btn self-start" href={safeUrl(course.link)} target="_blank" rel="noopener noreferrer">
-          Open course link ↗
+          Open course link <Icon icon={ExternalLink} size={16} />
         </a>
       )}
       {editing ? (
@@ -186,7 +188,7 @@ function AssessmentDetail({ id, data }: { id: string; data: AppData }) {
     <>
       {conflicts.map((c) => (
         <p key={c.id} role="alert" className="rounded-lg bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">
-          ⚠️ {c.message}
+          <Icon icon={TriangleAlert} className="mr-1 inline align-[-3px]" /> {c.message}
         </p>
       ))}
       {a.notes && <p className="wrap-safe whitespace-pre-wrap">{a.notes}</p>}
@@ -222,7 +224,7 @@ function AssessmentDetail({ id, data }: { id: string; data: AppData }) {
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn" onClick={() => void saveAssessment(data.db, { ...a, done: !a.done })} aria-pressed={!!a.done}>
-          {a.done ? '↩ Mark not done' : '✓ Mark done'}
+          <Icon icon={a.done ? Undo2 : Check} /> {a.done ? 'Mark not done' : 'Mark done'}
         </button>
         <button type="button" className="btn" onClick={() => actions.show({ kind: 'assessment', assessment: a })}>
           Edit
@@ -268,7 +270,7 @@ function EventDetail({ id, date, data }: { id: string; date: string; data: AppDa
       {ev.notes && <p className="wrap-safe whitespace-pre-wrap">{ev.notes}</p>}
       {link && (
         <a className="btn self-start" href={link} target="_blank" rel="noopener noreferrer">
-          Open link ↗
+          Open link <Icon icon={ExternalLink} size={16} />
         </a>
       )}
       <div className="flex flex-wrap gap-2">
@@ -292,7 +294,7 @@ function TaskDetail({ id, data }: { id: string; data: AppData }) {
   return (
     <>
       <button type="button" className={`btn self-start ${t.done ? '' : 'btn-primary'}`} aria-pressed={t.done} onClick={() => void toggleTask(data.db, t)}>
-        {t.done ? '↩ Mark not done' : '✓ Mark done'}
+        <Icon icon={t.done ? Undo2 : Check} /> {t.done ? 'Mark not done' : 'Mark done'}
       </button>
       <p className="small muted">Priority: {t.priority}</p>
       {t.subtasks.length > 0 && (
@@ -364,7 +366,7 @@ export function CourseCard({ course }: { course: Course }) {
   const color = courseColor(course, data);
   const linked = course.linkedCourseId ? data.courseById.get(course.linkedCourseId) : undefined;
   const statusText = { none: 'No attendance marked yet', ok: 'On track', close: 'Getting close to the minimum', below: 'Below the minimum' }[stats.status];
-  const statusIcon = { none: '·', ok: '✓', close: '⚠️', below: '⛔' }[stats.status];
+  const statusIcon = { none: Minus, ok: CircleCheck, close: TriangleAlert, below: CircleX }[stats.status];
   return (
     <article className="card flex min-w-0 overflow-hidden">
       <span aria-hidden="true" className="w-2 shrink-0" style={{ background: color }} />
@@ -374,7 +376,7 @@ export function CourseCard({ course }: { course: Course }) {
             {course.code}
           </h3>
           <span className="small muted">
-            {course.kind === 'lab' ? '🧪 Lab' : '📘 Theory'}
+            {course.kind === 'lab' ? 'Lab' : 'Theory'}
             {course.section && ` · Sec ${course.section}`}
           </span>
         </div>
@@ -391,7 +393,7 @@ export function CourseCard({ course }: { course: Course }) {
             <p className="small muted">No fixed time slot</p>
           ) : (
             <p className="small rounded bg-[var(--warn-bg)] px-2 py-1 text-[var(--warn-text)]">
-              <span aria-hidden="true">⚠️</span> No class times yet. Edit to add them.
+              <Icon icon={TriangleAlert} size={16} className="mr-1 inline align-[-3px]" /> No class times yet. Edit to add them.
             </p>
           ))}
         <ul className="small muted">
@@ -407,7 +409,8 @@ export function CourseCard({ course }: { course: Course }) {
         <div className="flex flex-wrap items-center gap-2">
           <AttendanceMeter pct={stats.pct} min={course.attendanceMin} />
           <span className="small">
-            <span aria-hidden="true">{statusIcon}</span> {statusText}
+            <Icon icon={statusIcon} size={16} className="mr-1 inline align-[-3px]" />
+            {statusText}
           </span>
         </div>
         <p className="small muted">
@@ -419,7 +422,7 @@ export function CourseCard({ course }: { course: Course }) {
             Edit
           </button>
           <button type="button" className="btn" onClick={() => actions.show({ kind: 'assessment', preset: { courseId: course.id } })}>
-            + Assessment
+            <Icon icon={Plus} /> Assessment
           </button>
           <button
             type="button"
