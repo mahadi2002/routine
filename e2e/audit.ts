@@ -4,7 +4,7 @@ export interface Problem {
   detail: string;
 }
 
-/** Runs in the page: horizontal overflow, elements clipped by the viewport, overlapping controls, text spilling out of its box. */
+/** Runs in the page: horizontal overflow, elements clipped by the viewport, overlapping controls, text spilling out of or squashed inside its box. */
 export function audit(): Problem[] {
   const problems: Problem[] = [];
   const vw = document.documentElement.clientWidth;
@@ -56,6 +56,17 @@ export function audit(): Problem[] {
     if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === 'visible' && el.clientWidth > 0) {
       const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
       if (hasText) problems.push({ kind: 'text-overflow', detail: `${label(el)} ${el.scrollWidth} > ${el.clientWidth}` });
+    }
+  }
+  // Text squeezed vertically (e.g. a flex item shrunk inside a short rail). Checked without visible(),
+  // which skips zero-height boxes: a label squashed to 0px is exactly what this looks for.
+  for (const el of document.querySelectorAll('main *, nav *, header *, dialog[open] *')) {
+    const s = getComputedStyle(el);
+    if (s.display === 'none' || s.visibility === 'hidden' || el.closest('.sr-only') || inScroller(el)) continue;
+    const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
+    const r = el.getBoundingClientRect();
+    if (hasText && r.width > 0 && r.height < parseFloat(s.fontSize) * 0.8) {
+      problems.push({ kind: 'text-squashed', detail: `${label(el)} ${Math.round(r.height)}px tall at ${s.fontSize}` });
     }
   }
   // Tap targets ≥ 44px (WCAG 2.5.5 / PLAN.md), for buttons outside the dense grids.

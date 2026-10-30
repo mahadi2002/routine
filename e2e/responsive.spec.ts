@@ -64,7 +64,7 @@ for (const s of SIZES) {
   });
 }
 
-test('the audit itself catches overflow, clipping, overlap and small targets', async ({ page }) => {
+test('the audit itself catches overflow, clipping, overlap, squashed text and small targets', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.clock.setFixedTime(new Date('2026-11-03T04:00:00Z'));
   await page.goto('/#/today');
@@ -83,8 +83,31 @@ test('the audit itself catches overflow, clipping, overlap and small targets', a
     const b = document.createElement('button');
     b.textContent = 'B';
     b.style.cssText = 'height:50px;width:80px;margin-top:-40px;display:block';
-    m.prepend(wide, tiny, a, b);
+    const squashed = document.createElement('span');
+    squashed.textContent = 'squashed';
+    squashed.style.cssText = 'display:block;height:3px;overflow:hidden';
+    m.prepend(wide, tiny, a, b, squashed);
   });
   const kinds = new Set((await page.evaluate(audit)).map((p) => p.kind));
-  expect([...kinds].sort()).toEqual(expect.arrayContaining(['outside-viewport', 'overlap', 'page-scroll-x', 'small-target']));
+  expect([...kinds].sort()).toEqual(expect.arrayContaining(['outside-viewport', 'overlap', 'page-scroll-x', 'small-target', 'text-squashed']));
 });
+
+// The tablet rail in a short window (landscape tablet, small laptop window): items must keep their
+// height and the rail scroll, not shrink until the labels disappear.
+for (const s of [
+  { name: '800x600', width: 800, height: 600 },
+  { name: '667x375', width: 667, height: 375 },
+]) {
+  test(`rail labels stay readable in a short window (${s.name})`, async ({ page }) => {
+    await page.setViewportSize({ width: s.width, height: s.height });
+    await page.goto('/#/today');
+    await page.getByRole('heading', { level: 1 }).first().waitFor();
+    const nav = page.getByRole('navigation', { name: 'Main' }).first();
+    for (const label of ['Today', 'Week', 'Courses', 'Settings']) {
+      const box = await nav.getByRole('link', { name: label }).locator('span[title]').boundingBox();
+      expect(box?.height ?? 0, `${label} label height`).toBeGreaterThan(10);
+    }
+    const problems = (await page.evaluate(audit)).filter((p) => p.kind === 'text-squashed' || p.kind === 'small-target');
+    expect(problems.map((p) => p.detail)).toEqual([]);
+  });
+}

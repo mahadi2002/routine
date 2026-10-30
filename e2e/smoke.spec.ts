@@ -61,3 +61,28 @@ test('quick add a CT from the + button in 3 taps', async ({ page }) => {
   await page.getByRole('button', { name: 'Save', exact: true }).click(); // 3 (course, CT and next class date are defaults)
   await expect(page.getByText('Added CT for CSE 2213 on Wed, 4 Nov')).toBeVisible();
 });
+
+test('a course with no fixed time slot (FYDP) can be saved and edited', async ({ page }) => {
+  await start(page, 'courses');
+  await page.getByRole('button', { name: '+ Add course' }).first().click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByLabel('Course code').fill('CSE 4000B');
+  await dlg.getByLabel('Section').fill('X');
+  await dlg.getByLabel('Title').fill('FYDP II');
+  // Without a day the form explains the way out.
+  await dlg.getByRole('button', { name: 'Save course' }).click();
+  await expect(dlg.getByRole('alert')).toContainText('No fixed time slot');
+  await dlg.getByLabel(/No fixed time slot/).check();
+  await expect(dlg.getByLabel('Starts')).toHaveCount(0);
+  await dlg.getByRole('button', { name: 'Save course' }).click();
+  await expect(page.getByText('Added CSE 4000B')).toBeVisible();
+
+  // The course card: the nearest ancestor of its heading that also holds the card's Edit button.
+  const card = page.getByRole('heading', { name: /CSE 4000B/ }).locator('xpath=ancestor::*[.//button[normalize-space()="Edit"]][1]');
+  await expect(card.getByText('No fixed time slot')).toBeVisible();
+  await expect(card.getByText('No class times yet')).toHaveCount(0);
+
+  // Editing keeps the choice.
+  await card.getByRole('button', { name: 'Edit' }).click();
+  await expect(page.getByRole('dialog').getByLabel(/No fixed time slot/)).toBeChecked();
+});

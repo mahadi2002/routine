@@ -386,11 +386,14 @@ export function CourseCard({ course }: { course: Course }) {
             {linked && `Linked to ${linked.code}`}
           </p>
         )}
-        {course.sessions.length === 0 && (
-          <p className="small rounded bg-[var(--warn-bg)] px-2 py-1 text-[var(--warn-text)]">
-            <span aria-hidden="true">⚠️</span> No class times yet. Edit to add them.
-          </p>
-        )}
+        {course.sessions.length === 0 &&
+          (course.noFixedSlot ? (
+            <p className="small muted">No fixed time slot</p>
+          ) : (
+            <p className="small rounded bg-[var(--warn-bg)] px-2 py-1 text-[var(--warn-text)]">
+              <span aria-hidden="true">⚠️</span> No class times yet. Edit to add them.
+            </p>
+          ))}
         <ul className="small muted">
           {course.sessions.map((s) => (
             <li key={s.id}>

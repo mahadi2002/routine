@@ -150,7 +150,7 @@ export function App() {
         {layout !== 'phone' && (
           <nav
             aria-label="Main"
-            className={`no-print sticky top-0 flex h-dvh shrink-0 flex-col gap-1 overflow-y-auto border-r border-[var(--border)] bg-[var(--surface)] p-2 ${layout === 'desktop' ? 'w-60' : 'w-[5.5rem]'}`}
+            className={`no-print sticky top-0 flex h-dvh shrink-0 flex-col gap-1 overflow-y-auto border-r *:shrink-0 border-[var(--border)] bg-[var(--surface)] p-2 ${layout === 'desktop' ? 'w-60' : 'w-[5.5rem]'}`}
           >
             <Brand compact={layout === 'tablet'} />
             <button type="button" className={`btn ${layout === 'tablet' ? 'flex-col px-1 text-[0.7rem]' : 'justify-start'}`} onClick={() => go('search')} aria-current={route === 'search' ? 'page' : undefined}>

@@ -139,6 +139,8 @@ export interface Course {
   /** Minimum attendance %, e.g. 80. */
   attendanceMin: number;
   sessions: Session[];
+  /** The course meets by arrangement (e.g. FYDP, thesis): no sessions, and that is intended. */
+  noFixedSlot?: boolean;
   exceptions: ClassException[];
   link?: string;
   hidden?: boolean;
