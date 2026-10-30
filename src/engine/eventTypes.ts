@@ -1,4 +1,4 @@
-import type { CourseKind, EventTypeId, EventTypeStyle, Weekday } from './types';
+import type { CourseKind, EventTypeId, EventTypeStyle } from './types';
 
 /** Default event-type styles (PLAN.md "Colours and icons"). Users can change colour and icon. */
 export const DEFAULT_EVENT_TYPES: readonly EventTypeStyle[] = [
@@ -28,15 +28,3 @@ export function assessmentLabel(type: EventTypeId, kind: CourseKind, styles: rea
   return styles.find((s) => s.id === type)?.label ?? type;
 }
 
-export interface DayShortcut {
-  label: string;
-  days: Weekday[];
-}
-
-/** Repeat shortcuts that suit Bangladesh's Saturday–Thursday week. */
-export const DAY_SHORTCUTS: readonly DayShortcut[] = [
-  { label: 'Sat + Tue', days: ['SAT', 'TUE'] },
-  { label: 'Sun + Wed', days: ['SUN', 'WED'] },
-  { label: 'Mon + Thu', days: ['MON', 'THU'] },
-  { label: 'Sat – Thu', days: ['SAT', 'SUN', 'MON', 'TUE', 'WED', 'THU'] },
-];

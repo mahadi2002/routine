@@ -5,7 +5,7 @@ import { assignColor, newId, nowIso, ownersOf, saveAssessment, saveCourse } from
 import { nextFreeColor, type ColorOwner } from '../engine/colors';
 import { formatDate, isHM, isISODate, WEEK, WEEKDAY_SHORT, hmToMinutes } from '../engine/dates';
 import { editEvent, type EditScope } from '../engine/edits';
-import { ASSESSMENT_TYPES, DAY_SHORTCUTS, assessmentLabel } from '../engine/eventTypes';
+import { ASSESSMENT_TYPES, assessmentLabel } from '../engine/eventTypes';
 import { suggestTheoryLink } from '../engine/linking';
 import { nextClass } from '../engine/schedule';
 import type { Assessment, Course, CourseKind, CustomEvent, EventTypeId, Priority, Session, Task, Weekday } from '../engine/types';
@@ -19,13 +19,6 @@ export function DayPicker({ days, onChange, legend = 'Days' }: { days: Weekday[]
   return (
     <fieldset className="min-w-0">
       <legend className="label">{legend}</legend>
-      <div className="mb-2 flex flex-wrap gap-1.5">
-        {DAY_SHORTCUTS.map((s) => (
-          <button key={s.label} type="button" className="btn" onClick={() => onChange(s.days)}>
-            {s.label}
-          </button>
-        ))}
-      </div>
       <div className="grid grid-cols-7 gap-1">
         {WEEK.map((d) => {
           const on = days.includes(d);
