@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { buildAgenda } from './agenda';
-import { generateSchedule } from './schedule';
+import { classTimeOn, generateSchedule } from './schedule';
 import { CAL, course } from './test-helpers';
 import { attendanceAlerts, classPlace, countdown, daysAway, dueSoon, nextClass } from './today';
 import type { Assessment, ClassLog, Task } from './types';
@@ -93,4 +93,10 @@ describe('attendanceAlerts', () => {
     expect(attendanceAlerts([se, cn], occurrences, logs(3), '2027-01-31')[0]).toMatchObject({ course: { id: 'se' }, stats: { status: 'close' } });
     expect(attendanceAlerts([se, cn], occurrences, logs(5), '2027-01-31')[0]).toMatchObject({ course: { id: 'se' }, stats: { status: 'below' } });
   });
+});
+
+test('classTimeOn: the class time on a date, or nothing when there is no class', () => {
+  expect(classTimeOn(occurrences, 'se', '2026-11-03')).toEqual({ start: '08:30', end: '09:50' });
+  expect(classTimeOn(occurrences, 'se', '2026-11-04')).toBeUndefined();
+  expect(classTimeOn(occurrences, 'se', '2026-11-07')).toBeUndefined(); // holiday
 });
