@@ -20,3 +20,10 @@ test("a graduate programme whose calendar isn't bundled yet keeps the default ca
   expect(await saveProfile(db, { ...profile, departmentId: 'mba' })).toEqual({ calendarFound: false });
   expect(await getSetting(db, 'activeTrimester', '')).toBe(DEFAULT_TRIMESTER_ID);
 });
+
+test('Pharmacy is told its calendar is missing instead of silently getting the undergraduate one', async () => {
+  const db = new RoutineDB(`profile-${Math.random()}`);
+  await seed(db);
+  expect(await saveProfile(db, { ...profile, departmentId: 'pharmacy' })).toEqual({ calendarFound: false });
+  expect(await getSetting(db, 'activeTrimester', '')).toBe(DEFAULT_TRIMESTER_ID);
+});

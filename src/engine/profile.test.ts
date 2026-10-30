@@ -38,6 +38,13 @@ describe('catalog', () => {
     expect(calendarIdFor({ calendar: 'undergraduate' }, '263')).toBe('uiu-263');
     expect(calendarIdFor({ calendar: 'graduate' }, '263')).toBe('uiu-263-graduate');
   });
+  test('BPharm follows its own calendar: the undergraduate one does not list it', () => {
+    // The Fall 2026 undergraduate calendar names BBA, BBA in AIS, BSECO, BSCSE, BSEEE, BSDS, BSCE,
+    // BSSEDS, BSSMSJ, BA in English and BSBGE, but not BPharm.
+    const pharmacy = findDepartment(CATALOG, 'pharmacy')!;
+    expect(pharmacy.calendar).toBe('pharmacy');
+    expect(calendarIdFor(pharmacy, '263')).toBe('uiu-263-pharmacy');
+  });
   test('course codes match without spaces or case', () => {
     const cse = findDepartment(CATALOG, 'cse');
     expect(codeKey('cse 3421')).toBe('CSE3421');
@@ -56,7 +63,8 @@ describe('catalog', () => {
     expect(new Set(depts.map((d) => d.id)).size).toBe(depts.length);
     for (const d of depts) {
       expect(['undergraduate', 'graduate']).toContain(d.level);
-      expect(d.calendar).toBe(d.level);
+      // A programme follows its level's calendar unless UIU publishes a separate one for it (Pharmacy).
+      expect(d.calendar).toBe(d.id === 'pharmacy' ? 'pharmacy' : d.level);
       const codes = d.courses.map((c) => codeKey(c.code));
       expect(new Set(codes).size, `${d.id} has duplicate course codes`).toBe(codes.length);
       for (const c of d.courses) {
