@@ -14,11 +14,13 @@ export interface CatalogCourse {
 export interface Department {
   id: string;
   name: string;
-  /** e.g. "B.Sc. in CSE". */
+  /** The degree's short name, e.g. "BSCSE", "MBA". */
   program?: string;
+  level: 'undergraduate' | 'graduate';
   /**
-   * The academic calendar series this department follows. UIU publishes one calendar per program group
-   * each trimester; "undergraduate" maps to `uiu-<code>`, any other series to `uiu-<code>-<series>`.
+   * The academic calendar series this programme follows ("undergraduate" or "graduate"). UIU publishes one
+   * calendar per programme group each trimester; "undergraduate" maps to `uiu-<code>`, any other series to
+   * `uiu-<code>-<series>`.
    */
   calendar: string;
   courses: CatalogCourse[];

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import catalogFile from '../../data/uiu/catalog.json';
 import { allDepartments, calendarIdFor, codeKey, findCatalogCourse, findDepartment, type Catalog } from './catalog';
-import { normalizeStudentId, recentTrimesters, trimesterLabel, validateProfile } from './profile';
+import { normalizeStudentId, trimesterLabel, validateProfile } from './profile';
 
 const CATALOG = catalogFile as Catalog;
 
@@ -13,25 +13,20 @@ describe('trimester codes', () => {
     expect(trimesterLabel('264')).toBeUndefined();
     expect(trimesterLabel('2631')).toBeUndefined();
   });
-  test('recent trimesters count back across years', () => {
-    expect(recentTrimesters('263', 5)).toEqual(['263', '262', '261', '253', '252']);
-    expect(recentTrimesters('nope', 3)).toEqual([]);
-  });
 });
 
 describe('validateProfile', () => {
   const ids = new Set(['cse']);
-  const ok = { name: 'Test Student', departmentId: 'cse', studentId: '011 201-234', admitted: '223' };
+  const ok = { name: 'Test Student', departmentId: 'cse', studentId: '011 201-234' };
   test('a complete profile passes; spaces and dashes in the ID are allowed', () => {
     expect(validateProfile(ok, ids)).toEqual({});
     expect(normalizeStudentId(ok.studentId)).toBe('011201234');
   });
   test('every field is required and checked', () => {
-    expect(validateProfile({ name: ' ', departmentId: 'x', studentId: '', admitted: '' }, ids)).toEqual({
+    expect(validateProfile({ name: ' ', departmentId: 'x', studentId: '' }, ids)).toEqual({
       name: 'Enter your name.',
-      departmentId: 'Choose your department.',
+      departmentId: 'Choose your programme.',
       studentId: 'Enter your student ID.',
-      admitted: 'Choose the trimester you were admitted in.',
     });
     expect(validateProfile({ ...ok, studentId: '12ab' }, ids).studentId).toBe('A student ID is 6 to 12 digits.');
     expect(validateProfile({ ...ok, name: 'x'.repeat(81) }, ids).name).toBe('Use at most 80 characters.');
@@ -41,7 +36,7 @@ describe('validateProfile', () => {
 describe('catalog', () => {
   test('department calendars map to trimester ids', () => {
     expect(calendarIdFor({ calendar: 'undergraduate' }, '263')).toBe('uiu-263');
-    expect(calendarIdFor({ calendar: 'pharmacy' }, '263')).toBe('uiu-263-pharmacy');
+    expect(calendarIdFor({ calendar: 'graduate' }, '263')).toBe('uiu-263-graduate');
   });
   test('course codes match without spaces or case', () => {
     const cse = findDepartment(CATALOG, 'cse');
@@ -49,12 +44,19 @@ describe('catalog', () => {
     expect(findCatalogCourse(cse, 'cse3421')?.title).toBe('Software Engineering');
     expect(findCatalogCourse(cse, 'CSE 9999')).toBeUndefined();
   });
+  test('all 12 undergraduate and 6 graduate programmes, in 4 schools', () => {
+    const depts = allDepartments(CATALOG);
+    expect(CATALOG.schools).toHaveLength(4);
+    expect(depts.filter((d) => d.level === 'undergraduate')).toHaveLength(12);
+    expect(depts.filter((d) => d.level === 'graduate').map((d) => d.program)).toEqual(['MBA', 'EMBA', 'MSECO', 'MIHRM', 'MSCSE', 'MDS']);
+  });
   test('the bundled catalog is well-formed', () => {
     const depts = allDepartments(CATALOG);
     expect(depts.length).toBeGreaterThan(0);
     expect(new Set(depts.map((d) => d.id)).size).toBe(depts.length);
     for (const d of depts) {
-      expect(d.calendar).toMatch(/^[a-z-]+$/);
+      expect(['undergraduate', 'graduate']).toContain(d.level);
+      expect(d.calendar).toBe(d.level);
       const codes = d.courses.map((c) => codeKey(c.code));
       expect(new Set(codes).size, `${d.id} has duplicate course codes`).toBe(codes.length);
       for (const c of d.courses) {

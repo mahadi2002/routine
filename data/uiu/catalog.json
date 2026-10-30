@@ -1,24 +1,203 @@
 {
   "institution": "uiu",
-  "source": "Partial seed from the owner's Fall 2026 advising forms (program BSCSE). The full list of schools, departments and courses is to be filled in from https://www.uiu.ac.bd/academics/schools-institutes/ once that site is reachable.",
+  "source": "Programmes: uiu.ac.bd admission pages (Undergraduate Programs, Graduate Programs, FAQ) as indexed on 30 Oct 2026; the site itself could not be opened from the build environment, so names should be checked against it. Courses: only CSE, from the owner's Fall 2026 advising forms; other programmes' course lists are still to be added.",
   "schools": [
     {
-      "id": "sse",
-      "name": "School of Science and Engineering",
+      "id": "sobe",
+      "name": "School of Business & Economics",
+      "departments": [
+        {
+          "id": "bba",
+          "name": "Business Administration",
+          "program": "BBA",
+          "level": "undergraduate",
+          "calendar": "undergraduate",
+          "courses": []
+        },
+        {
+          "id": "bba-ais",
+          "name": "Accounting & Information Systems",
+          "program": "BBA in AIS",
+          "level": "undergraduate",
+          "calendar": "undergraduate",
+          "courses": []
+        },
+        {
+          "id": "eco",
+          "name": "Economics",
+          "program": "BSECO",
+          "level": "undergraduate",
+          "calendar": "undergraduate",
+          "courses": []
+        },
+        {
+          "id": "mba",
+          "name": "Business Administration",
+          "program": "MBA",
+          "level": "graduate",
+          "calendar": "graduate",
+          "courses": []
+        },
+        {
+          "id": "emba",
+          "name": "Business Administration (Executive)",
+          "program": "EMBA",
+          "level": "graduate",
+          "calendar": "graduate",
+          "courses": []
+        },
+        {
+          "id": "mseco",
+          "name": "Economics",
+          "program": "MSECO",
+          "level": "graduate",
+          "calendar": "graduate",
+          "courses": []
+        },
+        {
+          "id": "mihrm",
+          "name": "International Human Resource Management",
+          "program": "MIHRM",
+          "level": "graduate",
+          "calendar": "graduate",
+          "courses": []
+        }
+      ]
+    },
+    {
+      "id": "sose",
+      "name": "School of Science & Engineering",
       "departments": [
         {
           "id": "cse",
           "name": "Computer Science and Engineering",
           "program": "BSCSE",
+          "level": "undergraduate",
           "calendar": "undergraduate",
           "courses": [
-            { "code": "CSE 3421", "title": "Software Engineering", "kind": "theory" },
-            { "code": "CSE 3422", "title": "Software Engineering Laboratory", "kind": "lab" },
-            { "code": "CSE 3711", "title": "Computer Networks", "kind": "theory" },
-            { "code": "CSE 3712", "title": "Computer Networks Laboratory", "kind": "lab" },
-            { "code": "CSE 4000B", "title": "Final Year Design Project - II", "kind": "theory" },
-            { "code": "PHY 2105", "title": "Physics", "kind": "theory" }
+            {
+              "code": "CSE 3421",
+              "title": "Software Engineering",
+              "kind": "theory"
+            },
+            {
+              "code": "CSE 3422",
+              "title": "Software Engineering Laboratory",
+              "kind": "lab"
+            },
+            {
+              "code": "CSE 3711",
+              "title": "Computer Networks",
+              "kind": "theory"
+            },
+            {
+              "code": "CSE 3712",
+              "title": "Computer Networks Laboratory",
+              "kind": "lab"
+            },
+            {
+              "code": "CSE 4000B",
+              "title": "Final Year Design Project - II",
+              "kind": "theory"
+            },
+            {
+              "code": "PHY 2105",
+              "title": "Physics",
+              "kind": "theory"
+            }
           ]
+        },
+        {
+          "id": "ds",
+          "name": "Data Science",
+          "program": "BSDS",
+          "level": "undergraduate",
+          "calendar": "undergraduate",
+          "courses": []
+        },
+        {
+          "id": "eee",
+          "name": "Electrical & Electronic Engineering",
+          "program": "BSEEE",
+          "level": "undergraduate",
+          "calendar": "undergraduate",
+          "courses": []
+        },
+        {
+          "id": "ce",
+          "name": "Civil Engineering",
+          "program": "BSCE",
+          "level": "undergraduate",
+          "calendar": "undergraduate",
+          "courses": []
+        },
+        {
+          "id": "mscse",
+          "name": "Computer Science and Engineering",
+          "program": "MSCSE",
+          "level": "graduate",
+          "calendar": "graduate",
+          "courses": []
+        }
+      ]
+    },
+    {
+      "id": "sohss",
+      "name": "School of Humanities & Social Sciences",
+      "departments": [
+        {
+          "id": "english",
+          "name": "English",
+          "program": "BA in English",
+          "level": "undergraduate",
+          "calendar": "undergraduate",
+          "courses": []
+        },
+        {
+          "id": "eds",
+          "name": "Environment and Development Studies",
+          "program": "BSSEDS",
+          "level": "undergraduate",
+          "calendar": "undergraduate",
+          "courses": []
+        },
+        {
+          "id": "msj",
+          "name": "Media Studies and Journalism",
+          "program": "BSSMSJ",
+          "level": "undergraduate",
+          "calendar": "undergraduate",
+          "courses": []
+        },
+        {
+          "id": "mds",
+          "name": "Development Studies",
+          "program": "MDS",
+          "level": "graduate",
+          "calendar": "graduate",
+          "courses": []
+        }
+      ]
+    },
+    {
+      "id": "sols",
+      "name": "School of Life Sciences",
+      "departments": [
+        {
+          "id": "pharmacy",
+          "name": "Pharmacy",
+          "program": "BPharm",
+          "level": "undergraduate",
+          "calendar": "undergraduate",
+          "courses": []
+        },
+        {
+          "id": "bge",
+          "name": "Biotechnology and Genetic Engineering",
+          "program": "BSBGE",
+          "level": "undergraduate",
+          "calendar": "undergraduate",
+          "courses": []
         }
       ]
     }

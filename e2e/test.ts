@@ -4,9 +4,8 @@ import { expect, test as base, type Page } from '@playwright/test';
 export async function completeProfileWhenAsked(page: Page) {
   await page.addLocatorHandler(page.getByRole('heading', { name: 'Set up your profile' }), async () => {
     await page.getByLabel('Name').fill('Test Student');
-    await page.getByLabel('Department').selectOption('cse');
+    await page.getByLabel('Programme').selectOption('cse');
     await page.getByLabel('Student ID').fill('011201234');
-    await page.getByLabel('Admitted in').selectOption('223');
     await page.getByRole('button', { name: 'Continue' }).click();
   });
 }

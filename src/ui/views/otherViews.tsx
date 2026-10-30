@@ -5,7 +5,6 @@ import { exportBackup, importBackup, parseBackup, BackupError } from '../../db/b
 import { assignColor, CATALOG, newId, nowIso, ownersOf, setSetting, toggleTask } from '../../db/repo';
 import { findDepartment } from '../../engine/catalog';
 import { groupCourses } from '../../engine/linking';
-import { trimesterLabel } from '../../engine/profile';
 import { nextFreeColor } from '../../engine/colors';
 import { search } from '../../engine/agenda';
 import { formatDate } from '../../engine/dates';
@@ -466,14 +465,14 @@ function ProfileSection() {
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           <dt className="muted">Name</dt>
           <dd className="wrap-safe">{p.name}</dd>
-          <dt className="muted">Department</dt>
-          <dd className="wrap-safe">{dept?.name ?? p.departmentId}</dd>
+          <dt className="muted">Programme</dt>
+          <dd className="wrap-safe">
+            {dept ? `${dept.name}${dept.program ? ` (${dept.program})` : ''}` : p.departmentId}
+          </dd>
           <dt className="muted">Student ID</dt>
           <dd>
             {p.studentId} <span className="small muted">(private)</span>
           </dd>
-          <dt className="muted">Admitted in</dt>
-          <dd>{trimesterLabel(p.admitted) ?? p.admitted}</dd>
           <dt className="muted">Calendar</dt>
           <dd className="wrap-safe">{data.trimesterName}</dd>
         </dl>
