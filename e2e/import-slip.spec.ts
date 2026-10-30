@@ -52,7 +52,8 @@ test('import courses from a slip PDF on the device, with an editable preview', a
   await page.setViewportSize({ width: 320, height: 640 });
   const problems = await page.evaluate(audit);
   expect(problems, JSON.stringify(problems)).toEqual([]);
-  await page.screenshot({ path: 'e2e-screenshots/import-preview-320.png' });
+  // caret: 'initial' — hiding the caret injects a <style>, which the CSP rightly blocks in WebKit.
+  await page.screenshot({ path: 'e2e-screenshots/import-preview-320.png', caret: 'initial' });
   await page.setViewportSize({ width: 412, height: 915 });
 
   // MATH 1151 had no time: add it in the preview.
