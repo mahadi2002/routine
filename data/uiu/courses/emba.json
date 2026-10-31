@@ -1,0 +1,3051 @@
+{
+ "programme": "emba",
+ "curricula": [
+  {
+   "id": "spring-2021-current",
+   "name": "Spring 2021-Current",
+   "courses": [
+    {
+     "code": "ACC 502",
+     "title": "Financial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "BUS 503",
+     "title": "Business Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "BUS 508",
+     "title": "Applied Business Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "MGT 506",
+     "title": "Management and Organization Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "ECON 512",
+     "title": "Economics for Managers",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation",
+     "prerequisites": "BUS 503, BUS 508"
+    },
+    {
+     "code": "MIS 608",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "MKT 601",
+     "title": "Marketing Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core",
+     "prerequisites": "BUS 508, BUS 503"
+    },
+    {
+     "code": "FIN 602",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core",
+     "prerequisites": "ACC 502, BUS 508"
+    },
+    {
+     "code": "HRM 604",
+     "title": "Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core",
+     "prerequisites": "MGT 506"
+    },
+    {
+     "code": "BSA 640",
+     "title": "Business Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "BUS 606",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "SCM 620",
+     "title": "Supply Chain Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "OPM 603",
+     "title": "Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "AM 610",
+     "title": "Apparel Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "MIS 640",
+     "title": "Management Information Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "IFB 501",
+     "title": "Islamic Financial System*",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "MGT 607",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Integrative",
+     "prerequisites": "HRM 604, MKT 601, FIN 602"
+    },
+    {
+     "code": "FIN 621",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 623",
+     "title": "Security Analysis & Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 615",
+     "title": "Financial Risk Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 622",
+     "title": "Capital Investment Decisions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 624",
+     "title": "Financial Markets",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 625",
+     "title": "International Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 626",
+     "title": "Management of Financial Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 627",
+     "title": "Lease Financing and Investment Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 628",
+     "title": "Derivatives & Financial Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 629",
+     "title": "Financial Statement Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 630",
+     "title": "Cases in Financial Decision Making",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 638",
+     "title": "Fintech",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 632",
+     "title": "Financial Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 633",
+     "title": "Bank Fund Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 634",
+     "title": "Financial Risk Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 635",
+     "title": "Entrepreneurial Finance and Venture Capital",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 636",
+     "title": "Technical Analysis & Trading Strategies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 637",
+     "title": "Real Estate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "CMI 615",
+     "title": "Securities Law",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 696",
+     "title": "Working Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 697",
+     "title": "Financial Criminology and Forensic Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 611",
+     "title": "Consumer Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 619",
+     "title": "Brand Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 610",
+     "title": "Retail Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 612",
+     "title": "Global Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 614",
+     "title": "Supply Chain Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 615",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 616",
+     "title": "Marketing Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 617",
+     "title": "Strategic Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 618",
+     "title": "Product Planning and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 620",
+     "title": "Cases in Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 621",
+     "title": "Marketing Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 681",
+     "title": "Logistics & Transportation Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 682",
+     "title": "Rural Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 683",
+     "title": "Integrated Marketing Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 634",
+     "title": "Employee Appraisal and Compensation Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 636",
+     "title": "Organization Design and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 637",
+     "title": "Cases in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 648",
+     "title": "Learning and Development Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 639",
+     "title": "International Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 640",
+     "title": "Strategic Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 686",
+     "title": "Human Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 641",
+     "title": "Employment Laws and Compliance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 642",
+     "title": "Leadership and Change Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 643",
+     "title": "Conflict Management and Negotiation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 644",
+     "title": "Global Talent and Human Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 645",
+     "title": "Integrated Human Resource & Information System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 646",
+     "title": "Cross-Cultural Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "HRM 647",
+     "title": "Human Resources Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "SCM 621",
+     "title": "Demand Planning and Procurement Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "SCM 622",
+     "title": "Distribution Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "SCM 623",
+     "title": "Global Supply Chain & Logistics Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "SCM 624",
+     "title": "Supply Chain Risk Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "SCM 625",
+     "title": "Transportation and Warehouse Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "SCM 626",
+     "title": "Lean Supply Chain Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "SCM 627",
+     "title": "Supply Chain Modeling, Design & Simulation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "SCM 628",
+     "title": "Supply Chain Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MIS 643",
+     "title": "Enterprise Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MIS 645",
+     "title": "Decision Support and Expert System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MIS 641",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MIS 642",
+     "title": "Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MIS 644",
+     "title": "Data Communication System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MIS 646",
+     "title": "Applied Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MIS 647",
+     "title": "Advanced Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MIS 648",
+     "title": "Computer Based Simulation System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MIS 649",
+     "title": "Management of Information Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MIS 650",
+     "title": "Data Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 641",
+     "title": "Business Database System Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 642",
+     "title": "Business Data Warehousing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 643",
+     "title": "Applied Decision Modeling",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 644",
+     "title": "Advanced Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 645",
+     "title": "Statistical computing with R",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 646",
+     "title": "Foundations of Data Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 647",
+     "title": "Business Computer Languages",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 648",
+     "title": "Big Data Analytics and Data Visualization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 649",
+     "title": "Principles of Business Process Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 650",
+     "title": "Predictive Analytics for Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 651",
+     "title": "Computer Simulation Models",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 652",
+     "title": "Forecasting methods for management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 653",
+     "title": "Web Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 654",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 655",
+     "title": "Sample survey design and big data analytics for research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BSA 656",
+     "title": "Analysis for Services and Revenue Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "IFB 502",
+     "title": "Maqasid Al Shari’ah and Islamic Jurisprudence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "IFB 503",
+     "title": "Islamic Deposits and Investment Products",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "IFB 504",
+     "title": "Advanced Theory and Practices of Takaful",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "IFB 505",
+     "title": "Islamic Capital Market and Sukuk Structuring",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "IFB 506",
+     "title": "Shari’ah and Governance Standards",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "IFB 507",
+     "title": "Islamic Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "IFB 508",
+     "title": "Zakat and Social Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "IFB 509",
+     "title": "Advanced Accounting for Islamic Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "IFB 510",
+     "title": "Advanced Risk Management for IFIs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "OPM 652",
+     "title": "Production and Inventory Control",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "OPM 651",
+     "title": "Advanced Production & Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "OPM 653",
+     "title": "Total Quality Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "OPM 654",
+     "title": "Management of Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "OPM 655",
+     "title": "Productivity Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "OPM 657",
+     "title": "Cases in Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "OPM 658",
+     "title": "Operations Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BUS 692",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "TEM 671",
+     "title": "Technology Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "TEM 672",
+     "title": "Quality in Technology Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "TEM 673",
+     "title": "Computer-based Business Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "TEM 674",
+     "title": "Databases for Technology Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "TEM 675",
+     "title": "Data Communication and Networking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "TEM 676",
+     "title": "Introduction to computer hardware",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "TEM 677",
+     "title": "Foundations of Data Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "TEM 680",
+     "title": "Marketing Analytics and Social Media Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "TEM 681",
+     "title": "Risk Management in Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACC 611",
+     "title": "Advanced Managerial Accounting & Control System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACC 612",
+     "title": "Advanced Financial Accounting I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACC 613",
+     "title": "Advanced Financial Accounting II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACC 661",
+     "title": "Accounting Information Systems & Practices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACC 663",
+     "title": "Advanced Auditing and Assurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACC 664",
+     "title": "Corporate Financial Reporting & IFRSs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACC 665",
+     "title": "Corporate Governance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACC 666",
+     "title": "Accounting Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACC 667",
+     "title": "Corporate Tax Accounting & Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACC 668",
+     "title": "Cases in Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BM 651",
+     "title": "Banking Law and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BM 652",
+     "title": "Credit Management and Bank",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BM 653",
+     "title": "International Trade Payment and Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BM 654",
+     "title": "Project Appraisals and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BM 655",
+     "title": "Central Banking Regulations and Supervisions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BM 656",
+     "title": "E-Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BM 657",
+     "title": "Corporate Planning and Governance in Banks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BM 658",
+     "title": "Marketing of Banking Services",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BM 659",
+     "title": "Rural Banking and Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BM 660",
+     "title": "Risk Management in Banks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 611",
+     "title": "Microfinance and Poverty Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 612",
+     "title": "Management of Microfinance Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 671",
+     "title": "Finance and Enterprise Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 672",
+     "title": "Corporate Governance and Regulations of MFIs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 673",
+     "title": "Contemporary Issues in Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 674",
+     "title": "Rural Financial Markets in Developing Countries",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 675",
+     "title": "Micro Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 676",
+     "title": "Rural Markets and Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 677",
+     "title": "Innovations in Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 678",
+     "title": "Case Studies in Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 679",
+     "title": "Performance and Impact Analysis for MFIs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "FIN 611",
+     "title": "Ethical and Professional Standards in Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "CMI 612",
+     "title": "Equity Investments",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "CMI 613",
+     "title": "Fixed Income Securities",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "CMI 614",
+     "title": "Alternative Investments",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "APM 611",
+     "title": "Textile Fibers and Yarns",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "APM 612",
+     "title": "Apparel Merchandising Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "APM 613",
+     "title": "Apparel Production Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "APM 614",
+     "title": "Wet Process House Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "APM 615",
+     "title": "Apparel Quality Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "APM 616",
+     "title": "Apparel Supply Chain Logistics Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "APM 617",
+     "title": "International Marketing of Apparel",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "BUS 691",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective"
+    },
+    {
+     "code": "ACC 669",
+     "title": "Business Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective"
+    },
+    {
+     "code": "BUS 694",
+     "title": "Environmental Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective"
+    },
+    {
+     "code": "BUS 695",
+     "title": "Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective"
+    },
+    {
+     "code": "ACC 605",
+     "title": "Managerial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective"
+    },
+    {
+     "code": "EMP 600",
+     "title": "Employability Skills for Managerial Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective"
+    },
+    {
+     "code": "CON 803",
+     "title": "Organization Consulting Project (OCP)*",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective"
+    }
+   ]
+  },
+  {
+   "id": "fall-2018-fall-2020",
+   "name": "Fall 2018-Fall 2020",
+   "courses": [
+    {
+     "code": "ACC 502",
+     "title": "Financial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "BUS 503",
+     "title": "Business Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "BUS 508",
+     "title": "Applied Business Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "MGT 506",
+     "title": "Management and Organization Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "FIN 504",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation",
+     "prerequisites": "ACC 502, BUS 503, BUS 508"
+    },
+    {
+     "code": "ECON 512",
+     "title": "Economics for Managers",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation",
+     "prerequisites": "BUS 503, BUS 508"
+    },
+    {
+     "code": "BUS 509",
+     "title": "Business Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation",
+     "prerequisites": "BUS 508"
+    },
+    {
+     "code": "MKT 601",
+     "title": "Marketing Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core",
+     "prerequisites": "ECON 512"
+    },
+    {
+     "code": "FIN 602",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core",
+     "prerequisites": "FIN 504"
+    },
+    {
+     "code": "HRM 604",
+     "title": "Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core",
+     "prerequisites": "MGT 506"
+    },
+    {
+     "code": "ACC 605",
+     "title": "Managerial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core",
+     "prerequisites": "ACC 502"
+    },
+    {
+     "code": "MGT 607",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Integrative",
+     "prerequisites": "MKT 601, FIN 602, HRM 604, ACC 605"
+    },
+    {
+     "code": "FIN 615",
+     "title": "Financial Risk Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 621",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 622",
+     "title": "Capital Investment Decisions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 623",
+     "title": "Security Analysis & Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 624",
+     "title": "Financial Markets",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 625",
+     "title": "International Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 626",
+     "title": "Management of Financial Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 627",
+     "title": "Lease Financing and Investment Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 628",
+     "title": "Derivatives & Financial Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 629",
+     "title": "Financial Statement Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 630",
+     "title": "Cases in Financial Decision Making",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602, FIN 621, FIN 622"
+    },
+    {
+     "code": "FIN 696",
+     "title": "Working Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "MKT 610",
+     "title": "Retail Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 611",
+     "title": "Consumer Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 612",
+     "title": "Global Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 614",
+     "title": "Supply Chain Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 615",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 616",
+     "title": "Marketing Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 617",
+     "title": "Strategic Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 618",
+     "title": "Product Planning and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 619",
+     "title": "Brand Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 620",
+     "title": "Cases in Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 681",
+     "title": "Logistics and Transportation Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 682",
+     "title": "Rural Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 683",
+     "title": "Integrated Marketing Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "HRM 632",
+     "title": "Industrial Management and Labor Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 633",
+     "title": "Leadership, Power and Influence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 634",
+     "title": "Employee Appraisal & Compensation Mgt.",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 635",
+     "title": "Negotiations and Conflict Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 636",
+     "title": "Organization Design and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 637",
+     "title": "Cases in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 638",
+     "title": "Training and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 639",
+     "title": "International Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 640",
+     "title": "Strategic Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 686",
+     "title": "Human Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "MIS 641",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 642",
+     "title": "Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 643",
+     "title": "Enterprise Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 644",
+     "title": "Data Communication System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 645",
+     "title": "Decision Support and Expert System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 646",
+     "title": "Applied Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 647",
+     "title": "Advanced Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 648",
+     "title": "Computer Based Simulation System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 649",
+     "title": "Management of Information Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 650",
+     "title": "Data Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "OPM 603",
+     "title": "Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS503, BUS508"
+    },
+    {
+     "code": "OPM 651",
+     "title": "Advanced Production & Operations Mgt",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "OPM 652",
+     "title": "Production and Inventory Control",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "OPM 653",
+     "title": "Total Quality Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "OPM 654",
+     "title": "Management of Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "OPM 655",
+     "title": "Productivity Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "OPM 657",
+     "title": "Cases in Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "OPM 658",
+     "title": "Operations Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "BUS 692",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "ACC 611",
+     "title": "Advanced Managerial Accounting & Control System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 612",
+     "title": "Advanced Financial Accounting I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 613",
+     "title": "Advanced Financial Accounting II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 612"
+    },
+    {
+     "code": "ACC 661",
+     "title": "Accounting Information Systems & Practices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 663",
+     "title": "Advanced Auditing and Assurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 664",
+     "title": "Corporate Financial Reporting &b IFRSs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 665",
+     "title": "Corporate Governance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 666",
+     "title": "Accounting Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 667",
+     "title": "Corporate Tax Accounting & Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 668",
+     "title": "Cases in Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "BM 651",
+     "title": "Banking Law and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 652",
+     "title": "Credit Management and Bank",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 653",
+     "title": "International Trade Payment and Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 654",
+     "title": "Project Appraisals and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 655",
+     "title": "Central Banking Regulations and Supervisions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 656",
+     "title": "E-Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 657",
+     "title": "Corporate Planning and Governance in Banks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 658",
+     "title": "Marketing of Banking Services",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 659",
+     "title": "Rural Banking and Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 660",
+     "title": "Risk Management in Banks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "MF 611",
+     "title": "Microfinance and Poverty Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "MF 612",
+     "title": "Management of Microfinance Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "MF 671",
+     "title": "Finance and Enterprise Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602, FIN 611, FIN 612"
+    },
+    {
+     "code": "MF 672",
+     "title": "Corporate Governance and Regulations of MFIs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602, FIN 611, FIN 612"
+    },
+    {
+     "code": "MF 673",
+     "title": "Contemporary Issues in Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602, FIN 611, FIN 612"
+    },
+    {
+     "code": "MF 674",
+     "title": "Rural Financial Markets in Developing Countries",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602, FIN 611, FIN 612"
+    },
+    {
+     "code": "MF 675",
+     "title": "Micro Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602, FIN 611, FIN 612"
+    },
+    {
+     "code": "MF 676",
+     "title": "Rural Markets and Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602, FIN 611, FIN 612"
+    },
+    {
+     "code": "MF 677",
+     "title": "Innovations in Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602, FIN 611, FIN 612"
+    },
+    {
+     "code": "MF 678",
+     "title": "Case Studies in Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602, FIN 611, FIN 612"
+    },
+    {
+     "code": "MF 679",
+     "title": "Performance and Impact Analysis for MFIs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602, FIN 611, FIN 612"
+    },
+    {
+     "code": "CMI 612",
+     "title": "Equity Investments",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "CMI 613",
+     "title": "Fixed Income Securities",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "CMI 614",
+     "title": "Alternative Investments",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 611",
+     "title": "Ethical and Professional Standards in Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 631",
+     "title": "Technical Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "APM 611",
+     "title": "Textile Fibers and Yarns",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "APM 612",
+     "title": "Apparel Merchandising Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "APM 613",
+     "title": "Apparel Production Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "APM 614",
+     "title": "Wet Process House Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "APM 615",
+     "title": "Apparel Quality Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "APM 616",
+     "title": "Apparel Supply Chain Logistics Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "APM 617",
+     "title": "International Marketing of Apparel",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "LSC 621",
+     "title": "Apparel Merchandising Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "LSC 622",
+     "title": "Apparel Production Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "LSC 623",
+     "title": "Global Supply Chain & Logistics Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "LSC 624",
+     "title": "Supply Chain Risk Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "LSC 625",
+     "title": "Transportation and Warehouse Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "LSC 626",
+     "title": "Lean Supply Chain Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "LSC 627",
+     "title": "Supply Chain Modeling, Design & Simulation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "ACC 669",
+     "title": "Business Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective",
+     "prerequisites": "ACC 502"
+    },
+    {
+     "code": "BUS 691",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective",
+     "prerequisites": "BUS 503, BUS 508"
+    },
+    {
+     "code": "BUS 694",
+     "title": "Environmental Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective",
+     "prerequisites": "MGT 506, CON 512"
+    },
+    {
+     "code": "BUS 695",
+     "title": "Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective",
+     "prerequisites": "BUS 503, BUS 508, ECON 512"
+    },
+    {
+     "code": "MIS 608",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective",
+     "prerequisites": "ECON 512"
+    }
+   ]
+  },
+  {
+   "id": "old",
+   "name": "Old",
+   "courses": [
+    {
+     "code": "ACC 502",
+     "title": "Financial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "BUS 503",
+     "title": "Business Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "BUS 508",
+     "title": "Applied Business Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "MGT 506",
+     "title": "Management and Organization Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation"
+    },
+    {
+     "code": "FIN 504",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation",
+     "prerequisites": "ACC 502, BUS 503, BUS 508"
+    },
+    {
+     "code": "ECON 512",
+     "title": "Economics for Managers",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation",
+     "prerequisites": "BUS 503, BUS 508"
+    },
+    {
+     "code": "BUS 509",
+     "title": "Business Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Foundation",
+     "prerequisites": "BUS 508"
+    },
+    {
+     "code": "MKT 601",
+     "title": "Marketing Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core",
+     "prerequisites": "ECON 512"
+    },
+    {
+     "code": "FIN 602",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core",
+     "prerequisites": "FIN 504"
+    },
+    {
+     "code": "HRM 604",
+     "title": "Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core",
+     "prerequisites": "MGT 506"
+    },
+    {
+     "code": "ACC 605",
+     "title": "Managerial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core",
+     "prerequisites": "ACC 502"
+    },
+    {
+     "code": "OPM 603",
+     "title": "Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "BUS 691",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "MIS 608",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "FIN 611",
+     "title": "Ethical and Professional Standards in Finance*",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "FIN 612",
+     "title": "Equity Investments*",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "FIN 613",
+     "title": "Fixed Income Securities*",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "FIN 614",
+     "title": "Alternative Investments*",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "MF 611",
+     "title": "Microfinance and Poverty Analysis*",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "MF 612",
+     "title": "Management of Microfinance Institutions*",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "ACC 611",
+     "title": "Advanced Managerial Accounting & Control System*",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "ACC 612",
+     "title": "Advanced Financial Accounting I*",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "ACC 613",
+     "title": "Advanced Financial Accounting II*",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core"
+    },
+    {
+     "code": "MGT 607",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Integrative",
+     "prerequisites": "MKT 601, FIN 602, HRM 604, ACC 605"
+    },
+    {
+     "code": "FIN 615",
+     "title": "Financial Risk Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 621",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 622",
+     "title": "Capital Investment Decisions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 623",
+     "title": "Security Analysis & Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 624",
+     "title": "Financial Markets",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 625",
+     "title": "International Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 626",
+     "title": "Management of Financial Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 627",
+     "title": "Lease Financing and Investment Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 628",
+     "title": "Derivatives & Financial Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 629",
+     "title": "Financial Statement Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "FIN 630",
+     "title": "Cases in Financial Decision Making",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602, FIN 621, FIN 622"
+    },
+    {
+     "code": "FIN 696",
+     "title": "Working Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "MKT 610",
+     "title": "Retail Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 611",
+     "title": "Consumer Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 612",
+     "title": "Global Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 614",
+     "title": "Supply Chain Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 615",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 616",
+     "title": "Marketing Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 617",
+     "title": "Strategic Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 618",
+     "title": "Product Planning and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 619",
+     "title": "Brand Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 620",
+     "title": "Cases in Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 681",
+     "title": "Logistics and Transportation Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 682",
+     "title": "Rural Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "MKT 683",
+     "title": "Integrated Marketing Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "MKT 601"
+    },
+    {
+     "code": "HRM 632",
+     "title": "Industrial Management and Labor Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 633",
+     "title": "Leadership, Power and Influence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 634",
+     "title": "Employee Appraisal & Compensation Mgt.",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 635",
+     "title": "Negotiations and Conflict Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 636",
+     "title": "Organization Design and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 637",
+     "title": "Cases in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 638",
+     "title": "Training and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 639",
+     "title": "International Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 640",
+     "title": "Strategic Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "HRM 686",
+     "title": "Human Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "HRM 604"
+    },
+    {
+     "code": "MIS 641",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 642",
+     "title": "Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 643",
+     "title": "Enterprise Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 644",
+     "title": "Data Communication System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 645",
+     "title": "Decision Support and Expert System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 646",
+     "title": "Applied Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 647",
+     "title": "Advanced Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 648",
+     "title": "Computer Based Simulation System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 649",
+     "title": "Management of Information Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "MIS 650",
+     "title": "Data Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "BUS 509, HRM 604"
+    },
+    {
+     "code": "OPM 651",
+     "title": "Advanced Production & Operations Mgt",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "OPM 652",
+     "title": "Production and Inventory Control",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "OPM 653",
+     "title": "Total Quality Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "OPM 654",
+     "title": "Management of Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "OPM 655",
+     "title": "Productivity Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "OPM 657",
+     "title": "Cases in Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "OPM 658",
+     "title": "Operations Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "BUS 692",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "OPM 603"
+    },
+    {
+     "code": "ACC 661",
+     "title": "Accounting Information Systems & Practices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 663",
+     "title": "Advanced Auditing and Assurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 664",
+     "title": "Corporate Financial Reporting &b IFRSs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 665",
+     "title": "Corporate Governance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 666",
+     "title": "Accounting Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 667",
+     "title": "Corporate Tax Accounting & Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "ACC 668",
+     "title": "Cases in Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "ACC 605"
+    },
+    {
+     "code": "BM 651",
+     "title": "Banking Law and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 652",
+     "title": "Credit Management and Bank",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 653",
+     "title": "International Trade Payment and Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 654",
+     "title": "Project Appraisals and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 655",
+     "title": "Central Banking Regulations and Supervisions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 656",
+     "title": "E-Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 657",
+     "title": "Corporate Planning and Governance in Banks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 658",
+     "title": "Marketing of Banking Services",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 659",
+     "title": "Rural Banking and Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "BM 660",
+     "title": "Risk Management in Banks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)",
+     "prerequisites": "FIN 602"
+    },
+    {
+     "code": "MF 671",
+     "title": "Finance and Enterprise Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 672",
+     "title": "Corporate Governance and Regulations of MFIs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 673",
+     "title": "Contemporary Issues in Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 674",
+     "title": "Rural Financial Markets in Developing Countries",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 675",
+     "title": "Micro Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 676",
+     "title": "Rural Markets and Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 677",
+     "title": "Innovations in Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 678",
+     "title": "Case Studies in Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "MF 679",
+     "title": "Performance and Impact Analysis for MFIs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Concentration (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACC 669",
+     "title": "Business Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective"
+    },
+    {
+     "code": "BUS 606",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective"
+    },
+    {
+     "code": "BUS 693",
+     "title": "Business Project / Internship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective"
+    },
+    {
+     "code": "BUS 694",
+     "title": "Environmental Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective"
+    },
+    {
+     "code": "BUS 695",
+     "title": "Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Open Elective"
+    }
+   ]
+  }
+ ]
+}

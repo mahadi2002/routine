@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test';
-import { expect, test } from '../test';
+import { completeProfileWhenAsked, expect, test } from '../test';
 import { readFileSync } from 'node:fs';
 import { audit } from '../audit';
 
@@ -64,9 +64,10 @@ const UG_REP: Staff = { role: 'rep', scopes: [{ kind: 'calendar', scope: 'underg
 /** The bundled calendar is the latest published version; the server mock starts from it. */
 const B: number = JSON.parse(readFileSync('data/calendars/uiu-263.json', 'utf8')).version.version;
 
-function mockSupabase(page: Page, staff: Staff | null = OWNER) {
+/** `shared` lets a second browser (a student) see the same server as the staff member. */
+function mockSupabase(page: Page, staff: Staff | null = OWNER, shared?: Row[]) {
   const v1 = JSON.parse(readFileSync('data/calendars/uiu-263.json', 'utf8')).version;
-  const rows: Row[] = [
+  const rows: Row[] = shared ?? [
     {
       id: 'v1',
       trimester_id: 'uiu-263',
@@ -135,6 +136,7 @@ function mockSupabase(page: Page, staff: Staff | null = OWNER) {
     }
     // Two-step sign-in (Supabase auth MFA).
     if (path.endsWith('/auth/v1/user')) return reply(route, user('rep@example.com'), false);
+    if (path.endsWith('/auth/v1/logout')) return route.fulfill({ status: 204 });
     if (path.endsWith('/auth/v1/factors') && req.method() === 'POST')
       return reply(route, { id: 'f1', type: 'totp', totp: { qr_code: 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/x' } }, false);
     if (path.endsWith('/auth/v1/factors/f1/challenge')) return reply(route, { id: 'c1', type: 'totp', expires_at: 4102444800 }, false);
@@ -150,10 +152,18 @@ function mockSupabase(page: Page, staff: Staff | null = OWNER) {
   return { rows, appointed };
 }
 
-test('a draft is revised, approved by the super admin, and the app picks up the new version', async ({ page }) => {
+test('a draft is revised, approved by the super admin, and the app picks up the new version', async ({ page, browser }) => {
   await page.clock.setFixedTime(NOW);
   await signInAs(page, 'owner@example.com');
   const { rows } = mockSupabase(page, { ...OWNER });
+  // A student on another device, without an account, already has the current version.
+  const studentPage = await (await browser.newContext({ baseURL: test.info().project.use.baseURL })).newPage();
+  await studentPage.clock.setFixedTime(NOW);
+  mockSupabase(studentPage, null, rows);
+  await completeProfileWhenAsked(studentPage);
+  await studentPage.goto('/#/today');
+  await studentPage.getByRole('button', { name: 'Continue without an account' }).click();
+  await expect(studentPage.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
 
   await page.goto('/#/admin');
   await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toBeVisible();
@@ -197,10 +207,26 @@ test('a draft is revised, approved by the super admin, and the app picks up the 
   await page.getByRole('tab', { name: 'Audit log' }).click();
   await expect(page.getByRole('heading', { name: 'Audit log' }).locator('..')).toContainText('published');
 
-  // The app fetches the new version (on reload) and announces it.
-  await page.reload();
+  // The student's app fetches the new version (on reload) and announces it.
+  await studentPage.reload();
+  await expect(studentPage.getByRole('status').filter({ hasText: 'Calendar updated' })).toContainText(`version ${B + 1}`);
+  await studentPage.context().close();
+});
+
+test('a staff account gets the staff console only: no planner, no profile, no syncing', async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+  await signInAs(page, 'owner@example.com');
+  mockSupabase(page, { ...OWNER });
+  const synced: string[] = [];
+  page.on('request', (r) => /\/rest\/v1\/records|\/rpc\/push_records/.test(r.url()) && synced.push(r.url()));
   await page.goto('/#/today');
-  await expect(page.getByRole('status').filter({ hasText: 'Calendar updated' })).toContainText(`version ${B + 1}`);
+  await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toBeVisible();
+  await expect(page.getByText('staff console')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Set up your profile' })).toHaveCount(0);
+  await page.goto('/#/calendar');
+  await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toBeVisible();
+  expect(synced).toEqual([]);
 });
 
 test('a rep drafts and submits but cannot publish or manage the team', async ({ page }) => {
@@ -258,7 +284,7 @@ test('the super admin appoints an admin with areas from the Team tab', async ({ 
   ]);
 });
 
-test('students do not get the staff page', async ({ page }) => {
+test('students do not get the staff console', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   mockSupabase(page, null);
   await page.goto('/#/admin');
@@ -278,8 +304,8 @@ test('the staff screen has no overflow, clipping or overlap from 320px to 1440px
     [1440, 900],
   ] as const) {
     await page.setViewportSize({ width: w, height: h });
-    await page.goto('/#/today');
     await page.goto('/#/admin');
+    await page.reload();
     await page.getByRole('button', { name: new RegExp(`Version ${B}`) }).click();
     await expect(page.getByRole('region', { name: 'Preview' })).toBeVisible();
     problems.push(...(await page.evaluate(audit)).map((p) => `${w}: ${p.kind} ${p.detail}`));

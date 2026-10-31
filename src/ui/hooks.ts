@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 export function useMedia(query: string): boolean {
   const subscribe = useCallback(
@@ -95,11 +95,3 @@ export function go(route: Route) {
   location.hash = `#/${route}`;
 }
 
-export function useEscape(onEscape: () => void, active = true) {
-  useEffect(() => {
-    if (!active) return;
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onEscape();
-    addEventListener('keydown', h);
-    return () => removeEventListener('keydown', h);
-  }, [onEscape, active]);
-}

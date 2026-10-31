@@ -8,6 +8,8 @@
 export interface Profile {
   name: string;
   departmentId: string;
+  /** The programme's curriculum batch (a `CurriculumRef` id); the current batch when missing. */
+  curriculumId?: string;
   /** Private. Digits only. */
   studentId: string;
   /** Storage path of the profile photo (`<uid>/avatar.<ext>` in the private avatars bucket), when signed in. */

@@ -1,0 +1,424 @@
+{
+ "programme": "ce",
+ "curricula": [
+  {
+   "id": "current-course-sequence",
+   "name": "Current course sequence",
+   "courses": [
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 1st year 1st Semester"
+    },
+    {
+     "code": "MATH 1101",
+     "title": "Differential and Integral Calculus",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 1st year 1st Semester"
+    },
+    {
+     "code": "ACT 2111",
+     "title": "Financial and Managerial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 1st year 1st Semester"
+    },
+    {
+     "code": "CHEM 1211",
+     "title": "Chemistry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 1st year 1st Semester"
+    },
+    {
+     "code": "CE 1201",
+     "title": "Surveying",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 1st year 1st Semester"
+    },
+    {
+     "code": "CE 1100",
+     "title": "Civil Engineering Drawing I",
+     "kind": "theory",
+     "credits": 1.5,
+     "category": "(from plan) 1st year 1st Semester"
+    },
+    {
+     "code": "CHEM 1212",
+     "title": "Chemistry Lab",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 1st year 1st Semester"
+    },
+    {
+     "code": "CE 1202",
+     "title": "Practical Surveying",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 1st year 1st Semester"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 1st year 2nd Semester"
+    },
+    {
+     "code": "MATH 1201",
+     "title": "Linear Algebra, Ordinary and Partial Differential equations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 1st year 2nd Semester"
+    },
+    {
+     "code": "CE 1101",
+     "title": "Engineering Mechanics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 1st year 2nd Semester"
+    },
+    {
+     "code": "PHY 1201",
+     "title": "Physics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 1st year 2nd Semester"
+    },
+    {
+     "code": "EEE 1201",
+     "title": "Basic Electrical Engineering",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(from plan) 1st year 2nd Semester"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(from plan) 1st year 2nd Semester"
+    },
+    {
+     "code": "CE 1200",
+     "title": "Civil Engineering Drawing II",
+     "kind": "theory",
+     "credits": 1.5,
+     "category": "(from plan) 1st year 2nd Semester"
+    },
+    {
+     "code": "PHY 1202",
+     "title": "Physics Lab",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 1st year 2nd Semester"
+    },
+    {
+     "code": "MATH 2101",
+     "title": "Matrices and Vector Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd year 1st Semester"
+    },
+    {
+     "code": "CE 2101",
+     "title": "Engineering Materials",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd year 1st Semester"
+    },
+    {
+     "code": "CE 2201",
+     "title": "Engineering Geology and Geomorphology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd year 1st Semester"
+    },
+    {
+     "code": "CE 2111",
+     "title": "Mechanics of Solids I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd year 1st Semester"
+    },
+    {
+     "code": "CE 2171",
+     "title": "Fluid Mechanics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd year 1st Semester"
+    },
+    {
+     "code": "CSE 2100",
+     "title": "Computer Programming Lab",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 2nd year 1st Semester"
+    },
+    {
+     "code": "CE 2102",
+     "title": "Engineering Materials Laboratory",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 2nd year 1st Semester"
+    },
+    {
+     "code": "CE 2172",
+     "title": "Fluid Mechanics Laboratory",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 2nd year 1st Semester"
+    },
+    {
+     "code": "MATH 2103",
+     "title": "Laplace Transformation, Probability and Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd year 2nd Semester"
+    },
+    {
+     "code": "CE 2203",
+     "title": "Numerical Analysis and Computer Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd year 2nd Semester"
+    },
+    {
+     "code": "CE 2211",
+     "title": "Mechanics of Solids II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd year 2nd Semester"
+    },
+    {
+     "code": "CE 2271",
+     "title": "Engineering Hydrology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd year 2nd Semester"
+    },
+    {
+     "code": "ECO 4101",
+     "title": "Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd year 2nd Semester"
+    },
+    {
+     "code": "CE 2200",
+     "title": "Details of Construction",
+     "kind": "theory",
+     "credits": 1.5,
+     "category": "(from plan) 2nd year 2nd Semester"
+    },
+    {
+     "code": "CE 2104",
+     "title": "GIS and Remote Sensing Lab",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 2nd year 2nd Semester"
+    },
+    {
+     "code": "CE 2212",
+     "title": "Structural Mechanics and Materials Laboratory",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 2nd year 2nd Semester"
+    },
+    {
+     "code": "CE 3111",
+     "title": "Structural Analysis and Design I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd year 1st Semester"
+    },
+    {
+     "code": "CE 3113",
+     "title": "Design of Concrete Structures",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd year 1st Semester"
+    },
+    {
+     "code": "CE 3131",
+     "title": "Water Supply Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd year 1st Semester"
+    },
+    {
+     "code": "CE 3241",
+     "title": "Soil Mechanics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd year 1st Semester"
+    },
+    {
+     "code": "SDV 1107",
+     "title": "Introduction to Sustainable Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd year 1st Semester"
+    },
+    {
+     "code": "CE 2100",
+     "title": "Construction Detailing and Estimation Lab",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 3rd year 1st Semester"
+    },
+    {
+     "code": "CE 3132",
+     "title": "Environmental Engineering Laboratory",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 3rd year 1st Semester"
+    },
+    {
+     "code": "CE 3142",
+     "title": "Geotechnical Engineering Laboratory",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 3rd year 1st Semester"
+    },
+    {
+     "code": "CE 3211",
+     "title": "Design of Steel Structures",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd year 2nd Semester"
+    },
+    {
+     "code": "CE 3231",
+     "title": "Wastewater Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd year 2nd Semester"
+    },
+    {
+     "code": "CE 4141",
+     "title": "Foundation Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd year 2nd Semester"
+    },
+    {
+     "code": "CE 3251",
+     "title": "Transportation Planning and Traffic Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd year 2nd Semester"
+    },
+    {
+     "code": "CE 3171",
+     "title": "Open Channel Flow",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd year 2nd Semester"
+    },
+    {
+     "code": "ARCH 3200",
+     "title": "Architectural, Engineering & Planning Appreciation",
+     "kind": "theory",
+     "credits": 1.5,
+     "category": "(from plan) 3rd year 2nd Semester"
+    },
+    {
+     "code": "CE 3112",
+     "title": "Reinforced Concrete Structure Design Lab",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 3rd year 2nd Semester"
+    },
+    {
+     "code": "CE 3172",
+     "title": "Open Channel Flow Laboratory",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 3rd year 2nd Semester"
+    },
+    {
+     "code": "CE 3201",
+     "title": "Project Planning and Construction Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 4th year 1st Semester"
+    },
+    {
+     "code": "CE 4111",
+     "title": "Structural Analysis and Design II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 4th year 1st Semester"
+    },
+    {
+     "code": "CE 4151",
+     "title": "Highway Design and Railway Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 4th year 1st Semester"
+    },
+    {
+     "code": "CE 4171",
+     "title": "Irrigation and Flood Control",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 4th year 1st Semester"
+    },
+    {
+     "code": "CE 3212",
+     "title": "Steel Structures Design Lab",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 4th year 1st Semester"
+    },
+    {
+     "code": "CE 4152",
+     "title": "Highway Materials and Traffic Engineering Design Lab",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "(from plan) 4th year 1st Semester"
+    },
+    {
+     "code": "CE 4000A",
+     "title": "Final Year Design Project I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 4th year 1st Semester"
+    },
+    {
+     "code": "CE 4201",
+     "title": "Engineering Ethics and Professional Practices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 4th year 2nd Semester"
+    },
+    {
+     "code": "CE 4202",
+     "title": "Industrial Attachment and Professional Practices",
+     "kind": "theory",
+     "credits": 1.5,
+     "category": "(from plan) 4th year 2nd Semester"
+    },
+    {
+     "code": "CE 4110",
+     "title": "Computer Applications in Civil Engineering",
+     "kind": "theory",
+     "credits": 1.5,
+     "category": "(from plan) 4th year 2nd Semester"
+    },
+    {
+     "code": "CE 4000B",
+     "title": "Final Year Design Project II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 4th year 2nd Semester"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+  "institution": {
+    "id": "uiu",
+    "name": "United International University",
+    "shortName": "UIU"
+  },
+  "trimester": {
+    "id": "uiu-263-graduate",
+    "institutionId": "uiu",
+    "code": "263",
+    "name": "Fall 2026 (graduate)"
+  },
+  "version": {
+    "id": "uiu-263-graduate-v1",
+    "trimesterId": "uiu-263-graduate",
+    "version": 1,
+    "publishedAt": "2026-10-31",
+    "source": "Fall 2026 Trimester Graduate Programs (imported from the official calendar spreadsheet). Notes: Same fee rules and Spring 2027 dates as the undergraduate Fall 2026 calendar. Make-up class schedule announced by department/program office.",
+    "classesStart": "2026-10-30",
+    "classesEnd": "2027-01-21",
+    "rules": [
+      {
+        "id": "h-2026-11-07",
+        "type": "HOLIDAY",
+        "title": "National Revolution and Solidarity Day",
+        "start": "2026-11-07"
+      },
+      {
+        "id": "mid",
+        "type": "EXAM_WINDOW",
+        "exam": "MID",
+        "title": "Mid-term exams",
+        "start": "2026-12-04",
+        "end": "2026-12-12"
+      },
+      {
+        "id": "h-2026-12-16",
+        "type": "HOLIDAY",
+        "title": "Victory Day",
+        "start": "2026-12-16"
+      },
+      {
+        "id": "h-2026-12-25",
+        "type": "HOLIDAY",
+        "title": "Christmas Day",
+        "start": "2026-12-25"
+      },
+      {
+        "id": "h-2027-01-24",
+        "type": "HOLIDAY",
+        "title": "Shab-e-Barat",
+        "start": "2027-01-24",
+        "tentative": true,
+        "note": "Subject to the appearance of the moon"
+      },
+      {
+        "id": "final",
+        "type": "EXAM_WINDOW",
+        "exam": "FINAL",
+        "title": "Final exams",
+        "start": "2027-01-22",
+        "end": "2027-01-30"
+      }
+    ],
+    "events": [
+      {
+        "id": "e-begin",
+        "kind": "ACADEMIC",
+        "title": "Classes begin",
+        "start": "2026-10-30"
+      },
+      {
+        "id": "e-2026-10-31-last-day-to-drop-cou",
+        "kind": "ACADEMIC",
+        "title": "Last day to drop course(s) with 100% adjustable refund",
+        "start": "2026-10-31"
+      },
+      {
+        "id": "e-2026-11-04-last-day-to-apply-fo",
+        "kind": "ACADEMIC",
+        "title": "Last day to apply for Grade Change of a course (if any) of Summer 2026 Trimester. Note: No application will be considered after the deadline.",
+        "start": "2026-11-04"
+      },
+      {
+        "id": "e-2026-11-08-last-day-of-grade-su",
+        "kind": "ACADEMIC",
+        "title": "Last day of Grade Submission for Project/Thesis (Final Year Design Project)/Internship",
+        "start": "2026-11-08"
+      },
+      {
+        "id": "e-2026-11-09-last-day-to-drop-cou",
+        "kind": "ACADEMIC",
+        "title": "Last day to drop course(s) with 50% adjustable refund only Last day of Course Advising & Registration with a Fine of Tk. 500/- Last day of Grade Submission of Incomplete Grades of Summer 2026 Trimester by concerned Department/Program Office",
+        "start": "2026-11-09"
+      },
+      {
+        "id": "e-2026-11-22-last-date-of-1st-ins",
+        "kind": "PAYMENT",
+        "title": "Last date of 1st Installment",
+        "start": "2026-11-22"
+      },
+      {
+        "id": "e-2026-12-15-last-date-of-2nd-ins",
+        "kind": "PAYMENT",
+        "title": "Last date of 2nd Installment",
+        "start": "2026-12-15"
+      },
+      {
+        "id": "e-2026-12-23-last-day-of-course-w",
+        "kind": "ACADEMIC",
+        "title": "Last Day of Course Withdrawal",
+        "start": "2026-12-23"
+      },
+      {
+        "id": "e-2027-01-13-last-date-of-3rd-ins",
+        "kind": "PAYMENT",
+        "title": "Last date of 3rd Installment",
+        "start": "2027-01-13"
+      },
+      {
+        "id": "e-2027-02-04-last-day-of-grade-su",
+        "kind": "ACADEMIC",
+        "title": "Last day of Grade Submission (including Self-Study courses)",
+        "start": "2027-02-04"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 import type { RoutineDB, SyncMeta, UserTable } from '../db/db';
 import { USER_TABLES } from '../db/db';
-import { seed } from '../db/repo';
+import { EPOCH, seed } from '../db/repo';
 
 /**
  * Offline-first sync. No React or DOM: a mobile app can reuse it.
@@ -46,7 +46,6 @@ export interface SyncResult {
 /** Local-only settings that never sync. */
 const LOCAL_SETTINGS = new Set(['seeded']);
 const PAGE = 500;
-const EPOCH = '1970-01-01T00:00:00.000Z';
 
 const PK: Record<UserTable, string> = {
   courses: 'id',

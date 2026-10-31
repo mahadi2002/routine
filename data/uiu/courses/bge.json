@@ -1,0 +1,361 @@
+{
+ "programme": "bge",
+ "curricula": [
+  {
+   "id": "current-course-plan",
+   "name": "Current course plan",
+   "courses": [
+    {
+     "code": "ENG 1105",
+     "title": "Basic English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED) Courses"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED) Courses"
+    },
+    {
+     "code": "MATH 1105",
+     "title": "Fundamentals of Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED) Courses"
+    },
+    {
+     "code": "CHEM 1103",
+     "title": "Biophysical Chemistry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED) Courses"
+    },
+    {
+     "code": "CHEM 2103",
+     "title": "Bioorganic Chemistry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED) Courses"
+    },
+    {
+     "code": "PHY 1201",
+     "title": "Physics for Biologists-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED) Courses"
+    },
+    {
+     "code": "PHY 2101",
+     "title": "Physics for Biologists-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED) Courses"
+    },
+    {
+     "code": "CSE 2001",
+     "title": "Basics of Computing and Information Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED) Courses"
+    },
+    {
+     "code": "CSE 3001",
+     "title": "Software fundamentals in Computation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED) Courses"
+    },
+    {
+     "code": "MATH 3101",
+     "title": "Biostatistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED) Courses"
+    },
+    {
+     "code": "BGE 1001",
+     "title": "General Biology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 1002",
+     "title": "Basic Biochemistry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 1003",
+     "title": "Introductory Biotechnology and Genetic Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 1004",
+     "title": "Basic Microbiology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 2001",
+     "title": "Enzymes and Enzyme Kinetics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 2002",
+     "title": "Basics of Molecular Biology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 2003",
+     "title": "Protein Structure and Function",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 2004",
+     "title": "Molecular Genetics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 2005",
+     "title": "Bioenergetics and Metabolism",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 2006",
+     "title": "Cell Biology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 2007",
+     "title": "Human Physiology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 3001",
+     "title": "Animal and Plant Tissue Culture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 3002",
+     "title": "Basic Immunology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 3003",
+     "title": "Genomics, Proteomic and Bioinformatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 3004",
+     "title": "Agriculture Biotechnology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 3005",
+     "title": "Animal Biotechnology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 3006",
+     "title": "Molecular Biology of the Diseases",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 3007",
+     "title": "Recombinant DNA Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 3008",
+     "title": "Microbial Genetics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 3009",
+     "title": "Developmental Biology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4001",
+     "title": "Fermentation Technology and Bioprocessing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4002",
+     "title": "Biotechnology of Microbial System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4003",
+     "title": "Computational Genomics and System Biology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4004",
+     "title": "Medical Biotechnology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4005",
+     "title": "Cellular Communication and Signaling",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4006",
+     "title": "GMOs, Biosafety and Bioethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4008",
+     "title": "Advanced Molecular Biology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4009",
+     "title": "Virology and Oncology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4010",
+     "title": "Methods in Biotechnology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4011",
+     "title": "Environmental Biotechnology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4012",
+     "title": "Aquaculture and Marine Biotechnology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4013",
+     "title": "Business Perspective of Biotechnology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 1008",
+     "title": "Lab Experiments-I",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 1010",
+     "title": "Lab Experiments-II",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 2008",
+     "title": "Lab Experiments-III",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 2010",
+     "title": "Lab Experiments-IV",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 3010",
+     "title": "Laboratory Experiments-V",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 3012",
+     "title": "Laboratory Experiments-VI",
+     "kind": "lab",
+     "credits": 1.5,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4000",
+     "title": "Research Project",
+     "kind": "theory",
+     "credits": 2,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    },
+    {
+     "code": "BGE 4014",
+     "title": "Laboratory Experiments-VII",
+     "kind": "lab",
+     "credits": 3,
+     "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
+    }
+   ]
+  }
+ ]
+}

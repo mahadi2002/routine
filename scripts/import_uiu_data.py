@@ -1,0 +1,225 @@
+"""Imports UIU programmes, curricula and academic calendars from the owner's spreadsheets.
+
+Usage (needs openpyxl):
+  python scripts/import_uiu_data.py <UIU_All_Programs_Curricula.xlsx> <UIU_Academic_Calendars.xlsx> [--term "Fall 2026" --code 263]
+
+Writes:
+  data/uiu/catalog.json             schools, programmes and each programme's curriculum batches (no courses)
+  data/uiu/courses/<programme>.json  that programme's courses per curriculum batch (loaded only when needed)
+  data/calendars/uiu-<code>-<series>.json  the graduate and pharmacy calendars of the term
+  stdout: the undergraduate calendar's rules, to compare with the hand-checked data/calendars/uiu-<code>.json
+
+Data fixes applied (reported on stderr): U+FFFD (lost dashes) cleaned; dates printed a year late (e.g.
+Christmas "Dec 25, 2027" in a Fall 2026 calendar) moved back a year.
+"""
+import argparse, json, re, sys
+from datetime import date, timedelta
+from pathlib import Path
+import openpyxl
+
+ROOT = Path(__file__).resolve().parent.parent
+SCHOOLS = [
+    ('sobe', 'School of Business & Economics'),
+    ('sose', 'School of Science & Engineering'),
+    ('sohss', 'School of Humanities & Social Sciences'),
+    ('sols', 'School of Life Sciences'),
+]
+# Spreadsheet programme name -> (id, school, display name, short degree, level, calendar series)
+PROGRAMMES = {
+    'BBA': ('bba', 'sobe', 'Business Administration', 'BBA', 'undergraduate', 'undergraduate'),
+    'BBA in AIS': ('bba-ais', 'sobe', 'Accounting & Information Systems', 'BBA in AIS', 'undergraduate', 'undergraduate'),
+    'BS Economics': ('eco', 'sobe', 'Economics', 'BSECO', 'undergraduate', 'undergraduate'),
+    'MBA': ('mba', 'sobe', 'Business Administration', 'MBA', 'graduate', 'graduate'),
+    'EMBA': ('emba', 'sobe', 'Business Administration (Executive)', 'EMBA', 'graduate', 'graduate'),
+    'MS Economics': ('mseco', 'sobe', 'Economics', 'MSECO', 'graduate', 'graduate'),
+    'MIHRM': ('mihrm', 'sobe', 'International Human Resource Management', 'MIHRM', 'graduate', 'graduate'),
+    'BSc CSE': ('cse', 'sose', 'Computer Science and Engineering', 'BSCSE', 'undergraduate', 'undergraduate'),
+    'BSc Data Science': ('ds', 'sose', 'Data Science', 'BSDS', 'undergraduate', 'undergraduate'),
+    'BSc EEE': ('eee', 'sose', 'Electrical & Electronic Engineering', 'BSEEE', 'undergraduate', 'undergraduate'),
+    'BSc CE': ('ce', 'sose', 'Civil Engineering', 'BSCE', 'undergraduate', 'undergraduate'),
+    'MSc CSE': ('mscse', 'sose', 'Computer Science and Engineering', 'MSCSE', 'graduate', 'graduate'),
+    'BA English': ('english', 'sohss', 'English', 'BA in English', 'undergraduate', 'undergraduate'),
+    'BSS EDS': ('eds', 'sohss', 'Environment and Development Studies', 'BSSEDS', 'undergraduate', 'undergraduate'),
+    'BSS MSJ': ('msj', 'sohss', 'Media Studies and Journalism', 'BSSMSJ', 'undergraduate', 'undergraduate'),
+    'MDS': ('mds', 'sohss', 'Development Studies', 'MDS', 'graduate', 'graduate'),
+    'B.Pharm': ('pharmacy', 'sols', 'Pharmacy', 'BPharm', 'undergraduate', 'pharmacy'),
+    'BSc BGE': ('bge', 'sols', 'Biotechnology and Genetic Engineering', 'BSBGE', 'undergraduate', 'undergraduate'),
+}
+SERIES_OF_CAL = {'Undergraduate (trimester)': 'undergraduate', 'Graduate': 'graduate', 'Pharmacy (B.Pharm)': 'pharmacy'}
+WEEKDAYS = {'saturday': 'SAT', 'sunday': 'SUN', 'monday': 'MON', 'tuesday': 'TUE', 'wednesday': 'WED', 'thursday': 'THU', 'friday': 'FRI'}
+
+fixes = []
+
+
+def clean(v):
+    if v is None:
+        return None
+    s = str(v).replace('�', '–').strip()
+    s = re.sub(r'\s+', ' ', s)
+    return None if s in ('', '–', '-', '—') else s
+
+
+def slug(s):
+    return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')[:40]
+
+
+def course_kind(title):
+    return 'lab' if re.search(r'laborator|\blab\b|sessional|practical', title, re.I) else 'theory'
+
+
+def import_curricula(path):
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    per = {}
+    for r in list(wb['All Courses'].iter_rows(values_only=True))[1:]:
+        prog, batch, category, group, req, code, title, credits, prereq = (list(r) + [None] * 9)[:9]
+        if prog not in PROGRAMMES or not code or not title:
+            continue
+        title = clean(title)
+        cur = per.setdefault(prog, {}).setdefault(clean(batch) or 'Current', {})
+        # "MSJ 2001/MSJ 2002" lists two codes for one course; elective slots ("GED OPT1", "CE 42XX") aren't courses.
+        codes = [re.sub(r'\s+', ' ', p.strip().upper()) for p in str(code).split('/')]
+        codes = [c for c in codes if re.fullmatch(r'[A-Z]{2,5} \d{3,4}[A-Z]?', c) and c not in cur]
+        if not codes:
+            continue
+        code = codes[0]
+        try:
+            cr = float(credits)
+            cr = int(cr) if cr == int(cr) else cr
+        except (TypeError, ValueError):
+            cr = None
+        c = {'code': code, 'title': title, 'kind': course_kind(title)}
+        if cr is not None:
+            c['credits'] = cr
+        cat = clean(category)
+        if cat:
+            c['category'] = cat
+        pre = clean(prereq)
+        if pre and pre.lower() not in ('none', 'n/a'):
+            c['prerequisites'] = pre
+        for k in codes:
+            cur[k] = {**c, 'code': k}
+    return per
+
+
+def write_catalog(per):
+    out_dir = ROOT / 'data' / 'uiu' / 'courses'
+    out_dir.mkdir(parents=True, exist_ok=True)
+    schools = []
+    for sid, sname in SCHOOLS:
+        depts = []
+        for prog, (pid, school, name, short, level, series) in PROGRAMMES.items():
+            if school != sid:
+                continue
+            curricula = per.get(prog, {})
+            entries = [{'id': slug(b) or 'current', 'name': b} for b in curricula]
+            depts.append({'id': pid, 'name': name, 'program': short, 'level': level, 'calendar': series, 'curricula': entries})
+            data = {'programme': pid, 'curricula': [{'id': slug(b) or 'current', 'name': b, 'courses': list(cs.values())} for b, cs in curricula.items()]}
+            (out_dir / f'{pid}.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        schools.append({'id': sid, 'name': sname, 'departments': depts})
+    catalog = {
+        'institution': 'uiu',
+        'source': "UIU programmes and curricula from the department and school websites (scraped 30 Oct 2026, owner's spreadsheet). "
+                  'Course lists per programme are in data/uiu/courses/. Regenerate with scripts/import_uiu_data.py.',
+        'schools': schools,
+    }
+    (ROOT / 'data' / 'uiu' / 'catalog.json').write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    n = sum(len(c) for p in per.values() for c in p.values())
+    print(f'catalog: {len(PROGRAMMES)} programmes, {sum(len(p) for p in per.values())} curricula, {n} courses', file=sys.stderr)
+
+
+def d(v):
+    return v.date() if hasattr(v, 'date') else v
+
+
+def build_calendar(rows, footnote, series, code, term):
+    rows = [dict(zip(['cal', 'term', 'progs', 'pdate', 'pday', 'event', 'start', 'end', 'type', 'check'], r)) for r in rows]
+    begin = next(d(r['start']) for r in rows if r['type'] == 'Classes begin')
+    # A date more than 4 months after the term's start was printed a year late (Christmas 2027).
+    for r in rows:
+        s, e = d(r['start']), d(r['end']) or d(r['start'])
+        if s and s > begin + timedelta(days=200):
+            fixes.append(f"{r['cal']}: {r['event']} {s} -> {s.replace(year=s.year - 1)} (printed a year late)")
+            s, e = s.replace(year=s.year - 1), e.replace(year=e.year - 1)
+        r['s'], r['e'] = s, e
+    finals = [r for r in rows if r['type'] == 'Exam' and re.search(r'final', r['event'], re.I)]
+    prep = [r for r in rows if re.search(r'suspend', r['event'], re.I) and re.search(r'exam|prep', r['event'], re.I)]
+    last_class = min([r['s'] for r in finals + prep if r['s'] > begin]) - timedelta(days=1)
+    rules, events = [], []
+    for r in rows:
+        t, ev, s, e = r['type'], clean(r['event']), r['s'], r['e']
+        title = re.sub(r'\*+', '', ev).strip()
+        one = {'start': s.isoformat()} if s == e else {'start': s.isoformat(), 'end': e.isoformat()}
+        if t == 'Holiday':
+            rule = {'id': f'h-{s.isoformat()}', 'type': 'HOLIDAY', 'title': re.sub(r'^Holiday:\s*', '', title), **one}
+            if '*' in ev or re.search(r'moon|shab|eid', title, re.I):
+                rule['tentative'] = True
+                rule['note'] = 'Subject to the appearance of the moon'
+            rules.append(rule)
+        elif t == 'Exam' and re.search(r'suspend', ev, re.I):
+            rules.append({'id': f'susp-{s.isoformat()}', 'type': 'SUSPENSION', 'title': 'Classes suspended for exam preparation', **one})
+        elif t == 'Exam':
+            kind = 'FINAL' if re.search(r'final', ev, re.I) else 'MID'
+            rules.append({'id': kind.lower(), 'type': 'EXAM_WINDOW', 'exam': kind, 'title': 'Final exams' if kind == 'FINAL' else 'Mid-term exams', **one})
+        elif t == 'Classes suspended':
+            rules.append({'id': f'susp-{s.isoformat()}', 'type': 'SUSPENSION', 'title': 'Classes suspended', **one})
+        elif t == 'Make-up / regular class':
+            m = re.search(r'(saturday|sunday|monday|tuesday|wednesday|thursday|friday)', ev, re.I)
+            if m:
+                rules.append({'id': f'm-{s.isoformat()}', 'type': 'MAKEUP_DAY', 'date': s.isoformat(), 'weekday': WEEKDAYS[m.group(1).lower()], 'title': title})
+        elif t in ('Classes begin', 'Orientation', 'Registration') or s < begin:
+            if t == 'Classes begin':
+                events.append({'id': 'e-begin', 'kind': 'ACADEMIC', 'title': 'Classes begin', 'start': s.isoformat()})
+        else:
+            kind = 'PAYMENT' if re.search(r'installment', ev, re.I) else 'ACADEMIC'
+            item = {'id': f"e-{s.isoformat()}-{slug(title)[:20]}", 'kind': kind, 'title': title, **one}
+            events.append(item)
+    trimester_id = f'uiu-{code}' if series == 'undergraduate' else f'uiu-{code}-{series}'
+    return {
+        'institution': {'id': 'uiu', 'name': 'United International University', 'shortName': 'UIU'},
+        'trimester': {'id': trimester_id, 'institutionId': 'uiu', 'code': code, 'name': term + (' (graduate)' if series == 'graduate' else ' (B.Pharm semester)' if series == 'pharmacy' else '')},
+        'version': {
+            'id': f'{trimester_id}-v1',
+            'trimesterId': trimester_id,
+            'version': 1,
+            'publishedAt': date.today().isoformat(),
+            'source': f"{rows[0]['cal']} (imported from the official calendar spreadsheet). Notes: {clean(footnote) or ''}",
+            'classesStart': begin.isoformat(),
+            'classesEnd': last_class.isoformat(),
+            'rules': rules,
+            'events': events,
+        },
+    }
+
+
+def import_calendars(path, term, code):
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    rows = list(wb['Academic Calendars'].iter_rows(values_only=True))[1:]
+    notes = {r[0]: r[1] for r in list(wb['Footnotes & Next Term'].iter_rows(values_only=True))[1:]}
+    out = {}
+    for name in dict.fromkeys(r[0] for r in rows):
+        sel = [r for r in rows if r[0] == name]
+        if sel[0][1] != term:
+            continue
+        series = SERIES_OF_CAL[sel[0][2]]
+        out[series] = build_calendar(sel, notes.get(name), series, code, term)
+    for series, cal in out.items():
+        if series == 'undergraduate':
+            print(json.dumps(cal['version']['rules'], ensure_ascii=False))
+            continue
+        p = ROOT / 'data' / 'calendars' / f"{cal['trimester']['id']}.json"
+        p.write_text(json.dumps(cal, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        v = cal['version']
+        print(f"{p.name}: classes {v['classesStart']}..{v['classesEnd']}, {len(v['rules'])} rules, {len(v['events'])} events", file=sys.stderr)
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('curricula')
+    ap.add_argument('calendars')
+    ap.add_argument('--term', default='Fall 2026')
+    ap.add_argument('--code', default='263')
+    a = ap.parse_args()
+    write_catalog(import_curricula(a.curricula))
+    import_calendars(a.calendars, a.term, a.code)
+    for f in fixes:
+        print('fixed:', f, file=sys.stderr)

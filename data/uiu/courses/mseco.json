@@ -1,0 +1,207 @@
+{
+ "programme": "mseco",
+ "curricula": [
+  {
+   "id": "current",
+   "name": "Current",
+   "courses": [
+    {
+     "code": "ECO 501",
+     "title": "Advanced Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core (4 courses, 12 cr)"
+    },
+    {
+     "code": "ECO 502",
+     "title": "Advanced Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core (4 courses, 12 cr)"
+    },
+    {
+     "code": "ECO 572",
+     "title": "Econometrics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core (4 courses, 12 cr)"
+    },
+    {
+     "code": "ECO 550",
+     "title": "Advanced Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core (4 courses, 12 cr)"
+    },
+    {
+     "code": "ECO 512",
+     "title": "Energy Economics and Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 540",
+     "title": "Urban Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 610",
+     "title": "Industrial Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 515",
+     "title": "Applied Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 516",
+     "title": "Economic Analysis and Public Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 620",
+     "title": "Economics of Natural resources",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 625",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 627",
+     "title": "Behavioral and Institutional Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 650",
+     "title": "Labor Economics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 651",
+     "title": "Labor Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 660",
+     "title": "Economics of Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 670",
+     "title": "Financial Economics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 671",
+     "title": "Financial Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 672",
+     "title": "Advanced Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 673",
+     "title": "Time Series Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 677",
+     "title": "International Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 683",
+     "title": "International Trade I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 684",
+     "title": "International Trade II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 688",
+     "title": "Seminar in Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 514",
+     "title": "Topics in Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 685",
+     "title": "Economics of Climate Change",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "FIN 638",
+     "title": "Fintech",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Elective (4 or 5 courses, 12/15 cr)"
+    },
+    {
+     "code": "ECO 795",
+     "title": "Research Paper",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Thesis/Research Paper"
+    },
+    {
+     "code": "ECO 799",
+     "title": "Thesis",
+     "kind": "theory",
+     "credits": 6,
+     "category": "C. Thesis/Research Paper"
+    }
+   ]
+  }
+ ]
+}

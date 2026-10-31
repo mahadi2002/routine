@@ -1,0 +1,2628 @@
+{
+ "programme": "mscse",
+ "curricula": [
+  {
+   "id": "course-list-web",
+   "name": "Course list (web)",
+   "courses": [
+    {
+     "code": "CSE 5001",
+     "title": "Object Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 5031",
+     "title": "Data Structures and Algorithms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 5005",
+     "title": "(title not shown on page)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 5029",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 5013",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 5019",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 5021",
+     "title": "Probability and Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 5023",
+     "title": "Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 5025",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 5027",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 5033",
+     "title": "Foundations of Health Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 5035",
+     "title": "Basics of Biostatistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 5037",
+     "title": "Human Health and Diseases",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Pre-requisite Courses"
+    },
+    {
+     "code": "CSE 6001",
+     "title": "Advanced Database Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6003",
+     "title": "Software Quality Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6005",
+     "title": "Object Oriented Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6007",
+     "title": "Design and Development of Open Multi-Tier Application",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6009",
+     "title": "Advanced Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6011",
+     "title": "Data Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6013",
+     "title": "Computational Linguistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6015",
+     "title": "Statistical Machine Translation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6019",
+     "title": "Speech Recognition",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6021",
+     "title": "Pattern Recognition",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6023",
+     "title": "Machine Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6025",
+     "title": "Neural Network and Fuzzy Logic Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6027",
+     "title": "Image Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6277",
+     "title": "Security, Privacy and Regulations for Healthcare",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6029",
+     "title": "Computer Graphics and Animation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6031",
+     "title": "Interactive Multi-Media Design and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6039",
+     "title": "Web Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6041",
+     "title": "Parallel Algorithms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6043",
+     "title": "Graph Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6045",
+     "title": "Embedded Systems Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6047",
+     "title": "Advanced Embedded System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6049",
+     "title": "Real Time Computing for Embedded Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6057",
+     "title": "Wireless Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6059",
+     "title": "Multimedia Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6065",
+     "title": "Advanced Mobile Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6067",
+     "title": "Advanced Network Services and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6071",
+     "title": "Advanced VLSI Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6073",
+     "title": "Communication Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6075",
+     "title": "Satellite Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6081",
+     "title": "Telecommunication Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6085",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6087",
+     "title": "Advanced Object Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6259",
+     "title": "Advanced Computer Communications and Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6091",
+     "title": "Cryptography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6093",
+     "title": "Research Methodologies and Technical Writing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6095",
+     "title": "Web Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6119",
+     "title": "Mobile Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6121",
+     "title": "Ad-hoc and Sensor Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6125",
+     "title": "Internet Architecture and Protocols",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6127",
+     "title": "Networks Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6131",
+     "title": "Computational Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6135",
+     "title": "Semantic Web Theory and Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6141",
+     "title": "Computational Geometry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6171",
+     "title": "Image Processing and its Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6113",
+     "title": "Data Warehouse and Business Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6115",
+     "title": "Financial Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6143",
+     "title": "Smart Phone Application Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6145",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6147",
+     "title": "Software Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6151",
+     "title": "Computer Game Design and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6153",
+     "title": "Bio-informatics and Computational Biology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6155",
+     "title": "Enterprise Software Architecture and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6157",
+     "title": "Models of Software Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6159",
+     "title": "Software Specifications and Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6163",
+     "title": "Geographic Information Systems and Spatial Databases",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6165",
+     "title": "Information Technology Audit and Assessment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6237",
+     "title": "Software Architecture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6239",
+     "title": "Software Testing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6235",
+     "title": "Requirements Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6231",
+     "title": "Enterprise Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6211",
+     "title": "Deep Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6229",
+     "title": "Service Oriented Business Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6221",
+     "title": "Decision Support System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6225",
+     "title": "Market Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6213",
+     "title": "Natural Language Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6281",
+     "title": "Consumer Health Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6283",
+     "title": "Scientific and Clinical Data Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6285",
+     "title": "Human Factors Engineering for Health Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6287",
+     "title": "Health Information Exchange",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6289",
+     "title": "Applied Statistical Methods for Biomedical Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6291",
+     "title": "e-Health Record System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6293",
+     "title": "Business of Health Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6295",
+     "title": "Healthcare Services Local and Global Perspectives",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6297",
+     "title": "Public Health",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6309",
+     "title": "Telehealth and mHealth",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6241",
+     "title": "Advanced Intelligent Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6197",
+     "title": "Internet of Things (IoT)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6305",
+     "title": "Wireless Body Area Network",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6299",
+     "title": "Modern Networking Practices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6301",
+     "title": "Next-Generation Internet",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6303",
+     "title": "System Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6199",
+     "title": "Big Data",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6179",
+     "title": "Digital Forensics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6177",
+     "title": "Ethical Hacking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6195",
+     "title": "Cyber Security Standards, Governance and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6187",
+     "title": "Network Perimeter Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6243",
+     "title": "Vehicular Networking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6245",
+     "title": "Net Neutrality",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6207",
+     "title": "Data Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6265",
+     "title": "Connected Health",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6267",
+     "title": "Health Informatics Standards and Terminologies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6269",
+     "title": "Hospital Management System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6271",
+     "title": "Ethical Issues in Health Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6209",
+     "title": "Genomic Big Data",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6215",
+     "title": "Spatial Data Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6217",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6181",
+     "title": "Computer Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6183",
+     "title": "Steganography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6185",
+     "title": "Web Service Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6189",
+     "title": "Block Chain and Crypto Currency",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6191",
+     "title": "Cloud Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6193",
+     "title": "Cyber Crime and Cyber Terrorism",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6201",
+     "title": "Network Security Monitoring",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6203",
+     "title": "Security Evaluation and Assessment Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6205",
+     "title": "Network Defense and Counter-measures",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6219",
+     "title": "Business Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6223",
+     "title": "Expert System in Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6227",
+     "title": "Management Information Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6233",
+     "title": "Human Resource Management in IT Industry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6247",
+     "title": "Quantum Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6249",
+     "title": "Robotics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6251",
+     "title": "Augmented Reality",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6253",
+     "title": "Human Computer Interaction",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6255",
+     "title": "Biomedical Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6307",
+     "title": "Clinical and Health Information Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6257",
+     "title": "Neurocomputing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6167",
+     "title": "Special Topic-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    },
+    {
+     "code": "CSE 6169",
+     "title": "Special Topic-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Required Courses (18 Credits for Thesis Group/ 30 Credits for non-thesis Group)"
+    }
+   ]
+  },
+  {
+   "id": "major-track-data-science",
+   "name": "Major track: Data Science",
+   "courses": [
+    {
+     "code": "CSE 5001",
+     "title": "Object Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5031",
+     "title": "Data Structures and Algorithms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5005",
+     "title": "Database Management Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5029",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5013",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5019",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5021",
+     "title": "Statistics and Probability",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Additional Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5023",
+     "title": "Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Additional Prerequisite Courses"
+    },
+    {
+     "code": "CSE 6207",
+     "title": "Data Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6023",
+     "title": "Machine Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6197",
+     "title": "Internet of Things (IoT)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6209",
+     "title": "Genomic Big Data",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6211",
+     "title": "Deep Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6213",
+     "title": "Natural Language Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6215",
+     "title": "Spatial Data Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6115",
+     "title": "Financial Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6113",
+     "title": "Data Warehousing and Business Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6309",
+     "title": "Telehealth and mHealth",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6127",
+     "title": "Networks Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6067",
+     "title": "Advanced Network Services and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6217",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6021",
+     "title": "Pattern Recognition",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6001",
+     "title": "Advanced Database Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6009",
+     "title": "Advanced Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6145",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6131",
+     "title": "Computational Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6011",
+     "title": "Data Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6199",
+     "title": "Big Data",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    }
+   ]
+  },
+  {
+   "id": "major-track-cyber-security",
+   "name": "Major track: Cyber Security",
+   "courses": [
+    {
+     "code": "CSE 5001",
+     "title": "Object Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5031",
+     "title": "Data Structures and Algorithms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5005",
+     "title": "Database Management Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5029",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5013",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5019",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 6127",
+     "title": "Network Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6177",
+     "title": "Ethical Hacking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6179",
+     "title": "Digital Forensics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6299",
+     "title": "Modern Networking Practices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6301",
+     "title": "Next-Generation Internet",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6183",
+     "title": "Steganography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6185",
+     "title": "Web Service Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6187",
+     "title": "Network Perimeter Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6189",
+     "title": "Block Chain and Crypto Currency",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6191",
+     "title": "Cloud Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6193",
+     "title": "Cyber Crime and Cyber Terrorism",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6195",
+     "title": "Cyber Security Standards, Governance and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6145",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6067",
+     "title": "Advanced Network Services and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6125",
+     "title": "Internet Architecture and Protocols",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6197",
+     "title": "Internet of Things (IoT)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6199",
+     "title": "Big Data",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6201",
+     "title": "Network Security Monitoring",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6203",
+     "title": "Security Evaluation and Assessment Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6205",
+     "title": "Network Defense and Counter-measures",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6259",
+     "title": "Advanced Computer Communications and Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6181",
+     "title": "Computer Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6091",
+     "title": "Cryptography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    }
+   ]
+  },
+  {
+   "id": "major-track-network-communication-eng",
+   "name": "Major track: Network & Communication Eng",
+   "courses": [
+    {
+     "code": "CSE 5001",
+     "title": "Object Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5031",
+     "title": "Data Structures and Algorithms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5005",
+     "title": "Database Management Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5029",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5013",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5019",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 6259",
+     "title": "Advanced Computer Communications and Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6127",
+     "title": "Networks Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6125",
+     "title": "Internet Architecture and Protocols",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6299",
+     "title": "Modern Networking Practices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6301",
+     "title": "Next-Generation Internet",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6065",
+     "title": "Advanced Mobile Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6119",
+     "title": "Mobile Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6121",
+     "title": "Ad-hoc and Sensor Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6067",
+     "title": "Advanced Network Services and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6075",
+     "title": "Satellite Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6081",
+     "title": "Telecommunication Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6145",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6091",
+     "title": "Cryptography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6095",
+     "title": "Web Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6197",
+     "title": "Internet of Things(IoT)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6199",
+     "title": "Big Data",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6179",
+     "title": "Digital Forensics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6177",
+     "title": "Ethical Hacking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6195",
+     "title": "Cyber Security Standards, Governance and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6243",
+     "title": "Vehicular Networking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6245",
+     "title": "Net Neutrality",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6187",
+     "title": "Network Perimeter Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6057",
+     "title": "Wireless Communications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6059",
+     "title": "Multimedia Communications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    }
+   ]
+  },
+  {
+   "id": "major-track-software-engineering",
+   "name": "Major track: Software Engineering",
+   "courses": [
+    {
+     "code": "CSE 5001",
+     "title": "Object Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5031",
+     "title": "Data Structures and Algorithms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5005",
+     "title": "Database Management Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5029",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5013",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5019",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 6147",
+     "title": "Software Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6237",
+     "title": "Software Architecture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6003",
+     "title": "Software Quality Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6005",
+     "title": "Object Oriented Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6087",
+     "title": "Advanced Object Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6007",
+     "title": "Design and Development of Open Multi-tier Application",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6031",
+     "title": "Interactive Multimedia Design and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6039",
+     "title": "Web Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6029",
+     "title": "Computer Graphics and Animation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6095",
+     "title": "Web Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6135",
+     "title": "Semantic Web Theory and Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6143",
+     "title": "Smart Phone Application Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6239",
+     "title": "Software Testing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6151",
+     "title": "Computer Game Design and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6157",
+     "title": "Models of Software Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6159",
+     "title": "Software Specifications and Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6041",
+     "title": "Parallel Algorithms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6145",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6165",
+     "title": "Information Technology Audit and Assessment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6001",
+     "title": "Advanced Database Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6235",
+     "title": "Requirements Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6231",
+     "title": "Enterprise Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    }
+   ]
+  },
+  {
+   "id": "major-track-intelligent-computing",
+   "name": "Major track: Intelligent Computing",
+   "courses": [
+    {
+     "code": "CSE 5001",
+     "title": "Object Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5031",
+     "title": "Data Structures and Algorithms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5005",
+     "title": "Database Management Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5029",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5013",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5019",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 6009",
+     "title": "Advanced Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6131",
+     "title": "Computational Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6011",
+     "title": "Data Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6027",
+     "title": "Image Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6013",
+     "title": "Computational Linguistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6015",
+     "title": "Statistical Machine Translation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6019",
+     "title": "Speech Recognition",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6021",
+     "title": "Pattern Recognition",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6025",
+     "title": "Neural Network and Fuzzy Logic Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6309",
+     "title": "Telehealth and mHealth",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6113",
+     "title": "Data Warehousing and Business Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6115",
+     "title": "Financial Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6153",
+     "title": "Bio-informatics and Computational Biology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6023",
+     "title": "Machine Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6211",
+     "title": "Deep Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6229",
+     "title": "Service Oriented Business Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6221",
+     "title": "Decision Support System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6225",
+     "title": "Market Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6213",
+     "title": "Natural Language Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6241",
+     "title": "Advanced Intelligent Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    }
+   ]
+  },
+  {
+   "id": "major-track-business-intelligence",
+   "name": "Major track: Business Intelligence",
+   "courses": [
+    {
+     "code": "CSE 5001",
+     "title": "Object Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5031",
+     "title": "Data Structures and Algorithms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5005",
+     "title": "Database Management Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5029",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5013",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5019",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5021",
+     "title": "Statistics and Probability",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Additional Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5023",
+     "title": "Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Additional Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5025",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Additional Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5027",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Additional Prerequisite Courses"
+    },
+    {
+     "code": "CSE 6219",
+     "title": "Business Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6113",
+     "title": "Data Warehousing and Business Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6221",
+     "title": "Decision Support System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6223",
+     "title": "Expert System in Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6115",
+     "title": "Financial Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6199",
+     "title": "Big Data",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6001",
+     "title": "Advanced Database Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6207",
+     "title": "Data Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6197",
+     "title": "Internet of Things(IoT)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6145",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6181",
+     "title": "Computer Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6011",
+     "title": "Data Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6023",
+     "title": "Machine Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6211",
+     "title": "Deep Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6131",
+     "title": "Computational Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6009",
+     "title": "Advanced Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6225",
+     "title": "Market Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6227",
+     "title": "Management Information Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6217",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6309",
+     "title": "Telehealth and mHealth",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6085",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6229",
+     "title": "Service Oriented Business Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6231",
+     "title": "Enterprise Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6233",
+     "title": "Human Resource Management in IT Industry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6195",
+     "title": "Cyber Security Standards, Governance and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6235",
+     "title": "Requirements Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    }
+   ]
+  },
+  {
+   "id": "major-track-health-informatics",
+   "name": "Major track: Health Informatics",
+   "courses": [
+    {
+     "code": "CSE 5001",
+     "title": "Object Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5031",
+     "title": "Data Structures and Algorithms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5005",
+     "title": "Database Management Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5029",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5013",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5019",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5033",
+     "title": "Foundations of Health Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Additional Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5035",
+     "title": "Basics of Biostatistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Additional Prerequisite Courses"
+    },
+    {
+     "code": "CSE 5037",
+     "title": "Human Health and Diseases",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Additional Prerequisite Courses"
+    },
+    {
+     "code": "CSE 6255",
+     "title": "Biomedical Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6307",
+     "title": "Clinical and Health Information Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6221",
+     "title": "Decision Support System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Mandatory Courses (all 3)"
+    },
+    {
+     "code": "CSE 6207",
+     "title": "Data Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6265",
+     "title": "Connected Health",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6267",
+     "title": "Health Informatics Standards and Terminologies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6269",
+     "title": "Hospital Management System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6271",
+     "title": "Ethical Issues in Health Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6011",
+     "title": "Data Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6027",
+     "title": "Image Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6277",
+     "title": "Security, Privacy and Regulations for Healthcare",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6213",
+     "title": "Natural Language Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6281",
+     "title": "Consumer Health Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6283",
+     "title": "Scientific and Clinical Data Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6285",
+     "title": "Human Factors Engineering for Health Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6287",
+     "title": "Health Information Exchange",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6289",
+     "title": "Applied Statistical Methods for Biomedical Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6291",
+     "title": "e-Health Record System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6293",
+     "title": "Business of Health Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6295",
+     "title": "Healthcare Services Local and Global Perspectives",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6297",
+     "title": "Public Health",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6309",
+     "title": "Telehealth and mHealth",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6253",
+     "title": "Human Computer Interaction",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6153",
+     "title": "Bio-informatics and Computational Biology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6209",
+     "title": "Genomic Big Data",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6145",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6001",
+     "title": "Advanced Database Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6235",
+     "title": "Requirements Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6085",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6081",
+     "title": "Telecommunication Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6023",
+     "title": "Machine Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6197",
+     "title": "Internet of Things (IoT)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    },
+    {
+     "code": "CSE 6305",
+     "title": "Wireless Body Area Network",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses"
+    }
+   ]
+  },
+  {
+   "id": "miscellaneous-courses",
+   "name": "Miscellaneous Courses",
+   "courses": [
+    {
+     "code": "CSE 6043",
+     "title": "Graph Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6093",
+     "title": "Research Methodologies and Technical Writing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6141",
+     "title": "Computational Geometry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6163",
+     "title": "Geographic Information Systems and Spatial Databases",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6071",
+     "title": "Advanced VLSI Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6045",
+     "title": "Embedded System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6047",
+     "title": "Advanced Embedded System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6049",
+     "title": "Real Time Computing for Embedded Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6247",
+     "title": "Quantum Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6249",
+     "title": "Robotics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6251",
+     "title": "Augmented Reality",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6253",
+     "title": "Human Computer Interaction",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6255",
+     "title": "Biomedical Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6257",
+     "title": "Neurocomputing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6303",
+     "title": "System Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6167",
+     "title": "Special Topic-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    },
+    {
+     "code": "CSE 6169",
+     "title": "Special Topic-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Miscellaneous Courses"
+    }
+   ]
+  }
+ ]
+}

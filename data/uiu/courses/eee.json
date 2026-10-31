@@ -1,0 +1,4147 @@
+{
+ "programme": "eee",
+ "curricula": [
+  {
+   "id": "curriculum-batch-231-onward-spring-2023",
+   "name": "Curriculum: Batch 231 onward (Spring 2023)",
+   "courses": [
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "SOC 3101",
+     "title": "Society, Environment and Engineering Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)"
+    },
+    {
+     "code": "GED 4001",
+     "title": "Career Development and Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)"
+    },
+    {
+     "code": "ACT 3101",
+     "title": "Financial and Managerial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)"
+    },
+    {
+     "code": "BAN 2501",
+     "title": "Bangla",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Optional (Any One: 3.0 Credits)"
+    },
+    {
+     "code": "ECO 2101",
+     "title": "Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Optional (Any One: 3.0 Credits)"
+    },
+    {
+     "code": "URC 1101",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Optional (Any One: 3.0 Credits)"
+    },
+    {
+     "code": "PHY 1101",
+     "title": "Physics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)"
+    },
+    {
+     "code": "PHY 1103",
+     "title": "Physics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "PHY 1101"
+    },
+    {
+     "code": "PHY 1104",
+     "title": "Physics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "PHY 1101"
+    },
+    {
+     "code": "CHE 2101",
+     "title": "Chemistry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)"
+    },
+    {
+     "code": "CHE 2102",
+     "title": "Chemistry Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(B) Basic Science Courses (26.0 Credits)"
+    },
+    {
+     "code": "MAT 1101",
+     "title": "Calculus I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)"
+    },
+    {
+     "code": "MAT 1103",
+     "title": "Calculus II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "MAT 1101"
+    },
+    {
+     "code": "MAT 2105",
+     "title": "Linear Algebra and Differential Equations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "MAT 1103"
+    },
+    {
+     "code": "MAT 2107",
+     "title": "Complex Variables, Fourier and Laplace Transforms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "MAT 1103"
+    },
+    {
+     "code": "MAT 2109",
+     "title": "Coordinate Geometry and Vector Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "MAT 1103"
+    },
+    {
+     "code": "EEE 2401",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) Other Engineering Courses (7.0 Credits)"
+    },
+    {
+     "code": "EEE 2402",
+     "title": "Structured Programming Language Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(C) Other Engineering Courses (7.0 Credits)"
+    },
+    {
+     "code": "IPE 4101",
+     "title": "Industrial Production Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) Other Engineering Courses (7.0 Credits)"
+    },
+    {
+     "code": "EEE 1001",
+     "title": "Electrical Circuits I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Fundamental (8.0 Credits)"
+    },
+    {
+     "code": "EEE 1003",
+     "title": "Electrical Circuits II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Fundamental (8.0 Credits)",
+     "prerequisites": "EEE 1001"
+    },
+    {
+     "code": "EEE 1004",
+     "title": "Electrical Circuits Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Fundamental (8.0 Credits)",
+     "prerequisites": "EEE 1001"
+    },
+    {
+     "code": "EEE 2000",
+     "title": "Simulation Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Fundamental (8.0 Credits)",
+     "prerequisites": "EEE 1003"
+    },
+    {
+     "code": "EEE 2101",
+     "title": "Electronics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 1003"
+    },
+    {
+     "code": "EEE 2103",
+     "title": "Electronics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2101"
+    },
+    {
+     "code": "EEE 2104",
+     "title": "Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2101"
+    },
+    {
+     "code": "EEE 2105",
+     "title": "Digital Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2101"
+    },
+    {
+     "code": "EEE 2106",
+     "title": "Digital Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2101"
+    },
+    {
+     "code": "EEE 3107",
+     "title": "Electrical Properties of Materials",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "PHY 1103 and MAT 2107"
+    },
+    {
+     "code": "EEE 4109",
+     "title": "Control System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2103 and EEE 2301"
+    },
+    {
+     "code": "EEE 4110",
+     "title": "Control System Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2103 and EEE 2301"
+    },
+    {
+     "code": "EEE 2200",
+     "title": "Electrical Wiring and Drafting",
+     "kind": "theory",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 1003"
+    },
+    {
+     "code": "EEE 2201",
+     "title": "Energy Conversion I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 1003"
+    },
+    {
+     "code": "EEE 2203",
+     "title": "Energy Conversion II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2201"
+    },
+    {
+     "code": "EEE 2204",
+     "title": "Energy Conversion Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2201"
+    },
+    {
+     "code": "EEE 3205",
+     "title": "Power System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2203"
+    },
+    {
+     "code": "EEE 3206",
+     "title": "Power System Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2203"
+    },
+    {
+     "code": "EEE 3207",
+     "title": "Power Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2103 and EEE 2203"
+    },
+    {
+     "code": "EEE 3208",
+     "title": "Power Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2103 and EEE 2203"
+    },
+    {
+     "code": "EEE 2301",
+     "title": "Signals and Linear Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "MAT 2107 and EEE 1003"
+    },
+    {
+     "code": "EEE 3303",
+     "title": "Probability, Statistics and Random Variables",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301"
+    },
+    {
+     "code": "EEE 3305",
+     "title": "Engineering Electromagnetics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "PHY 1103 and MAT 2109"
+    },
+    {
+     "code": "EEE 3307",
+     "title": "Communication Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301 and EEE 3303"
+    },
+    {
+     "code": "EEE 3308",
+     "title": "Communication Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301 and EEE 3303"
+    },
+    {
+     "code": "EEE 3309",
+     "title": "Digital Signal Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301"
+    },
+    {
+     "code": "EEE 3310",
+     "title": "Digital Signal Processing Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301"
+    },
+    {
+     "code": "EEE 3400",
+     "title": "Numerical Techniques Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Computer (5.0 Credits)",
+     "prerequisites": "MAT 2105 and EEE 2000"
+    },
+    {
+     "code": "EEE 3403",
+     "title": "Microprocessor and Interfacing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Computer (5.0 Credits)",
+     "prerequisites": "EEE 2401 and EEE 2105"
+    },
+    {
+     "code": "EEE 3404",
+     "title": "Microprocessor and Interfacing Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Computer (5.0 Credits)",
+     "prerequisites": "EEE 2401 and EEE 2105"
+    },
+    {
+     "code": "EEE 4111",
+     "title": "Solid State Devices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 3107"
+    },
+    {
+     "code": "EEE 4113",
+     "title": "Semiconductor Processing and Fabrication Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "CHE 2101 and EEE 2103"
+    },
+    {
+     "code": "EEE 4115",
+     "title": "Optoelectronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 3107"
+    },
+    {
+     "code": "EEE 4117",
+     "title": "Analog Integrated Circuits",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 2103"
+    },
+    {
+     "code": "EEE 4119",
+     "title": "Compound Semiconductor Devices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 3107"
+    },
+    {
+     "code": "EEE 4127",
+     "title": "Special Topics on Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I"
+    },
+    {
+     "code": "EEE 4121",
+     "title": "VLSI Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2401 and EEE 2105"
+    },
+    {
+     "code": "EEE 4122",
+     "title": "VLSI Design Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2401 and EEE 2105"
+    },
+    {
+     "code": "EEE 4123",
+     "title": "Biomedical Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2103"
+    },
+    {
+     "code": "EEE 4124",
+     "title": "Biomedical Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2103"
+    },
+    {
+     "code": "EEE 4225",
+     "title": "Electrical Measurements",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2203 and EEE 2103"
+    },
+    {
+     "code": "EEE 4226",
+     "title": "Electrical Measurements Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2203 and EEE 2103"
+    },
+    {
+     "code": "EEE 4211",
+     "title": "Transmission and Distribution Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4213",
+     "title": "Power Plant Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4219",
+     "title": "High Voltage Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4221",
+     "title": "Advanced Electrical Machines",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 2203"
+    },
+    {
+     "code": "EEE 4223",
+     "title": "Renewable Energy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4227",
+     "title": "Special Topics on Power System and Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4215",
+     "title": "Operation and Control of Power System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective II",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4216",
+     "title": "Operation and Control of Power System Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 2: Power Group – Elective II",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4217",
+     "title": "Power System Protection",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective II",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4218",
+     "title": "Power System Protection Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 2: Power Group – Elective II",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4313",
+     "title": "Optical Fiber Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3305 and EEE 3307"
+    },
+    {
+     "code": "EEE 4317",
+     "title": "Mobile Cellular Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4319",
+     "title": "Telecommunication Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4321",
+     "title": "Antenna and Propagation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3305"
+    },
+    {
+     "code": "EEE 4323",
+     "title": "Satellite Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3305 and EEE 3307"
+    },
+    {
+     "code": "EEE 4325",
+     "title": "Multimedia Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307 and EEE 3309"
+    },
+    {
+     "code": "EEE 4327",
+     "title": "Advanced DSP and Filter Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3309"
+    },
+    {
+     "code": "EEE 4329",
+     "title": "Telecommunication Policy and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4331",
+     "title": "Biomedical Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3309"
+    },
+    {
+     "code": "EEE 4333",
+     "title": "Special Topics on Telecommunication Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4335",
+     "title": "Information Theory and Coding",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3303 and EEE 3307"
+    },
+    {
+     "code": "EEE 4339",
+     "title": "Introduction to Software Radios",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4341",
+     "title": "Special Topics on Communication, Signal Processing and Biomedical Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4311",
+     "title": "Microwave Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3305"
+    },
+    {
+     "code": "EEE 4312",
+     "title": "Microwave Engineering Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3305"
+    },
+    {
+     "code": "EEE 4315",
+     "title": "Digital Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4316",
+     "title": "Digital Communication Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4337",
+     "title": "RF Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4338",
+     "title": "RF Engineering Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4411",
+     "title": "Computer Architecture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4415",
+     "title": "Advanced Logic Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective I",
+     "prerequisites": "EEE 2105"
+    },
+    {
+     "code": "EEE 4419",
+     "title": "Multimedia System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective I",
+     "prerequisites": "EEE 3307 and EEE 3403"
+    },
+    {
+     "code": "EEE 4421",
+     "title": "Special Topics on Computer Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective I"
+    },
+    {
+     "code": "EEE 4413",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 2401 and EEE 3307"
+    },
+    {
+     "code": "EEE 4414",
+     "title": "Computer Networks Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 2401 and EEE 3307"
+    },
+    {
+     "code": "EEE 4417",
+     "title": "Microprocessor Based System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4418",
+     "title": "Microprocessor Based System Design Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4423",
+     "title": "Object-Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 2401"
+    },
+    {
+     "code": "EEE 4424",
+     "title": "Object-Oriented Programming Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 2401"
+    },
+    {
+     "code": "EEE 4513",
+     "title": "Real Time Embedded System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4515",
+     "title": "Industrial Automation and Robotics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4517",
+     "title": "Real Time Embedded Digital Signal Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4519",
+     "title": "Special Topics on Embedded System and Robotics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4511",
+     "title": "Embedded System Design and Architecture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective II",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4512",
+     "title": "Embedded System Design and Architecture Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective II",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4901",
+     "title": "Capstone Project I",
+     "kind": "theory",
+     "credits": 1,
+     "category": "(F) Project (6.0 Credits) – Compulsory Project (6.0 Credits)"
+    },
+    {
+     "code": "EEE 4902",
+     "title": "Capstone Project II",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(F) Project (6.0 Credits) – Compulsory Project (6.0 Credits)"
+    },
+    {
+     "code": "EEE 4903",
+     "title": "Capstone Project III",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Project (6.0 Credits) – Compulsory Project (6.0 Credits)"
+    },
+    {
+     "code": "EEE 4904",
+     "title": "Internship",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Internship / Industrial Training (optional courses)",
+     "prerequisites": "Completion of all credits except EEE 4905"
+    },
+    {
+     "code": "EEE 4905",
+     "title": "Industrial Training",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Internship / Industrial Training (optional courses)",
+     "prerequisites": "Completion of all credits except EEE 4904"
+    }
+   ]
+  },
+  {
+   "id": "curriculum-batch-211-223-amended-231",
+   "name": "Curriculum: Batch 211–223 (amended 231)",
+   "courses": [
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "URC 1103",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)"
+    },
+    {
+     "code": "SOC 3101",
+     "title": "Society, Environment and Engineering Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)"
+    },
+    {
+     "code": "GED 4000",
+     "title": "Entrepreneurship and Career Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)"
+    },
+    {
+     "code": "ACT 3101",
+     "title": "Financial and Managerial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(A) General Education Courses (20.0 Credits) – Compulsory (17.0 Credits)"
+    },
+    {
+     "code": "BAN 2501",
+     "title": "Bangla",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Optional (Any One: 3.0 Credits)"
+    },
+    {
+     "code": "ECO 2101",
+     "title": "Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (20.0 Credits) – Optional (Any One: 3.0 Credits)"
+    },
+    {
+     "code": "PHY 1101",
+     "title": "Physics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)"
+    },
+    {
+     "code": "PHY 1103",
+     "title": "Physics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "PHY 1101"
+    },
+    {
+     "code": "PHY 1104",
+     "title": "Physics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "PHY 1101"
+    },
+    {
+     "code": "CHE 2101",
+     "title": "Chemistry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)"
+    },
+    {
+     "code": "CHE 2102",
+     "title": "Chemistry Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(B) Basic Science Courses (26.0 Credits)"
+    },
+    {
+     "code": "MAT 1101",
+     "title": "Calculus I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)"
+    },
+    {
+     "code": "MAT 1103",
+     "title": "Calculus II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "MAT 1101"
+    },
+    {
+     "code": "MAT 2105",
+     "title": "Linear Algebra and Differential Equations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "MAT 1103"
+    },
+    {
+     "code": "MAT 2107",
+     "title": "Complex Variables, Fourier and Laplace Transforms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "MAT 1103"
+    },
+    {
+     "code": "MAT 2109",
+     "title": "Coordinate Geometry and Vector Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "MAT 1103"
+    },
+    {
+     "code": "EEE 2401",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) Other Engineering Courses (7.0 Credits)"
+    },
+    {
+     "code": "EEE 2402",
+     "title": "Structured Programming Language Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(C) Other Engineering Courses (7.0 Credits)"
+    },
+    {
+     "code": "IPE 4101",
+     "title": "Industrial Production Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) Other Engineering Courses (7.0 Credits)"
+    },
+    {
+     "code": "EEE 1001",
+     "title": "Electrical Circuits I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Fundamental (8.0 Credits)"
+    },
+    {
+     "code": "EEE 1003",
+     "title": "Electrical Circuits II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Fundamental (8.0 Credits)",
+     "prerequisites": "EEE 1001"
+    },
+    {
+     "code": "EEE 1004",
+     "title": "Electrical Circuits Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Fundamental (8.0 Credits)",
+     "prerequisites": "EEE 1001"
+    },
+    {
+     "code": "EEE 2000",
+     "title": "Simulation Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Fundamental (8.0 Credits)",
+     "prerequisites": "EEE 1003"
+    },
+    {
+     "code": "EEE 2101",
+     "title": "Electronics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 1003"
+    },
+    {
+     "code": "EEE 2103",
+     "title": "Electronics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2101"
+    },
+    {
+     "code": "EEE 2104",
+     "title": "Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2101"
+    },
+    {
+     "code": "EEE 2105",
+     "title": "Digital Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2101"
+    },
+    {
+     "code": "EEE 2106",
+     "title": "Digital Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2101"
+    },
+    {
+     "code": "EEE 3107",
+     "title": "Electrical Properties of Materials",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "PHY 1103 and MAT 2107"
+    },
+    {
+     "code": "EEE 4109",
+     "title": "Control System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2103 and EEE 2301"
+    },
+    {
+     "code": "EEE 4110",
+     "title": "Control System Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2103 and EEE 2301"
+    },
+    {
+     "code": "EEE 2200",
+     "title": "Electrical Wiring and Drafting",
+     "kind": "theory",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 1003"
+    },
+    {
+     "code": "EEE 2201",
+     "title": "Energy Conversion I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 1003"
+    },
+    {
+     "code": "EEE 2203",
+     "title": "Energy Conversion II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2201"
+    },
+    {
+     "code": "EEE 2204",
+     "title": "Energy Conversion Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2201"
+    },
+    {
+     "code": "EEE 3205",
+     "title": "Power System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2203"
+    },
+    {
+     "code": "EEE 3206",
+     "title": "Power System Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2203"
+    },
+    {
+     "code": "EEE 3207",
+     "title": "Power Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2103 and EEE 2203"
+    },
+    {
+     "code": "EEE 3208",
+     "title": "Power Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2103 and EEE 2203"
+    },
+    {
+     "code": "EEE 2301",
+     "title": "Signals and Linear Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "MAT 2107 and EEE 1003"
+    },
+    {
+     "code": "EEE 3303",
+     "title": "Probability, Statistics and Random Variables",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301"
+    },
+    {
+     "code": "EEE 3305",
+     "title": "Engineering Electromagnetics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "PHY 1103 and MAT 2109"
+    },
+    {
+     "code": "EEE 3307",
+     "title": "Communication Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301 and EEE 3303"
+    },
+    {
+     "code": "EEE 3308",
+     "title": "Communication Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301 and EEE 3303"
+    },
+    {
+     "code": "EEE 3309",
+     "title": "Digital Signal Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301"
+    },
+    {
+     "code": "EEE 3310",
+     "title": "Digital Signal Processing Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301"
+    },
+    {
+     "code": "EEE 3400",
+     "title": "Numerical Techniques Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Computer (5.0 Credits)",
+     "prerequisites": "MAT 2105 and EEE 2000"
+    },
+    {
+     "code": "EEE 3403",
+     "title": "Microprocessor and Interfacing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Computer (5.0 Credits)",
+     "prerequisites": "EEE 2401 and EEE 2105"
+    },
+    {
+     "code": "EEE 3404",
+     "title": "Microprocessor and Interfacing Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Computer (5.0 Credits)",
+     "prerequisites": "EEE 2401 and EEE 2105"
+    },
+    {
+     "code": "EEE 4111",
+     "title": "Solid State Devices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 3107"
+    },
+    {
+     "code": "EEE 4113",
+     "title": "Semiconductor Processing and Fabrication Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "CHE 2101 and EEE 2103"
+    },
+    {
+     "code": "EEE 4115",
+     "title": "Optoelectronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 3107"
+    },
+    {
+     "code": "EEE 4117",
+     "title": "Analog Integrated Circuits",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 2103"
+    },
+    {
+     "code": "EEE 4119",
+     "title": "Compound Semiconductor Devices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 3107"
+    },
+    {
+     "code": "EEE 4127",
+     "title": "Special Topics on Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I"
+    },
+    {
+     "code": "EEE 4121",
+     "title": "VLSI Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2401 and EEE 2105"
+    },
+    {
+     "code": "EEE 4122",
+     "title": "VLSI Design Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2401 and EEE 2105"
+    },
+    {
+     "code": "EEE 4123",
+     "title": "Biomedical Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2103"
+    },
+    {
+     "code": "EEE 4124",
+     "title": "Biomedical Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2103"
+    },
+    {
+     "code": "EEE 4225",
+     "title": "Electrical Measurements",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2203 and EEE 2103"
+    },
+    {
+     "code": "EEE 4226",
+     "title": "Electrical Measurements Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2203 and EEE 2103"
+    },
+    {
+     "code": "EEE 4211",
+     "title": "Transmission and Distribution Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4213",
+     "title": "Power Plant Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4219",
+     "title": "High Voltage Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4221",
+     "title": "Advanced Electrical Machines",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 2203"
+    },
+    {
+     "code": "EEE 4223",
+     "title": "Renewable Energy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4227",
+     "title": "Special Topics on Power System and Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4215",
+     "title": "Operation and Control of Power System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective II",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4216",
+     "title": "Operation and Control of Power System Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 2: Power Group – Elective II",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4217",
+     "title": "Power System Protection",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective II",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4218",
+     "title": "Power System Protection Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 2: Power Group – Elective II",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4313",
+     "title": "Optical Fiber Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3305 and EEE 3307"
+    },
+    {
+     "code": "EEE 4317",
+     "title": "Mobile Cellular Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4319",
+     "title": "Telecommunication Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4321",
+     "title": "Antenna and Propagation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3305"
+    },
+    {
+     "code": "EEE 4323",
+     "title": "Satellite Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3305 and EEE 3307"
+    },
+    {
+     "code": "EEE 4325",
+     "title": "Multimedia Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307 and EEE 3309"
+    },
+    {
+     "code": "EEE 4327",
+     "title": "Advanced DSP and Filter Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3309"
+    },
+    {
+     "code": "EEE 4329",
+     "title": "Telecommunication Policy and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4331",
+     "title": "Biomedical Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3309"
+    },
+    {
+     "code": "EEE 4333",
+     "title": "Special Topics on Telecommunication Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4335",
+     "title": "Information Theory and Coding",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3303 and EEE 3307"
+    },
+    {
+     "code": "EEE 4339",
+     "title": "Introduction to Software Radios",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4341",
+     "title": "Special Topics on Communication, Signal Processing and Biomedical Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4311",
+     "title": "Microwave Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3305"
+    },
+    {
+     "code": "EEE 4312",
+     "title": "Microwave Engineering Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3305"
+    },
+    {
+     "code": "EEE 4315",
+     "title": "Digital Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4316",
+     "title": "Digital Communication Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4337",
+     "title": "RF Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4338",
+     "title": "RF Engineering Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4411",
+     "title": "Computer Architecture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4415",
+     "title": "Advanced Logic Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective I",
+     "prerequisites": "EEE 2105"
+    },
+    {
+     "code": "EEE 4419",
+     "title": "Multimedia System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective I",
+     "prerequisites": "EEE 3307 and EEE 3403"
+    },
+    {
+     "code": "EEE 4421",
+     "title": "Special Topics on Computer Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective I"
+    },
+    {
+     "code": "EEE 4413",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 2401 and EEE 3307"
+    },
+    {
+     "code": "EEE 4414",
+     "title": "Computer Networks Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 2401 and EEE 3307"
+    },
+    {
+     "code": "EEE 4417",
+     "title": "Microprocessor Based System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4418",
+     "title": "Microprocessor Based System Design Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4423",
+     "title": "Object-Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 2401"
+    },
+    {
+     "code": "EEE 4424",
+     "title": "Object-Oriented Programming Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 2401"
+    },
+    {
+     "code": "EEE 4513",
+     "title": "Real Time Embedded System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4515",
+     "title": "Industrial Automation and Robotics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4517",
+     "title": "Real Time Embedded Digital Signal Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4519",
+     "title": "Special Topics on Embedded System and Robotics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4511",
+     "title": "Embedded System Design and Architecture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective II",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4512",
+     "title": "Embedded System Design and Architecture Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective II",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4901",
+     "title": "Capstone Project I",
+     "kind": "theory",
+     "credits": 1,
+     "category": "(F) Project (6.0 Credits) – Compulsory Project (6.0 Credits)"
+    },
+    {
+     "code": "EEE 4902",
+     "title": "Capstone Project II",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(F) Project (6.0 Credits) – Compulsory Project (6.0 Credits)"
+    },
+    {
+     "code": "EEE 4903",
+     "title": "Capstone Project III",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Project (6.0 Credits) – Compulsory Project (6.0 Credits)"
+    },
+    {
+     "code": "EEE 4904",
+     "title": "Internship",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Internship / Industrial Training (optional courses)",
+     "prerequisites": "Completion of all credits except EEE 4905"
+    },
+    {
+     "code": "EEE 4905",
+     "title": "Industrial Training",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Internship / Industrial Training (optional courses)",
+     "prerequisites": "Completion of all credits except EEE 4904"
+    }
+   ]
+  },
+  {
+   "id": "curriculum-batch-183-onward-fall-2018-am",
+   "name": "Curriculum: Batch 183 onward (Fall 2018, amended 211)",
+   "courses": [
+    {
+     "code": "ENG 1105",
+     "title": "Intensive English I",
+     "kind": "theory",
+     "credits": 4.5,
+     "category": "(A) General Education Courses (22.0 Credits) – Compulsory (19.0 Credits)"
+    },
+    {
+     "code": "ENG 1207",
+     "title": "Intensive English II",
+     "kind": "theory",
+     "credits": 4.5,
+     "category": "(A) General Education Courses (22.0 Credits) – Compulsory (19.0 Credits)",
+     "prerequisites": "ENG 1105"
+    },
+    {
+     "code": "URC 1101",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (22.0 Credits) – Compulsory (19.0 Credits)"
+    },
+    {
+     "code": "SOC 3101",
+     "title": "Society, Environment and Engineering Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (22.0 Credits) – Compulsory (19.0 Credits)"
+    },
+    {
+     "code": "GED 4000",
+     "title": "Entrepreneurship and Career Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(A) General Education Courses (22.0 Credits) – Compulsory (19.0 Credits)"
+    },
+    {
+     "code": "ACT 3101",
+     "title": "Financial and Managerial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (22.0 Credits) – Compulsory (19.0 Credits)"
+    },
+    {
+     "code": "BDS 2201",
+     "title": "Bangladesh Studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (22.0 Credits) – Optional (Any One: 3.0 Credits)"
+    },
+    {
+     "code": "BAN 2501",
+     "title": "Bangla",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (22.0 Credits) – Optional (Any One: 3.0 Credits)"
+    },
+    {
+     "code": "ECO 2101",
+     "title": "Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) General Education Courses (22.0 Credits) – Optional (Any One: 3.0 Credits)"
+    },
+    {
+     "code": "PHY 1101",
+     "title": "Physics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)"
+    },
+    {
+     "code": "PHY 1103",
+     "title": "Physics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "PHY 1101"
+    },
+    {
+     "code": "PHY 1104",
+     "title": "Physics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "PHY 1101"
+    },
+    {
+     "code": "CHE 2101",
+     "title": "Chemistry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)"
+    },
+    {
+     "code": "CHE 2102",
+     "title": "Chemistry Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(B) Basic Science Courses (26.0 Credits)"
+    },
+    {
+     "code": "MAT 1101",
+     "title": "Calculus I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)"
+    },
+    {
+     "code": "MAT 1103",
+     "title": "Calculus II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "MAT 1101"
+    },
+    {
+     "code": "MAT 2105",
+     "title": "Linear Algebra and Differential Equations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "MAT 1103"
+    },
+    {
+     "code": "MAT 2107",
+     "title": "Complex Variables, Fourier and Laplace Transforms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "MAT 1103"
+    },
+    {
+     "code": "MAT 2109",
+     "title": "Coordinate Geometry and Vector Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) Basic Science Courses (26.0 Credits)",
+     "prerequisites": "MAT 1103"
+    },
+    {
+     "code": "EEE 2401",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) Other Engineering Courses (7.0 Credits)"
+    },
+    {
+     "code": "EEE 2402",
+     "title": "Structured Programming Language Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(C) Other Engineering Courses (7.0 Credits)"
+    },
+    {
+     "code": "IPE 4101",
+     "title": "Industrial Production Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) Other Engineering Courses (7.0 Credits)"
+    },
+    {
+     "code": "EEE 1001",
+     "title": "Electrical Circuits I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Fundamental (8.0 Credits)"
+    },
+    {
+     "code": "EEE 1003",
+     "title": "Electrical Circuits II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Fundamental (8.0 Credits)",
+     "prerequisites": "EEE 1001"
+    },
+    {
+     "code": "EEE 1004",
+     "title": "Electrical Circuits Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Fundamental (8.0 Credits)",
+     "prerequisites": "EEE 1001"
+    },
+    {
+     "code": "EEE 2000",
+     "title": "Simulation Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Fundamental (8.0 Credits)",
+     "prerequisites": "EEE 1003"
+    },
+    {
+     "code": "EEE 2101",
+     "title": "Electronics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 1003"
+    },
+    {
+     "code": "EEE 2103",
+     "title": "Electronics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2101"
+    },
+    {
+     "code": "EEE 2104",
+     "title": "Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2101"
+    },
+    {
+     "code": "EEE 2105",
+     "title": "Digital Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2101"
+    },
+    {
+     "code": "EEE 2106",
+     "title": "Digital Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2101"
+    },
+    {
+     "code": "EEE 3107",
+     "title": "Electrical Properties of Materials",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "PHY 1103 and MAT 2107"
+    },
+    {
+     "code": "EEE 4109",
+     "title": "Control System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2103 and EEE 2301 32"
+    },
+    {
+     "code": "EEE 4110",
+     "title": "Control System Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Electronics (18.0 Credits)",
+     "prerequisites": "EEE 2103 and EEE 2301"
+    },
+    {
+     "code": "EEE 2200",
+     "title": "Electrical Wiring and Drafting",
+     "kind": "theory",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 1003"
+    },
+    {
+     "code": "EEE 2201",
+     "title": "Energy Conversion I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 1003"
+    },
+    {
+     "code": "EEE 2203",
+     "title": "Energy Conversion II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2201"
+    },
+    {
+     "code": "EEE 2204",
+     "title": "Energy Conversion Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2201"
+    },
+    {
+     "code": "EEE 3205",
+     "title": "Power System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2203"
+    },
+    {
+     "code": "EEE 3206",
+     "title": "Power System Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2203"
+    },
+    {
+     "code": "EEE 3207",
+     "title": "Power Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2103 and EEE 2203"
+    },
+    {
+     "code": "EEE 3208",
+     "title": "Power Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Power (16.0 Credits)",
+     "prerequisites": "EEE 2103 and EEE 2203"
+    },
+    {
+     "code": "EEE 2301",
+     "title": "Signals and Linear Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "MAT 2107 and EEE 1003"
+    },
+    {
+     "code": "EEE 3303",
+     "title": "Probability, Statistics and Random Variables",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301"
+    },
+    {
+     "code": "EEE 3305",
+     "title": "Engineering Electromagnetics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "PHY 1103 and MAT 2109"
+    },
+    {
+     "code": "EEE 3307",
+     "title": "Communication Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301 and EEE 3303"
+    },
+    {
+     "code": "EEE 3308",
+     "title": "Communication Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301 and EEE 3303"
+    },
+    {
+     "code": "EEE 3309",
+     "title": "Digital Signal Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301"
+    },
+    {
+     "code": "EEE 3310",
+     "title": "Digital Signal Processing Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Communication (17.0 Credits)",
+     "prerequisites": "EEE 2301"
+    },
+    {
+     "code": "EEE 3400",
+     "title": "Numerical Techniques Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Computer (5.0 Credits)",
+     "prerequisites": "MAT 2105 and EEE 2000"
+    },
+    {
+     "code": "EEE 3403",
+     "title": "Microprocessor and Interfacing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Core Courses (64.0 Credits) – Computer (5.0 Credits)",
+     "prerequisites": "EEE 2401 and EEE 2105"
+    },
+    {
+     "code": "EEE 3404",
+     "title": "Microprocessor and Interfacing Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(D) Core Courses (64.0 Credits) – Computer (5.0 Credits)",
+     "prerequisites": "EEE 2401 and EEE 2105"
+    },
+    {
+     "code": "EEE 4111",
+     "title": "Solid State Devices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 3107"
+    },
+    {
+     "code": "EEE 4113",
+     "title": "Semiconductor Processing and Fabrication Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "CHE 2101 and EEE 2103"
+    },
+    {
+     "code": "EEE 4115",
+     "title": "Optoelectronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 3107"
+    },
+    {
+     "code": "EEE 4117",
+     "title": "Analog Integrated Circuits",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 2103"
+    },
+    {
+     "code": "EEE 4119",
+     "title": "Compound Semiconductor Devices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 3107"
+    },
+    {
+     "code": "EEE 4121",
+     "title": "VLSI Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2401 and EEE 2105"
+    },
+    {
+     "code": "EEE 4122",
+     "title": "VLSI Design Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2401 and EEE 2105"
+    },
+    {
+     "code": "EEE 4123",
+     "title": "Biomedical Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2103"
+    },
+    {
+     "code": "EEE 4124",
+     "title": "Biomedical Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2103"
+    },
+    {
+     "code": "EEE 4225",
+     "title": "Electrical Measurements",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2203 and EEE 2103"
+    },
+    {
+     "code": "EEE 4226",
+     "title": "Electrical Measurements Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 2203 and EEE 2103"
+    },
+    {
+     "code": "EEE 4211",
+     "title": "Transmission and Distribution Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4213",
+     "title": "Power Plant Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4219",
+     "title": "High Voltage Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4221",
+     "title": "Advanced Electrical Machines",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 2203"
+    },
+    {
+     "code": "EEE 4223",
+     "title": "Renewable Energy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective I",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4215",
+     "title": "Operation and Control of Power System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective II",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4216",
+     "title": "Operation and Control of Power System Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 2: Power Group – Elective II",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4217",
+     "title": "Power System Protection",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Power Group – Elective II",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4218",
+     "title": "Power System Protection Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 2: Power Group – Elective II",
+     "prerequisites": "EEE 3205"
+    },
+    {
+     "code": "EEE 4313",
+     "title": "Optical Fiber Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3305 and EEE 3307"
+    },
+    {
+     "code": "EEE 4317",
+     "title": "Mobile Cellular Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4319",
+     "title": "Telecommunication Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4321",
+     "title": "Antenna and Propagation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3305"
+    },
+    {
+     "code": "EEE 4323",
+     "title": "Satellite Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3305 and EEE 3307"
+    },
+    {
+     "code": "EEE 4325",
+     "title": "Multimedia Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307 and EEE 3309"
+    },
+    {
+     "code": "EEE 4327",
+     "title": "Advanced DSP and Filter Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3309"
+    },
+    {
+     "code": "EEE 4329",
+     "title": "Telecommunication Policy and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4331",
+     "title": "Biomedical Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3309"
+    },
+    {
+     "code": "EEE 4333",
+     "title": "Special Topics on Telecommunication Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4335",
+     "title": "Information Theory and Coding",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3303 and EEE 3307"
+    },
+    {
+     "code": "EEE 4339",
+     "title": "Introduction to Software Radios",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective I",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4311",
+     "title": "Microwave Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3305"
+    },
+    {
+     "code": "EEE 4312",
+     "title": "Microwave Engineering Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3305"
+    },
+    {
+     "code": "EEE 4315",
+     "title": "Digital Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4316",
+     "title": "Digital Communication Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4337",
+     "title": "RF Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4338",
+     "title": "RF Engineering Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 3: Communication Group – Elective II",
+     "prerequisites": "EEE 3307"
+    },
+    {
+     "code": "EEE 4411",
+     "title": "Computer Architecture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4415",
+     "title": "Advanced Logic Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective I",
+     "prerequisites": "EEE 2105"
+    },
+    {
+     "code": "EEE 4419",
+     "title": "Multimedia System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective I",
+     "prerequisites": "EEE 3307 and EEE 3403"
+    },
+    {
+     "code": "EEE 4413",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 2401 and EEE 3307"
+    },
+    {
+     "code": "EEE 4414",
+     "title": "Computer Networks Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 2401 and EEE 3307"
+    },
+    {
+     "code": "EEE 4417",
+     "title": "Microprocessor Based System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4418",
+     "title": "Microprocessor Based System Design Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 4: Computer Group – Elective II",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4513",
+     "title": "Real Time Embedded System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4515",
+     "title": "Industrial Automation and Robotics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4517",
+     "title": "Real Time Embedded Digital Signal Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4511",
+     "title": "Embedded System Design and Architecture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective II",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4512",
+     "title": "Embedded System Design and Architecture Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective II",
+     "prerequisites": "EEE 3403"
+    },
+    {
+     "code": "EEE 4901",
+     "title": "Capstone Project I",
+     "kind": "theory",
+     "credits": 1,
+     "category": "(F) Project (6.0 Credits) – Compulsory Project (6.0 Credits)"
+    },
+    {
+     "code": "EEE 4902",
+     "title": "Capstone Project II",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(F) Project (6.0 Credits) – Compulsory Project (6.0 Credits)"
+    },
+    {
+     "code": "EEE 4903",
+     "title": "Capstone Project III",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Project (6.0 Credits) – Compulsory Project (6.0 Credits)"
+    },
+    {
+     "code": "EEE 4904",
+     "title": "Internship",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Internship / Industrial Training (optional courses)",
+     "prerequisites": "Completion of all credits except EEE 4905"
+    },
+    {
+     "code": "EEE 4905",
+     "title": "Industrial Training",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Internship / Industrial Training (optional courses)",
+     "prerequisites": "Completion of all credits except EEE 4904"
+    }
+   ]
+  },
+  {
+   "id": "curriculum-spring-2016-curriculum",
+   "name": "Curriculum: Spring 2016 curriculum",
+   "courses": [
+    {
+     "code": "MATH 187",
+     "title": "Fourier & Laplace Transform, and Complex variables",
+     "kind": "theory",
+     "credits": 3
+    },
+    {
+     "code": "EEE 431",
+     "title": "Semiconductor Processing and Fabrication Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 105"
+    },
+    {
+     "code": "EEE 433",
+     "title": "Optoelectronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 207 and EEE 313"
+    },
+    {
+     "code": "EEE 435",
+     "title": "Analog Integrated Circuits",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 207"
+    },
+    {
+     "code": "EEE 437",
+     "title": "Semiconductor Device Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 313"
+    },
+    {
+     "code": "EEE 313",
+     "title": "Solid State Devices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 301"
+    },
+    {
+     "code": "EEE 453",
+     "title": "Optical Fiber Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 303 and EEE 313"
+    },
+    {
+     "code": "EEE 457",
+     "title": "Mobile Cellular Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 459",
+     "title": "Telecommunication Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 461",
+     "title": "Antenna and Propagation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 303"
+    },
+    {
+     "code": "EEE 465",
+     "title": "Multimedia Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309 and EEE 311"
+    },
+    {
+     "code": "EEE 469",
+     "title": "Telecommunication Policy and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 493",
+     "title": "Special Topics on Telecommunication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 495",
+     "title": "Information Theory and Coding",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309 and EEE 255"
+    },
+    {
+     "code": "EEE 491",
+     "title": "Biomedical Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 311"
+    },
+    {
+     "code": "EEE 499",
+     "title": "Introduction to Software Radios",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 467",
+     "title": "Advanced DSP and Filter Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 311"
+    },
+    {
+     "code": "CSE 313",
+     "title": "Computer Architecture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Computer Group – Elective I",
+     "prerequisites": "CSE 423"
+    },
+    {
+     "code": "CSE 417",
+     "title": "Advanced Logic Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Computer Group – Elective I",
+     "prerequisites": "CSE 223"
+    },
+    {
+     "code": "CSE 447",
+     "title": "Multimedia System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Computer Group – Elective I"
+    },
+    {
+     "code": "EEE 471",
+     "title": "Transmission and Distribution Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective I",
+     "prerequisites": "EEE 305"
+    },
+    {
+     "code": "EEE 473",
+     "title": "Power Plant Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective I",
+     "prerequisites": "EEE 205 and EEE 255"
+    },
+    {
+     "code": "EEE 479",
+     "title": "High Voltage Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective I",
+     "prerequisites": "EEE 105 and EEE 305"
+    },
+    {
+     "code": "EEE 481",
+     "title": "Advanced Electrical Machines",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective I",
+     "prerequisites": "EEE 205"
+    },
+    {
+     "code": "EEE 483",
+     "title": "Renewable Energy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective I",
+     "prerequisites": "EEE 205 and EEE 207"
+    },
+    {
+     "code": "EEE 445",
+     "title": "Real time Embedded System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 439"
+    },
+    {
+     "code": "EEE 447",
+     "title": "Industrial Automation and Robotics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 439"
+    },
+    {
+     "code": "EEE 449",
+     "title": "Real-Time Embedded Digital Signal Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 439"
+    },
+    {
+     "code": "EEE 441",
+     "title": "VLSI Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 207 and CSE 223"
+    },
+    {
+     "code": "EEE 442",
+     "title": "VLSI Design Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II"
+    },
+    {
+     "code": "EEE 421",
+     "title": "Electrical Measurements",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 205 and EEE 207"
+    },
+    {
+     "code": "EEE 422",
+     "title": "Electrical Measurements Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II"
+    },
+    {
+     "code": "EEE 451",
+     "title": "Microwave Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective II",
+     "prerequisites": "EEE 303"
+    },
+    {
+     "code": "EEE 452",
+     "title": "Microwave Engineering Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 2: Communication Group – Elective II"
+    },
+    {
+     "code": "EEE 455",
+     "title": "Digital Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective II",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 456",
+     "title": "Digital Communication Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 2: Communication Group – Elective II"
+    },
+    {
+     "code": "EEE 497",
+     "title": "RF Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective II",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 498",
+     "title": "RF Engineering Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 2: Communication Group – Elective II"
+    },
+    {
+     "code": "CSE 421",
+     "title": "Microprocessor based System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Computer Group – Elective II",
+     "prerequisites": "CSE 423"
+    },
+    {
+     "code": "CSE 422",
+     "title": "Microprocessor based System Design Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 3: Computer Group – Elective II"
+    },
+    {
+     "code": "CSE 323",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Computer Group – Elective II",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "CSE 324",
+     "title": "Computer Networks Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 3: Computer Group – Elective II"
+    },
+    {
+     "code": "EEE 475",
+     "title": "Operation and Control of Power System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective II",
+     "prerequisites": "EEE 305"
+    },
+    {
+     "code": "EEE 476",
+     "title": "Operation and Control of Power System Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 4: Power Group – Elective II"
+    },
+    {
+     "code": "EEE 477",
+     "title": "Power System Protection",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective II",
+     "prerequisites": "EEE 305"
+    },
+    {
+     "code": "EEE 478",
+     "title": "Power System Protection Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 4: Power Group – Elective II"
+    },
+    {
+     "code": "EEE 439",
+     "title": "Introduction to Embedded System Design and",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective II"
+    },
+    {
+     "code": "EEE 440",
+     "title": "Embedded System Design and Architecture Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective II",
+     "prerequisites": "EEE 423"
+    },
+    {
+     "code": "ENG 005",
+     "title": "Spoken English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 1"
+    },
+    {
+     "code": "ENG 101",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 1"
+    },
+    {
+     "code": "ENG 103",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 1",
+     "prerequisites": "ENG 101"
+    },
+    {
+     "code": "MATH 003",
+     "title": "Elementary Calculus",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 2"
+    },
+    {
+     "code": "EEE 101",
+     "title": "Electrical Circuits I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 2"
+    },
+    {
+     "code": "PHY 101",
+     "title": "Physics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 2"
+    },
+    {
+     "code": "MATH 151",
+     "title": "Differential and Integral Calculus",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 3"
+    },
+    {
+     "code": "EEE 103",
+     "title": "Electrical Circuits II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 3",
+     "prerequisites": "EEE 101"
+    },
+    {
+     "code": "EEE 104",
+     "title": "Electrical Circuits Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 3"
+    },
+    {
+     "code": "PHY 103",
+     "title": "Physics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 3"
+    },
+    {
+     "code": "PHY 104",
+     "title": "Physics Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 3"
+    },
+    {
+     "code": "ACT 111",
+     "title": "Financial and Managerial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 3"
+    },
+    {
+     "code": "MATH 155",
+     "title": "Ordinary and Partial Differential Equations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 4"
+    },
+    {
+     "code": "EEE 105",
+     "title": "Electronics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 4",
+     "prerequisites": "EEE 103"
+    },
+    {
+     "code": "EEE 110",
+     "title": "Simulation Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 4",
+     "prerequisites": "EEE 105"
+    },
+    {
+     "code": "CHEM 101",
+     "title": "Chemistry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 4"
+    },
+    {
+     "code": "CHEM 102",
+     "title": "Chemistry Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 4"
+    },
+    {
+     "code": "MATH 203",
+     "title": "Linear Algebra and Matrices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 4"
+    },
+    {
+     "code": "MATH 201",
+     "title": "Coordinate geometry and vector analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 5"
+    },
+    {
+     "code": "EEE 121",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 5"
+    },
+    {
+     "code": "EEE 122",
+     "title": "Structured Programming Language Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 5"
+    },
+    {
+     "code": "EEE 207",
+     "title": "Electronics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 5",
+     "prerequisites": "EEE 105"
+    },
+    {
+     "code": "EEE 208",
+     "title": "Electronics Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 5"
+    },
+    {
+     "code": "SOC 101",
+     "title": "Society, Technology and Engineering Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 6"
+    },
+    {
+     "code": "EEE 203",
+     "title": "Energy Conversion I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 6",
+     "prerequisites": "EEE 103"
+    },
+    {
+     "code": "EEE 211",
+     "title": "Signals and Linear Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 6",
+     "prerequisites": "Math 157 and EEE 103"
+    },
+    {
+     "code": "EEE 223",
+     "title": "Digital Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 6",
+     "prerequisites": "EEE 105"
+    },
+    {
+     "code": "EEE 224",
+     "title": "Digital Electronics Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 6"
+    },
+    {
+     "code": "EEE 220",
+     "title": "Electrical wiring and drafting",
+     "kind": "theory",
+     "credits": 1,
+     "category": "(from plan) Trimester 6",
+     "prerequisites": "EEE 103"
+    },
+    {
+     "code": "EEE 205",
+     "title": "Energy Conversion II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 7",
+     "prerequisites": "EEE 203"
+    },
+    {
+     "code": "EEE 206",
+     "title": "Energy Conversion Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 7"
+    },
+    {
+     "code": "EEE 255",
+     "title": "Probability and Random Signal Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 7"
+    },
+    {
+     "code": "EEE 311",
+     "title": "Digital Signal Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 7",
+     "prerequisites": "EEE 211"
+    },
+    {
+     "code": "EEE 312",
+     "title": "Digital Signal Processing Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 7"
+    },
+    {
+     "code": "EEE 301",
+     "title": "Electrical Properties of Materials",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 7",
+     "prerequisites": "PHY 103 and Math 153"
+    },
+    {
+     "code": "EEE 305",
+     "title": "Power System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 8",
+     "prerequisites": "EEE 205"
+    },
+    {
+     "code": "EEE 306",
+     "title": "Power System Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 8"
+    },
+    {
+     "code": "EEE 315",
+     "title": "Numerical Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 8",
+     "prerequisites": "MATH 203 and EEE121"
+    },
+    {
+     "code": "EEE 309",
+     "title": "Communication Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 8",
+     "prerequisites": "EEE 211and EEE 255"
+    },
+    {
+     "code": "EEE 310",
+     "title": "Communication Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 8"
+    },
+    {
+     "code": "ECO 213",
+     "title": "Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 8"
+    },
+    {
+     "code": "EEE 423",
+     "title": "Microprocessor and Interfacing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 9",
+     "prerequisites": "CSI 121 and CSE 223"
+    },
+    {
+     "code": "EEE 424",
+     "title": "Microprocessor and Interfacing Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 9"
+    },
+    {
+     "code": "EEE 303",
+     "title": "Engineering Electromagnetics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 9",
+     "prerequisites": "Math 201 and Phy 103"
+    },
+    {
+     "code": "EEE 307",
+     "title": "Power Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 9",
+     "prerequisites": "EEE 207"
+    },
+    {
+     "code": "EEE 308",
+     "title": "Power Electronics Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 9"
+    },
+    {
+     "code": "EEE 401",
+     "title": "Control System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 10",
+     "prerequisites": "EEE 211 and EEE 207"
+    },
+    {
+     "code": "EEE 402",
+     "title": "Control System Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 10"
+    },
+    {
+     "code": "EEE 400",
+     "title": "Project and Thesis",
+     "kind": "theory",
+     "credits": 1.5,
+     "category": "(from plan) Trimester 10"
+    },
+    {
+     "code": "IPE 401",
+     "title": "Industrial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 11"
+    }
+   ]
+  },
+  {
+   "id": "curriculum-spring-2014-curriculum",
+   "name": "Curriculum: Spring 2014 curriculum",
+   "courses": [
+    {
+     "code": "EEE 431",
+     "title": "Semiconductor Processing and Fabrication Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 105"
+    },
+    {
+     "code": "EEE 433",
+     "title": "Optoelectronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 207 and EEE 313"
+    },
+    {
+     "code": "EEE 435",
+     "title": "Analog Integrated Circuits",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 207"
+    },
+    {
+     "code": "EEE 437",
+     "title": "Semiconductor Device Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 313"
+    },
+    {
+     "code": "EEE 313",
+     "title": "Solid State Devices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 301"
+    },
+    {
+     "code": "EEE 445",
+     "title": "VLSI design II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective I",
+     "prerequisites": "EEE 439"
+    },
+    {
+     "code": "EEE 453",
+     "title": "Optical Fiber Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 303 and EEE 313"
+    },
+    {
+     "code": "EEE 457",
+     "title": "Mobile Cellular Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 459",
+     "title": "Telecommunication Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 461",
+     "title": "Antenna and Propagation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 303"
+    },
+    {
+     "code": "EEE 465",
+     "title": "Multimedia Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309 and EEE 311"
+    },
+    {
+     "code": "EEE 469",
+     "title": "Telecommunication Policy and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 493",
+     "title": "Special Topics on Telecommunication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 495",
+     "title": "Information Theory and Coding",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309 and EEE 255"
+    },
+    {
+     "code": "EEE 491",
+     "title": "Biomedical Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 311"
+    },
+    {
+     "code": "EEE 499",
+     "title": "Introduction to Software Radios",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 467",
+     "title": "Advanced DSP and Filter Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective I",
+     "prerequisites": "EEE 311"
+    },
+    {
+     "code": "CSE 313",
+     "title": "Computer Architecture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Computer Group – Elective I",
+     "prerequisites": "CSE 423"
+    },
+    {
+     "code": "CSE 417",
+     "title": "Advanced Logic Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Computer Group – Elective I",
+     "prerequisites": "CSE 223"
+    },
+    {
+     "code": "CSE 447",
+     "title": "Multimedia System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Computer Group – Elective I"
+    },
+    {
+     "code": "CSE 475",
+     "title": "Mobile Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Computer Group – Elective I"
+    },
+    {
+     "code": "CSE 473",
+     "title": "Advanced Network Services and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Computer Group – Elective I"
+    },
+    {
+     "code": "CSE 463",
+     "title": "E-Commerce",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Computer Group – Elective I"
+    },
+    {
+     "code": "EEE 471",
+     "title": "Transmission and Distribution Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective I",
+     "prerequisites": "EEE 305"
+    },
+    {
+     "code": "EEE 473",
+     "title": "Power Plant Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective I",
+     "prerequisites": "EEE 205 and EEE 255"
+    },
+    {
+     "code": "EEE 479",
+     "title": "High Voltage Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective I",
+     "prerequisites": "EEE 105 and EEE 305"
+    },
+    {
+     "code": "EEE 481",
+     "title": "Advanced Electrical Machines",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective I",
+     "prerequisites": "EEE 205"
+    },
+    {
+     "code": "EEE 483",
+     "title": "Renewable Energy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective I",
+     "prerequisites": "EEE 205 and EEE 207"
+    },
+    {
+     "code": "EEE 447",
+     "title": "Industrial Automation and Robotics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 439"
+    },
+    {
+     "code": "EEE 449",
+     "title": "Real-Time Embedded Digital Signal Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective I",
+     "prerequisites": "EEE 439"
+    },
+    {
+     "code": "EEE 441",
+     "title": "VLSI Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 207 and CSE 223"
+    },
+    {
+     "code": "EEE 442",
+     "title": "VLSI Design Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II"
+    },
+    {
+     "code": "EEE 421",
+     "title": "Electrical Measurements",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II",
+     "prerequisites": "EEE 205 and EEE 207"
+    },
+    {
+     "code": "EEE 422",
+     "title": "Electrical Measurements Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 1: Electronics Group – Elective II"
+    },
+    {
+     "code": "EEE 451",
+     "title": "Microwave Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective II",
+     "prerequisites": "EEE 303"
+    },
+    {
+     "code": "EEE 452",
+     "title": "Microwave Engineering Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 2: Communication Group – Elective II"
+    },
+    {
+     "code": "EEE 455",
+     "title": "Digital Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective II",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 456",
+     "title": "Digital Communication Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 2: Communication Group – Elective II"
+    },
+    {
+     "code": "EEE 497",
+     "title": "RF Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 2: Communication Group – Elective II",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "EEE 498",
+     "title": "RF Engineering Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 2: Communication Group – Elective II"
+    },
+    {
+     "code": "CSE 323",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 3: Computer Group – Elective II",
+     "prerequisites": "EEE 309"
+    },
+    {
+     "code": "CSE 324",
+     "title": "Computer Networks Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 3: Computer Group – Elective II"
+    },
+    {
+     "code": "EEE 475",
+     "title": "Operation and Control of Power System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective II",
+     "prerequisites": "EEE 305"
+    },
+    {
+     "code": "EEE 476",
+     "title": "Operation and Control of Power System Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 4: Power Group – Elective II"
+    },
+    {
+     "code": "EEE 477",
+     "title": "Power System Protection",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 4: Power Group – Elective II",
+     "prerequisites": "EEE 305"
+    },
+    {
+     "code": "EEE 478",
+     "title": "Power System Protection Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 4: Power Group – Elective II"
+    },
+    {
+     "code": "EEE 439",
+     "title": "Introduction to Embedded System Design and",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective II"
+    },
+    {
+     "code": "EEE 440",
+     "title": "Embedded System Design and Architecture Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "Elective Courses – Group 5: Embedded System and Robotics Group – Elective II",
+     "prerequisites": "EEE 423"
+    },
+    {
+     "code": "ENG 101",
+     "title": "English I or Pre-English (Pre-English is non-credit, 3 contact hours)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 1"
+    },
+    {
+     "code": "ENG 002",
+     "title": "English I or Pre-English (Pre-English is non-credit, 3 contact hours)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 1"
+    },
+    {
+     "code": "MATH 003",
+     "title": "Elementary Calculus",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 1"
+    },
+    {
+     "code": "PHY 101",
+     "title": "Physics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 1"
+    },
+    {
+     "code": "MATH 151",
+     "title": "Differential and Integral Calculus",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 2"
+    },
+    {
+     "code": "EEE 101",
+     "title": "Electrical Circuits I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 2"
+    },
+    {
+     "code": "PHY 103",
+     "title": "Physics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 2"
+    },
+    {
+     "code": "PHY 104",
+     "title": "Physics Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 2"
+    },
+    {
+     "code": "ENG 103",
+     "title": "English II or English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 2"
+    },
+    {
+     "code": "EEE 103",
+     "title": "Electrical Circuits II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 3",
+     "prerequisites": "EEE 101"
+    },
+    {
+     "code": "EEE 104",
+     "title": "Electrical Circuits Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 3"
+    },
+    {
+     "code": "ACT 111",
+     "title": "Financial and Managerial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 3"
+    },
+    {
+     "code": "MATH 155",
+     "title": "Ordinary and Partial Differential Equations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 3"
+    },
+    {
+     "code": "EEE 105",
+     "title": "Electronics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 4",
+     "prerequisites": "EEE 103"
+    },
+    {
+     "code": "EEE 110",
+     "title": "Simulation Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 4",
+     "prerequisites": "EEE 105"
+    },
+    {
+     "code": "CHEM 101",
+     "title": "Chemistry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 4"
+    },
+    {
+     "code": "CHEM 102",
+     "title": "Chemistry Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 4"
+    },
+    {
+     "code": "MATH 203",
+     "title": "Linear Algebra and Matrices",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 4"
+    },
+    {
+     "code": "SOC 101",
+     "title": "Society, Technology and Engineering Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 4"
+    },
+    {
+     "code": "MATH 201",
+     "title": "Coordinate geometry and vector analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 5"
+    },
+    {
+     "code": "EEE 121",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 5"
+    },
+    {
+     "code": "EEE 122",
+     "title": "Structured Programming Language Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 5"
+    },
+    {
+     "code": "EEE 207",
+     "title": "Electronics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 5",
+     "prerequisites": "EEE 105"
+    },
+    {
+     "code": "EEE 208",
+     "title": "Electronics Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 5"
+    },
+    {
+     "code": "MATH 157",
+     "title": "Fourier and Laplace Transforms",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 5"
+    },
+    {
+     "code": "EEE 203",
+     "title": "Energy Conversion I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 6",
+     "prerequisites": "EEE 103"
+    },
+    {
+     "code": "EEE 220",
+     "title": "Electrical wiring and drafting",
+     "kind": "theory",
+     "credits": 1,
+     "category": "(from plan) Trimester 6",
+     "prerequisites": "EEE 103"
+    },
+    {
+     "code": "EEE 223",
+     "title": "Digital Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 6",
+     "prerequisites": "EEE 105"
+    },
+    {
+     "code": "EEE 224",
+     "title": "Digital Electronics Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 6"
+    },
+    {
+     "code": "EEE 211",
+     "title": "Signals and Linear Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 6",
+     "prerequisites": "Math 157 and EEE 103"
+    },
+    {
+     "code": "MATH 153",
+     "title": "Complex variables",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 6"
+    },
+    {
+     "code": "EEE 205",
+     "title": "Energy Conversion II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 7",
+     "prerequisites": "EEE 203"
+    },
+    {
+     "code": "EEE 206",
+     "title": "Energy Conversion Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 7"
+    },
+    {
+     "code": "EEE 255",
+     "title": "Probability and Random Signal Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 7"
+    },
+    {
+     "code": "EEE 301",
+     "title": "Electrical Properties of Materials",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 7",
+     "prerequisites": "PHY 103 and Math 153"
+    },
+    {
+     "code": "EEE 311",
+     "title": "Digital Signal Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 7",
+     "prerequisites": "EEE 211"
+    },
+    {
+     "code": "EEE 312",
+     "title": "Digital Signal Processing Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 7"
+    },
+    {
+     "code": "EEE 305",
+     "title": "Power System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 8",
+     "prerequisites": "EEE 205"
+    },
+    {
+     "code": "EEE 306",
+     "title": "Power System Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 8"
+    },
+    {
+     "code": "EEE 423",
+     "title": "Microprocessor and Interfacing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 8",
+     "prerequisites": "CSI 121 and CSE 223"
+    },
+    {
+     "code": "EEE 424",
+     "title": "Microprocessor and Interfacing Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 8"
+    },
+    {
+     "code": "EEE 315",
+     "title": "Numerical Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 8",
+     "prerequisites": "MATH 203 and EEE121"
+    },
+    {
+     "code": "ECO 213",
+     "title": "Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 8"
+    },
+    {
+     "code": "EEE 303",
+     "title": "Engineering Electromagnetics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 9",
+     "prerequisites": "Math 201 and Phy 103"
+    },
+    {
+     "code": "EEE 307",
+     "title": "Power Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 9",
+     "prerequisites": "EEE 207"
+    },
+    {
+     "code": "EEE 308",
+     "title": "Power Electronics Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 9"
+    },
+    {
+     "code": "EEE 309",
+     "title": "Communication Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 9",
+     "prerequisites": "EEE 211and EEE 255"
+    },
+    {
+     "code": "EEE 310",
+     "title": "Communication Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 9"
+    },
+    {
+     "code": "EEE 401",
+     "title": "Control System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 10",
+     "prerequisites": "EEE 211 and EEE 207"
+    },
+    {
+     "code": "EEE 402",
+     "title": "Control System Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(from plan) Trimester 10"
+    },
+    {
+     "code": "EEE 400",
+     "title": "Project and Thesis",
+     "kind": "theory",
+     "credits": 1.5,
+     "category": "(from plan) Trimester 10"
+    },
+    {
+     "code": "IPE 401",
+     "title": "Industrial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 11"
+    }
+   ]
+  }
+ ]
+}

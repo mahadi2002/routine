@@ -1,8 +1,9 @@
 import { Plus, TriangleAlert, X } from 'lucide-react';
 import { Icon } from './icons';
-import { useState, type FormEvent } from 'react';
-import { assignColor, CATALOG, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
-import { findCatalogCourse, findDepartment } from '../engine/catalog';
+import { useEffect, useState, type FormEvent } from 'react';
+import { loadProgrammeCourses } from '../db/courses';
+import { assignColor, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
+import { curriculumCourses, findCatalogCourse, type CatalogCourse } from '../engine/catalog';
 import { nextFreeColor, type ColorOwner } from '../engine/colors';
 import { formatDate, formatTime, isHM, isISODate, WEEK, WEEKDAY_SHORT, hmToMinutes } from '../engine/dates';
 import { editEvent, type EditScope } from '../engine/edits';
@@ -50,6 +51,20 @@ function timeError(start?: string, end?: string): string | null {
 
 // ---------- Course ----------
 
+/** The course list of the student's curriculum, loaded in the background; empty until then or without a profile. */
+function useCatalogCourses(programmeId: string | undefined, curriculumId: string | undefined): CatalogCourse[] {
+  const [courses, setCourses] = useState<CatalogCourse[]>([]);
+  useEffect(() => {
+    if (!programmeId) return;
+    let live = true;
+    void loadProgrammeCourses(programmeId).then((f) => live && setCourses(curriculumCourses(f, curriculumId)));
+    return () => {
+      live = false;
+    };
+  }, [programmeId, curriculumId]);
+  return programmeId ? courses : [];
+}
+
 export function CourseForm({ course, onClose }: { course?: Course; onClose: () => void }) {
   const data = useData();
   const toast = useToast();
@@ -71,7 +86,15 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
   const [templateId, setTemplateId] = useState(course?.templateId);
   const [error, setError] = useState<string | null>(null);
 
-  const dept = data.profile ? findDepartment(CATALOG, data.profile.departmentId) : undefined;
+  const catalog = useCatalogCourses(data.profile?.departmentId, data.profile?.curriculumId);
+  // The course list loads in the background: a code typed before it arrived is filled in once it does.
+  useEffect(() => {
+    const hit = !course && !title.trim() ? findCatalogCourse(catalog, code) : undefined;
+    if (!hit) return;
+    setCode(hit.code);
+    setTitle(hit.title);
+    setKind(hit.kind);
+  }, [catalog]); // eslint-disable-line react-hooks/exhaustive-deps -- only when the list arrives
   const suggestion = kind === 'lab' && !linked ? suggestTheoryLink({ code, title, kind }, data.courses.filter((c) => c.id !== course?.id)) : undefined;
   const theories = data.courses.filter((c) => c.kind === 'theory' && c.id !== course?.id);
   const patchSession = (i: number, p: Partial<Session>) => setSessions((s) => s.map((x, j) => (j === i ? { ...x, ...p } : x)));
@@ -151,7 +174,7 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
                   onChange={(e) => {
                     setCode(e.target.value);
                     // Picking a course from the department's list fills in its title and type.
-                    const hit = !course ? findCatalogCourse(dept, e.target.value) : undefined;
+                    const hit = !course ? findCatalogCourse(catalog, e.target.value) : undefined;
                     if (hit) {
                       setCode(hit.code);
                       if (!title.trim()) setTitle(hit.title);
@@ -160,12 +183,12 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
                   }}
                   placeholder="CSE 1111"
                   autoComplete="off"
-                  list={dept?.courses.length ? `${id}-catalog` : undefined}
+                  list={catalog.length ? `${id}-catalog` : undefined}
                   required
                 />
-                {dept && (
+                {catalog.length > 0 && (
                   <datalist id={`${id}-catalog`}>
-                    {dept.courses.map((c) => (
+                    {catalog.map((c) => (
                       <option key={c.code} value={c.code}>
                         {c.title}
                       </option>

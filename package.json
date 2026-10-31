@@ -37,7 +37,6 @@
     "@vitejs/plugin-react": "^6.1.2",
     "cf": "1.0.0-beta.25",
     "fake-indexeddb": "^6.2.6",
-    "jsdom": "^29.1.1",
     "supabase": "2.122.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",

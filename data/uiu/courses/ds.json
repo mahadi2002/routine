@@ -1,0 +1,647 @@
+{
+ "programme": "ds",
+ "curricula": [
+  {
+   "id": "batch-233-curriculum",
+   "name": "Batch 233 curriculum",
+   "courses": [
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – A. Language (6 Credits)"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – A. Language (6 Credits)",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "PHY 2105",
+     "title": "Physics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – B. Sciences (7 Credits)"
+    },
+    {
+     "code": "PHY 2106",
+     "title": "Physics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "I. General Education – B. Sciences (7 Credits)"
+    },
+    {
+     "code": "BIO 3107",
+     "title": "Biology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – B. Sciences (7 Credits)"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 2,
+     "category": "I. General Education – C. Humanities (2 credits)"
+    },
+    {
+     "code": "SOC 2102",
+     "title": "Society, Environment and Computing Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "TEC 2499",
+     "title": "Technology Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "ECO 4101",
+     "title": "Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "PMG 4101",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "ACT 2111",
+     "title": "Financial and Managerial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "SOC 4101",
+     "title": "Introduction to Sociology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "IPE 3401",
+     "title": "Industrial and Operational Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "BAN 2501",
+     "title": "Bangla",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "URC 1101",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "SOC 4301",
+     "title": "Introduction to Anthropology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "FLN 1101",
+     "title": "Introduction to a Foreign Language (Name of the",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "SWL 4101",
+     "title": "Software and Law",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "BHV 2101",
+     "title": "Introduction to Behavioral Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "MKT 4313",
+     "title": "Digital Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "PSY 2101",
+     "title": "Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "I. General Education – D. Humanities Optional (9 credits - select any three)"
+    },
+    {
+     "code": "MATH 1151",
+     "title": "Fundamental Calculus",
+     "kind": "theory",
+     "credits": 3,
+     "category": "II. Mathematics (12 Credits)"
+    },
+    {
+     "code": "MATH 1153",
+     "title": "Advanced Calculus",
+     "kind": "theory",
+     "credits": 3,
+     "category": "II. Mathematics (12 Credits)",
+     "prerequisites": "MATH 1151"
+    },
+    {
+     "code": "MATH 2107",
+     "title": "Linear Algebra",
+     "kind": "theory",
+     "credits": 3,
+     "category": "II. Mathematics (12 Credits)"
+    },
+    {
+     "code": "MATH 2205",
+     "title": "Probability and Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "II. Mathematics (12 Credits)"
+    },
+    {
+     "code": "DS 1501",
+     "title": "Programming for Data Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – A. Programming (8 Credits)"
+    },
+    {
+     "code": "DS 1502",
+     "title": "Programming for Data Science Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "III. Core Courses – A. Programming (8 Credits)"
+    },
+    {
+     "code": "DS 1115",
+     "title": "Object Oriented Programming for Data Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – A. Programming (8 Credits)",
+     "prerequisites": "DS 1501"
+    },
+    {
+     "code": "DS 1116",
+     "title": "Object Oriented Programming for Data Science Lab-",
+     "kind": "lab",
+     "credits": 1,
+     "category": "III. Core Courses – A. Programming (8 Credits)",
+     "prerequisites": "DS 1501, DS 1502"
+    },
+    {
+     "code": "DS 3101",
+     "title": "Advanced Probability and Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – B. Foundations in Statistics (9 Credits)",
+     "prerequisites": "MATH 2107, MATH 2205"
+    },
+    {
+     "code": "DS 4523",
+     "title": "Simulation and Modelling",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – B. Foundations in Statistics (9 Credits)",
+     "prerequisites": "MATH 2107, MATH 2205"
+    },
+    {
+     "code": "DS 2251",
+     "title": "Bayesian Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – B. Foundations in Statistics (9 Credits)",
+     "prerequisites": "MATH 2107, MATH 2205"
+    },
+    {
+     "code": "CSE 2213",
+     "title": "Discrete Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – C. Foundations in Computing (15 Credits)"
+    },
+    {
+     "code": "CSE 2215",
+     "title": "Data Structures and Algorithms I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – C. Foundations in Computing (15 Credits)"
+    },
+    {
+     "code": "CSE 2216",
+     "title": "Data Structures and Algorithms I Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "III. Core Courses – C. Foundations in Computing (15 Credits)"
+    },
+    {
+     "code": "CSE 2217",
+     "title": "Data Structures and Algorithms II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – C. Foundations in Computing (15 Credits)",
+     "prerequisites": "CSE 2215"
+    },
+    {
+     "code": "CSE 2218",
+     "title": "Data Structures and Algorithms II Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "III. Core Courses – C. Foundations in Computing (15 Credits)",
+     "prerequisites": "CSE 2215, CSE 2216"
+    },
+    {
+     "code": "CSE 3521",
+     "title": "Database Management Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – C. Foundations in Computing (15 Credits)"
+    },
+    {
+     "code": "CSE 3522",
+     "title": "Database Management Systems Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "III. Core Courses – C. Foundations in Computing (15 Credits)"
+    },
+    {
+     "code": "CSE 4511",
+     "title": "Operating Systems and Scripting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – D. Systems Optional (6 Credits - select any two)"
+    },
+    {
+     "code": "CSE 3411",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – D. Systems Optional (6 Credits - select any two)"
+    },
+    {
+     "code": "CSE 3421",
+     "title": "Software Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – D. Systems Optional (6 Credits - select any two)"
+    },
+    {
+     "code": "CSE 4197",
+     "title": "Introduction to Internet of Things (IoT)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – D. Systems Optional (6 Credits - select any two)"
+    },
+    {
+     "code": "CSE 4587",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – D. Systems Optional (6 Credits - select any two)"
+    },
+    {
+     "code": "CSE 4531",
+     "title": "Computer Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – D. Systems Optional (6 Credits - select any two)"
+    },
+    {
+     "code": "DS 1101",
+     "title": "Fundamentals of Data Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)"
+    },
+    {
+     "code": "DS 3885",
+     "title": "Data Wrangling",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)"
+    },
+    {
+     "code": "DS 4217",
+     "title": "Data Privacy and Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)"
+    },
+    {
+     "code": "DS 3521",
+     "title": "Data Visualization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)"
+    },
+    {
+     "code": "DS 3522",
+     "title": "Data Visualization Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)"
+    },
+    {
+     "code": "DS 4891",
+     "title": "Data Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)"
+    },
+    {
+     "code": "DS 4892",
+     "title": "Data Analytics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)"
+    },
+    {
+     "code": "DS 4889",
+     "title": "Machine Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)"
+    },
+    {
+     "code": "DS 4817",
+     "title": "Big Data",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)"
+    },
+    {
+     "code": "DS 4211",
+     "title": "Deep Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)",
+     "prerequisites": "DS 4889"
+    },
+    {
+     "code": "DS 4491",
+     "title": "Machine Learning Systems Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)",
+     "prerequisites": "DS 4889"
+    },
+    {
+     "code": "DS 3881",
+     "title": "Regression and Time Series Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)"
+    },
+    {
+     "code": "DS 3120",
+     "title": "Technical Report Writing and Presentation",
+     "kind": "theory",
+     "credits": 2,
+     "category": "III. Core Courses – E. Data Science and Analytics (34 Credits)"
+    },
+    {
+     "code": "DS 4000A",
+     "title": "Capstone Project I",
+     "kind": "theory",
+     "credits": 2,
+     "category": "VI. Capstone Project - 6 Credits"
+    },
+    {
+     "code": "DS 4000B",
+     "title": "Capstone Project II",
+     "kind": "theory",
+     "credits": 2,
+     "category": "VI. Capstone Project - 6 Credits",
+     "prerequisites": "DS 4000A"
+    },
+    {
+     "code": "DS 4000C",
+     "title": "Capstone Project III",
+     "kind": "theory",
+     "credits": 2,
+     "category": "VI. Capstone Project - 6 Credits",
+     "prerequisites": "DS 4000B"
+    },
+    {
+     "code": "DS 4213",
+     "title": "Natural Language Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "DS 4215",
+     "title": "Social Media Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "DS 4219",
+     "title": "Game Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "DS 4221",
+     "title": "Complex Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "DS 4223",
+     "title": "Recommender Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "DS 4225",
+     "title": "Probabilistic Graphical Models",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "DS 4227",
+     "title": "Mathematical Optimization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "DS 4229",
+     "title": "Data Warehousing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "CSE 4337",
+     "title": "Robotics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "CSE 3811",
+     "title": "Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "DS 4821",
+     "title": "Generative Machine Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "DS 4823",
+     "title": "Reinforcement Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "DS 4825",
+     "title": "Deep Learning for Computer Vision",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "DS 4921",
+     "title": "Special Topic I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - I Courses (Advanced Data Science and Computing)"
+    },
+    {
+     "code": "DS 4111",
+     "title": "Genomic Data Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - II Courses (Application Area)"
+    },
+    {
+     "code": "DS 4113",
+     "title": "Spatial Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - II Courses (Application Area)"
+    },
+    {
+     "code": "DS 4115",
+     "title": "Marketing Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - II Courses (Application Area)"
+    },
+    {
+     "code": "DS 4117",
+     "title": "Computational Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - II Courses (Application Area)"
+    },
+    {
+     "code": "DS 4119",
+     "title": "Health Informatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - II Courses (Application Area)"
+    },
+    {
+     "code": "DS 4121",
+     "title": "Introduction to Actuarial Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - II Courses (Application Area)"
+    },
+    {
+     "code": "DS 4123",
+     "title": "Human Computer Interaction",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - II Courses (Application Area)"
+    },
+    {
+     "code": "DS 4125",
+     "title": "Medical Image and Signal Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - II Courses (Application Area)"
+    },
+    {
+     "code": "DS 4127",
+     "title": "Computational Epidemiology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - II Courses (Application Area)"
+    },
+    {
+     "code": "DS 4129",
+     "title": "Remote Sensing of Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - II Courses (Application Area)"
+    },
+    {
+     "code": "DS 4131",
+     "title": "Precision Agriculture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - II Courses (Application Area)"
+    },
+    {
+     "code": "DS 4923",
+     "title": "Special Topic II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Option - II Courses (Application Area)"
+    },
+    {
+     "code": "BIO 3105",
+     "title": "Biology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 3"
+    },
+    {
+     "code": "DS 4429",
+     "title": "Machine Learning Systems Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Trimester 8"
+    }
+   ]
+  }
+ ]
+}

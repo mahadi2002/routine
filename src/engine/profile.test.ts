@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import catalogFile from '../../data/uiu/catalog.json';
-import { allDepartments, calendarIdFor, codeKey, findCatalogCourse, findDepartment, type Catalog } from './catalog';
+import cseFile from '../../data/uiu/courses/cse.json';
+import { allDepartments, calendarIdFor, codeKey, curriculumCourses, findCatalogCourse, findDepartment, type Catalog, type ProgrammeCourses } from './catalog';
 import { normalizeStudentId, trimesterLabel, validateProfile } from './profile';
 
 const CATALOG = catalogFile as Catalog;
+const COURSE_FILES = import.meta.glob<ProgrammeCourses>('../../data/uiu/courses/*.json', { eager: true, import: 'default' });
 
 describe('trimester codes', () => {
   test('labels', () => {
@@ -38,8 +40,15 @@ describe('catalog', () => {
     expect(calendarIdFor({ calendar: 'undergraduate' }, '263')).toBe('uiu-263');
     expect(calendarIdFor({ calendar: 'graduate' }, '263')).toBe('uiu-263-graduate');
   });
+  test('BPharm follows its own calendar: the undergraduate one does not list it', () => {
+    // The Fall 2026 undergraduate calendar names BBA, BBA in AIS, BSECO, BSCSE, BSEEE, BSDS, BSCE,
+    // BSSEDS, BSSMSJ, BA in English and BSBGE, but not BPharm.
+    const pharmacy = findDepartment(CATALOG, 'pharmacy')!;
+    expect(pharmacy.calendar).toBe('pharmacy');
+    expect(calendarIdFor(pharmacy, '263')).toBe('uiu-263-pharmacy');
+  });
   test('course codes match without spaces or case', () => {
-    const cse = findDepartment(CATALOG, 'cse');
+    const cse = curriculumCourses(cseFile as ProgrammeCourses);
     expect(codeKey('cse 3421')).toBe('CSE3421');
     expect(findCatalogCourse(cse, 'cse3421')?.title).toBe('Software Engineering');
     expect(findCatalogCourse(cse, 'CSE 9999')).toBeUndefined();
@@ -56,14 +65,35 @@ describe('catalog', () => {
     expect(new Set(depts.map((d) => d.id)).size).toBe(depts.length);
     for (const d of depts) {
       expect(['undergraduate', 'graduate']).toContain(d.level);
-      expect(d.calendar).toBe(d.level);
-      const codes = d.courses.map((c) => codeKey(c.code));
-      expect(new Set(codes).size, `${d.id} has duplicate course codes`).toBe(codes.length);
-      for (const c of d.courses) {
-        expect(c.code).toMatch(/^[A-Z]{2,5} \d{4}[A-Z]?$/);
-        expect(c.title.trim()).not.toBe('');
-        expect(['theory', 'lab']).toContain(c.kind);
+      // A programme follows its level's calendar unless UIU publishes a separate one for it (Pharmacy).
+      expect(d.calendar).toBe(d.id === 'pharmacy' ? 'pharmacy' : d.level);
+      expect(d.curricula.length, `${d.id} has no curriculum`).toBeGreaterThan(0);
+      const file = COURSE_FILES[`../../data/uiu/courses/${d.id}.json`]!;
+      expect(file.curricula.map((c) => c.id)).toEqual(d.curricula.map((c) => c.id));
+      for (const cu of file.curricula) {
+        const codes = cu.courses.map((c) => codeKey(c.code));
+        expect(new Set(codes).size, `${d.id}/${cu.id} has duplicate course codes`).toBe(codes.length);
+        for (const c of cu.courses) {
+          expect(c.code).toMatch(/^[A-Z]{2,5} \d{3,4}[A-Z]?$/);
+          expect(c.title.trim()).not.toBe('');
+          expect(c.title).not.toContain('\ufffd');
+          expect(['theory', 'lab']).toContain(c.kind);
+        }
       }
     }
+    expect(Object.keys(COURSE_FILES)).toHaveLength(depts.length);
+  });
+  test('an unknown or missing curriculum falls back to the current batch', () => {
+    const file = {
+      programme: 'x',
+      curricula: [
+        { id: 'new', name: 'New', courses: [{ code: 'A 1001', title: 'A', kind: 'theory' }] },
+        { id: 'old', name: 'Old', courses: [] },
+      ],
+    } as ProgrammeCourses;
+    expect(curriculumCourses(file, 'old')).toEqual([]);
+    expect(curriculumCourses(file, 'gone')).toHaveLength(1);
+    expect(curriculumCourses(file)).toHaveLength(1);
+    expect(curriculumCourses(undefined)).toEqual([]);
   });
 });

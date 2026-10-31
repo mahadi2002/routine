@@ -46,6 +46,13 @@ export interface Account {
   user: User | null;
   /** The signed-in user's staff record, or null for students. */
   staff: StaffInfo | null;
+  /**
+   * Whether the signed-in account is known to be a student's (or no one is signed in). Staff accounts are
+   * separate from student ones: they get the staff console only, and never sync student data.
+   */
+  student: boolean;
+  /** False while the staff record of the signed-in user is still being read. */
+  roleKnown: boolean;
   /** Whether staff powers apply now (a staff record and a second factor on this session) for this area. */
   can: (kind: StaffScope['kind'], scope: string, minRole?: StaffRole) => boolean;
   /** Re-reads the staff record (after appointing someone or completing 2FA). */
@@ -88,6 +95,8 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   const [user, setUser] = useState<User | null>(null);
   const [recovering, setRecovering] = useState(false);
   const [staff, setStaff] = useState<StaffInfo | null>(null);
+  /** Whose staff record `staff` is, and whether reading it failed (then the role is unknown for syncing). */
+  const [staffOf, setStaffOf] = useState<{ uid: string; failed: boolean } | null>(null);
   const [staffTick, setStaffTick] = useState(0);
   const [sync, setSync] = useState<Account['sync']>({ state: 'idle', pending: 0 });
   const running = useRef(false);
@@ -122,15 +131,28 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     let live = true;
     void getClient()
       .then((client) => client.rpc('my_staff'))
-      .then(({ data, error }) => {
+      .then(
+        ({ data, error }) => ({ data, failed: !!error }),
+        () => ({ data: null, failed: true }),
+      )
+      .then(({ data, failed }) => {
         if (!live) return;
-        const row = !error && Array.isArray(data) ? (data[0] as { role: StaffRole; scopes: StaffScope[]; mfa_ok: boolean } | undefined) : undefined;
+        const row = Array.isArray(data) ? (data[0] as { role: StaffRole; scopes: StaffScope[]; mfa_ok: boolean } | undefined) : undefined;
         setStaff(row ? { role: row.role, scopes: row.scopes, mfaOk: row.mfa_ok } : null);
+        setStaffOf({ uid: user.id, failed });
       });
+    // Offline at sign-in: read it again when the connection is back.
+    const retry = () => setStaffTick((t) => t + 1);
+    addEventListener('online', retry);
     return () => {
       live = false;
+      removeEventListener('online', retry);
     };
   }, [user, staffTick]);
+  const roleKnown = !user || staffOf?.uid === user.id;
+  // Sync only once the account is known to be a student's: a staff account must never receive this
+  // device's student data.
+  const student = !user || (roleKnown && !staff && !staffOf?.failed);
 
   const run = useCallback(async () => {
     if (!user) return;
@@ -163,7 +185,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
 
   // Background sync: on sign-in, reconnect, tab focus, a timer, and shortly after local edits.
   useEffect(() => {
-    if (!user) return;
+    if (!user || !student) return;
     void run();
     const kick = () => {
       clearTimeout(timer.current);
@@ -188,7 +210,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       clearInterval(id);
       clearTimeout(timer.current);
     };
-  }, [user, run]);
+  }, [user, student, run]);
 
   const value = useMemo<Account>(() => {
     const redirect = `${location.origin}${location.pathname}#/settings`;
@@ -197,6 +219,8 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       ready,
       user,
       staff,
+      student,
+      roleKnown,
       can: (kind, scope, minRole = 'rep') => staffCan(staff, kind, scope, minRole),
       refreshStaff: () => setStaffTick((t) => t + 1),
       sync,
@@ -240,13 +264,15 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         if (error) throw new Error(error.message);
       },
       async signOut(removeLocalData) {
-        if (user) await run(); // push what is still pending first
+        if (user && student) await run(); // push what is still pending first
         const client = await getClient();
         await client.auth.signOut();
         await resetSync(db, removeLocalData);
         setSync({ state: 'idle', pending: 0 });
       },
-      syncNow: () => void run(),
+      syncNow: () => {
+        if (student) void run();
+      },
       async deleteAccount() {
         const client = await getClient();
         const { error } = await client.functions.invoke('delete-account', { method: 'POST' });
@@ -256,7 +282,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         setSync({ state: 'idle', pending: 0 });
       },
     };
-  }, [ready, user, sync, run, db, recovering, staff]);
+  }, [ready, user, sync, run, db, recovering, staff, student, roleKnown]);
 
   return <Ctx value={value}>{children}</Ctx>;
 }
