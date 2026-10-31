@@ -171,7 +171,12 @@ export async function setClassNote(db: RoutineDB, courseId: string, date: ISODat
 }
 
 export async function toggleTask(db: RoutineDB, t: Task) {
-  await db.tasks.put({ ...t, done: !t.done, updatedAt: nowIso() });
+  const now = nowIso();
+  await db.tasks.put({ ...t, done: !t.done, doneAt: t.done ? undefined : now, updatedAt: now });
+}
+
+export async function toggleAssessmentDone(db: RoutineDB, a: Assessment) {
+  await saveAssessment(db, { ...a, done: !a.done, doneAt: a.done ? undefined : nowIso() });
 }
 
 /**

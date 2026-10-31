@@ -1,7 +1,7 @@
 import { Plus, TriangleAlert, X } from 'lucide-react';
 import { Icon } from './icons';
-import { useEffect, useState, type FormEvent } from 'react';
-import { loadProgrammeCourses } from '../db/courses';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useProgrammeCourses } from './catalogHooks';
 import { assignColor, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
 import { curriculumCourses, findCatalogCourse, type CatalogCourse } from '../engine/catalog';
 import { nextFreeColor, type ColorOwner } from '../engine/colors';
@@ -53,27 +53,26 @@ function timeError(start?: string, end?: string): string | null {
 
 /** The course list of the student's curriculum, loaded in the background; empty until then or without a profile. */
 function useCatalogCourses(programmeId: string | undefined, curriculumId: string | undefined): CatalogCourse[] {
-  const [courses, setCourses] = useState<CatalogCourse[]>([]);
-  useEffect(() => {
-    if (!programmeId) return;
-    let live = true;
-    void loadProgrammeCourses(programmeId).then((f) => live && setCourses(curriculumCourses(f, curriculumId)));
-    return () => {
-      live = false;
-    };
-  }, [programmeId, curriculumId]);
-  return programmeId ? courses : [];
+  const file = useProgrammeCourses(programmeId);
+  return useMemo(() => curriculumCourses(file, curriculumId), [file, curriculumId]);
 }
 
-export function CourseForm({ course, onClose }: { course?: Course; onClose: () => void }) {
+/** A new course filled in from the curriculum (the term's suggested courses). */
+export interface CoursePreset {
+  code: string;
+  title: string;
+  kind: CourseKind;
+}
+
+export function CourseForm({ course, preset, onClose }: { course?: Course; preset?: CoursePreset; onClose: () => void }) {
   const data = useData();
   const toast = useToast();
   const owners = ownersOf(data.courses, data.types, data.categories);
-  const [code, setCode] = useState(course?.code ?? '');
-  const [title, setTitle] = useState(course?.title ?? '');
+  const [code, setCode] = useState(course?.code ?? preset?.code ?? '');
+  const [title, setTitle] = useState(course?.title ?? preset?.title ?? '');
   const [section, setSection] = useState(course?.section ?? '');
   const [teacher, setTeacher] = useState(course?.teacher ?? '');
-  const [kind, setKind] = useState<CourseKind>(course?.kind ?? 'theory');
+  const [kind, setKind] = useState<CourseKind>(course?.kind ?? preset?.kind ?? 'theory');
   const [linked, setLinked] = useState(course?.linkedCourseId ?? '');
   const [link, setLink] = useState(course?.link ?? '');
   const [minPct, setMinPct] = useState(course?.attendanceMin ?? 80);

@@ -1235,6 +1235,88 @@
      "credits": 3,
      "category": "E. Open Elective"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "Business Mathematics",
+       "code": "BUS 503"
+      },
+      {
+       "title": "Management & Organizational Behavior",
+       "code": "MGT 506"
+      },
+      {
+       "title": "Applied Business Statistics",
+       "code": "BUS 508"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "Financial Accounting",
+       "code": "ACC 502"
+      },
+      {
+       "title": "Human Resource Management",
+       "code": "HRM 604"
+      },
+      {
+       "title": "Economics for Managers",
+       "code": "ECON 512"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Marketing Management",
+       "code": "MKT 601"
+      },
+      {
+       "title": "Managerial Finance",
+       "code": "FIN 602"
+      },
+      {
+       "title": "Flexible Core Course"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "E-Business",
+       "code": "MIS 608"
+      },
+      {
+       "title": "Major Course"
+      },
+      {
+       "title": "Flexible Core Course"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Major Course"
+      },
+      {
+       "title": "Major Course"
+      },
+      {
+       "title": "Strategic Management",
+       "code": "MGT 607"
+      }
+     ]
+    }
    ]
   },
   {

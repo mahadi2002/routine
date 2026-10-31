@@ -572,6 +572,356 @@
      "credits": 3,
      "category": "(from plan) Year 2, 1st Semester"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "Introduction to Pharmacy",
+       "code": "PHR 1001"
+      },
+      {
+       "title": "Inorganic Pharmacy",
+       "code": "PHR 1002"
+      },
+      {
+       "title": "Inorganic Pharmacy Laboratory",
+       "code": "PHR 1002L"
+      },
+      {
+       "title": "Organic Pharmacy",
+       "code": "PHR 1003"
+      },
+      {
+       "title": "Organic Pharmacy Laboratory",
+       "code": "PHR 1003L"
+      },
+      {
+       "title": "English",
+       "code": "GED 1101"
+      },
+      {
+       "title": "Fundamentals of Mathematics",
+       "code": "GED 1102"
+      },
+      {
+       "title": "Introduction to Computer Sciences",
+       "code": "GED 1103"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "Physical Pharmacy-I",
+       "code": "PHR 1004"
+      },
+      {
+       "title": "Pharmacognosy & Natural Product Chemistry-I",
+       "code": "PHR 1005"
+      },
+      {
+       "title": "Pharmacognosy & Natural Product Chemistry-I Laboratory",
+       "code": "PHR 1005L"
+      },
+      {
+       "title": "Physiology-I",
+       "code": "PHR 1006"
+      },
+      {
+       "title": "Basic Anatomy",
+       "code": "PHR 1007"
+      },
+      {
+       "title": "Oral Assessment-1",
+       "code": "PHR 1008"
+      },
+      {
+       "title": "Bangla Language and Literature",
+       "code": "GED 1104"
+      },
+      {
+       "title": "Bangladesh Studies",
+       "code": "GED 1105"
+      },
+      {
+       "title": "History of the Emergence of Bangladesh",
+       "code": "GED 1106"
+      },
+      {
+       "title": "Higher Mathematics (Optional)",
+       "code": "GED 1107H"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Physical Pharmacy-II",
+       "code": "PHR 2001"
+      },
+      {
+       "title": "Physical Pharmacy-II Laboratory",
+       "code": "PHR 2001L"
+      },
+      {
+       "title": "Pharmacognosy & Natural Product Chemistry-II",
+       "code": "PHR 2002"
+      },
+      {
+       "title": "Pharmacognosy & Natural Product Chemistry-II Laboratory",
+       "code": "PHR 2002L"
+      },
+      {
+       "title": "Physiology-II",
+       "code": "PHR 2003"
+      },
+      {
+       "title": "Physiology-II Laboratory",
+       "code": "PHR 2003L"
+      },
+      {
+       "title": "Pharmaceutical Microbiology-I",
+       "code": "PHR 2004"
+      },
+      {
+       "title": "Pharmaceutical Microbiology-I Laboratory",
+       "code": "PHR 2004L"
+      },
+      {
+       "title": "Basic Pharmaceutics",
+       "code": "PHR 2005"
+      },
+      {
+       "title": "Biostatistics",
+       "code": "GED 2101"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Pharmaceutical Analysis-I",
+       "code": "PHR 2006"
+      },
+      {
+       "title": "Pharmaceutical Analysis-I Laboratory",
+       "code": "PHR 2006L"
+      },
+      {
+       "title": "Pharmaceutical Microbiology-II",
+       "code": "PHR 2007"
+      },
+      {
+       "title": "Pharmaceutical Microbiology-II Laboratory",
+       "code": "PHR 2007L"
+      },
+      {
+       "title": "Pharmacology-I",
+       "code": "PHR 2008"
+      },
+      {
+       "title": "Pharmaceutical Technology-I",
+       "code": "PHR 2009"
+      },
+      {
+       "title": "Pharmaceutical Technology-I Laboratory",
+       "code": "PHR 2009L"
+      },
+      {
+       "title": "Biochemistry & Molecular Biology",
+       "code": "PHR 2010"
+      },
+      {
+       "title": "Financial and Managerial Accounting",
+       "code": "GED 2102"
+      },
+      {
+       "title": "Oral Assessment-2",
+       "code": "PHR 2011"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Pharmaceutical Analysis-II",
+       "code": "PHR 3001"
+      },
+      {
+       "title": "Pharmaceutical Analysis-II Laboratory",
+       "code": "PHR 3001L"
+      },
+      {
+       "title": "Pharmacology-II",
+       "code": "PHR 3002"
+      },
+      {
+       "title": "Pharmacology-II Laboratory",
+       "code": "PHR 3002L"
+      },
+      {
+       "title": "Medicinal Chemistry-I",
+       "code": "PHR 3003"
+      },
+      {
+       "title": "Medicinal Chemistry-I Laboratory",
+       "code": "PHR 3003L"
+      },
+      {
+       "title": "Pharmaceutical Technology-II",
+       "code": "PHR 3004"
+      },
+      {
+       "title": "Pharmaceutical Technology-II Laboratory",
+       "code": "PHR 3004L"
+      },
+      {
+       "title": "Pathology and Clinical Biochemistry",
+       "code": "PHR 3005"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Medicinal Chemistry-II",
+       "code": "PHR 3006"
+      },
+      {
+       "title": "Medicinal Chemistry-II Laboratory",
+       "code": "PHR 3006L"
+      },
+      {
+       "title": "Pharmaceutical Technology-III",
+       "code": "PHR 3007"
+      },
+      {
+       "title": "Pharmaceutical Technology-III Laboratory",
+       "code": "PHR 3007L"
+      },
+      {
+       "title": "Pharmaceutical Biotechnology",
+       "code": "PHR 3008"
+      },
+      {
+       "title": "Pharmaceutical Biotechnology Laboratory",
+       "code": "PHR 3008L"
+      },
+      {
+       "title": "Biopharmaceutics & Pharmacokinetics-I",
+       "code": "PHR 3009"
+      },
+      {
+       "title": "Biopharmaceutics & Pharmacokinetics-I Laboratory",
+       "code": "PHR 3009L"
+      },
+      {
+       "title": "Pharmaceutical Packaging Technology",
+       "code": "PHR 3010"
+      },
+      {
+       "title": "Hospital, Clinical & Community Pharmacy",
+       "code": "PHR 3011"
+      },
+      {
+       "title": "Oral Assessment-3",
+       "code": "PHR 3012"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Medicinal Chemistry-III",
+       "code": "PHR 4001"
+      },
+      {
+       "title": "Medicinal Chemistry-III Laboratory",
+       "code": "PHR 4001L"
+      },
+      {
+       "title": "Pharmacology-III",
+       "code": "PHR 4002"
+      },
+      {
+       "title": "Biopharmaceutics & Pharmacokinetics-II",
+       "code": "PHR 4003"
+      },
+      {
+       "title": "Biopharmaceutics & Pharmacokinetics-II Laboratory",
+       "code": "PHR 4003L"
+      },
+      {
+       "title": "Pharmaceutical Quality Control and Validation",
+       "code": "PHR 4004"
+      },
+      {
+       "title": "Pharmaceutical Quality Control and Validation Laboratory",
+       "code": "PHR 4004L"
+      },
+      {
+       "title": "Pharmaceutical Engineering",
+       "code": "PHR 4005"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Pharmacy Practice",
+       "code": "PHR 4006"
+      },
+      {
+       "title": "Pharmacology-IV",
+       "code": "PHR 4007"
+      },
+      {
+       "title": "Cosmetology",
+       "code": "PHR 4008"
+      },
+      {
+       "title": "Cosmetology Laboratory",
+       "code": "PHR 4008L"
+      },
+      {
+       "title": "Pharmaceutical Regulatory Affairs",
+       "code": "PHR 4009"
+      },
+      {
+       "title": "Food Technology, Nutraceuticals and Alternative Medicines",
+       "code": "PHR 4010"
+      },
+      {
+       "title": "Marketing and Management",
+       "code": "GED 4101"
+      },
+      {
+       "title": "Oral Assessment-4",
+       "code": "PHR 4011"
+      },
+      {
+       "title": "In-plant Training",
+       "code": "PHR 4012"
+      },
+      {
+       "title": "Project",
+       "code": "PHR 4013"
+      },
+      {
+       "title": "Hospital Training (Optional)",
+       "code": "PHR 4014"
+      }
+     ]
+    }
    ]
   }
  ]

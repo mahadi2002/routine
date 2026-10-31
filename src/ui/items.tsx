@@ -116,7 +116,7 @@ export function styleOf(it: AgendaItem, data: AppData): ItemStyle {
   };
 }
 
-export function ItemRow({ item, data, onOpen, compact }: { item: AgendaItem; data: AppData; onOpen: (it: AgendaItem) => void; compact?: boolean }) {
+export function ItemRow({ item, data, onOpen, compact, wrap }: { item: AgendaItem; data: AppData; onOpen: (it: AgendaItem) => void; compact?: boolean; wrap?: boolean }) {
   const s = styleOf(item, data);
   const done = item.done;
   return (
@@ -134,7 +134,7 @@ export function ItemRow({ item, data, onOpen, compact }: { item: AgendaItem; dat
           {s.icon}
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`block truncate-safe font-semibold ${done ? 'line-through' : ''}`} title={s.title}>
+          <span className={`block font-semibold ${wrap ? 'wrap-safe' : 'truncate-safe'} ${done ? 'line-through' : ''}`} title={s.title}>
             <span className="sr-only">{s.typeLabel}: </span>
             {s.title}
           </span>

@@ -1,21 +1,28 @@
-import { Lock } from 'lucide-react';
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
-import { CATALOG, nowIso, saveProfile } from '../db/repo';
-import { allDepartments, findDepartment } from '../engine/catalog';
-import { normalizeStudentId, validateProfile, type Profile, type ProfileErrors } from '../engine/profile';
+import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { CATALOG, CURRENT_TRIMESTER_CODE, DEFAULT_TRIMESTER_ID, latestCalendar, nowIso, saveProfile } from '../db/repo';
+import { allDepartments, calendarIdFor, findDepartment, termPlan, type Department } from '../engine/catalog';
+import { formatRange } from '../engine/dates';
+import { ordinal, termGlance, type TermGlance } from '../engine/encourage';
+import { greetName, MAX_TERM, normalizeStudentId, startedBeforeBatch, validateProfile, type Profile, type ProfileErrors } from '../engine/profile';
+import { termWord, useProgrammeCourses } from './catalogHooks';
 import { useToast } from './components';
 import { useData } from './data';
 import { Icon } from './icons';
+import { useTheme } from './theme';
+import { THEME_ICON, THEME_LABEL } from './themeToggle';
 
 const DEPARTMENT_IDS = new Set(allDepartments(CATALOG).map((d) => d.id));
+const curriculaOf = (dept: Department | undefined) => new Set((dept?.curricula ?? []).map((c) => c.id));
 
-function Labelled({ label, error, hint, children }: { label: string; error?: string; hint?: ReactNode; children: (id: string, describedBy?: string) => ReactNode }) {
+function Labelled({ label, error, hint, optional, children }: { label: string; error?: string; hint?: ReactNode; optional?: boolean; children: (id: string, describedBy?: string) => ReactNode }) {
   const id = useId();
   const msg = `${id}-msg`;
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="label">
         {label}
+        {optional && <span className="font-normal"> (optional)</span>}
       </label>
       {children(id, error || hint ? msg : undefined)}
       {error ? (
@@ -33,41 +40,92 @@ function Labelled({ label, error, hint, children }: { label: string; error?: str
   );
 }
 
-/** Name, programme and student ID. Used for first-run setup and in Settings. */
-export function ProfileForm({ submitLabel, onSaved, footer }: { submitLabel: string; onSaved?: () => void; footer?: ReactNode }) {
-  const data = useData();
-  const toast = useToast();
-  const p = data.profile;
-  const [name, setName] = useState(p?.name ?? '');
-  const [departmentId, setDepartmentId] = useState(p?.departmentId ?? '');
-  const [studentId, setStudentId] = useState(p?.studentId ?? '');
-  const [errors, setErrors] = useState<ProfileErrors>({});
-  const [saving, setSaving] = useState(false);
+type Draft = Pick<Profile, 'name' | 'greetingName' | 'departmentId' | 'curriculumId' | 'termNumber' | 'studentId'>;
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    const found = validateProfile({ name, departmentId, studentId }, DEPARTMENT_IDS);
-    setErrors(found);
-    if (Object.keys(found).length) return;
-    setSaving(true);
-    const profile: Profile = { name: name.trim(), departmentId, studentId: normalizeStudentId(studentId), avatarPath: p?.avatarPath, updatedAt: nowIso() };
-    const { calendarFound } = await saveProfile(data.db, profile);
-    setSaving(false);
-    const dept = findDepartment(CATALOG, departmentId);
-    toast(calendarFound ? 'Profile saved' : `Profile saved. The ${dept?.level === 'graduate' ? 'graduate' : (dept?.name ?? 'programme')} academic calendar isn't in রুটিন yet, so the undergraduate calendar is used for now.`);
-    onSaved?.();
-  }
+function useDraft(p: Profile | null | undefined) {
+  return useState<Draft>({
+    name: p?.name ?? '',
+    greetingName: p?.greetingName ?? '',
+    departmentId: p?.departmentId ?? '',
+    curriculumId: p?.curriculumId,
+    termNumber: p?.termNumber,
+    studentId: p?.studentId ?? '',
+  });
+}
 
+/** Name, what to call you, and the private student ID. */
+function YouFields({ draft, set, errors }: { draft: Draft; set: (p: Partial<Draft>) => void; errors: ProfileErrors }) {
+  const first = greetName({ name: draft.name, greetingName: '' });
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4" noValidate aria-label="Profile">
-      <Labelled label="Name" error={errors.name}>
+    <>
+      <Labelled label="Full name" error={errors.name}>
         {(id, d) => (
-          <input id={id} className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} aria-invalid={!!errors.name} aria-describedby={d} />
+          <input id={id} className="input" value={draft.name} onChange={(e) => set({ name: e.target.value })} autoComplete="name" maxLength={80} aria-invalid={!!errors.name} aria-describedby={d} />
         )}
       </Labelled>
+      <Labelled label="What should we call you?" optional error={errors.greetingName} hint={first ? `Leave it empty and we'll say "${first}".` : undefined}>
+        {(id, d) => (
+          <input
+            id={id}
+            className="input"
+            value={draft.greetingName ?? ''}
+            onChange={(e) => set({ greetingName: e.target.value })}
+            placeholder={first || 'A nickname or your first name'}
+            autoComplete="nickname"
+            maxLength={40}
+            aria-invalid={!!errors.greetingName}
+            aria-describedby={d}
+          />
+        )}
+      </Labelled>
+      <Labelled
+        label="Student ID"
+        error={errors.studentId}
+        hint={
+          <>
+            <Icon icon={Lock} size={14} className="mr-1 inline align-[-2px]" />
+            Private. Only you can see it; it is never shared or put in exports.
+          </>
+        }
+      >
+        {(id, d) => (
+          <input
+            id={id}
+            className="input num"
+            value={draft.studentId}
+            onChange={(e) => set({ studentId: e.target.value })}
+            inputMode="numeric"
+            autoComplete="off"
+            spellCheck={false}
+            aria-invalid={!!errors.studentId}
+            aria-describedby={d}
+          />
+        )}
+      </Labelled>
+    </>
+  );
+}
+
+/** Programme, curriculum batch and the current trimester (or semester) number. */
+function ProgrammeFields({ draft, set, errors }: { draft: Draft; set: (p: Partial<Draft>) => void; errors: ProfileErrors }) {
+  const dept = findDepartment(CATALOG, draft.departmentId);
+  const word = termWord(dept);
+  return (
+    <>
       <Labelled label="Programme" error={errors.departmentId}>
         {(id, d) => (
-          <select id={id} className="input" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} aria-invalid={!!errors.departmentId} aria-describedby={d}>
+          <select
+            id={id}
+            className="input"
+            value={draft.departmentId}
+            onChange={(e) => {
+              const next = findDepartment(CATALOG, e.target.value);
+              // A programme's current batch is listed first.
+              set({ departmentId: e.target.value, curriculumId: next?.curricula[0]?.id });
+            }}
+            aria-invalid={!!errors.departmentId}
+            aria-describedby={d}
+          >
             <option value="">Choose…</option>
             {(['undergraduate', 'graduate'] as const).flatMap((level) =>
               CATALOG.schools
@@ -88,56 +146,299 @@ export function ProfileForm({ submitLabel, onSaved, footer }: { submitLabel: str
           </select>
         )}
       </Labelled>
-      <Labelled
-        label="Student ID"
-        error={errors.studentId}
-        hint={
-          <>
-            <Icon icon={Lock} size={14} className="mr-1 inline align-[-2px]" />
-            Private. Only you can see it; it is never shared or put in exports.
-          </>
-        }
-      >
-        {(id, d) => (
-          <input
-            id={id}
-            className="input"
-            value={studentId}
-            onChange={(e) => setStudentId(e.target.value)}
-            inputMode="numeric"
-            autoComplete="off"
-            spellCheck={false}
-            aria-invalid={!!errors.studentId}
-            aria-describedby={d}
-          />
-        )}
-      </Labelled>
-      <div className="flex flex-wrap items-center gap-2">
+      {dept && dept.curricula.length === 1 && (
+        <p className="small muted">
+          Curriculum: <span className="font-semibold text-[var(--text)]">{dept.curricula[0]!.name}</span>, the only one published for this programme.
+        </p>
+      )}
+      {dept && dept.curricula.length > 1 && (
+        <Labelled label="Curriculum" error={errors.curriculumId} hint="The batch you were admitted under decides your course list. If unsure, keep the first one.">
+          {(id, d) => (
+            <select id={id} className="input" value={draft.curriculumId ?? ''} onChange={(e) => set({ curriculumId: e.target.value })} aria-invalid={!!errors.curriculumId} aria-describedby={d}>
+              {dept.curricula.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </Labelled>
+      )}
+      {dept && (
+        <Labelled label={`Which ${word} are you in now?`} error={errors.termNumber} hint={`1 if this is your first ${word}.`}>
+          {(id, d) => (
+            <input
+              id={id}
+              className="input num max-w-[8rem]"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_TERM}
+              value={draft.termNumber ?? ''}
+              onChange={(e) => set({ termNumber: e.target.value === '' ? undefined : Number(e.target.value) })}
+              aria-invalid={!!errors.termNumber}
+              aria-describedby={d}
+            />
+          )}
+        </Labelled>
+      )}
+    </>
+  );
+}
+
+function toProfile(draft: Draft, old: Profile | null | undefined): Profile {
+  return {
+    name: draft.name.trim(),
+    greetingName: draft.greetingName?.trim() || undefined,
+    departmentId: draft.departmentId,
+    curriculumId: draft.curriculumId,
+    termNumber: draft.termNumber,
+    studentId: normalizeStudentId(draft.studentId),
+    avatarPath: old?.avatarPath,
+    updatedAt: nowIso(),
+  };
+}
+
+/**
+ * A student further along than the curriculum batch is old (a 3rd-trimester student and a batch that
+ * began last trimester) probably follows an older curriculum, so the suggestions may not be theirs.
+ */
+export function OlderIntakeNote({ termNumber, curriculumId, dept }: { termNumber?: number; curriculumId?: string; dept: Department }) {
+  const batch = dept.curricula.find((c) => c.id === curriculumId) ?? dept.curricula[0];
+  if (!termNumber || !batch || dept.calendar === 'pharmacy' || !startedBeforeBatch(CURRENT_TRIMESTER_CODE, termNumber, batch.name)) return null;
+  return (
+    <p className="small mt-1 rounded-[var(--radius)] bg-[var(--warn-bg)] px-3 py-2 text-[var(--warn-text)]">
+      You started before the curriculum for {batch.name} began, so your course list may be an older one. Check these against your own.
+    </p>
+  );
+}
+
+/** Every profile field in one form, for Settings. */
+export function ProfileForm({ submitLabel, onSaved }: { submitLabel: string; onSaved?: () => void }) {
+  const data = useData();
+  const toast = useToast();
+  const [draft, setDraft] = useDraft(data.profile);
+  const [errors, setErrors] = useState<ProfileErrors>({});
+  const [saving, setSaving] = useState(false);
+  const set = (p: Partial<Draft>) => setDraft((d) => ({ ...d, ...p }));
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const found = validateProfile(draft, DEPARTMENT_IDS, curriculaOf(findDepartment(CATALOG, draft.departmentId)));
+    setErrors(found);
+    if (Object.keys(found).length) return;
+    setSaving(true);
+    const { calendarFound } = await saveProfile(data.db, toProfile(draft, data.profile));
+    setSaving(false);
+    toast(calendarFound ? 'Profile saved' : "Profile saved. Your programme's calendar isn't in রুটিন yet, so the undergraduate calendar is used for now.");
+    onSaved?.();
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4" noValidate aria-label="Profile">
+      <YouFields draft={draft} set={set} errors={errors} />
+      <ProgrammeFields draft={draft} set={set} errors={errors} />
+      <div>
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {submitLabel}
         </button>
-        {footer}
       </div>
     </form>
   );
 }
 
-/** Shown once, before the app, until the profile is filled in. */
-export function ProfileSetup() {
+const STEPS = ['About you', 'Your programme', 'Your term at a glance'] as const;
+
+/** First run: three short steps before the app. Nothing is saved until the last one. */
+export function Onboarding() {
+  const data = useData();
+  const toast = useToast();
+  const [step, setStep] = useState(0);
+  const [draft, setDraft] = useDraft(data.profile);
+  const [errors, setErrors] = useState<ProfileErrors>({});
+  const [saving, setSaving] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const set = (p: Partial<Draft>) => setDraft((d) => ({ ...d, ...p }));
+  const dept = findDepartment(CATALOG, draft.departmentId);
+
+  // Each step's heading takes focus, so screen readers announce where the student is.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    heading.current?.focus();
+  }, [step]);
+
+  async function next(e: FormEvent) {
+    e.preventDefault();
+    const all = validateProfile(draft, DEPARTMENT_IDS, curriculaOf(dept));
+    const mine: (keyof ProfileErrors)[] = step === 0 ? ['name', 'greetingName', 'studentId'] : ['departmentId', 'curriculumId', 'termNumber'];
+    const found = step < 2 ? Object.fromEntries(Object.entries(all).filter(([k]) => mine.includes(k as keyof ProfileErrors))) : all;
+    setErrors(found);
+    if (Object.keys(found).length) {
+      // Back to the step with the problem (only possible from the last step).
+      if (step === 2) setStep(found.name || found.greetingName || found.studentId ? 0 : 1);
+      return;
+    }
+    if (step < 2) {
+      setStep(step + 1);
+      return;
+    }
+    setSaving(true);
+    const { calendarFound } = await saveProfile(data.db, toProfile(draft, data.profile));
+    if (!calendarFound) toast("Your programme's calendar isn't in রুটিন yet, so the undergraduate calendar is used for now.");
+  }
+
   return (
-    <main id="main" className="safe-x mx-auto flex min-h-dvh w-full max-w-[30rem] min-w-0 flex-col justify-center gap-[var(--space)] py-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="h1">Set up your profile</h1>
-        <p className="muted wrap-safe">Your programme decides which academic calendar রুটিন uses and which courses it suggests when you add one. Calendars are updated every trimester.</p>
-      </header>
-      <section className="card pad">
-        <ProfileForm submitLabel="Continue" />
-      </section>
+    <main id="main" className="safe-x mx-auto flex min-h-dvh w-full max-w-[34rem] min-w-0 flex-col gap-[var(--space)] py-[max(1.5rem,6vh)]">
+      <div className="flex items-center gap-2">
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        <span className="text-xl font-bold" lang="bn">
+          রুটিন
+        </span>
+        <ol className="ml-auto flex items-center gap-1.5" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
+          {STEPS.map((s, i) => (
+            <li key={s} className={`step-dot ${i <= step ? 'is-done' : ''}`} aria-current={i === step ? 'step' : undefined}>
+              <span className="sr-only">{s}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <form onSubmit={next} noValidate className="flex flex-col gap-[var(--space)]" aria-labelledby="ob-h">
+        <header className="flex flex-col gap-1">
+          <h1 id="ob-h" ref={heading} tabIndex={-1} className="h1 outline-none">
+            {step === 0 ? 'Welcome. Let’s set up your term.' : step === 1 ? 'Your programme' : `${greetName(draft)}, here’s your term`}
+          </h1>
+          <p className="muted wrap-safe">
+            {step === 0
+              ? 'This takes a minute. Everything stays on this device unless you sign in to sync.'
+              : step === 1
+                ? 'Your programme decides which academic calendar রুটিন follows and which courses it suggests.'
+                : 'Holidays, exam weeks and make-up days are already applied to your classes. When UIU changes the calendar, you’ll be told what changed.'}
+          </p>
+        </header>
+        <div key={step} className="step-body card pad flex flex-col gap-4">
+          {step === 0 && <YouFields draft={draft} set={set} errors={errors} />}
+          {step === 1 && <ProgrammeFields draft={draft} set={set} errors={errors} />}
+          {step === 2 && dept && <GlanceStep draft={draft} dept={dept} />}
+        </div>
+        <div className="flex items-center gap-2">
+          {step > 0 && (
+            <button type="button" className="btn btn-ghost" onClick={() => setStep(step - 1)}>
+              <Icon icon={ArrowLeft} /> Back
+            </button>
+          )}
+          <button type="submit" className="btn btn-primary ml-auto" disabled={saving}>
+            {step < 2 ? 'Continue' : 'Start my term'} <Icon icon={ArrowRight} />
+          </button>
+        </div>
+      </form>
       <p className="small muted text-center">
         <a href="#/privacy" className="underline">
           How your data is used
-        </a>
+        </a>{' '}
+        · Unofficial · not affiliated with any university
       </p>
     </main>
+  );
+}
+
+/** The term in a few facts, the courses the curriculum suggests for it, and the theme. */
+function GlanceStep({ draft, dept }: { draft: Draft; dept: Department }) {
+  const data = useData();
+  const [glance, setGlance] = useState<TermGlance | null>(null);
+  const [theme, setTheme] = useTheme();
+  const file = useProgrammeCourses(dept.id);
+  const word = termWord(dept);
+  const plan = termPlan(file, draft.curriculumId, draft.termNumber ?? 0);
+
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const v = (await latestCalendar(data.db, calendarIdFor(dept, CURRENT_TRIMESTER_CODE))) ?? (await latestCalendar(data.db, DEFAULT_TRIMESTER_ID));
+      if (live && v) setGlance(termGlance(v));
+    })();
+    return () => {
+      live = false;
+    };
+  }, [data.db, dept]);
+
+  return (
+    <>
+      {glance && (
+        <section aria-labelledby="glance-h" className="flex flex-col gap-2">
+          <h2 id="glance-h" className="h2">
+            {dept.calendar === 'pharmacy' ? 'This semester' : 'This trimester'}
+          </h2>
+          <dl className="glance">
+            <dt>Classes</dt>
+            <dd>
+              <time>{formatRange(glance.classesStart, glance.classesEnd)}</time> · {glance.weeks} weeks
+            </dd>
+            {glance.mid && (
+              <>
+                <dt className="exam">Mid-terms</dt>
+                <dd>
+                  <time>{formatRange(glance.mid.start, glance.mid.end)}</time>
+                </dd>
+              </>
+            )}
+            {glance.final && (
+              <>
+                <dt className="exam">Finals</dt>
+                <dd>
+                  <time>{formatRange(glance.final.start, glance.final.end)}</time>
+                </dd>
+              </>
+            )}
+            <dt>Days off</dt>
+            <dd>
+              {glance.holidays} holiday{glance.holidays === 1 ? '' : 's'}
+              {glance.makeupDays ? ` · ${glance.makeupDays} make-up day${glance.makeupDays === 1 ? '' : 's'}` : ''}
+            </dd>
+          </dl>
+        </section>
+      )}
+      {plan.length > 0 && (
+        <section aria-labelledby="plan-h" className="flex flex-col gap-1 border-t border-[var(--rule)] pt-4">
+          <h2 id="plan-h" className="h2">
+            Usually in your {ordinal(draft.termNumber!)} {word}
+          </h2>
+          <p className="small muted">From your curriculum. You'll add the ones you're taking, with their times, from Today.</p>
+          <OlderIntakeNote termNumber={draft.termNumber} curriculumId={draft.curriculumId} dept={dept} />
+          <ul className="mt-1 flex flex-col">
+            {plan.map((c, i) => (
+              <li key={`${c.code ?? c.title}-${i}`} className="flex min-w-0 items-baseline gap-3 border-b border-[var(--rule)] py-1.5 last:border-b-0">
+                <span className="num w-[5.5rem] shrink-0 font-semibold">{c.code ?? ''}</span>
+                <span className="wrap-safe min-w-0">{c.title}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <fieldset className="flex flex-col gap-2 border-t border-[var(--rule)] pt-4">
+        <legend className="sr-only">Your page</legend>
+        <p aria-hidden="true" className="h2">
+          Your page
+        </p>
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Theme">
+          {(['light', 'dark', 'system'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="radio"
+              aria-checked={theme === t}
+              className={`btn h-auto min-w-0 flex-col gap-1 px-1 py-2 text-center whitespace-normal ${theme === t ? 'btn-primary' : ''}`}
+              onClick={() => setTheme(t)}
+            >
+              <Icon icon={THEME_ICON[t]} /> {THEME_LABEL[t]}
+            </button>
+          ))}
+        </div>
+        <p className="small muted">You can change this any time from the top bar.</p>
+      </fieldset>
+    </>
   );
 }

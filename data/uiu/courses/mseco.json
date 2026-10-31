@@ -201,6 +201,62 @@
      "credits": 6,
      "category": "C. Thesis/Research Paper"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "Advanced Microeconomics",
+       "code": "ECO 501"
+      },
+      {
+       "title": "Elective Course – 1"
+      },
+      {
+       "title": "Elective Course – 2"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "Advanced Macroeconomics",
+       "code": "ECO 502"
+      },
+      {
+       "title": "Elective Course – 3"
+      },
+      {
+       "title": "Elective Course – 4"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Econometrics I",
+       "code": "ECO 572"
+      },
+      {
+       "title": "Advanced Development Economics",
+       "code": "ECO 550"
+      },
+      {
+       "title": "Elective Course – 5 (if taking Research Paper)"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Thesis / Research Paper"
+      }
+     ]
+    }
    ]
   }
  ]

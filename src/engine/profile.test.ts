@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import catalogFile from '../../data/uiu/catalog.json';
 import cseFile from '../../data/uiu/courses/cse.json';
-import { allDepartments, calendarIdFor, codeKey, curriculumCourses, findCatalogCourse, findDepartment, type Catalog, type ProgrammeCourses } from './catalog';
-import { normalizeStudentId, trimesterLabel, validateProfile } from './profile';
+import { allDepartments, calendarIdFor, codeKey, curriculumCourses, findCatalogCourse, findDepartment, termPlan, type Catalog, type ProgrammeCourses } from './catalog';
+import { batchStart, greetName, normalizeStudentId, shiftTrimester, startedBeforeBatch, trimesterLabel, validateProfile } from './profile';
 
 const CATALOG = catalogFile as Catalog;
 const COURSE_FILES = import.meta.glob<ProgrammeCourses>('../../data/uiu/courses/*.json', { eager: true, import: 'default' });
@@ -32,6 +32,42 @@ describe('validateProfile', () => {
     });
     expect(validateProfile({ ...ok, studentId: '12ab' }, ids).studentId).toBe('A student ID is 6 to 12 digits.');
     expect(validateProfile({ ...ok, name: 'x'.repeat(81) }, ids).name).toBe('Use at most 80 characters.');
+  });
+});
+
+describe('curriculum batches and intake', () => {
+  test('trimester arithmetic and batch starts', () => {
+    expect(shiftTrimester('263', -2)).toBe('261');
+    expect(shiftTrimester('261', -1)).toBe('253');
+    expect(shiftTrimester('253', 1)).toBe('261');
+    expect(batchStart('Summer 2026 onwards')).toBe('262');
+    expect(batchStart('Spring 2023-Summer 2026')).toBe('231');
+    expect(batchStart('Batch 233 curriculum')).toBeUndefined();
+  });
+  test('a 3rd-trimester student in Fall 2026 started in Spring 2026, before the Summer 2026 batch', () => {
+    expect(startedBeforeBatch('263', 3, 'Summer 2026 onwards')).toBe(true);
+    expect(startedBeforeBatch('263', 2, 'Summer 2026 onwards')).toBe(false);
+    expect(startedBeforeBatch('263', 9, 'Current curriculum')).toBe(false);
+  });
+});
+
+describe('setup fields', () => {
+  const ids = new Set(['cse']);
+  const ok = { name: 'Mahadi Hasan Tanmay', departmentId: 'cse', studentId: '011201234', curriculumId: 'summer-2026-onwards', termNumber: 3 };
+  const batches = new Set(['summer-2026-onwards']);
+  test('batch and term are required when the programme has batches', () => {
+    expect(validateProfile(ok, ids, batches)).toEqual({});
+    expect(validateProfile({ ...ok, curriculumId: undefined, termNumber: undefined }, ids, batches)).toEqual({
+      curriculumId: 'Choose your curriculum.',
+      termNumber: 'Enter which trimester you are in.',
+    });
+    expect(validateProfile({ ...ok, termNumber: 0 }, ids, batches).termNumber).toBe('Use a number from 1 to 20.');
+    expect(validateProfile({ ...ok, termNumber: 2.5 }, ids, batches).termNumber).toBe('Use a number from 1 to 20.');
+    expect(validateProfile({ ...ok, greetingName: 'x'.repeat(41) }, ids, batches).greetingName).toBe('Use at most 40 characters.');
+  });
+  test('greetings use the chosen name, else the first name', () => {
+    expect(greetName(ok)).toBe('Mahadi');
+    expect(greetName({ ...ok, greetingName: ' Tanmay ' })).toBe('Tanmay');
   });
 });
 
@@ -82,6 +118,12 @@ describe('catalog', () => {
       }
     }
     expect(Object.keys(COURSE_FILES)).toHaveLength(depts.length);
+  });
+  test('the curriculum suggests courses for each term', () => {
+    const t3 = termPlan(cseFile as ProgrammeCourses, 'summer-2026-onwards', 3);
+    expect(t3.map((c) => c.code)).toEqual(['MATH 2183', 'PHY 2105', 'PHY 2106', 'CSE 2215', 'CSE 2216']);
+    expect(t3[4]).toMatchObject({ title: 'Data Structure and Algorithms I Laboratory', kind: 'lab' });
+    expect(termPlan(cseFile as ProgrammeCourses, undefined, 99)).toEqual([]);
   });
   test('an unknown or missing curriculum falls back to the current batch', () => {
     const file = {

@@ -1,10 +1,11 @@
 import { BookOpen, Check, Download, FileUp, ListChecks, Plus, Smartphone, Upload } from 'lucide-react';
+import { useToggleDone } from '../rewards';
 import { THEME_ICON, THEME_LABEL } from '../themeToggle';
 import { useTheme } from '../theme';
 import { Icon } from '../icons';
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { exportBackup, importBackup, parseBackup, BackupError } from '../../db/backup';
-import { assignColor, CATALOG, newId, nowIso, ownersOf, setSetting, toggleTask } from '../../db/repo';
+import { assignColor, CATALOG, newId, nowIso, ownersOf, setSetting } from '../../db/repo';
 import { findDepartment } from '../../engine/catalog';
 import { groupCourses } from '../../engine/linking';
 import { nextFreeColor } from '../../engine/colors';
@@ -19,6 +20,8 @@ import { StorageStatus } from '../dataSafety';
 import { CourseCard } from '../details';
 import { AccountSection } from './accountViews';
 import { ProfileForm } from '../profile';
+import { termWord } from '../catalogHooks';
+import { ordinal } from '../../engine/encourage';
 import { AvatarControls } from '../avatar';
 import { GroupedList, useItems, ViewHeader } from './shared';
 
@@ -63,9 +66,12 @@ export function CoursesView() {
 
 // ---------- Tasks ----------
 
+const justDone = (at?: string) => !!at && Date.now() - Date.parse(at) < 2000;
+
 export function TasksView() {
   const data = useData();
   const actions = useActions();
+  const toggleDone = useToggleDone();
   const [cat, setCat] = useState('');
   const tasks = data.tasks.filter((t) => !cat || t.categoryId === cat);
   const prio = { high: 0, medium: 1, low: 2 };
@@ -110,11 +116,12 @@ export function TasksView() {
                         role="checkbox"
                         aria-checked={t.done}
                         aria-label={`Done: ${t.title}`}
-                        onClick={() => void toggleTask(data.db, t)}
+                        onClick={() => void toggleDone({ task: t })}
                         className="grid min-h-[var(--tap)] min-w-[var(--tap)] place-items-center"
                       >
                         <span className={`grid h-6 w-6 place-items-center rounded-md border-2 ${t.done ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--muted)]'}`}>
-                          {t.done && <Icon icon={Check} size={16} />}
+                          {/* Drawn in ink only the moment it is ticked; earlier ticks sit still. */}
+                          {t.done && <Icon icon={Check} size={16} className={justDone(t.doneAt) ? 'draw-in' : ''} />}
                         </span>
                       </button>
                       <button type="button" className="min-h-[var(--tap)] min-w-0 flex-1 py-1 text-left" onClick={() => actions.show({ kind: 'task', task: t })}>
@@ -447,6 +454,20 @@ function ProfileSection() {
           <dd className="wrap-safe">
             {dept ? `${dept.name}${dept.program ? ` (${dept.program})` : ''}` : p.departmentId}
           </dd>
+          {p.curriculumId && dept && dept.curricula.length > 1 && (
+            <>
+              <dt className="muted">Curriculum</dt>
+              <dd className="wrap-safe">{dept.curricula.find((c) => c.id === p.curriculumId)?.name ?? p.curriculumId}</dd>
+            </>
+          )}
+          {p.termNumber && (
+            <>
+              <dt className="muted">Now in</dt>
+              <dd>
+                {ordinal(p.termNumber)} {termWord(dept)}
+              </dd>
+            </>
+          )}
           <dt className="muted">Student ID</dt>
           <dd>
             {p.studentId} <span className="small muted">(private)</span>

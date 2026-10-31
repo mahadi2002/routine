@@ -120,6 +120,11 @@ time,
   font-variant-numeric: tabular-nums;
 }
 
+/* Headings that take focus to announce a new step or page don't need a ring. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -410,6 +415,117 @@ dialog.sheet::backdrop {
 }
 .item-row:active {
   background: var(--accent-soft);
+}
+
+/* First-run steps: dots fill in ink-blue as the student moves on. */
+.step-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--rule);
+  transition:
+    background-color 200ms var(--ease-out),
+    width 200ms var(--ease-out);
+}
+.step-dot.is-done {
+  background: var(--accent);
+}
+.step-dot[aria-current='step'] {
+  width: 1.25rem;
+}
+.step-body {
+  animation: step-in 240ms var(--ease-out);
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(0.75rem);
+  }
+}
+/* The term at a glance: a two-column ledger; exam rows in the teacher's red. */
+.glance {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1.25rem;
+}
+.glance dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+.glance dt.exam {
+  color: var(--exam-text);
+}
+
+/* Toasts: a slip of ink-coloured paper. Rewards lead with a tick drawn by hand. */
+.toast {
+  background: var(--text);
+  color: var(--bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: toast-in 220ms var(--ease-out);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+/* The stack sits above the phone's tab bar and the round add button. */
+.toasts {
+  bottom: calc(9rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 640px) {
+  .toasts {
+    bottom: 1.5rem;
+  }
+}
+.toast.is-leaving {
+  opacity: 0;
+  transform: translateY(0.25rem);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+.dark .toast {
+  box-shadow: none;
+  border: 1px solid var(--line-strong);
+}
+.toast-action,
+.toast-action:hover {
+  color: var(--accent-soft);
+  background: transparent;
+}
+.toast-reward {
+  font-weight: 600;
+}
+.ink-tick path {
+  fill: none;
+  stroke: var(--accent-soft);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: ink-draw 420ms 120ms var(--ease-out) forwards;
+}
+/* A done mark is drawn, not stamped: the same stroke as the reward's tick. */
+.draw-in path,
+.draw-in polyline {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: ink-draw 360ms var(--ease-out) forwards;
+}
+@keyframes ink-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-tick path,
+  .draw-in path,
+  .draw-in polyline {
+    stroke-dashoffset: 0;
+  }
 }
 
 .safe-bottom {

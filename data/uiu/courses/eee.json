@@ -2,8 +2,8 @@
  "programme": "eee",
  "curricula": [
   {
-   "id": "curriculum-batch-231-onward-spring-2023",
-   "name": "Curriculum: Batch 231 onward (Spring 2023)",
+   "id": "batch-231-onward-spring-2023",
+   "name": "Batch 231 onward (Spring 2023)",
    "courses": [
     {
      "code": "ENG 1011",
@@ -896,11 +896,305 @@
      "category": "(G) Internship / Industrial Training (optional courses)",
      "prerequisites": "Completion of all credits except EEE 4904"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "English I",
+       "code": "ENG 1011"
+      },
+      {
+       "title": "Calculus I",
+       "code": "MAT 1101"
+      },
+      {
+       "title": "Electrical Circuits I",
+       "code": "EEE 1001"
+      },
+      {
+       "title": "History of the Emergence of Bangladesh",
+       "code": "BDS 1201"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "English II",
+       "code": "ENG 1013"
+      },
+      {
+       "title": "Calculus II",
+       "code": "MAT 1103"
+      },
+      {
+       "title": "Electrical Circuits II",
+       "code": "EEE 1003"
+      },
+      {
+       "title": "Electrical Circuits Laboratory",
+       "code": "EEE 1004"
+      },
+      {
+       "title": "Physics I",
+       "code": "PHY 1101"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Simulation Laboratory",
+       "code": "EEE 2000"
+      },
+      {
+       "title": "Electronics I",
+       "code": "EEE 2101"
+      },
+      {
+       "title": "Physics II",
+       "code": "PHY 1103"
+      },
+      {
+       "title": "Physics Laboratory",
+       "code": "PHY 1104"
+      },
+      {
+       "title": "Linear Algebra and Differential Equations",
+       "code": "MAT 2105"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Electronics II",
+       "code": "EEE 2103"
+      },
+      {
+       "title": "Electronics Laboratory",
+       "code": "EEE 2104"
+      },
+      {
+       "title": "Chemistry",
+       "code": "CHE 2101"
+      },
+      {
+       "title": "Chemistry Laboratory",
+       "code": "CHE 2102"
+      },
+      {
+       "title": "Complex Variables, Fourier and Laplace Transforms",
+       "code": "MAT 2107"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Coordinate Geometry and Vector Analysis",
+       "code": "MAT 2109"
+      },
+      {
+       "title": "Structured Programming Language",
+       "code": "EEE 2401"
+      },
+      {
+       "title": "Structured Programming Language Laboratory",
+       "code": "EEE 2402"
+      },
+      {
+       "title": "GED Optional"
+      },
+      {
+       "title": "Signals and Linear Systems",
+       "code": "EEE 2301"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Electrical Wiring and Drafting",
+       "code": "EEE 2200"
+      },
+      {
+       "title": "Energy Conversion I",
+       "code": "EEE 2201"
+      },
+      {
+       "title": "Digital Electronics",
+       "code": "EEE 2105"
+      },
+      {
+       "title": "Digital Electronics Laboratory",
+       "code": "EEE 2106"
+      },
+      {
+       "title": "Probability, Statistics and Random Variables",
+       "code": "EEE 3303"
+      },
+      {
+       "title": "Electrical Properties of Materials",
+       "code": "EEE 3107"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Financial and Managerial Accounting",
+       "code": "ACT 3101"
+      },
+      {
+       "title": "Energy Conversion II",
+       "code": "EEE 2203"
+      },
+      {
+       "title": "Energy Conversion Laboratory",
+       "code": "EEE 2204"
+      },
+      {
+       "title": "Digital Signal Processing",
+       "code": "EEE 3309"
+      },
+      {
+       "title": "Digital Signal Processing Laboratory",
+       "code": "EEE 3310"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Society, Environment and Engineering Ethics",
+       "code": "SOC 3101"
+      },
+      {
+       "title": "Engineering Electromagnetics",
+       "code": "EEE 3305"
+      },
+      {
+       "title": "Communication Theory",
+       "code": "EEE 3307"
+      },
+      {
+       "title": "Communication Laboratory",
+       "code": "EEE 3308"
+      },
+      {
+       "title": "Numerical Techniques Laboratory",
+       "code": "EEE 3400"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "Power System",
+       "code": "EEE 3205"
+      },
+      {
+       "title": "Power System Laboratory",
+       "code": "EEE 3206"
+      },
+      {
+       "title": "Microprocessor and Interfacing",
+       "code": "EEE 3403"
+      },
+      {
+       "title": "Microprocessor and Interfacing Laboratory",
+       "code": "EEE 3404"
+      },
+      {
+       "title": "Power Electronics",
+       "code": "EEE 3207"
+      },
+      {
+       "title": "Power Electronics Laboratory",
+       "code": "EEE 3208"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Industrial Production Engineering",
+       "code": "IPE 4101"
+      },
+      {
+       "title": "Control System",
+       "code": "EEE 4109"
+      },
+      {
+       "title": "Control System Laboratory",
+       "code": "EEE 4110"
+      },
+      {
+       "title": "Elective I Major"
+      },
+      {
+       "title": "Capstone Project I",
+       "code": "EEE 4901"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Elective I Major"
+      },
+      {
+       "title": "Elective II Major"
+      },
+      {
+       "title": "Elective II Major Laboratory"
+      },
+      {
+       "title": "Elective I Minor"
+      },
+      {
+       "title": "Capstone Project II",
+       "code": "EEE 4902"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Elective II Minor"
+      },
+      {
+       "title": "Elective II Minor Laboratory"
+      },
+      {
+       "title": "Career Development and Entrepreneurship",
+       "code": "GED 4001"
+      },
+      {
+       "title": "Capstone Project III",
+       "code": "EEE 4903"
+      }
+     ]
+    }
    ]
   },
   {
-   "id": "curriculum-batch-211-223-amended-231",
-   "name": "Curriculum: Batch 211–223 (amended 231)",
+   "id": "batch-211-223-amended-231",
+   "name": "Batch 211–223 (amended 231)",
    "courses": [
     {
      "code": "ENG 1011",
@@ -1793,11 +2087,309 @@
      "category": "(G) Internship / Industrial Training (optional courses)",
      "prerequisites": "Completion of all credits except EEE 4904"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "English I",
+       "code": "ENG 1011"
+      },
+      {
+       "title": "Calculus I",
+       "code": "MAT 1101"
+      },
+      {
+       "title": "Life Skills for Success",
+       "code": "URC 1103"
+      },
+      {
+       "title": "History of the Emergence of Bangladesh",
+       "code": "BDS 1201"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "English II",
+       "code": "ENG 1013"
+      },
+      {
+       "title": "Calculus II",
+       "code": "MAT 1103"
+      },
+      {
+       "title": "Electrical Circuits I",
+       "code": "EEE 1001"
+      },
+      {
+       "title": "Physics I",
+       "code": "PHY 1101"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Electrical Circuits II",
+       "code": "EEE 1003"
+      },
+      {
+       "title": "Electrical Circuits Laboratory",
+       "code": "EEE 1004"
+      },
+      {
+       "title": "Physics II",
+       "code": "PHY 1103"
+      },
+      {
+       "title": "Physics Laboratory",
+       "code": "PHY 1104"
+      },
+      {
+       "title": "Linear Algebra and Differential Equations",
+       "code": "MAT 2105"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Simulation Laboratory",
+       "code": "EEE 2000"
+      },
+      {
+       "title": "Electronics I",
+       "code": "EEE 2101"
+      },
+      {
+       "title": "Chemistry",
+       "code": "CHE 2101"
+      },
+      {
+       "title": "Chemistry Laboratory",
+       "code": "CHE 2102"
+      },
+      {
+       "title": "Complex Variables, Fourier and Laplace Transforms",
+       "code": "MAT 2107"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Coordinate Geometry and Vector Analysis",
+       "code": "MAT 2109"
+      },
+      {
+       "title": "Structured Programming Language",
+       "code": "EEE 2401"
+      },
+      {
+       "title": "Structured Programming Language Laboratory",
+       "code": "EEE 2402"
+      },
+      {
+       "title": "Electronics II",
+       "code": "EEE 2103"
+      },
+      {
+       "title": "Electronics Laboratory",
+       "code": "EEE 2104"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Electrical Wiring and Drafting",
+       "code": "EEE 2200"
+      },
+      {
+       "title": "GED Optional 3.0"
+      },
+      {
+       "title": "Energy Conversion I",
+       "code": "EEE 2201"
+      },
+      {
+       "title": "Digital Electronics",
+       "code": "EEE 2105"
+      },
+      {
+       "title": "Digital Electronics Laboratory",
+       "code": "EEE 2106"
+      },
+      {
+       "title": "Signals and Linear Systems",
+       "code": "EEE 2301"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Financial and Managerial Accounting",
+       "code": "ACT 3101"
+      },
+      {
+       "title": "Probability, Statistics and Random Variables",
+       "code": "EEE 3303"
+      },
+      {
+       "title": "Energy Conversion II",
+       "code": "EEE 2203"
+      },
+      {
+       "title": "Energy Conversion Laboratory",
+       "code": "EEE 2204"
+      },
+      {
+       "title": "Electrical Properties of Materials",
+       "code": "EEE 3107"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Society, Environment and Engineering Ethics",
+       "code": "SOC 3101"
+      },
+      {
+       "title": "Engineering Electromagnetics",
+       "code": "EEE 3305"
+      },
+      {
+       "title": "Digital Signal Processing",
+       "code": "EEE 3309"
+      },
+      {
+       "title": "Digital Signal Processing Laboratory",
+       "code": "EEE 3310"
+      },
+      {
+       "title": "Numerical Techniques Laboratory",
+       "code": "EEE 3400"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "Power System",
+       "code": "EEE 3205"
+      },
+      {
+       "title": "Power System Laboratory",
+       "code": "EEE 3206"
+      },
+      {
+       "title": "Microprocessor and Interfacing",
+       "code": "EEE 3403"
+      },
+      {
+       "title": "Microprocessor and Interfacing Laboratory",
+       "code": "EEE 3404"
+      },
+      {
+       "title": "Communication Theory",
+       "code": "EEE 3307"
+      },
+      {
+       "title": "Communication Laboratory",
+       "code": "EEE 3308"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Industrial Production Engineering",
+       "code": "IPE 4101"
+      },
+      {
+       "title": "Power Electronics",
+       "code": "EEE 3207"
+      },
+      {
+       "title": "Power Electronics Laboratory",
+       "code": "EEE 3208"
+      },
+      {
+       "title": "Elective I (Major) 3.0"
+      },
+      {
+       "title": "Capstone Project I",
+       "code": "EEE 4901"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Control System",
+       "code": "EEE 4109"
+      },
+      {
+       "title": "Control System Laboratory",
+       "code": "EEE 4110"
+      },
+      {
+       "title": "Elective I (Major) 3.0"
+      },
+      {
+       "title": "Elective II (Major) 3.0"
+      },
+      {
+       "title": "Elective II (Major) Laboratory 1.0"
+      },
+      {
+       "title": "Capstone Project II",
+       "code": "EEE 4902"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Elective I (Minor) 3.0"
+      },
+      {
+       "title": "Elective II (Minor) 3.0"
+      },
+      {
+       "title": "Elective II (Minor) Laboratory 1.0"
+      },
+      {
+       "title": "Entrepreneurship and Career Laboratory",
+       "code": "GED 4000"
+      },
+      {
+       "title": "Capstone Project III",
+       "code": "EEE 4903"
+      }
+     ]
+    }
    ]
   },
   {
-   "id": "curriculum-batch-183-onward-fall-2018-am",
-   "name": "Curriculum: Batch 183 onward (Fall 2018, amended 211)",
+   "id": "batch-183-onward-fall-2018-amended-211",
+   "name": "Batch 183 onward (Fall 2018, amended 211)",
    "courses": [
     {
      "code": "ENG 1105",
@@ -2636,11 +3228,305 @@
      "category": "(G) Internship / Industrial Training (optional courses)",
      "prerequisites": "Completion of all credits except EEE 4904"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "Intensive English I",
+       "code": "ENG 1105"
+      },
+      {
+       "title": "Calculus I",
+       "code": "MAT 1101"
+      },
+      {
+       "title": "Life Skills for Success",
+       "code": "URC 1101"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "Intensive English II",
+       "code": "ENG 1207"
+      },
+      {
+       "title": "Calculus II",
+       "code": "MAT 1103"
+      },
+      {
+       "title": "Electrical Circuits I",
+       "code": "EEE 1001"
+      },
+      {
+       "title": "Physics I",
+       "code": "PHY 1101"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Electrical Circuits II",
+       "code": "EEE 1003"
+      },
+      {
+       "title": "Electrical Circuits Laboratory",
+       "code": "EEE 1004"
+      },
+      {
+       "title": "Physics II",
+       "code": "PHY 1103"
+      },
+      {
+       "title": "Physics Laboratory",
+       "code": "PHY 1104"
+      },
+      {
+       "title": "Linear Algebra and Differential Equations",
+       "code": "MAT 2105"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Simulation Laboratory",
+       "code": "EEE 2000"
+      },
+      {
+       "title": "Electronics I",
+       "code": "EEE 2101"
+      },
+      {
+       "title": "Chemistry",
+       "code": "CHE 2101"
+      },
+      {
+       "title": "Chemistry Laboratory",
+       "code": "CHE 2102"
+      },
+      {
+       "title": "Complex Variables, Fourier and Laplace Transforms",
+       "code": "MAT 2107"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Coordinate Geometry and Vector Analysis",
+       "code": "MAT 2109"
+      },
+      {
+       "title": "Structured Programming Language",
+       "code": "EEE 2401"
+      },
+      {
+       "title": "Structured Programming Language Laboratory",
+       "code": "EEE 2402"
+      },
+      {
+       "title": "Electronics II",
+       "code": "EEE 2103"
+      },
+      {
+       "title": "Electronics Laboratory",
+       "code": "EEE 2104"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Electrical Wiring and Drafting",
+       "code": "EEE 2200"
+      },
+      {
+       "title": "GED Optional 3.0"
+      },
+      {
+       "title": "Energy Conversion I",
+       "code": "EEE 2201"
+      },
+      {
+       "title": "Digital Electronics",
+       "code": "EEE 2105"
+      },
+      {
+       "title": "Digital Electronics Laboratory",
+       "code": "EEE 2106"
+      },
+      {
+       "title": "Signals and Linear Systems",
+       "code": "EEE 2301"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Financial and Managerial Accounting",
+       "code": "ACT 3101"
+      },
+      {
+       "title": "Probability, Statistics and Random Variables",
+       "code": "EEE 3303"
+      },
+      {
+       "title": "Energy Conversion II",
+       "code": "EEE 2203"
+      },
+      {
+       "title": "Energy Conversion Laboratory",
+       "code": "EEE 2204"
+      },
+      {
+       "title": "Electrical Properties of Materials",
+       "code": "EEE 3107"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Society, Environment and Engineering Ethics",
+       "code": "SOC 3101"
+      },
+      {
+       "title": "Engineering Electromagnetics",
+       "code": "EEE 3305"
+      },
+      {
+       "title": "Digital Signal Processing",
+       "code": "EEE 3309"
+      },
+      {
+       "title": "Digital Signal Processing Laboratory",
+       "code": "EEE 3310"
+      },
+      {
+       "title": "Numerical Techniques Laboratory",
+       "code": "EEE 3400"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "Power System",
+       "code": "EEE 3205"
+      },
+      {
+       "title": "Power System Laboratory",
+       "code": "EEE 3206"
+      },
+      {
+       "title": "Microprocessor and Interfacing",
+       "code": "EEE 3403"
+      },
+      {
+       "title": "Microprocessor and Interfacing Laboratory",
+       "code": "EEE 3404"
+      },
+      {
+       "title": "Communication Theory",
+       "code": "EEE 3307"
+      },
+      {
+       "title": "Communication Laboratory",
+       "code": "EEE 3308"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Industrial Production Engineering",
+       "code": "IPE 4101"
+      },
+      {
+       "title": "Power Electronics",
+       "code": "EEE 3207"
+      },
+      {
+       "title": "Power Electronics Laboratory",
+       "code": "EEE 3208"
+      },
+      {
+       "title": "Elective I (Major) 3.0"
+      },
+      {
+       "title": "Capstone Project I",
+       "code": "EEE 4901"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Control System",
+       "code": "EEE 4109"
+      },
+      {
+       "title": "Control System Laboratory",
+       "code": "EEE 4110"
+      },
+      {
+       "title": "Elective I (Major) 3.0"
+      },
+      {
+       "title": "Elective II (Major) 3.0"
+      },
+      {
+       "title": "Elective II (Major) Laboratory 1.0"
+      },
+      {
+       "title": "Capstone Project II",
+       "code": "EEE 4902"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Elective I (Minor) 3.0"
+      },
+      {
+       "title": "Elective II (Minor) 3.0"
+      },
+      {
+       "title": "Elective II (Minor) Laboratory 1.0"
+      },
+      {
+       "title": "Entrepreneurship and Career Laboratory",
+       "code": "GED 4000"
+      },
+      {
+       "title": "Capstone Project III",
+       "code": "EEE 4903"
+      }
+     ]
+    }
    ]
   },
   {
-   "id": "curriculum-spring-2016-curriculum",
-   "name": "Curriculum: Spring 2016 curriculum",
+   "id": "spring-2016-curriculum",
+   "name": "Spring 2016 curriculum",
    "courses": [
     {
      "code": "MATH 187",
@@ -3382,11 +4268,305 @@
      "credits": 3,
      "category": "(from plan) Trimester 11"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "Spoken English",
+       "code": "ENG 005"
+      },
+      {
+       "title": "English I",
+       "code": "ENG 101"
+      },
+      {
+       "title": "English II",
+       "code": "ENG 103"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "Elementary Calculus",
+       "code": "MATH 003"
+      },
+      {
+       "title": "Electrical Circuits I",
+       "code": "EEE 101"
+      },
+      {
+       "title": "Physics I",
+       "code": "PHY 101"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Differential and Integral Calculus",
+       "code": "MATH 151"
+      },
+      {
+       "title": "Electrical Circuits II",
+       "code": "EEE 103"
+      },
+      {
+       "title": "Electrical Circuits Lab",
+       "code": "EEE 104"
+      },
+      {
+       "title": "Physics II",
+       "code": "PHY 103"
+      },
+      {
+       "title": "Physics Lab",
+       "code": "PHY 104"
+      },
+      {
+       "title": "Financial and Managerial Accounting",
+       "code": "ACT 111"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Ordinary and Partial Differential Equations",
+       "code": "MATH 155"
+      },
+      {
+       "title": "Electronics I",
+       "code": "EEE 105"
+      },
+      {
+       "title": "Simulation Lab",
+       "code": "EEE 110"
+      },
+      {
+       "title": "Chemistry",
+       "code": "CHEM 101"
+      },
+      {
+       "title": "Chemistry Lab",
+       "code": "CHEM 102"
+      },
+      {
+       "title": "Linear Algebra and Matrices",
+       "code": "MATH 203"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Coordinate geometry and vector analysis",
+       "code": "MATH 201"
+      },
+      {
+       "title": "Structured Programming Language",
+       "code": "EEE 121"
+      },
+      {
+       "title": "Structured Programming Language Lab",
+       "code": "EEE 122"
+      },
+      {
+       "title": "Electronics II",
+       "code": "EEE 207"
+      },
+      {
+       "title": "Electronics Lab",
+       "code": "EEE 208"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Society, Technology and Engineering Ethics",
+       "code": "SOC 101"
+      },
+      {
+       "title": "Energy Conversion I",
+       "code": "EEE 203"
+      },
+      {
+       "title": "Signals and Linear Systems",
+       "code": "EEE 211"
+      },
+      {
+       "title": "Digital Electronics",
+       "code": "EEE 223"
+      },
+      {
+       "title": "Digital Electronics Lab",
+       "code": "EEE 224"
+      },
+      {
+       "title": "Electrical wiring and drafting",
+       "code": "EEE 220"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Energy Conversion II",
+       "code": "EEE 205"
+      },
+      {
+       "title": "Energy Conversion Lab",
+       "code": "EEE 206"
+      },
+      {
+       "title": "Probability and Random Signal Analysis",
+       "code": "EEE 255"
+      },
+      {
+       "title": "Digital Signal Processing",
+       "code": "EEE 311"
+      },
+      {
+       "title": "Digital Signal Processing Lab",
+       "code": "EEE 312"
+      },
+      {
+       "title": "Electrical Properties of Materials",
+       "code": "EEE 301"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Power System",
+       "code": "EEE 305"
+      },
+      {
+       "title": "Power System Lab",
+       "code": "EEE 306"
+      },
+      {
+       "title": "Numerical Analysis",
+       "code": "EEE 315"
+      },
+      {
+       "title": "Communication Theory",
+       "code": "EEE 309"
+      },
+      {
+       "title": "Communication Lab",
+       "code": "EEE 310"
+      },
+      {
+       "title": "Economics",
+       "code": "ECO 213"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "Microprocessor and Interfacing",
+       "code": "EEE 423"
+      },
+      {
+       "title": "Microprocessor and Interfacing Lab",
+       "code": "EEE 424"
+      },
+      {
+       "title": "Engineering Electromagnetics",
+       "code": "EEE 303"
+      },
+      {
+       "title": "Power Electronics",
+       "code": "EEE 307"
+      },
+      {
+       "title": "Power Electronics Lab",
+       "code": "EEE 308"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Control System",
+       "code": "EEE 401"
+      },
+      {
+       "title": "Control System Lab",
+       "code": "EEE 402"
+      },
+      {
+       "title": "Project and Thesis",
+       "code": "EEE 400"
+      },
+      {
+       "title": "Elective I (Major)"
+      },
+      {
+       "title": "Elective I (Major)"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Industrial Management",
+       "code": "IPE 401"
+      },
+      {
+       "title": "Project and Thesis",
+       "code": "EEE 400"
+      },
+      {
+       "title": "Elective II (Major)"
+      },
+      {
+       "title": "Elective II Lab (Major)"
+      },
+      {
+       "title": "Elective I (Minor)"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Project and Thesis",
+       "code": "EEE 400"
+      },
+      {
+       "title": "Elective II (Minor)"
+      },
+      {
+       "title": "Elective II Lab (Minor)"
+      },
+      {
+       "title": "Elective I (Minor)"
+      }
+     ]
+    }
    ]
   },
   {
-   "id": "curriculum-spring-2014-curriculum",
-   "name": "Curriculum: Spring 2014 curriculum",
+   "id": "spring-2014-curriculum",
+   "name": "Spring 2014 curriculum",
    "courses": [
     {
      "code": "EEE 431",
@@ -4140,6 +5320,306 @@
      "kind": "theory",
      "credits": 3,
      "category": "(from plan) Trimester 11"
+    }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "English I or Pre-English (Pre-English is non-credit, 3 contact hours)"
+      },
+      {
+       "title": "Elementary Calculus",
+       "code": "MATH 003"
+      },
+      {
+       "title": "Physics I",
+       "code": "PHY 101"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "Differential and Integral Calculus",
+       "code": "MATH 151"
+      },
+      {
+       "title": "Electrical Circuits I",
+       "code": "EEE 101"
+      },
+      {
+       "title": "Physics II",
+       "code": "PHY 103"
+      },
+      {
+       "title": "Physics Lab",
+       "code": "PHY 104"
+      },
+      {
+       "title": "English II or English I"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Electrical Circuits II",
+       "code": "EEE 103"
+      },
+      {
+       "title": "Electrical Circuits Lab",
+       "code": "EEE 104"
+      },
+      {
+       "title": "Financial and Managerial Accounting",
+       "code": "ACT 111"
+      },
+      {
+       "title": "Ordinary and Partial Differential Equations",
+       "code": "MATH 155"
+      },
+      {
+       "title": "English II",
+       "code": "ENG 103"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Electronics I",
+       "code": "EEE 105"
+      },
+      {
+       "title": "Simulation Lab",
+       "code": "EEE 110"
+      },
+      {
+       "title": "Chemistry",
+       "code": "CHEM 101"
+      },
+      {
+       "title": "Chemistry Lab",
+       "code": "CHEM 102"
+      },
+      {
+       "title": "Linear Algebra and Matrices",
+       "code": "MATH 203"
+      },
+      {
+       "title": "Society, Technology and Engineering Ethics",
+       "code": "SOC 101"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Coordinate geometry and vector analysis",
+       "code": "MATH 201"
+      },
+      {
+       "title": "Structured Programming Language",
+       "code": "EEE 121"
+      },
+      {
+       "title": "Structured Programming Language Lab",
+       "code": "EEE 122"
+      },
+      {
+       "title": "Electronics II",
+       "code": "EEE 207"
+      },
+      {
+       "title": "Electronics Lab",
+       "code": "EEE 208"
+      },
+      {
+       "title": "Fourier and Laplace Transforms",
+       "code": "MATH 157"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Energy Conversion I",
+       "code": "EEE 203"
+      },
+      {
+       "title": "Electrical wiring and drafting",
+       "code": "EEE 220"
+      },
+      {
+       "title": "Digital Electronics",
+       "code": "EEE 223"
+      },
+      {
+       "title": "Digital Electronics Lab",
+       "code": "EEE 224"
+      },
+      {
+       "title": "Signals and Linear Systems",
+       "code": "EEE 211"
+      },
+      {
+       "title": "Complex variables",
+       "code": "MATH 153"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Energy Conversion II",
+       "code": "EEE 205"
+      },
+      {
+       "title": "Energy Conversion Lab",
+       "code": "EEE 206"
+      },
+      {
+       "title": "Probability and Random Signal Analysis",
+       "code": "EEE 255"
+      },
+      {
+       "title": "Electrical Properties of Materials",
+       "code": "EEE 301"
+      },
+      {
+       "title": "Digital Signal Processing",
+       "code": "EEE 311"
+      },
+      {
+       "title": "Digital Signal Processing Lab",
+       "code": "EEE 312"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Power System",
+       "code": "EEE 305"
+      },
+      {
+       "title": "Power System Lab",
+       "code": "EEE 306"
+      },
+      {
+       "title": "Microprocessor and Interfacing",
+       "code": "EEE 423"
+      },
+      {
+       "title": "Microprocessor and Interfacing Lab",
+       "code": "EEE 424"
+      },
+      {
+       "title": "Numerical Analysis",
+       "code": "EEE 315"
+      },
+      {
+       "title": "Economics",
+       "code": "ECO 213"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "Engineering Electromagnetics",
+       "code": "EEE 303"
+      },
+      {
+       "title": "Power Electronics",
+       "code": "EEE 307"
+      },
+      {
+       "title": "Power Electronics Lab",
+       "code": "EEE 308"
+      },
+      {
+       "title": "Communication Theory",
+       "code": "EEE 309"
+      },
+      {
+       "title": "Communication Lab",
+       "code": "EEE 310"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Control System",
+       "code": "EEE 401"
+      },
+      {
+       "title": "Control System Lab",
+       "code": "EEE 402"
+      },
+      {
+       "title": "Project and Thesis",
+       "code": "EEE 400"
+      },
+      {
+       "title": "Elective II (Major)"
+      },
+      {
+       "title": "Elective II Lab (Major)"
+      },
+      {
+       "title": "Elective I (Major)"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Industrial Management",
+       "code": "IPE 401"
+      },
+      {
+       "title": "Project and Thesis",
+       "code": "EEE 400"
+      },
+      {
+       "title": "Elective I (Major)"
+      },
+      {
+       "title": "Elective I (Minor)"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Project and Thesis",
+       "code": "EEE 400"
+      },
+      {
+       "title": "Elective II (Minor)"
+      },
+      {
+       "title": "Elective II Lab (Minor)"
+      },
+      {
+       "title": "Elective I (Minor)"
+      }
+     ]
     }
    ]
   }

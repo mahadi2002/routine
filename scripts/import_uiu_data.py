@@ -59,6 +59,11 @@ def clean(v):
     return None if s in ('', '–', '-', '—') else s
 
 
+def batch_name(v):
+    """"Curriculum: Batch 231 onward (Spring 2023)" -> "Batch 231 onward (Spring 2023)"."""
+    return re.sub(r'^(?:Curriculum|Course flow chart):\s*', '', clean(v) or 'Current')
+
+
 def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')[:40]
 
@@ -75,7 +80,7 @@ def import_curricula(path):
         if prog not in PROGRAMMES or not code or not title:
             continue
         title = clean(title)
-        cur = per.setdefault(prog, {}).setdefault(clean(batch) or 'Current', {})
+        cur = per.setdefault(prog, {}).setdefault(batch_name(batch), {})
         # "MSJ 2001/MSJ 2002" lists two codes for one course; elective slots ("GED OPT1", "CE 42XX") aren't courses.
         codes = [re.sub(r'\s+', ' ', p.strip().upper()) for p in str(code).split('/')]
         codes = [c for c in codes if re.fullmatch(r'[A-Z]{2,5} \d{3,4}[A-Z]?', c) and c not in cur]
@@ -101,7 +106,58 @@ def import_curricula(path):
     return per
 
 
-def write_catalog(per):
+def term_number(v):
+    """3 or "Trimester 3 (12 credit hr)" -> 3; "Year 2, 1st Semester" -> 3 (two semesters a year)."""
+    if isinstance(v, (int, float)):
+        return int(v)
+    v = str(v or '')
+    m = re.match(r'\s*(?:Trimester|Semester|Term)\s+(\d+)', v, re.I)
+    if m:
+        return int(m.group(1))
+    m = re.match(r'\s*(\d+)(?:st|nd|rd|th)\s+(?:Trimester|Semester)', v, re.I)
+    if m:
+        return int(m.group(1))
+    n = r'(\d+|first|second|third|fourth|fifth)(?:st|nd|rd|th)?'
+    m = re.match(rf'\s*(?:Year\s+{n}|{n}\s+Year),?\s*{n}\s+Semester', v, re.I)
+    if not m:
+        return None
+    words = {'first': 1, 'second': 2, 'third': 3, 'fourth': 4, 'fifth': 5}
+    num = lambda x: int(x) if x.isdigit() else words[x.lower()]
+    year = num(m.group(1) or m.group(2))
+    return (year - 1) * 2 + num(m.group(3))
+
+
+def plan_for(plans, batch):
+    """The plan printed for a curriculum batch; the two sheets name some batches differently
+    ("Course flow chart: Batch 231 onward" vs "Curriculum: Batch 231 onward (Spring 2023)")."""
+    if batch in plans:
+        return plans[batch]
+    m = re.search(r'Batch (\d{3})', batch)
+    for k, v in plans.items():
+        if m and re.search(rf'Batch {m.group(1)}', k):
+            return v
+    return None
+
+
+def import_plans(path):
+    """Suggested courses per term number, from the curriculum's printed trimester or semester plan."""
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    plans = {}
+    for r in list(wb['Trimester Plans'].iter_rows(values_only=True))[1:]:
+        prog, batch, term, _sl, code, title = (list(r) + [None] * 6)[:6]
+        term = term_number(term)
+        if prog not in PROGRAMMES or not title or not term:
+            continue
+        entry = {'title': clean(title)}
+        code = re.sub(r'\s+', ' ', str(code or '').strip().upper())
+        if re.fullmatch(r'[A-Z]{2,5} \d{3,4}[A-Z]?', code):
+            entry['code'] = code
+        terms = plans.setdefault(prog, {}).setdefault(batch_name(batch), {})
+        terms.setdefault(int(term), []).append(entry)
+    return plans
+
+
+def write_catalog(per, plans):
     out_dir = ROOT / 'data' / 'uiu' / 'courses'
     out_dir.mkdir(parents=True, exist_ok=True)
     schools = []
@@ -113,7 +169,13 @@ def write_catalog(per):
             curricula = per.get(prog, {})
             entries = [{'id': slug(b) or 'current', 'name': b} for b in curricula]
             depts.append({'id': pid, 'name': name, 'program': short, 'level': level, 'calendar': series, 'curricula': entries})
-            data = {'programme': pid, 'curricula': [{'id': slug(b) or 'current', 'name': b, 'courses': list(cs.values())} for b, cs in curricula.items()]}
+            data = {'programme': pid, 'curricula': []}
+            for b, cs in curricula.items():
+                cu = {'id': slug(b) or 'current', 'name': b, 'courses': list(cs.values())}
+                plan = plan_for(plans.get(prog, {}), b)
+                if plan:
+                    cu['plan'] = [{'term': t, 'courses': plan[t]} for t in sorted(plan)]
+                data['curricula'].append(cu)
             (out_dir / f'{pid}.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
         schools.append({'id': sid, 'name': sname, 'departments': depts})
     catalog = {
@@ -219,7 +281,7 @@ if __name__ == '__main__':
     ap.add_argument('--term', default='Fall 2026')
     ap.add_argument('--code', default='263')
     a = ap.parse_args()
-    write_catalog(import_curricula(a.curricula))
+    write_catalog(import_curricula(a.curricula), import_plans(a.curricula))
     import_calendars(a.calendars, a.term, a.code)
     for f in fixes:
         print('fixed:', f, file=sys.stderr)

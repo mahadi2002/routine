@@ -1264,6 +1264,112 @@
      "credits": 6,
      "category": "E. Open Elective"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "Business Communication",
+       "code": "BUS 501"
+      },
+      {
+       "title": "Financial Accounting",
+       "code": "ACC 502"
+      },
+      {
+       "title": "Business Mathematics",
+       "code": "BUS 503"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "Applied Business Statistics",
+       "code": "BUS 508"
+      },
+      {
+       "title": "Management & Organizational Behavior",
+       "code": "MGT 506"
+      },
+      {
+       "title": "Managerial Accounting",
+       "code": "ACC 605"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Microeconomics",
+       "code": "ECON 508"
+      },
+      {
+       "title": "Human Resource Management",
+       "code": "HRM 604"
+      },
+      {
+       "title": "Flexible Core Course 1"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Macroeconomics",
+       "code": "ECON 509"
+      },
+      {
+       "title": "Business Law",
+       "code": "BUS 507"
+      },
+      {
+       "title": "Marketing Management",
+       "code": "MKT 601"
+      },
+      {
+       "title": "Managerial Finance",
+       "code": "FIN 602"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Major Course"
+      },
+      {
+       "title": "Major Course"
+      },
+      {
+       "title": "E-Business",
+       "code": "MIS 608"
+      },
+      {
+       "title": "Flexible Core Course"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Major Course"
+      },
+      {
+       "title": "Major Course"
+      },
+      {
+       "title": "Strategic Management",
+       "code": "MGT 607"
+      }
+     ]
+    }
    ]
   },
   {

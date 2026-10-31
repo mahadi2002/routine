@@ -1,10 +1,10 @@
 import { createContext, use } from 'react';
 import type { AgendaItem } from '../engine/agenda';
 import type { Assessment, Course, CustomEvent, ISODate, Task } from '../engine/types';
-import type { AssessmentPreset } from './forms';
+import type { AssessmentPreset, CoursePreset } from './forms';
 
 export type Modal =
-  | { kind: 'course'; course?: Course }
+  | { kind: 'course'; course?: Course; preset?: CoursePreset }
   | { kind: 'assessment'; assessment?: Assessment; preset?: AssessmentPreset }
   | { kind: 'event'; event?: CustomEvent; occurrenceDate?: ISODate; preset?: { date?: ISODate; courseId?: string } }
   | { kind: 'task'; task?: Task; preset?: { due?: ISODate; courseId?: string } }

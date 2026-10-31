@@ -1,7 +1,8 @@
 import { Check, CircleCheck, CircleX, ExternalLink, Minus, Plus, TriangleAlert, Undo2, X } from 'lucide-react';
+import { useToggleDone } from './rewards';
 import { Icon } from './icons';
 import { useState } from 'react';
-import { deleteCourse, newId, nowIso, postponeAssessment, saveAssessment, saveCourse, setAttendance, setClassNote, toggleTask } from '../db/repo';
+import { deleteCourse, newId, nowIso, postponeAssessment, saveAssessment, saveCourse, setAttendance, setClassNote } from '../db/repo';
 import type { AgendaItem } from '../engine/agenda';
 import { attendanceStats } from '../engine/attendance';
 import { formatDate, formatRange, formatTime, isISODate, WEEKDAY_SHORT } from '../engine/dates';
@@ -180,6 +181,7 @@ function ClassDetail({ item, data }: { item: AgendaItem; data: AppData }) {
 function AssessmentDetail({ id, data }: { id: string; data: AppData }) {
   const actions = useActions();
   const toast = useToast();
+  const toggleDone = useToggleDone();
   const a = data.assessments.find((x) => x.id === id);
   const [to, setTo] = useState('');
   if (!a) return <p className="muted">This item was deleted.</p>;
@@ -223,7 +225,7 @@ function AssessmentDetail({ id, data }: { id: string; data: AppData }) {
         </button>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn" onClick={() => void saveAssessment(data.db, { ...a, done: !a.done })} aria-pressed={!!a.done}>
+        <button type="button" className="btn" onClick={() => void toggleDone({ assessment: a })} aria-pressed={!!a.done}>
           <Icon icon={a.done ? Undo2 : Check} /> {a.done ? 'Mark not done' : 'Mark done'}
         </button>
         <button type="button" className="btn" onClick={() => actions.show({ kind: 'assessment', assessment: a })}>
@@ -289,11 +291,12 @@ function EventDetail({ id, date, data }: { id: string; date: string; data: AppDa
 function TaskDetail({ id, data }: { id: string; data: AppData }) {
   const actions = useActions();
   const toast = useToast();
+  const toggleDone = useToggleDone();
   const t = data.tasks.find((x) => x.id === id);
   if (!t) return <p className="muted">This item was deleted.</p>;
   return (
     <>
-      <button type="button" className={`btn self-start ${t.done ? '' : 'btn-primary'}`} aria-pressed={t.done} onClick={() => void toggleTask(data.db, t)}>
+      <button type="button" className={`btn self-start ${t.done ? '' : 'btn-primary'}`} aria-pressed={t.done} onClick={() => void toggleDone({ task: t })}>
         <Icon icon={t.done ? Undo2 : Check} /> {t.done ? 'Mark not done' : 'Mark done'}
       </button>
       <p className="small muted">Priority: {t.priority}</p>

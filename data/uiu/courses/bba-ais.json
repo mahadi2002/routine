@@ -597,6 +597,242 @@
      "category": "D. Internship/Project",
      "prerequisites": "Internship: ≥119 credit hours completed; Project: ≥116 credit hours completed"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "English I",
+       "code": "ENG 1011"
+      },
+      {
+       "title": "Introduction to Business",
+       "code": "BUS 1102"
+      },
+      {
+       "title": "Basic Mathematics",
+       "code": "QNT 1104"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "English II",
+       "code": "ENG 1013"
+      },
+      {
+       "title": "Computer Application in Business",
+       "code": "CST 1303"
+      },
+      {
+       "title": "Sociology and Psychology",
+       "code": "SOC 1105"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "History of the Emergence of Bangladesh",
+       "code": "BDS 1201"
+      },
+      {
+       "title": "Principles of Accounting",
+       "code": "AIS 1201"
+      },
+      {
+       "title": "Principles of Management",
+       "code": "MGT 1307"
+      },
+      {
+       "title": "Basic Statistics",
+       "code": "QNT 1202"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Intermediate Accounting",
+       "code": "AIS 1302"
+      },
+      {
+       "title": "Mathematics for Business Decision",
+       "code": "QNT 2105"
+      },
+      {
+       "title": "Micro Economics",
+       "code": "ECN 2111"
+      },
+      {
+       "title": "Business Communication",
+       "code": "BUS 2112"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Advanced Accounting – I",
+       "code": "AIS 2204"
+      },
+      {
+       "title": "Applied Business Statistics",
+       "code": "QNT 3307"
+      },
+      {
+       "title": "Commercial & Industrial Laws",
+       "code": "LAW 2106"
+      },
+      {
+       "title": "Macro Economics",
+       "code": "ECN 2214"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Principles of Auditing",
+       "code": "AIS 2306"
+      },
+      {
+       "title": "Theory & Practice of Taxation",
+       "code": "AIS 2305"
+      },
+      {
+       "title": "Advanced Computer Applications in Business",
+       "code": "MIS 2218"
+      },
+      {
+       "title": "Human Resource Mgt. & Org. Behavior",
+       "code": "MGT 2208"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Advanced Accounting – II",
+       "code": "AIS 3107"
+      },
+      {
+       "title": "Introduction to Marketing",
+       "code": "MKT 2320"
+      },
+      {
+       "title": "Principles of Finance",
+       "code": "FIN 2319"
+      },
+      {
+       "title": "Business Analytics",
+       "code": "CST 2321"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Cost Accounting",
+       "code": "AIS 3208"
+      },
+      {
+       "title": "Managerial Finance",
+       "code": "FIN 3123"
+      },
+      {
+       "title": "Accounting Information Systems",
+       "code": "AIS 3310"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "Tax Accounting and Tax Planning",
+       "code": "AIS 3209"
+      },
+      {
+       "title": "Corporate Law & Secretarial Practice",
+       "code": "LAW 3328"
+      },
+      {
+       "title": "Open Elective-1"
+      },
+      {
+       "title": "Second Major-1"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Management Accounting –I",
+       "code": "AIS 4103"
+      },
+      {
+       "title": "Open Elective-2"
+      },
+      {
+       "title": "Advanced Accounting – III",
+       "code": "AIS 4208"
+      },
+      {
+       "title": "Second Major -2"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Business Research Methodology",
+       "code": "BUS 3339"
+      },
+      {
+       "title": "Open Elective-3"
+      },
+      {
+       "title": "Open Elective-4"
+      },
+      {
+       "title": "Second Major -3"
+      },
+      {
+       "title": "Second Major -4"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Management Accounting-II",
+       "code": "AIS 4301"
+      },
+      {
+       "title": "Strategic Management",
+       "code": "MGT 4356"
+      },
+      {
+       "title": "Open Elective-5"
+      },
+      {
+       "title": "Second Major -5"
+      }
+     ]
+    }
    ]
   },
   {
@@ -1538,6 +1774,228 @@
      "category": "D. Internship/Project",
      "prerequisites": "Internship: ≥117 credit hours completed; Project: ≥114 credit hours completed"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "Intensive English-I",
+       "code": "ENG 1105"
+      },
+      {
+       "title": "Life Skills for Success",
+       "code": "URC 1101"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "Intensive English-II",
+       "code": "ENG 1207"
+      },
+      {
+       "title": "Computer Application in Business",
+       "code": "CST 1303"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Principles of Accounting",
+       "code": "AIS 1201"
+      },
+      {
+       "title": "Business Mathematics",
+       "code": "QNT 1104"
+      },
+      {
+       "title": "Principles of Management",
+       "code": "MGT 1307"
+      },
+      {
+       "title": "Basic Statistics",
+       "code": "QNT 1202"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Intermediate Accounting",
+       "code": "AIS 1302"
+      },
+      {
+       "title": "Mathematics for Business Decision",
+       "code": "QNT 2105"
+      },
+      {
+       "title": "Micro Economics",
+       "code": "ECN 2111"
+      },
+      {
+       "title": "Business Communication",
+       "code": "BUS 2112"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Advanced Accounting – I",
+       "code": "AIS 2204"
+      },
+      {
+       "title": "Applied Business Statistics",
+       "code": "QNT 3307"
+      },
+      {
+       "title": "Commercial & Industrial Laws",
+       "code": "LAW 2106"
+      },
+      {
+       "title": "Macro Economics",
+       "code": "ECN 2214"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Principles of Auditing",
+       "code": "AIS 2306"
+      },
+      {
+       "title": "Theory & Practice of Taxation",
+       "code": "AIS 2305"
+      },
+      {
+       "title": "Advanced Computer Applications in Business",
+       "code": "MIS 2218"
+      },
+      {
+       "title": "Sociology and Psychology",
+       "code": "SOC 1105"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Advanced Accounting – II",
+       "code": "AIS 3107"
+      },
+      {
+       "title": "Human Resource Mgt. &Org. Behavior",
+       "code": "MGT 2208"
+      },
+      {
+       "title": "Introduction to Marketing",
+       "code": "MKT 2320"
+      },
+      {
+       "title": "Principles of Finance",
+       "code": "FIN 2319"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Cost Accounting",
+       "code": "AIS 3208"
+      },
+      {
+       "title": "Managerial Finance",
+       "code": "FIN 3123"
+      },
+      {
+       "title": "Business Analytics",
+       "code": "CST 2321"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "Tax Accounting and Tax Planning",
+       "code": "AIS 3209"
+      },
+      {
+       "title": "Corporate Law & Secretarial Practice",
+       "code": "LAW 3328"
+      },
+      {
+       "title": "Open Elective-1"
+      },
+      {
+       "title": "Second Major in Finance-1"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Management Accounting –I",
+       "code": "AIS 4103"
+      },
+      {
+       "title": "Open Elective-2"
+      },
+      {
+       "title": "Advanced Accounting – III",
+       "code": "AIS 4208"
+      },
+      {
+       "title": "Second Major in Finance-2"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Accounting Information Systems and Practice",
+       "code": "AIS 3311"
+      },
+      {
+       "title": "Open Elective-3"
+      },
+      {
+       "title": "Open Elective-4"
+      },
+      {
+       "title": "Second Major in Finance-3"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Management Accounting-II",
+       "code": "AIS 4301"
+      },
+      {
+       "title": "Strategic Management",
+       "code": "MGT 4356"
+      },
+      {
+       "title": "Open Elective-5"
+      }
+     ]
+    }
    ]
   },
   {
@@ -2127,6 +2585,242 @@
      "credits": 3,
      "category": "D. Internship/Project",
      "prerequisites": "Internship: ≥117 credit hours completed; Project: ≥114 credit hours completed"
+    }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "English I",
+       "code": "ENG 1011"
+      },
+      {
+       "title": "Life Skills for Success",
+       "code": "URC 1103"
+      },
+      {
+       "title": "Introduction to Business",
+       "code": "BUS 1102"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "English II",
+       "code": "ENG 1013"
+      },
+      {
+       "title": "History of the Emergence of Bangladesh",
+       "code": "BDS 1201"
+      },
+      {
+       "title": "Computer Application in Business",
+       "code": "CST 1303"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Principles of Accounting",
+       "code": "AIS 1201"
+      },
+      {
+       "title": "Basic Mathematics",
+       "code": "QNT 1104"
+      },
+      {
+       "title": "Principles of Management",
+       "code": "MGT 1307"
+      },
+      {
+       "title": "Basic Statistics",
+       "code": "QNT 1202"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Intermediate Accounting",
+       "code": "AIS 1302"
+      },
+      {
+       "title": "Mathematics for Business Decision",
+       "code": "QNT 2105"
+      },
+      {
+       "title": "Micro Economics",
+       "code": "ECN 2111"
+      },
+      {
+       "title": "Business Communication",
+       "code": "BUS 2112"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Advanced Accounting – I",
+       "code": "AIS 2204"
+      },
+      {
+       "title": "Applied Business Statistics",
+       "code": "QNT 3307"
+      },
+      {
+       "title": "Commercial & Industrial Laws",
+       "code": "LAW 2106"
+      },
+      {
+       "title": "Macro Economics",
+       "code": "ECN 2214"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Principles of Auditing",
+       "code": "AIS 2306"
+      },
+      {
+       "title": "Theory & Practice of Taxation",
+       "code": "AIS 2305"
+      },
+      {
+       "title": "Advanced Computer Applications in Business",
+       "code": "MIS 2218"
+      },
+      {
+       "title": "Sociology and Psychology",
+       "code": "SOC 1105"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Advanced Accounting – II",
+       "code": "AIS 3107"
+      },
+      {
+       "title": "Human Resource Mgt. &Org. Behavior",
+       "code": "MGT 2208"
+      },
+      {
+       "title": "Introduction to Marketing",
+       "code": "MKT 2320"
+      },
+      {
+       "title": "Principles of Finance",
+       "code": "FIN 2319"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Cost Accounting",
+       "code": "AIS 3208"
+      },
+      {
+       "title": "Managerial Finance",
+       "code": "FIN 3123"
+      },
+      {
+       "title": "Business Analytics",
+       "code": "CST 2321"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "Tax Accounting and Tax Planning",
+       "code": "AIS 3209"
+      },
+      {
+       "title": "Corporate Law & Secretarial Practice",
+       "code": "LAW 3328"
+      },
+      {
+       "title": "Open Elective-1"
+      },
+      {
+       "title": "Second Major-1"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Management Accounting –I",
+       "code": "AIS 4103"
+      },
+      {
+       "title": "Open Elective-2"
+      },
+      {
+       "title": "Advanced Accounting – III",
+       "code": "AIS 4208"
+      },
+      {
+       "title": "Second Major -2"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Employability and Entrepreneurial Success",
+       "code": "BUS 4201"
+      },
+      {
+       "title": "Open Elective-3"
+      },
+      {
+       "title": "Open Elective-4"
+      },
+      {
+       "title": "Second Major -3"
+      },
+      {
+       "title": "Second Major -4"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Management Accounting-II",
+       "code": "AIS 4301"
+      },
+      {
+       "title": "Strategic Management",
+       "code": "MGT 4356"
+      },
+      {
+       "title": "Open Elective-5"
+      },
+      {
+       "title": "Second Major -5"
+      }
+     ]
     }
    ]
   }

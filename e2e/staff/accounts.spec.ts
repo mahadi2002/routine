@@ -80,7 +80,7 @@ test('sign in with email and password; a wrong password says so', async ({ page 
   await expect(page.getByText('Wrong email or password.')).toBeVisible();
   await page.getByLabel('Password', { exact: true }).fill('blue river stone');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
   expect(calls.token).toHaveLength(2);
   // Has a password already: no "Set a password" prompt.
   await expect(page.getByRole('dialog', { name: 'Set a password' })).toHaveCount(0);
@@ -126,7 +126,7 @@ test('after an email-link or Google sign-in, the app offers to set a password; "
   await dlg.getByRole('button', { name: 'Not now' }).click();
   await expect(dlg).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
   await expect(dlg).toHaveCount(0);
 
   // Still available in Settings.

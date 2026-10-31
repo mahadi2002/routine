@@ -163,7 +163,7 @@ test('a draft is revised, approved by the super admin, and the app picks up the 
   await completeProfileWhenAsked(studentPage);
   await studentPage.goto('/#/today');
   await studentPage.getByRole('button', { name: 'Continue without an account' }).click();
-  await expect(studentPage.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await expect(studentPage.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
 
   await page.goto('/#/admin');
   await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toBeVisible();
@@ -223,7 +223,7 @@ test('a staff account gets the staff console only: no planner, no profile, no sy
   await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toBeVisible();
   await expect(page.getByText('staff console')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Set up your profile' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /set up your term/ })).toHaveCount(0);
   await page.goto('/#/calendar');
   await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toBeVisible();
   expect(synced).toEqual([]);

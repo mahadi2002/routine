@@ -1837,6 +1837,223 @@
      "category": "E. Internship/Project",
      "prerequisites": "Internship: ≥119 credits completed; Project: ≥116 credits completed"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "English I",
+       "code": "ENG 1011"
+      },
+      {
+       "title": "Introduction to Business",
+       "code": "BUS 1102"
+      },
+      {
+       "title": "Business Mathematics I",
+       "code": "BMT 1103"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "English II",
+       "code": "ENG 1013"
+      },
+      {
+       "title": "Computer Applications",
+       "code": "CST 1206"
+      },
+      {
+       "title": "Sociology and Psychology",
+       "code": "SOC 1105"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "History of the Emergence of Bangladesh",
+       "code": "BDS 1201"
+      },
+      {
+       "title": "Financial Accounting I",
+       "code": "ACN 1205"
+      },
+      {
+       "title": "Principles of Management",
+       "code": "MGT 1307"
+      },
+      {
+       "title": "Business mathematics II",
+       "code": "BMT 2113"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Financial Accounting II",
+       "code": "ACN 1309"
+      },
+      {
+       "title": "Microeconomics",
+       "code": "ECN 2111"
+      },
+      {
+       "title": "Business Communication",
+       "code": "BUS 2112"
+      },
+      {
+       "title": "Business Statistics I",
+       "code": "BST 1308"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Macroeconomics",
+       "code": "ECN 2214"
+      },
+      {
+       "title": "Management Accounting",
+       "code": "ACN 2215"
+      },
+      {
+       "title": "Business Statistics II",
+       "code": "BST 2216"
+      },
+      {
+       "title": "Advanced Computer Applications in Business",
+       "code": "MIS 2218"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Organizational Behavior",
+       "code": "MGT 2318"
+      },
+      {
+       "title": "Principles of Finance",
+       "code": "FIN 2319"
+      },
+      {
+       "title": "Introduction to Marketing",
+       "code": "MKT 2320"
+      },
+      {
+       "title": "Business Analytics",
+       "code": "CST 2321"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Human Resource Management",
+       "code": "MGT 3122"
+      },
+      {
+       "title": "Managerial Finance",
+       "code": "FIN 3123"
+      },
+      {
+       "title": "Marketing Management",
+       "code": "MKT 3336"
+      },
+      {
+       "title": "International Business",
+       "code": "IBS 3121"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Production & Operations Management",
+       "code": "MGT 3224"
+      },
+      {
+       "title": "Taxation",
+       "code": "ACN 4135"
+      },
+      {
+       "title": "GED Elective"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "E-Business",
+       "code": "MGT 3225"
+      },
+      {
+       "title": "GED Elective"
+      },
+      {
+       "title": "Business Research Methodology",
+       "code": "BUS 3339"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Business Law",
+       "code": "LAW 4151"
+      },
+      {
+       "title": "Major 1"
+      },
+      {
+       "title": "Major 2"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Major 3"
+      },
+      {
+       "title": "Major 4"
+      },
+      {
+       "title": "Major 5"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Major 6"
+      },
+      {
+       "title": "Major 7"
+      },
+      {
+       "title": "Strategic Management",
+       "code": "MGT 4356"
+      }
+     ]
+    }
    ]
   },
   {
@@ -3635,6 +3852,223 @@
      "category": "E. Internship/Project",
      "prerequisites": "Internship: ≥117 credits completed; Project: ≥114 credits completed"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "English I",
+       "code": "ENG 1011"
+      },
+      {
+       "title": "Life Skills for Success",
+       "code": "URC 1103"
+      },
+      {
+       "title": "Introduction to Business",
+       "code": "BUS 1102"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "English II",
+       "code": "ENG 1013"
+      },
+      {
+       "title": "History of the Emergence of Bangladesh",
+       "code": "BDS 1201"
+      },
+      {
+       "title": "Business Mathematics I",
+       "code": "BMT 1103"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Financial Accounting I",
+       "code": "ACN 1205"
+      },
+      {
+       "title": "Principles of Management",
+       "code": "MGT 1307"
+      },
+      {
+       "title": "Business mathematics II",
+       "code": "BMT 2113"
+      },
+      {
+       "title": "Computer Applications",
+       "code": "CST 1206"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Financial Accounting II",
+       "code": "ACN 1309"
+      },
+      {
+       "title": "Microeconomics",
+       "code": "ECN 2111"
+      },
+      {
+       "title": "Business Communication",
+       "code": "BUS 2112"
+      },
+      {
+       "title": "Business Statistics I",
+       "code": "BST 1308"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Macroeconomics",
+       "code": "ECN 2214"
+      },
+      {
+       "title": "Management Accounting",
+       "code": "ACN 2215"
+      },
+      {
+       "title": "Business Statistics II",
+       "code": "BST 2216"
+      },
+      {
+       "title": "Sociology and Psychology",
+       "code": "SOC 1105"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Organizational Behavior",
+       "code": "MGT 2318"
+      },
+      {
+       "title": "Principles of Finance",
+       "code": "FIN 2319"
+      },
+      {
+       "title": "Introduction to Marketing",
+       "code": "MKT 2320"
+      },
+      {
+       "title": "Advanced Computer Applications in Business",
+       "code": "MIS 2218"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "International Business",
+       "code": "IBS 3121"
+      },
+      {
+       "title": "Human Resource Management",
+       "code": "MGT 3122"
+      },
+      {
+       "title": "Managerial Finance",
+       "code": "FIN 3123"
+      },
+      {
+       "title": "Marketing Management",
+       "code": "MKT 3336"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Production & Operations Management",
+       "code": "MGT 3224"
+      },
+      {
+       "title": "Business Analytics",
+       "code": "CST 2321"
+      },
+      {
+       "title": "GED Elective"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "E-Business",
+       "code": "MGT 3225"
+      },
+      {
+       "title": "GED Elective"
+      },
+      {
+       "title": "Business Law",
+       "code": "LAW 4151"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Employability and Entrepreneurial Success",
+       "code": "BUS 4201"
+      },
+      {
+       "title": "Major 1"
+      },
+      {
+       "title": "Major 2"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Major 3"
+      },
+      {
+       "title": "Major 4"
+      },
+      {
+       "title": "Major 5"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Major 6"
+      },
+      {
+       "title": "Major 7"
+      },
+      {
+       "title": "Strategic Management",
+       "code": "MGT 4356"
+      }
+     ]
+    }
    ]
   },
   {
@@ -4834,6 +5268,214 @@
      "credits": 3,
      "category": "F. Internship/Project",
      "prerequisites": "Internship: ≥117 credits completed; Project: ≥114 credits completed"
+    }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "Intensive English – I",
+       "code": "ENG 1105"
+      },
+      {
+       "title": "Life Skills for Success",
+       "code": "URC 1101"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "Intensive English – II",
+       "code": "ENG 1207"
+      },
+      {
+       "title": "Business Mathematics I",
+       "code": "BMT 1103"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Financial Accounting I",
+       "code": "ACN 1205"
+      },
+      {
+       "title": "Principles of Management",
+       "code": "MGT 1307"
+      },
+      {
+       "title": "Business mathematics II",
+       "code": "BMT 2113"
+      },
+      {
+       "title": "Computer Applications",
+       "code": "CST 1206"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Financial Accounting II",
+       "code": "ACN 1309"
+      },
+      {
+       "title": "Microeconomics",
+       "code": "ECN 2111"
+      },
+      {
+       "title": "Business Communication",
+       "code": "BUS 2112"
+      },
+      {
+       "title": "Business Statistics I",
+       "code": "BST 1308"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Macroeconomics",
+       "code": "ECN 2214"
+      },
+      {
+       "title": "Management Accounting",
+       "code": "ACN 2215"
+      },
+      {
+       "title": "Business Statistics II",
+       "code": "BST 2216"
+      },
+      {
+       "title": "Sociology and Psychology",
+       "code": "SOC 1105"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Organizational Behavior",
+       "code": "MGT 2318"
+      },
+      {
+       "title": "Principles of Finance",
+       "code": "FIN 2319"
+      },
+      {
+       "title": "Introduction to Marketing",
+       "code": "MKT 2320"
+      },
+      {
+       "title": "Advanced Computer Applications in Business",
+       "code": "MIS 2218"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "International Business",
+       "code": "IBS 3121"
+      },
+      {
+       "title": "Human Resource Management",
+       "code": "MGT 3122"
+      },
+      {
+       "title": "Managerial Finance",
+       "code": "FIN 3123"
+      },
+      {
+       "title": "Marketing Management",
+       "code": "MKT 3336"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Production & Operations Management",
+       "code": "MGT 3224"
+      },
+      {
+       "title": "Business Analytics",
+       "code": "CST 2321"
+      },
+      {
+       "title": "GED Elective"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "E-Business",
+       "code": "MGT 3225"
+      },
+      {
+       "title": "Open Elective 1"
+      },
+      {
+       "title": "Open Elective 2"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Business Law",
+       "code": "LAW 4151"
+      },
+      {
+       "title": "Major 1"
+      },
+      {
+       "title": "Major 2"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Major 3"
+      },
+      {
+       "title": "Major 4"
+      },
+      {
+       "title": "Major 5"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Major 6"
+      },
+      {
+       "title": "Major 7"
+      },
+      {
+       "title": "Strategic Management",
+       "code": "MGT 4356"
+      }
+     ]
     }
    ]
   },
