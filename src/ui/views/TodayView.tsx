@@ -5,6 +5,7 @@ import { codeKey, findDepartment, termPlan, type CatalogCourse } from '../../eng
 import { addDays, formatDate, formatTime, nowHMInDhaka } from '../../engine/dates';
 import { greeting, ordinal, termWeek } from '../../engine/encourage';
 import { isMissedItem } from '../../engine/taskTiming';
+import { TermCheckinCard } from '../checkin';
 import { greetName } from '../../engine/profile';
 import { OlderIntakeNote } from '../profile';
 import { removalOn } from '../../engine/schedule';
@@ -70,6 +71,7 @@ export function TodayView() {
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title={name ? `${greeting(now)}, ${name}` : 'Today'} sub={`${formatDate(today, { weekday: true, year: true })} · ${when}`} />
       {next ? <NextClassCard next={next} now={now} data={data} /> : due[0] && <NextUp item={due[0]} />}
+      <TermCheckinCard />
       <TermPlan plan={plan} />
       {!data.courses.length && !plan?.length && (
         <Empty icon={BookOpen} title="Add your courses">

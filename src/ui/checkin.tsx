@@ -1,0 +1,188 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { GraduationCap, PartyPopper } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { setSetting } from '../db/repo';
+import { curriculumCourses, findCatalogCourse } from '../engine/catalog';
+import { todayInDhaka } from '../engine/dates';
+import { onTimeStreak, timingOf } from '../engine/encourage';
+import { earnedCredits, gpa, GRADES, passedAll, type Letter } from '../engine/grades';
+import { greetName } from '../engine/profile';
+import { useProgrammeCourses } from './catalogHooks';
+import { Dialog } from './components';
+import { useData } from './data';
+import { Icon } from './icons';
+
+/** What the student said about a finished term. Synced with their other settings. */
+export interface TermCheckin {
+  passedAll: boolean;
+  grades?: { courseId: string; credits: number; letter: Letter }[];
+  at: string;
+}
+
+const key = (trimesterId: string) => `termCheckin:${trimesterId}`;
+
+/** The last exam day of the term (the final exam window's end), or the last class day without one. */
+function termOverOn(rules: readonly { type: string; exam?: string; start: string; end?: string }[], classesEnd: string): string {
+  const final = rules.find((r) => r.type === 'EXAM_WINDOW' && r.exam === 'FINAL');
+  return final ? (final.end ?? final.start) : classesEnd;
+}
+
+/**
+ * After the last exam: "How did the term go?" A tap for "I passed everything", or grades for a GPA. Either way
+ * ends in a summary of the term, and congratulations when nothing was failed.
+ */
+export function TermCheckinCard() {
+  const data = useData();
+  const id = data.calendar.trimesterId;
+  const saved = useLiveQuery(async () => (await data.db.settings.get(key(id)))?.value as TermCheckin | undefined, [data.db, id]);
+  const [open, setOpen] = useState<'grades' | 'summary' | null>(null);
+  const over = data.today > termOverOn(data.calendar.rules as never, data.calendar.classesEnd);
+  if (!over || !data.courses.length) return null;
+
+  if (saved) {
+    return (
+      <section className="card pad flex min-w-0 flex-wrap items-center gap-3" aria-labelledby="term-done-h">
+        <Icon icon={saved.passedAll ? PartyPopper : GraduationCap} size={22} className="text-[var(--accent)]" />
+        <div className="min-w-0 flex-1 basis-60">
+          <h2 id="term-done-h" className="font-semibold">
+            {data.trimesterName} is done
+          </h2>
+          <p className="small muted">{saved.passedAll ? 'Nothing failed. Well done.' : 'Every term teaches something. The next one starts fresh.'}</p>
+        </div>
+        <button type="button" className="btn" onClick={() => setOpen('summary')}>
+          See your term
+        </button>
+        {open === 'summary' && <TermSummary checkin={saved} onClose={() => setOpen(null)} />}
+      </section>
+    );
+  }
+
+  const done = (c: TermCheckin) => {
+    void setSetting(data.db, key(id), c);
+    setOpen('summary');
+  };
+  return (
+    <section className="card pad flex min-w-0 flex-col gap-3" aria-labelledby="checkin-h">
+      <div>
+        <h2 id="checkin-h" className="h2">
+          How did {data.trimesterName} go?
+        </h2>
+        <p className="small muted">Finals are over. Tell রুটিন how it went, for your term summary and your CGPA.</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn btn-primary" onClick={() => done({ passedAll: true, at: new Date().toISOString() })}>
+          I passed everything
+        </button>
+        <button type="button" className="btn" onClick={() => setOpen('grades')}>
+          Enter my grades
+        </button>
+      </div>
+      {open === 'grades' && <GradesDialog onClose={() => setOpen(null)} onSave={done} />}
+    </section>
+  );
+}
+
+function GradesDialog({ onClose, onSave }: { onClose: () => void; onSave: (c: TermCheckin) => void }) {
+  const data = useData();
+  const file = useProgrammeCourses(data.profile?.departmentId);
+  const catalog = useMemo(() => curriculumCourses(file, data.profile?.curriculumId), [file, data.profile?.curriculumId]);
+  // Credits from the curriculum where the course is listed; else the usual 3 (theory) or 1 (lab).
+  const [rows, setRows] = useState(() =>
+    data.courses.map((c) => ({ courseId: c.id, code: c.code, credits: findCatalogCourse(catalog, c.code)?.credits ?? (c.kind === 'lab' ? 1 : 3), letter: '' as Letter | '' })),
+  );
+  const filled = rows.filter((r): r is typeof r & { letter: Letter } => r.letter !== '');
+  const term = gpa(filled);
+  return (
+    <Dialog
+      title="Your grades"
+      onClose={onClose}
+      footer={
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={!filled.length}
+          onClick={() => onSave({ passedAll: passedAll(filled), grades: filled.map(({ courseId, credits, letter }) => ({ courseId, credits, letter })), at: new Date().toISOString() })}
+        >
+          Save
+        </button>
+      }
+    >
+      <ul className="flex flex-col">
+        {rows.map((r, i) => (
+          <li key={r.courseId} className="grid min-w-0 grid-cols-[1fr_5rem_6rem] items-center gap-2 border-t border-[var(--rule)] py-2 first:border-t-0">
+            <span className="num font-semibold">{r.code}</span>
+            <label className="small muted">
+              <span className="sr-only">Credits for {r.code}</span>
+              <input
+                className="input num"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                max={6}
+                step={0.5}
+                value={r.credits}
+                onChange={(e) => setRows((all) => all.map((x, j) => (j === i ? { ...x, credits: Number(e.target.value) } : x)))}
+              />
+            </label>
+            <label>
+              <span className="sr-only">Grade for {r.code}</span>
+              <select className="input" value={r.letter} onChange={(e) => setRows((all) => all.map((x, j) => (j === i ? { ...x, letter: e.target.value as Letter | '' } : x)))}>
+                <option value="">Grade</option>
+                {GRADES.map((g) => (
+                  <option key={g.letter} value={g.letter}>
+                    {g.letter}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <p className="small muted" aria-live="polite">
+        {term !== undefined ? `Term GPA so far: ${term.toFixed(2)} from ${filled.reduce((n, r) => n + r.credits, 0)} credits.` : 'Pick a grade for each course you have one for.'}
+      </p>
+    </Dialog>
+  );
+}
+
+/** The term in numbers, and congratulations when nothing was failed. */
+function TermSummary({ checkin, onClose }: { checkin: TermCheckin; onClose: () => void }) {
+  const data = useData();
+  const name = data.profile ? greetName(data.profile) : '';
+  const finished = [
+    ...data.tasks.filter((t) => t.done && t.doneAt).map((t) => ({ due: t.due, doneOn: todayInDhaka(new Date(t.doneAt!)) })),
+    ...data.assessments.filter((a) => a.done && a.doneAt).map((a) => ({ due: a.date, doneOn: todayInDhaka(new Date(a.doneAt!)) })),
+  ];
+  const onTime = finished.filter((c) => timingOf(c.due, c.doneOn) !== 'late').length;
+  const term = checkin.grades ? gpa(checkin.grades) : undefined;
+  return (
+    <Dialog title={`${data.trimesterName} in review`} onClose={onClose}>
+      {checkin.passedAll && (
+        <div className="flex items-start gap-3">
+          <Icon icon={PartyPopper} size={28} className="text-[var(--accent)]" />
+          <p className="h2 wrap-safe">
+            Congratulations{name ? `, ${name}` : ''}! You finished {data.trimesterName} with nothing failed. Take a breath; you earned it.
+          </p>
+        </div>
+      )}
+      <dl className="glance">
+        <dt>Courses</dt>
+        <dd>{data.courses.length}</dd>
+        {term !== undefined && (
+          <>
+            <dt>Term GPA</dt>
+            <dd className="num">
+              {term.toFixed(2)} · {earnedCredits(checkin.grades!)} credits earned
+            </dd>
+          </>
+        )}
+        <dt>Work finished</dt>
+        <dd>
+          {finished.length} · {onTime} on time
+        </dd>
+        <dt>Latest run</dt>
+        <dd>{onTimeStreak(finished)} on time in a row</dd>
+      </dl>
+    </Dialog>
+  );
+}
