@@ -266,7 +266,13 @@ function TermPlan({ plan }: { plan: ReturnType<typeof useTermPlan> }) {
         <h2 id="plan-h" className="h2">
           Your {ordinal(p.termNumber)} {word}
         </h2>
-        <p className="small muted">Usually taken now, from your curriculum. Add the ones you're taking, then set their days and times.</p>
+        <p className="small muted">
+          Usually taken now, from your curriculum. Add the ones you're taking, then set their days and times, or{' '}
+          <button type="button" className="font-semibold text-[var(--accent)] underline" onClick={() => actions.show({ kind: 'importSlip' })}>
+            import your registration slip
+          </button>
+          .
+        </p>
         {/* Once a course is added the student has checked their list; the note has done its job. */}
         {!data.courses.length && <OlderIntakeNote termNumber={p.termNumber} curriculumId={p.curriculumId} dept={dept} />}
       </div>
