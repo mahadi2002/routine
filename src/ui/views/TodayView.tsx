@@ -4,6 +4,7 @@ import { CATALOG } from '../../db/repo';
 import { codeKey, findDepartment, termPlan, type CatalogCourse } from '../../engine/catalog';
 import { addDays, formatDate, formatTime, nowHMInDhaka } from '../../engine/dates';
 import { greeting, ordinal, termWeek } from '../../engine/encourage';
+import { isMissedItem } from '../../engine/taskTiming';
 import { greetName } from '../../engine/profile';
 import { OlderIntakeNote } from '../profile';
 import { removalOn } from '../../engine/schedule';
@@ -39,7 +40,8 @@ export function TodayView() {
   const todays = useItems(today, today, true);
   const soonItems = useItems(today, addDays(today, 14));
   const pastItems = useItems(data.calendar.classesStart, addDays(today, -1));
-  const overdue = pastItems.filter((i) => i.kind === 'task' && !i.done);
+  // Tasks and hand-ins whose time has passed without a tick, oldest last.
+  const missed = [...pastItems, ...todays].filter((i) => isMissedItem(i, today, now)).sort((a, b) => b.date.localeCompare(a.date));
   const hidden = new Set(data.layers.hiddenCourseIds);
   const next = nextClass(
     data.schedule.occurrences.filter((o) => !hidden.has(o.courseId)),
@@ -162,12 +164,13 @@ export function TodayView() {
               <p className="muted py-2">{due.length ? 'Nothing else due in the next 14 days.' : 'Nothing due in the next 14 days.'}</p>
             )}
           </section>
-          {overdue.length > 0 && (
-            <section aria-labelledby="od-h" className="min-w-0">
-              <h2 id="od-h" className="h2 mb-2">
-                Overdue tasks
+          {missed.length > 0 && (
+            <section aria-labelledby="missed-h" className="min-w-0">
+              <h2 id="missed-h" className="h2">
+                Missed ({missed.length})
               </h2>
-              <DayList items={overdue} />
+              <p className="small muted mb-2">These slipped past. If you did them, tick them off; otherwise, it's fine to move on.</p>
+              <DayList items={missed} />
             </section>
           )}
         </div>
