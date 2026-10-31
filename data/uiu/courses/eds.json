@@ -1,0 +1,326 @@
+{
+ "programme": "eds",
+ "curricula": [
+  {
+   "id": "current-course-details",
+   "name": "Current course details",
+   "courses": [
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Compulsory General Courses: 18 Credit Hours"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 2,
+     "category": "Compulsory General Courses: 18 Credit Hours"
+    },
+    {
+     "code": "SOC 2105",
+     "title": "Environmental Sociology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Compulsory General Courses: 18 Credit Hours"
+    },
+    {
+     "code": "CSE 1105",
+     "title": "Introduction to Computer",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Compulsory General Courses: 18 Credit Hours"
+    },
+    {
+     "code": "GEN 1201",
+     "title": "Bangladesh Studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Compulsory General Courses: 18 Credit Hours"
+    },
+    {
+     "code": "ANTH 1201",
+     "title": "Ecological Anthropology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Compulsory General Courses: 18 Credit Hours"
+    },
+    {
+     "code": "EDS 1101",
+     "title": "Introduction to Environmental Studies",
+     "kind": "theory",
+     "credits": 4,
+     "category": "Compulsory Foundation Courses: 12 Credit Hours"
+    },
+    {
+     "code": "EDS 1201",
+     "title": "Introduction to Development Studies",
+     "kind": "theory",
+     "credits": 4,
+     "category": "Compulsory Foundation Courses: 12 Credit Hours"
+    },
+    {
+     "code": "EDS 2301",
+     "title": "Environment, Development and Sustainability",
+     "kind": "theory",
+     "credits": 4,
+     "category": "Compulsory Foundation Courses: 12 Credit Hours"
+    },
+    {
+     "code": "EDS 1203",
+     "title": "Introduction to Environmental and Natural Resource Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 3606",
+     "title": "GIS and Remote Sensing-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 1102",
+     "title": "Population, Poverty and the Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 2302",
+     "title": "Development Geography and Globalization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 2401",
+     "title": "Gender and Sustainable Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 2402",
+     "title": "Development and Climate Change",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 2403",
+     "title": "Environmental Law and Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 3501",
+     "title": "Quantitative Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 3502",
+     "title": "Political Ecology",
+     "kind": "theory",
+     "credits": 4,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 3503",
+     "title": "Environmental Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 3508",
+     "title": "Environmental Issues in Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 3509",
+     "title": "Environmental Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "STAT 2105",
+     "title": "Statistics",
+     "kind": "theory",
+     "credits": 4,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "ECO 3105",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 4,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 3601",
+     "title": "Environment: Science and Society",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 3602",
+     "title": "Urban Development and Environmental Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 3603",
+     "title": "Environmental Pollution Control",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 3604",
+     "title": "Environment, Health and Safety",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 4701",
+     "title": "Qualitative Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 4708",
+     "title": "GIS and Remote Sensing-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 4709",
+     "title": "Environmental Hazards and Disaster Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 4801",
+     "title": "Techniques of Environmental Valuation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 4805",
+     "title": "Environmental and Social Impact Assessment (ESIA)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (23 Courses): 72 Credit Hours"
+    },
+    {
+     "code": "EDS 2303",
+     "title": "Social Inequality",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (Choose any 05 courses): 15 Credit hours"
+    },
+    {
+     "code": "EDS 2305",
+     "title": "Environment, Conflict and Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (Choose any 05 courses): 15 Credit hours"
+    },
+    {
+     "code": "EDS 2306",
+     "title": "Cultural Ecology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (Choose any 05 courses): 15 Credit hours"
+    },
+    {
+     "code": "EDS 2404",
+     "title": "Environmental Biology, Ecology and Conservation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (Choose any 05 courses): 15 Credit hours"
+    },
+    {
+     "code": "EDS 2405",
+     "title": "People’s Participation in Environmental Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (Choose any 05 courses): 15 Credit hours"
+    },
+    {
+     "code": "EDS 3605",
+     "title": "Environmental Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (Choose any 05 courses): 15 Credit hours"
+    },
+    {
+     "code": "EDS 4705",
+     "title": "Sustainable Agriculture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (Choose any 05 courses): 15 Credit hours"
+    },
+    {
+     "code": "EDS 4706",
+     "title": "Environment, Development and Livelihoods",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (Choose any 05 courses): 15 Credit hours"
+    },
+    {
+     "code": "EDS 4803",
+     "title": "Research Project/Monograph",
+     "kind": "theory",
+     "credits": 6,
+     "category": "Individual Research/ Practicum/Internship (Required: Choose either one)"
+    },
+    {
+     "code": "EDS 4804",
+     "title": "Practicum and Internship",
+     "kind": "theory",
+     "credits": 6,
+     "category": "Individual Research/ Practicum/Internship (Required: Choose either one)"
+    },
+    {
+     "code": "EDS 3510",
+     "title": "Quantitative Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd Year 1st Semester"
+    },
+    {
+     "code": "EDS 4710",
+     "title": "Qualitative Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 4th Year 1st Semester (Compulsory)"
+    },
+    {
+     "code": "EDS 4809",
+     "title": "Environmental Hazards and Disaster Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 4th Year 1st Semester (Compulsory)"
+    }
+   ]
+  }
+ ]
+}

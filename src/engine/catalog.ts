@@ -1,6 +1,6 @@
 /**
- * University structure: schools, departments and each department's course list, plus which academic
- * calendar a department follows. Pure: no UI or storage imports.
+ * University structure: schools, programmes, each programme's curriculum batches and their course lists,
+ * plus which academic calendar a programme follows. Pure: no UI or storage imports.
  */
 import type { CourseKind } from './types';
 
@@ -9,6 +9,22 @@ export interface CatalogCourse {
   title: string;
   credits?: number;
   kind: CourseKind;
+  /** The curriculum's requirement group, e.g. "(F) Core – Programming (13 credits)". */
+  category?: string;
+  /** As printed in the curriculum, e.g. "CSE 2215, CSE 2216". */
+  prerequisites?: string;
+}
+
+/** A curriculum batch, e.g. "Spring 2023 onwards". A programme lists its current batch first. */
+export interface CurriculumRef {
+  id: string;
+  name: string;
+}
+
+/** One programme's course lists (data/uiu/courses/<programme>.json), loaded only when needed. */
+export interface ProgrammeCourses {
+  programme: string;
+  curricula: (CurriculumRef & { courses: CatalogCourse[] })[];
 }
 
 export interface Department {
@@ -18,12 +34,12 @@ export interface Department {
   program?: string;
   level: 'undergraduate' | 'graduate';
   /**
-   * The academic calendar series this programme follows ("undergraduate" or "graduate"). UIU publishes one
+   * The academic calendar series this programme follows ("undergraduate", "graduate" or "pharmacy"). UIU publishes one
    * calendar per programme group each trimester; "undergraduate" maps to `uiu-<code>`, any other series to
    * `uiu-<code>-<series>`.
    */
   calendar: string;
-  courses: CatalogCourse[];
+  curricula: CurriculumRef[];
 }
 
 export interface School {
@@ -57,8 +73,13 @@ export function codeKey(code: string): string {
   return code.replace(/\s+/g, '').toUpperCase();
 }
 
-export function findCatalogCourse(dept: Department | undefined, code: string): CatalogCourse | undefined {
-  if (!dept) return undefined;
+/** The courses of a curriculum batch; the current batch when none is chosen or the choice no longer exists. */
+export function curriculumCourses(file: ProgrammeCourses | undefined, curriculumId?: string): CatalogCourse[] {
+  if (!file?.curricula.length) return [];
+  return (file.curricula.find((c) => c.id === curriculumId) ?? file.curricula[0])?.courses ?? [];
+}
+
+export function findCatalogCourse(courses: readonly CatalogCourse[], code: string): CatalogCourse | undefined {
   const k = codeKey(code);
-  return dept.courses.find((c) => codeKey(c.code) === k);
+  return courses.find((c) => codeKey(c.code) === k);
 }

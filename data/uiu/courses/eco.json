@@ -1,0 +1,4664 @@
+{
+ "programme": "eco",
+ "curricula": [
+  {
+   "id": "fall-2026-onwards",
+   "name": "Fall 2026 onwards",
+   "courses": [
+    {
+     "code": "BUS 1102",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 29 cr)"
+    },
+    {
+     "code": "ACN 1205",
+     "title": "Financial Accounting I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 29 cr)"
+    },
+    {
+     "code": "CST 1206",
+     "title": "Computer Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 29 cr)"
+    },
+    {
+     "code": "ECO 1304",
+     "title": "Introduction to Mathematics for Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 29 cr)"
+    },
+    {
+     "code": "ECO 1335",
+     "title": "Introduction to Statistics for Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 29 cr)",
+     "prerequisites": "ECO 1304"
+    },
+    {
+     "code": "BUS 2112",
+     "title": "Business Communications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 29 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 29 cr)"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 29 cr)",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 2,
+     "category": "A. Required GED (10 courses, 29 cr)",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "ECO 3362",
+     "title": "Economy of Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 29 cr)",
+     "prerequisites": "ECO 2316; ECO 2319"
+    },
+    {
+     "code": "ACN 1309",
+     "title": "Financial Accounting II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ACN 1205"
+    },
+    {
+     "code": "ECN 3230",
+     "title": "Economic Geography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "SOC 1105",
+     "title": "Sociology and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "ECO 2313",
+     "title": "Inequality, discrimination & Social Dynamics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "FIN 4332",
+     "title": "Financial Technology (Fintech)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ECO 2307; ECO 1376"
+    },
+    {
+     "code": "GED 4003",
+     "title": "Technology Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)"
+    },
+    {
+     "code": "ECO 1301",
+     "title": "Introduction to Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)"
+    },
+    {
+     "code": "ECO 1302",
+     "title": "Introduction to Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 1376",
+     "title": "Statistical Methods for Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1335"
+    },
+    {
+     "code": "ECO 2307",
+     "title": "Mathematical Methods for Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1304"
+    },
+    {
+     "code": "ECO 2316",
+     "title": "Intermediate Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1301; ECO 1304"
+    },
+    {
+     "code": "ECO 2319",
+     "title": "Intermediate Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "ECO 2320",
+     "title": "Foundations of Finance/Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "BUS 1102; ACN 1205"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Foundations of Finance/Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "BUS 1102; ACN 1205"
+    },
+    {
+     "code": "ECO 2365",
+     "title": "Environmental Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2316; ECO 1335"
+    },
+    {
+     "code": "ECO 3305",
+     "title": "Advanced Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2307; ECO 2316"
+    },
+    {
+     "code": "ECO 3306",
+     "title": "Advanced Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2307; ECO 2319"
+    },
+    {
+     "code": "ECO 3310",
+     "title": "Money and Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2319"
+    },
+    {
+     "code": "ECO 3313",
+     "title": "Public Finance and Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2316"
+    },
+    {
+     "code": "ECO 3325",
+     "title": "International Trade and Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2316; ECO 2319"
+    },
+    {
+     "code": "ECO 3350",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2316; ECO 2319"
+    },
+    {
+     "code": "ECO 3361",
+     "title": "Health Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2316"
+    },
+    {
+     "code": "ECO 3373",
+     "title": "Introduction to Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1376"
+    },
+    {
+     "code": "ECO 3374",
+     "title": "Applied Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 3373"
+    },
+    {
+     "code": "ECO 4350",
+     "title": "Labor Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 3305"
+    },
+    {
+     "code": "ECO 4390",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1376, ECO 3374"
+    },
+    {
+     "code": "ECO 3103",
+     "title": "Islamic Banking, Finance and Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "ECO 3318",
+     "title": "Agricultural Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 3331",
+     "title": "Economics of Cost Benefit Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 2316"
+    },
+    {
+     "code": "ECO 3332",
+     "title": "Ethics and Economic Decision-Making",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "ECO 3333",
+     "title": "Behavioral Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "ECO 4338",
+     "title": "Globalization and Economic Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 2319"
+    },
+    {
+     "code": "ECO 4340",
+     "title": "Economics of Digital Transformation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 1301; ECO 1302"
+    },
+    {
+     "code": "ECO 4341",
+     "title": "Economics of Sustainability",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 1302; ECO 3350"
+    },
+    {
+     "code": "ECO 4345",
+     "title": "Poverty Alleviation and Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 2316; ECO 3310; ECO 3350"
+    },
+    {
+     "code": "ECO 4347",
+     "title": "Monetary Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 3306; ECO 3310"
+    },
+    {
+     "code": "ECO 4351",
+     "title": "Industrial Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 2316"
+    },
+    {
+     "code": "ECO 4352",
+     "title": "Economic Modeling and Forecasting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 3374"
+    },
+    {
+     "code": "ECO 4353",
+     "title": "Game Theory and Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 3305"
+    },
+    {
+     "code": "ECO 4360",
+     "title": "Managerial Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 2316"
+    },
+    {
+     "code": "ECO 4370",
+     "title": "Population Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 3350; ECO 3374"
+    },
+    {
+     "code": "ECO 4373",
+     "title": "Economics of Gender",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 3306; ECO 3306"
+    },
+    {
+     "code": "ECO 4375",
+     "title": "History of Economic Thought",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 1302; ECO 2319"
+    },
+    {
+     "code": "ECO 4376",
+     "title": "Institutional Economics and Public Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 3313"
+    },
+    {
+     "code": "ECO 4380",
+     "title": "Urban Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 2316; ECO 2319"
+    },
+    {
+     "code": "ECO 4386",
+     "title": "Energy Economics and Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 3305"
+    },
+    {
+     "code": "ECO 4391",
+     "title": "Welfare Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 3305; ECO 3306"
+    },
+    {
+     "code": "ECO 4392",
+     "title": "Law and Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 2316"
+    },
+    {
+     "code": "ECO 4399",
+     "title": "Special Topics in Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (9 courses, 27 cr)",
+     "prerequisites": "ECO 1301; ECO 1302"
+    },
+    {
+     "code": "ECO 4396",
+     "title": "Internship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Research Monograph/Internship (3 cr)",
+     "prerequisites": "All core courses"
+    },
+    {
+     "code": "ECO 4397",
+     "title": "Research Monograph",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Research Monograph/Internship (3 cr)",
+     "prerequisites": "All core courses"
+    }
+   ]
+  },
+  {
+   "id": "spring-2023-summer-2026",
+   "name": "Spring 2023-Summer 2026",
+   "courses": [
+    {
+     "code": "BUS 1102",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (9 courses, 26 cr)"
+    },
+    {
+     "code": "CST 1206",
+     "title": "Computer Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (9 courses, 26 cr)"
+    },
+    {
+     "code": "ECO 1303",
+     "title": "Mathematics for Business and Economics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (9 courses, 26 cr)"
+    },
+    {
+     "code": "ECO 1334",
+     "title": "Statistics for Business and Economics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (9 courses, 26 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "BUS 2112",
+     "title": "Business Communications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (9 courses, 26 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (9 courses, 26 cr)"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (9 courses, 26 cr)",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 2,
+     "category": "A. Required GED (9 courses, 26 cr)"
+    },
+    {
+     "code": "ECO 3360",
+     "title": "Socioeconomic Profiles of Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (9 courses, 26 cr)",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ACN 1205",
+     "title": "Financial Accounting I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACN 1309",
+     "title": "Financial Accounting II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)",
+     "prerequisites": "ACN 1205"
+    },
+    {
+     "code": "BNG 1102",
+     "title": "Bangla Language & Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "MAT 1300",
+     "title": "Basic Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "ECN 3230",
+     "title": "Economic Geography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ENV 3227",
+     "title": "Fundamentals of Natural Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "ENV 2308",
+     "title": "Ecological System and Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)",
+     "prerequisites": "ECO 1334, ACN 1205"
+    },
+    {
+     "code": "HRM 4357",
+     "title": "Industrial Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)",
+     "prerequisites": "SOC 1105"
+    },
+    {
+     "code": "ITR 2311",
+     "title": "International Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "PAM 1301",
+     "title": "Introduction to Public Administration",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "SOC 1105",
+     "title": "Sociology and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "SOC 2306",
+     "title": "Eastern Culture and Heritage",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "MIS 2220",
+     "title": "Fundamentals of Management Information Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "URC 1101",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "SOC 4301",
+     "title": "Introduction to Anthropology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "FLN 1101",
+     "title": "Introduction to a Foreign Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "SWL 4101",
+     "title": "Software Law",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "BHV 2101",
+     "title": "Introduction to Behavioral Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 4313",
+     "title": "Digital Marketing and Communications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "MKT 4319",
+     "title": "Selling & Sales Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACN 4351",
+     "title": "Advanced Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "ACN 4350",
+     "title": "Sustainability Accounting: Theory and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (3 courses, 9 cr)"
+    },
+    {
+     "code": "ECO 2303",
+     "title": "Mathematics for Business and Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "ECO 1301",
+     "title": "Introduction to Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)"
+    },
+    {
+     "code": "ECO 1302",
+     "title": "Introduction to Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 1374",
+     "title": "Statistics for Business and Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1334"
+    },
+    {
+     "code": "ECO 2314",
+     "title": "Intermediate Microeconomics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 2315",
+     "title": "Intermediate Macroeconomics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "ECO 2365",
+     "title": "Environmental Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2314, ECO 1334"
+    },
+    {
+     "code": "ECO 3301",
+     "title": "Intermediate Microeconomics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2303, ECO 2314"
+    },
+    {
+     "code": "ECO 3302",
+     "title": "Intermediate Macroeconomics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2303, ECO 2315"
+    },
+    {
+     "code": "ECO 3310",
+     "title": "Money and Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2315"
+    },
+    {
+     "code": "ECO 3311",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 3326",
+     "title": "International Trade",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 3327",
+     "title": "International Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2315"
+    },
+    {
+     "code": "ECO 3350",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2303, ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 3361",
+     "title": "Health Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 3370",
+     "title": "Econometrics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1374"
+    },
+    {
+     "code": "ECO 3371",
+     "title": "Econometrics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 3370"
+    },
+    {
+     "code": "ECO 4350",
+     "title": "Labor Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4390",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1374, ECO 3371"
+    },
+    {
+     "code": "ECO 3340",
+     "title": "Economics and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 3342",
+     "title": "Economics of E-Commerce",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4155",
+     "title": "Current Issues in Bangladeshi Economic Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 4338",
+     "title": "Globalization and Economic Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2315"
+    },
+    {
+     "code": "ECO 4349",
+     "title": "Economics of Information and Uncertainty",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4375",
+     "title": "History of Economic Thought",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4380",
+     "title": "Urban Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4386",
+     "title": "Energy Economics and Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3301"
+    },
+    {
+     "code": "ECO 4351",
+     "title": "Industrial Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4392",
+     "title": "Law and Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4391",
+     "title": "Welfare Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3301, ECO 3302"
+    },
+    {
+     "code": "ECO 3329",
+     "title": "International Economic Cooperation and Trade Negotiations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 4345",
+     "title": "Poverty Alleviation and Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314, ECO 3310, ECO 3350"
+    },
+    {
+     "code": "ECO 4360",
+     "title": "Managerial Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 3337",
+     "title": "Real Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2303"
+    },
+    {
+     "code": "ECO 3339",
+     "title": "Mathematical Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3337"
+    },
+    {
+     "code": "ECO 4123",
+     "title": "Dynamic Optimization and Economic Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3302"
+    },
+    {
+     "code": "ECO 4353",
+     "title": "Game Theory and Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3301"
+    },
+    {
+     "code": "ECO 3331",
+     "title": "Economics of Cost Benefit Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4371",
+     "title": "Time Series, Panel and Micro econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3371"
+    },
+    {
+     "code": "ECO 3330",
+     "title": "Network Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2303, ECO 1374"
+    },
+    {
+     "code": "ECO 3349",
+     "title": "Issues in International Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 3353",
+     "title": "Economic Development in South Asia",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4320",
+     "title": "International Trade Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 4329",
+     "title": "Trade Policy Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2315, ECO 3326"
+    },
+    {
+     "code": "ECO 4319",
+     "title": "Economics of Financial Crisis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3327"
+    },
+    {
+     "code": "ECO 4344",
+     "title": "Advanced Topics in Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3350, ECO 3371"
+    },
+    {
+     "code": "ECO 4348",
+     "title": "Political Economy of Underdevelopment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3350"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "FIN 2319, ECO 1301, ACN 1205"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Security Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "MGT 3224",
+     "title": "Production and Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1303, ECO 1334"
+    },
+    {
+     "code": "MGT 3341",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "MGT 3229",
+     "title": "Entrepreneurship and Business Plan Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302, MGT 1307"
+    },
+    {
+     "code": "MKT 4102",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)"
+    },
+    {
+     "code": "MKT 4309",
+     "title": "Global Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)"
+    },
+    {
+     "code": "ECO 3335",
+     "title": "Natural Resource Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4387",
+     "title": "Applied Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3371"
+    },
+    {
+     "code": "ECO 3383",
+     "title": "Economic Valuation of the Environment and Policy Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2303, ECO 2365"
+    },
+    {
+     "code": "ECO 4388",
+     "title": "Economics of Climate Change",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2365, ECO 3335"
+    },
+    {
+     "code": "ECO 3351",
+     "title": "Financial Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314, ECO 2315, FIN 2319"
+    },
+    {
+     "code": "ECO 4379",
+     "title": "Financial Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3371"
+    },
+    {
+     "code": "FIN 4117",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3301, ECO 1374, FIN 3123"
+    },
+    {
+     "code": "ECO 4346",
+     "title": "Behavioural Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351"
+    },
+    {
+     "code": "ECO 4356",
+     "title": "Economics of Investment & Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351, ECO 3327"
+    },
+    {
+     "code": "ECO 4357",
+     "title": "Financial Risk Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351, ECO 4349"
+    },
+    {
+     "code": "ECO 4358",
+     "title": "Risk Modelling and Financial Trading Strategies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351, ECO 4349"
+    },
+    {
+     "code": "ECO 4359",
+     "title": "Financial Institutions and Regulations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351, ECO 3327"
+    },
+    {
+     "code": "ECO 4394",
+     "title": "Guided Research / Internship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Guided Research/Internship (3 cr)",
+     "prerequisites": "All core courses"
+    }
+   ]
+  },
+  {
+   "id": "spring-2021-fall-2022",
+   "name": "Spring 2021-Fall 2022",
+   "courses": [
+    {
+     "code": "URC 1103",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 2,
+     "category": "A. Required GED (10 courses, 28 cr)"
+    },
+    {
+     "code": "BUS 1102",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 28 cr)"
+    },
+    {
+     "code": "CST 1206",
+     "title": "Computer Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 28 cr)"
+    },
+    {
+     "code": "ECO 1303",
+     "title": "Mathematics for Business and Economics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 28 cr)"
+    },
+    {
+     "code": "ECO 1334",
+     "title": "Statistics for Business and Economics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 28 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "BUS 2112",
+     "title": "Business Communications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 28 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 28 cr)"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 28 cr)",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 2,
+     "category": "A. Required GED (10 courses, 28 cr)"
+    },
+    {
+     "code": "ECO 3360",
+     "title": "Socioeconomic Profiles of Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Required GED (10 courses, 28 cr)",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ACN 1205",
+     "title": "Financial Accounting I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)"
+    },
+    {
+     "code": "ACN 1309",
+     "title": "Financial Accounting II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ACN 1205"
+    },
+    {
+     "code": "BNG 1102",
+     "title": "Bangla Language and Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)"
+    },
+    {
+     "code": "MAT 1300",
+     "title": "Basic Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)"
+    },
+    {
+     "code": "ECN 3230",
+     "title": "Economic Geography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ENV 3227",
+     "title": "Fundamentals of Natural Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "ENV 2308",
+     "title": "Ecological System and Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ECO 1334, ACN 1205"
+    },
+    {
+     "code": "HRM 4357",
+     "title": "Industrial Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "SOC 1105"
+    },
+    {
+     "code": "ITR 2311",
+     "title": "International Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "PAM 1301",
+     "title": "Introduction to Public Administration",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "SOC 1105",
+     "title": "Sociology and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "SOC 2306",
+     "title": "Eastern Culture and Heritage",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "ECO 2303",
+     "title": "Mathematics for Business and Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "ECO 1301",
+     "title": "Introduction to Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)"
+    },
+    {
+     "code": "ECO 1302",
+     "title": "Introduction to Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 1374",
+     "title": "Statistics for Business and Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1334"
+    },
+    {
+     "code": "ECO 2314",
+     "title": "Intermediate Microeconomics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 2315",
+     "title": "Intermediate Macroeconomics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "ECO 2365",
+     "title": "Environmental Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2314, ECO 1334"
+    },
+    {
+     "code": "ECO 3301",
+     "title": "Intermediate Microeconomics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2303, ECO 2314"
+    },
+    {
+     "code": "ECO 3302",
+     "title": "Intermediate Macroeconomics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2303, ECO 2315"
+    },
+    {
+     "code": "ECO 3310",
+     "title": "Money and Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2315"
+    },
+    {
+     "code": "ECO 3311",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 3326",
+     "title": "International Trade",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 3327",
+     "title": "International Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2315"
+    },
+    {
+     "code": "ECO 3350",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2303, ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 3361",
+     "title": "Health Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 3370",
+     "title": "Econometrics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1374"
+    },
+    {
+     "code": "ECO 3371",
+     "title": "Econometrics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 3370"
+    },
+    {
+     "code": "ECO 4350",
+     "title": "Labor Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4390",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1374, ECO 3371"
+    },
+    {
+     "code": "ECO 3340",
+     "title": "Economics and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 3342",
+     "title": "Economics of E-Commerce",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4155",
+     "title": "Current Issues in Bangladeshi Economic Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 4338",
+     "title": "Globalization and Economic Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2315"
+    },
+    {
+     "code": "ECO 4349",
+     "title": "Economics of Information and Uncertainty",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4375",
+     "title": "History of Economic Thought",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4380",
+     "title": "Urban Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4386",
+     "title": "Energy Economics and Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3301"
+    },
+    {
+     "code": "ECO 4351",
+     "title": "Industrial Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4392",
+     "title": "Law and Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4391",
+     "title": "Welfare Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3301, ECO 3302"
+    },
+    {
+     "code": "ECO 3329",
+     "title": "International Economic Cooperation and Trade Negotiations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 4345",
+     "title": "Poverty Alleviation and Microfinance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314, ECO 3310, ECO 3350"
+    },
+    {
+     "code": "ECO 4360",
+     "title": "Managerial Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 3337",
+     "title": "Real Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2303"
+    },
+    {
+     "code": "ECO 3339",
+     "title": "Mathematical Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3337"
+    },
+    {
+     "code": "ECO 4123",
+     "title": "Dynamic Optimization and Economic Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3302"
+    },
+    {
+     "code": "ECO 4353",
+     "title": "Game Theory and Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3301"
+    },
+    {
+     "code": "ECO 3331",
+     "title": "Economics of Cost Benefit Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4371",
+     "title": "Time Series, Panel and Micro econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3371"
+    },
+    {
+     "code": "ECO 3330",
+     "title": "Network Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2303, ECO 1374"
+    },
+    {
+     "code": "ECO 3349",
+     "title": "Issues in International Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 3353",
+     "title": "Economic Development in South Asia",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4320",
+     "title": "International Trade Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 4329",
+     "title": "Trade Policy Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2315, ECO 3326"
+    },
+    {
+     "code": "ECO 4319",
+     "title": "Economics of Financial Crisis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3327"
+    },
+    {
+     "code": "ECO 4344",
+     "title": "Advanced Topics in Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3350, ECO 3371"
+    },
+    {
+     "code": "ECO 4348",
+     "title": "Political Economy of Underdevelopment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3350"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "FIN 2319, ECO 1301, ACN 1205"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Security Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "MGT 3224",
+     "title": "Production and Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1303, ECO 1334"
+    },
+    {
+     "code": "MGT 3341",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "MGT 3229",
+     "title": "Entrepreneurship and Business Plan Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302, MGT 1307"
+    },
+    {
+     "code": "MKT 4102",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)"
+    },
+    {
+     "code": "MKT 4309",
+     "title": "Global Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)"
+    },
+    {
+     "code": "ECO 3335",
+     "title": "Natural Resource Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4387",
+     "title": "Applied Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3371"
+    },
+    {
+     "code": "ECO 3383",
+     "title": "Economic Valuation of the Environment and Policy Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2303, ECO 2365"
+    },
+    {
+     "code": "ECO 4388",
+     "title": "Economics of Climate Change",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2365, ECO 3335"
+    },
+    {
+     "code": "ECO 3351",
+     "title": "Financial Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2314, ECO 2315, FIN 2319"
+    },
+    {
+     "code": "ECO 4379",
+     "title": "Financial Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3371"
+    },
+    {
+     "code": "FIN 4117",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3301, ECO 1374, FIN 3123"
+    },
+    {
+     "code": "ECO 4346",
+     "title": "Behavioural Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351"
+    },
+    {
+     "code": "ECO 4356",
+     "title": "Economics of Investment & Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351, ECO 3327"
+    },
+    {
+     "code": "ECO 4357",
+     "title": "Financial Risk Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351, ECO 4349"
+    },
+    {
+     "code": "ECO 4358",
+     "title": "Risk Modelling and Financial Trading Strategies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351, ECO 4349"
+    },
+    {
+     "code": "ECO 4359",
+     "title": "Financial Institutions and Regulations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351, ECO 3327"
+    },
+    {
+     "code": "ECO 4394",
+     "title": "Guided Research / Internship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Guided Research/Internship (3 cr)",
+     "prerequisites": "All core courses"
+    }
+   ]
+  },
+  {
+   "id": "fall-2018-fall-2020",
+   "name": "Fall 2018-Fall 2020",
+   "courses": [
+    {
+     "code": "URC 1101",
+     "title": "Life Skill for Success",
+     "kind": "theory",
+     "category": "A. Required GED (8 courses, 27 cr)"
+    },
+    {
+     "code": "CST 1206",
+     "title": "Computer Applications",
+     "kind": "theory",
+     "category": "A. Required GED (8 courses, 27 cr)"
+    },
+    {
+     "code": "ECO 1303",
+     "title": "Mathematics for Business and Economics I",
+     "kind": "theory",
+     "category": "A. Required GED (8 courses, 27 cr)"
+    },
+    {
+     "code": "ECO 1334",
+     "title": "Statistics for Business and Economics I",
+     "kind": "theory",
+     "category": "A. Required GED (8 courses, 27 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "BUS 2112",
+     "title": "Business Communications",
+     "kind": "theory",
+     "category": "A. Required GED (8 courses, 27 cr)",
+     "prerequisites": "ENG 1207"
+    },
+    {
+     "code": "ENG 1105",
+     "title": "Intensive English - I",
+     "kind": "theory",
+     "category": "A. Required GED (8 courses, 27 cr)"
+    },
+    {
+     "code": "ENG 1207",
+     "title": "Intensive English -II",
+     "kind": "theory",
+     "category": "A. Required GED (8 courses, 27 cr)",
+     "prerequisites": "ENG 1105"
+    },
+    {
+     "code": "ECO 3226",
+     "title": "Bangladesh Studies",
+     "kind": "theory",
+     "category": "A. Required GED (8 courses, 27 cr)",
+     "prerequisites": "ENG 1207"
+    },
+    {
+     "code": "ACN 1205",
+     "title": "Financial Accounting I",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)"
+    },
+    {
+     "code": "ACN 1309",
+     "title": "Financial Accounting II",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ACN 1205"
+    },
+    {
+     "code": "MAT 1300",
+     "title": "Basic Mathematics",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)"
+    },
+    {
+     "code": "ECN 3230",
+     "title": "Economic Geography",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ENV 3227",
+     "title": "Fundamentals of Natural Science",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "ENV 2308",
+     "title": "Ecological System and Environment",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1207"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ECO 1334, ACN 1205"
+    },
+    {
+     "code": "HRM 4357",
+     "title": "Industrial Psychology",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "PSY 2217"
+    },
+    {
+     "code": "ITR 2311",
+     "title": "International Relations",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1207"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1207"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "PAM 1301",
+     "title": "Introduction to Public Administration",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1207"
+    },
+    {
+     "code": "PSY 2217",
+     "title": "Introduction to Psychology",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1105"
+    },
+    {
+     "code": "SOC 1310",
+     "title": "Introduction to Sociology",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "ENG 1105"
+    },
+    {
+     "code": "SOC 2306",
+     "title": "Eastern Culture and Heritage",
+     "kind": "theory",
+     "category": "B. Optional GED (2 courses, 6 cr)",
+     "prerequisites": "SOC 1310"
+    },
+    {
+     "code": "ECO 2303",
+     "title": "Mathematics for Business and Economics II",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "ECO 1301",
+     "title": "Introduction to Microeconomics",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)"
+    },
+    {
+     "code": "ECO 1302",
+     "title": "Introduction to Macroeconomics",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 1374",
+     "title": "Statistics for Business and Economics II",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1334"
+    },
+    {
+     "code": "ECO 2304",
+     "title": "Intermediate Microeconomics",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 2305",
+     "title": "Intermediate Macroeconomics",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "ECO 2365",
+     "title": "Environmental Economics",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2304, ECO 1334"
+    },
+    {
+     "code": "ECO 3301",
+     "title": "Intermediate Microeconomics II",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2303, ECO 2304"
+    },
+    {
+     "code": "ECO 3302",
+     "title": "Intermediate Macroeconomics II",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2303, ECO 2305"
+    },
+    {
+     "code": "ECO 3310",
+     "title": "Money and Banking",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2305"
+    },
+    {
+     "code": "ECO 3311",
+     "title": "Public Finance",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2304"
+    },
+    {
+     "code": "ECO 3326",
+     "title": "International Trade",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2304, ECO 2305"
+    },
+    {
+     "code": "ECO 3327",
+     "title": "International Finance",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2305"
+    },
+    {
+     "code": "ECO 3350",
+     "title": "Development Economics",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2303, ECO 2304, ECO 2305"
+    },
+    {
+     "code": "ECO 3361",
+     "title": "Health Economics",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 2304"
+    },
+    {
+     "code": "ECO 3370",
+     "title": "Econometrics I",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1374"
+    },
+    {
+     "code": "ECO 3371",
+     "title": "Econometrics II",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 3370"
+    },
+    {
+     "code": "ECO 4350",
+     "title": "Labor Economics",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4390",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "category": "C. Core (19 courses, 57 cr)",
+     "prerequisites": "ECO 1374, ECO 3371"
+    },
+    {
+     "code": "ECO 3340",
+     "title": "Economics and Psychology",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2304, ECO 2305"
+    },
+    {
+     "code": "ECO 3341",
+     "title": "Economics and e-commerce",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2304"
+    },
+    {
+     "code": "ECO 4155",
+     "title": "Current Issues in Bangladeshi Economic Policy",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2304, ECO 2305"
+    },
+    {
+     "code": "ECO 4328",
+     "title": "Globalization and History",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2305"
+    },
+    {
+     "code": "ECO 4349",
+     "title": "Economics of Information and Uncertainty",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2304"
+    },
+    {
+     "code": "ECO 4375",
+     "title": "History of Economic Thought",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4380",
+     "title": "Urban Economics",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4386",
+     "title": "Energy Economics and Policy",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3301"
+    },
+    {
+     "code": "ECO 4351",
+     "title": "Industrial Organization",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2304"
+    },
+    {
+     "code": "ECO 4392",
+     "title": "Law and Economics",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2304"
+    },
+    {
+     "code": "ECO 3337",
+     "title": "Real Analysis",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2303"
+    },
+    {
+     "code": "ECO 3339",
+     "title": "Mathematical Statistics",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3337"
+    },
+    {
+     "code": "ECO 4123",
+     "title": "Dynamic Optimization and Economic Applications",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3302"
+    },
+    {
+     "code": "ECO 4353",
+     "title": "Game Theory and Applications",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3301"
+    },
+    {
+     "code": "ECO 3331",
+     "title": "Economics of Cost Benefit Analysis",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2304"
+    },
+    {
+     "code": "ECO 4371",
+     "title": "Time Series, Panel and Micro econometrics",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3371"
+    },
+    {
+     "code": "ECO 3330",
+     "title": "Network Economics",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2303, ECO 1374"
+    },
+    {
+     "code": "ECO 3349",
+     "title": "Issues in International Economics",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 3353",
+     "title": "Economic Development in South Asia",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4320",
+     "title": "International Trade Theory",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 4329",
+     "title": "Trade Policy Analysis",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2305, ECO 3326"
+    },
+    {
+     "code": "ECO 4319",
+     "title": "Economics of Financial Crisis",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3327"
+    },
+    {
+     "code": "ECO 4344",
+     "title": "Advanced Topics in Development Economics",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3350, ECO 3371"
+    },
+    {
+     "code": "ECO 4348",
+     "title": "Political Economy of Underdevelopment",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3350"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "FIN 2319, ECO 1301, ACN 1309"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Security Analysis and Portfolio Management",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "MGT 3224",
+     "title": "Production and Operations Management",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1303, ECO 1334"
+    },
+    {
+     "code": "MGT 3341",
+     "title": "Project Management",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "MGT 3229",
+     "title": "Entrepreneurship and Business Plan Development",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302, MGT 1307"
+    },
+    {
+     "code": "MKT 4102",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)"
+    },
+    {
+     "code": "MKT 4309",
+     "title": "Global Marketing",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)"
+    },
+    {
+     "code": "ECO 3335",
+     "title": "Natural Resource Economics",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2304"
+    },
+    {
+     "code": "ECO 4387",
+     "title": "Applied Econometrics",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3371"
+    },
+    {
+     "code": "ECO 3383",
+     "title": "Economic Valuation of the Environment and Policy Analysis",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2303, ECO 2365"
+    },
+    {
+     "code": "ECO 4388",
+     "title": "Economics of Climate Change",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2365, ECO 3335"
+    },
+    {
+     "code": "ECO 3351",
+     "title": "Financial Economics",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 2304, ECO 2305, FIN 2319"
+    },
+    {
+     "code": "ECO 4379",
+     "title": "Financial Econometrics",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3371"
+    },
+    {
+     "code": "FIN 4117",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3301, ECO 1374, FIN 3123"
+    },
+    {
+     "code": "ECO 4346",
+     "title": "Behavioral Finance",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351"
+    },
+    {
+     "code": "ECO 4356",
+     "title": "Economics of Investment & Financial Management",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351, ECO 3327"
+    },
+    {
+     "code": "ECO 4357",
+     "title": "Financial Risk Analysis",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351, ECO 4349"
+    },
+    {
+     "code": "ECO 4358",
+     "title": "Risk Modelling and Financial Trading Strategies",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351, ECO 4349"
+    },
+    {
+     "code": "ECO 4359",
+     "title": "Financial Institutions and Regulations",
+     "kind": "theory",
+     "category": "D. Open Elective (27 cr)",
+     "prerequisites": "ECO 3351, ECO 3327"
+    },
+    {
+     "code": "ECO 4394",
+     "title": "Guided Research / Internship",
+     "kind": "theory",
+     "category": "E. Guided Research/Internship (3 cr)",
+     "prerequisites": "All core courses"
+    }
+   ]
+  },
+  {
+   "id": "fall-2015-summer-2018",
+   "name": "Fall 2015-Summer 2018",
+   "courses": [
+    {
+     "code": "BUS 1101",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "CST 1206",
+     "title": "Computer Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ECO 1303",
+     "title": "Mathematics for Business and Economics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "MAT 1300"
+    },
+    {
+     "code": "ECO 1334",
+     "title": "Statistics for Business and Economics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "ACN 1205",
+     "title": "Financial Accounting, I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ENG 0005",
+     "title": "Spoken English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ENG 1101",
+     "title": "Basic English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ENG 1204",
+     "title": "Composition and Communication Skills",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ECO 3226",
+     "title": "Bangladesh Studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "ACN 1309",
+     "title": "Financial Accounting II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "MAT 1300",
+     "title": "Basic Mathematics (or College Math) [compulsory if no HSC mathematics; prerequisite to ECO 1303; take in first semester]",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ECN 3230",
+     "title": "Economic Geography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ENV 3227",
+     "title": "Fundamentals of Natural Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "ENV 2308",
+     "title": "Ecological System and Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1204"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 1334, ACN 1205"
+    },
+    {
+     "code": "HRM 4357",
+     "title": "Industrial Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "PSY 2217"
+    },
+    {
+     "code": "ITR 2311",
+     "title": "International Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1204"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "BUS 1101, ENG 1204"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 1301, ECO 1101"
+    },
+    {
+     "code": "PAM 1301",
+     "title": "Introduction to Public Administration",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1204"
+    },
+    {
+     "code": "PSY 2217",
+     "title": "Introduction to Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "SOC 1310",
+     "title": "Introduction to Sociology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "SOC 2306",
+     "title": "Eastern Culture and Heritage",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "SOC 1310"
+    },
+    {
+     "code": "ECO 2303",
+     "title": "Mathematics for Business and Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "ECO 1301",
+     "title": "Introduction to Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)"
+    },
+    {
+     "code": "ECO 1302",
+     "title": "Introduction to Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 1374",
+     "title": "Statistics for Business and Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1303, ECO 1334"
+    },
+    {
+     "code": "ECO 2301",
+     "title": "Intermediate Microeconomic Theory I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 2302",
+     "title": "Intermediate Macroeconomic Theory I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "ECO 2360",
+     "title": "Introduction to Environmental and Natural Resource Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 3303",
+     "title": "Intermediate Microeconomic Theory II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 2301"
+    },
+    {
+     "code": "ECO 3304",
+     "title": "Intermediate Macroeconomic Theory II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 2302"
+    },
+    {
+     "code": "ECO 3310",
+     "title": "Money and Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 3304"
+    },
+    {
+     "code": "ECO 3314",
+     "title": "Public Finance: Revenue",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 2301, ECO 2302"
+    },
+    {
+     "code": "ECO 3315",
+     "title": "Public Finance: Expenditure",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 3314"
+    },
+    {
+     "code": "ECO 3328",
+     "title": "International Trade and Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 2301, ECO 2302"
+    },
+    {
+     "code": "ECO 3350",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 2301, ECO 2302"
+    },
+    {
+     "code": "ECO 3360",
+     "title": "Socioeconomic Profiles of Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 2301, ECO 2302"
+    },
+    {
+     "code": "ECO 3372",
+     "title": "Basic Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1374"
+    },
+    {
+     "code": "ECO 4328",
+     "title": "Globalization and History",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 3328"
+    },
+    {
+     "code": "ECO 4375",
+     "title": "History of Economic Thought",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4390",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1374"
+    },
+    {
+     "code": "ECO 4395",
+     "title": "Guided Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "All core courses"
+    },
+    {
+     "code": "ECO 3316",
+     "title": "Agricultural Economics and Agribusiness",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 3354",
+     "title": "Environmental and Natural Resource Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 2360"
+    },
+    {
+     "code": "ECO 3361",
+     "title": "Health Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301, ECO 2301"
+    },
+    {
+     "code": "ECO 4350",
+     "title": "Labor Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3303"
+    },
+    {
+     "code": "ECO 4380",
+     "title": "Urban Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3314"
+    },
+    {
+     "code": "ECO 4384",
+     "title": "Project Analysis and Evaluation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302, ECO 3303"
+    },
+    {
+     "code": "ECO 4386",
+     "title": "Energy Economics and Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3303"
+    },
+    {
+     "code": "ECO 4531",
+     "title": "Industrial Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 2301"
+    },
+    {
+     "code": "ECO 4392",
+     "title": "Law and Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3303, ECO 3304"
+    },
+    {
+     "code": "ECO 4326",
+     "title": "Mathematical Statistics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1374"
+    },
+    {
+     "code": "ECO 4327",
+     "title": "Mathematical Statistics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 4326"
+    },
+    {
+     "code": "ECO 4349",
+     "title": "Economics of Information and Uncertainty",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3304"
+    },
+    {
+     "code": "ECO 4353",
+     "title": "Game Theory and Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302, ECO 3303"
+    },
+    {
+     "code": "ECO 4374",
+     "title": "Mathematical Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 2303/3303/3304"
+    },
+    {
+     "code": "ECO 4387",
+     "title": "Applied Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3372"
+    },
+    {
+     "code": "ECO 4391",
+     "title": "Welfare Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3304"
+    },
+    {
+     "code": "ECO 3329",
+     "title": "International Economic Cooperation and Trade Negotiation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3328"
+    },
+    {
+     "code": "ECO 4314",
+     "title": "Trade Theory and Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3328"
+    },
+    {
+     "code": "ECO 3317",
+     "title": "The Underground Economy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3328, ECO 2301"
+    },
+    {
+     "code": "ECO 3353",
+     "title": "Economic Development in South Asia",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4333",
+     "title": "Economics of Gender",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3350"
+    },
+    {
+     "code": "ECO 4343",
+     "title": "Micro-finance: Theory, Principles and Performance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3360"
+    },
+    {
+     "code": "ECO 4344",
+     "title": "Advanced Topics in Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3350"
+    },
+    {
+     "code": "ECO 4348",
+     "title": "Political Economy of Underdevelopment",
+     "kind": "theory",
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3350"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "FIN 2319, ECO 1301, ACN 1309"
+    },
+    {
+     "code": "ECO 4360",
+     "title": "Managerial Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Security Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)"
+    },
+    {
+     "code": "FIN 4317",
+     "title": "International Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3304"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "MGT 3224",
+     "title": "Production and Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1303, ECO 1334"
+    },
+    {
+     "code": "MGT 3341",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "MGT 3229",
+     "title": "Entrepreneurship Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302, MGT 1307"
+    },
+    {
+     "code": "MKT 4102",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)"
+    },
+    {
+     "code": "MKT 4309",
+     "title": "International Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)"
+    },
+    {
+     "code": "ECO 3382",
+     "title": "Economic Valuation of the Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 2360"
+    },
+    {
+     "code": "ECO 4388",
+     "title": "Economics of Climate Change",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3328, ECO 3314"
+    },
+    {
+     "code": "ECO 4366",
+     "title": "Environmental Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3303"
+    }
+   ]
+  },
+  {
+   "id": "first-curriculum",
+   "name": "First Curriculum",
+   "courses": [
+    {
+     "code": "BUS 101",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "CST 107",
+     "title": "Computer Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ECO 103",
+     "title": "Mathematics for Business and Economics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "MAT 100"
+    },
+    {
+     "code": "ECO 134",
+     "title": "Statistics for Business and Economics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 103"
+    },
+    {
+     "code": "ENG 100",
+     "title": "Spoken English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ENG 105",
+     "title": "Basic English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "Pre-English"
+    },
+    {
+     "code": "ENG 145",
+     "title": "Composition and Communication Skills",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 105"
+    },
+    {
+     "code": "GED 127",
+     "title": "Bangladesh Studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 105"
+    },
+    {
+     "code": "ACN 111",
+     "title": "Financial Accounting I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "MAT 100",
+     "title": "Basic Mathematics (or College Math) [compulsory if no HSC mathematics; prerequisite to ECO 103; take in first semester]",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ECO 277",
+     "title": "Economic Geography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 105"
+    },
+    {
+     "code": "ENV 207",
+     "title": "Fundamentals of Natural Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 103"
+    },
+    {
+     "code": "ENV 208",
+     "title": "Ecological System and Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 105"
+    },
+    {
+     "code": "FIN 251",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 134, ECO 101, ACN 111"
+    },
+    {
+     "code": "HRM 407",
+     "title": "Industrial Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "PSY 209"
+    },
+    {
+     "code": "ITR 211",
+     "title": "International Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 105"
+    },
+    {
+     "code": "MGT 121",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "BUS 101, ENG 105"
+    },
+    {
+     "code": "MKT 211",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 103, ECO 101"
+    },
+    {
+     "code": "PAM 101",
+     "title": "Introduction to Public Administration",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 105"
+    },
+    {
+     "code": "PSY 209",
+     "title": "Introduction to Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 105"
+    },
+    {
+     "code": "SOC 205",
+     "title": "Introduction to Sociology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 105"
+    },
+    {
+     "code": "SOC 206",
+     "title": "Eastern Culture and Heritage",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "SOC 205"
+    },
+    {
+     "code": "ECO 203",
+     "title": "Mathematics for Business and Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 103"
+    },
+    {
+     "code": "ECO 101",
+     "title": "Introduction to Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)"
+    },
+    {
+     "code": "ECO 102",
+     "title": "Introduction to Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 101"
+    },
+    {
+     "code": "ECO 174",
+     "title": "Statistics for Business and Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 103, ECO 134"
+    },
+    {
+     "code": "ECO 201",
+     "title": "Intermediate Microeconomic Theory I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 101"
+    },
+    {
+     "code": "ECO 202",
+     "title": "Intermediate Macroeconomic Theory I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 102"
+    },
+    {
+     "code": "ECO 260",
+     "title": "Introduction to Environmental and Natural Resource Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 101"
+    },
+    {
+     "code": "ECO 303",
+     "title": "Intermediate Microeconomic Theory II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 201"
+    },
+    {
+     "code": "ECO 304",
+     "title": "Intermediate Macroeconomic Theory II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 202"
+    },
+    {
+     "code": "ECO 310",
+     "title": "Money and Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 304"
+    },
+    {
+     "code": "ECO 314",
+     "title": "Public Finance: Revenue",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 201, 202"
+    },
+    {
+     "code": "ECO 315",
+     "title": "Public Finance: Expenditure",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 314"
+    },
+    {
+     "code": "ECO 328",
+     "title": "International Trade and Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 201, ECO 202"
+    },
+    {
+     "code": "ECO 350",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 201, ECO 202"
+    },
+    {
+     "code": "ECO 360",
+     "title": "Socioeconomic Profiles of Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 201, ECO 202"
+    },
+    {
+     "code": "ECO 372",
+     "title": "Basic Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 174"
+    },
+    {
+     "code": "ECO 428",
+     "title": "Globalization and History",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 328"
+    },
+    {
+     "code": "ECO 475",
+     "title": "History of Economic Thought",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 101, ECO 102"
+    },
+    {
+     "code": "ECO 490",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 174"
+    },
+    {
+     "code": "ECO 495",
+     "title": "Guided Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "All core courses"
+    },
+    {
+     "code": "ECO 316",
+     "title": "Agricultural Economics and Agribusiness",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 101"
+    },
+    {
+     "code": "ECO 354",
+     "title": "Environmental and Natural Resource Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 260"
+    },
+    {
+     "code": "ECO 361",
+     "title": "Health Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 101, ECO 201"
+    },
+    {
+     "code": "ECO 450",
+     "title": "Labor Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 303"
+    },
+    {
+     "code": "ECO 480",
+     "title": "Urban Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 314"
+    },
+    {
+     "code": "ECO 484",
+     "title": "Project Analysis and Evaluation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 102, ECO 303"
+    },
+    {
+     "code": "ECO 486",
+     "title": "Energy Economics and Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 303"
+    },
+    {
+     "code": "ECO 451",
+     "title": "Industrial Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 201"
+    },
+    {
+     "code": "ECO 492",
+     "title": "Law and Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 303, ECO 304"
+    },
+    {
+     "code": "ECO 426",
+     "title": "Mathematical Statistics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 174"
+    },
+    {
+     "code": "ECO 427",
+     "title": "Mathematical Statistics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 426"
+    },
+    {
+     "code": "ECO 449",
+     "title": "Economics of Information and Uncertainty",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 467"
+    },
+    {
+     "code": "ECO 453",
+     "title": "Game Theory and Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 102, ECO 303"
+    },
+    {
+     "code": "ECO 474",
+     "title": "Mathematical Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 203/303/304"
+    },
+    {
+     "code": "ECO 487",
+     "title": "Applied Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 372"
+    },
+    {
+     "code": "ECO 491",
+     "title": "Welfare Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 467"
+    },
+    {
+     "code": "ECO 329",
+     "title": "International Economic Cooperation and Trade Negotiation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 328"
+    },
+    {
+     "code": "ECO 414",
+     "title": "Trade Theory and Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 328"
+    },
+    {
+     "code": "ECO 317",
+     "title": "The Underground Economy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 328, ECO 201"
+    },
+    {
+     "code": "ECO 353",
+     "title": "Economic Development in South Asia",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 101, ECO 102"
+    },
+    {
+     "code": "ECO 433",
+     "title": "Economics of Gender",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 350"
+    },
+    {
+     "code": "ECO 443",
+     "title": "Micro-finance: Theory, Principles and Performance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 360"
+    },
+    {
+     "code": "ECO 444",
+     "title": "Advanced Topics in Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 350"
+    },
+    {
+     "code": "ECO 448",
+     "title": "Political Economy of Underdevelopment",
+     "kind": "theory",
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 350"
+    },
+    {
+     "code": "ECO 460",
+     "title": "Managerial Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 101"
+    },
+    {
+     "code": "FIN 431",
+     "title": "Security Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 484"
+    },
+    {
+     "code": "FIN 303",
+     "title": "Principles of Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 102"
+    },
+    {
+     "code": "FIN 407",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 328"
+    },
+    {
+     "code": "FIN 417",
+     "title": "International Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 304"
+    },
+    {
+     "code": "IBS 361",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 102"
+    },
+    {
+     "code": "MGT 321",
+     "title": "Production and Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 103, ECO 134"
+    },
+    {
+     "code": "MGT 423",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "MGT 321"
+    },
+    {
+     "code": "MGT 427",
+     "title": "Entrepreneurship Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 102"
+    },
+    {
+     "code": "MKT 431",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "MKT 211"
+    },
+    {
+     "code": "MKT 437",
+     "title": "International Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "MKT 405, IBS 361"
+    },
+    {
+     "code": "ECO 382",
+     "title": "Economic Valuation of the Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 260"
+    },
+    {
+     "code": "ECO 488",
+     "title": "Economics of Climate Change",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 328, ECO 314"
+    },
+    {
+     "code": "ECO 466",
+     "title": "Environmental Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 303"
+    }
+   ]
+  },
+  {
+   "id": "course-summary-web",
+   "name": "Course Summary (web)",
+   "courses": [
+    {
+     "code": "BUS 1102",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "CST 1206",
+     "title": "Computer Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ECO 1303",
+     "title": "Mathematics for Business and Economics I / Business Mathematics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "MAT 1300"
+    },
+    {
+     "code": "BMT 1103",
+     "title": "Mathematics for Business and Economics I / Business Mathematics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "MAT 1300"
+    },
+    {
+     "code": "ECO 1334",
+     "title": "Statistics for Business and Economics I / Business Statistics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "BST 1308",
+     "title": "Statistics for Business and Economics I / Business Statistics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "ACN 1205",
+     "title": "Financial Accounting I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ENG 1101",
+     "title": "Basic English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ENG 1204",
+     "title": "Composition and Communication Skills",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "BUS 3226",
+     "title": "Bangladesh Studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "ECO 3226",
+     "title": "Bangladesh Studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "ACN 1309",
+     "title": "Financial Accounting II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ACN 1205"
+    },
+    {
+     "code": "MAT 1300",
+     "title": "Basic Mathematics [compulsory if no HSC mathematics; prerequisite to ECO 1303; take in first semester]",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)"
+    },
+    {
+     "code": "ECN 3230",
+     "title": "Economic Geography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ENV 3227",
+     "title": "Fundamentals of Natural Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "ENV 2308",
+     "title": "Ecological System and Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1204"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ECO 1334, ACN 1205 ECO 1334"
+    },
+    {
+     "code": "HRM 4357",
+     "title": "Industrial Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "PSY 2217"
+    },
+    {
+     "code": "ITR 2311",
+     "title": "International Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1204"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "BUS1102"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1101 ECO 1301"
+    },
+    {
+     "code": "PAM 1301",
+     "title": "Introduction to Public Administration",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1204"
+    },
+    {
+     "code": "PSY 2217",
+     "title": "Introduction to Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "SOC 1310",
+     "title": "Introduction to Sociology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "SOC 2306",
+     "title": "Eastern Culture and Heritage",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. GED (33 cr)",
+     "prerequisites": "SOC 1310"
+    },
+    {
+     "code": "ECO 2303",
+     "title": "Mathematics for Business and Economics II / Business Mathematics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "BMT 2213",
+     "title": "Mathematics for Business and Economics II / Business Mathematics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1303"
+    },
+    {
+     "code": "ECO 1301",
+     "title": "Introduction to Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)"
+    },
+    {
+     "code": "ECO 1302",
+     "title": "Introduction to Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 1374",
+     "title": "Statistics for Business and Economics II / Business Statistics II",
+     "kind": "theory",
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1303, ECO 1334"
+    },
+    {
+     "code": "BST 2216",
+     "title": "Statistics for Business and Economics II / Business Statistics II",
+     "kind": "theory",
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1303, ECO 1334"
+    },
+    {
+     "code": "ECO 2301",
+     "title": "Intermediate Microeconomic Theory I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO1301"
+    },
+    {
+     "code": "ECO 2302",
+     "title": "Intermediate Macroeconomic Theory I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO1302"
+    },
+    {
+     "code": "ECO 2360",
+     "title": "Introduction to Environmental and Natural Resource Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 3303",
+     "title": "Intermediate Microeconomic Theory II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 2301"
+    },
+    {
+     "code": "ECO 3304",
+     "title": "Intermediate Macroeconomic Theory II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 2302"
+    },
+    {
+     "code": "ECO 3310",
+     "title": "Money and Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO3304"
+    },
+    {
+     "code": "ECO 3314",
+     "title": "Public Finance: Revenue",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 2301, 2302"
+    },
+    {
+     "code": "ECO 3315",
+     "title": "Public Finance: Expenditure",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 3314"
+    },
+    {
+     "code": "ECO 3328",
+     "title": "International Trade and Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO2301, ECO 2302"
+    },
+    {
+     "code": "ECO 3350",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO2301, ECO 2302"
+    },
+    {
+     "code": "ECO 3360",
+     "title": "Socioeconomic Profiles of Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 2301, ECO 2302"
+    },
+    {
+     "code": "ECO 3372",
+     "title": "Basic Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1374"
+    },
+    {
+     "code": "ECO 4328",
+     "title": "Globalization and History",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 3328"
+    },
+    {
+     "code": "ECO 4375",
+     "title": "History of Economic Thought",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4390",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "ECO 1374"
+    },
+    {
+     "code": "ECO 4395",
+     "title": "Guided Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. Core (60 cr)",
+     "prerequisites": "All core courses"
+    },
+    {
+     "code": "ECO 3316",
+     "title": "Agricultural Economics and Agribusiness",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 3354",
+     "title": "Environmental and Natural Resource Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 2360"
+    },
+    {
+     "code": "ECO 3361",
+     "title": "Health Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO1301, ECO 2301"
+    },
+    {
+     "code": "ECO 4350",
+     "title": "Labor Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3303"
+    },
+    {
+     "code": "ECO 4380",
+     "title": "Urban Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3314"
+    },
+    {
+     "code": "ECO 4384",
+     "title": "Project Analysis and Evaluation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO1302, ECO 3303"
+    },
+    {
+     "code": "ECO 4386",
+     "title": "Energy Economics and Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3303"
+    },
+    {
+     "code": "ECO 4351",
+     "title": "Industrial Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 2301"
+    },
+    {
+     "code": "ECO 4392",
+     "title": "Law and Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO3303, ECO 3304"
+    },
+    {
+     "code": "ECO 4326",
+     "title": "Mathematical Statistics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1374"
+    },
+    {
+     "code": "ECO 4327",
+     "title": "Mathematical Statistics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 4326"
+    },
+    {
+     "code": "ECO 4349",
+     "title": "Economics of Information and Uncertainty",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3304"
+    },
+    {
+     "code": "ECO 4353",
+     "title": "Game Theory and Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO1302, ECO 3303"
+    },
+    {
+     "code": "ECO 4374",
+     "title": "Mathematical Economics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO2303,3303,3304"
+    },
+    {
+     "code": "ECO 4387",
+     "title": "Applied Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3372"
+    },
+    {
+     "code": "ECO 4391",
+     "title": "Welfare Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3304"
+    },
+    {
+     "code": "ECO 3329",
+     "title": "International Economic Cooperation and Trade Negotiation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3328"
+    },
+    {
+     "code": "ECO 4314",
+     "title": "Trade Theory and Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3328"
+    },
+    {
+     "code": "ECO 3317",
+     "title": "The Underground Economy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO3328, ECO 2301"
+    },
+    {
+     "code": "ECO 3353",
+     "title": "Economic Development in South Asia",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4333",
+     "title": "Economics of Gender",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3350"
+    },
+    {
+     "code": "ECO 4343",
+     "title": "Micro-finance: Theory, Principles and Performance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3360"
+    },
+    {
+     "code": "ECO 4344",
+     "title": "Advanced Topics in Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3350"
+    },
+    {
+     "code": "ECO 4348",
+     "title": "Political Economy of Underdevelopment",
+     "kind": "theory",
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3350"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "FIN 2319, ECO 1301 ACN 1309"
+    },
+    {
+     "code": "ECO 4360",
+     "title": "Managerial Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO1301,"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Security Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)"
+    },
+    {
+     "code": "FIN 4317",
+     "title": "International Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3304"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "MGT 3224",
+     "title": "Production and Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 1303, ECO 1334"
+    },
+    {
+     "code": "MGT 3341",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "MGT 3229",
+     "title": "Entrepreneurship Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "MGT1307, ECO1302"
+    },
+    {
+     "code": "MKT 4102",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)"
+    },
+    {
+     "code": "MKT 4309",
+     "title": "International Marketing/Global Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)"
+    },
+    {
+     "code": "ECO 3382",
+     "title": "Economic Valuation of the Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 2360"
+    },
+    {
+     "code": "ECO 4388",
+     "title": "Economics of Climate Change",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3328, ECO 3314"
+    },
+    {
+     "code": "ECO 4366",
+     "title": "Environmental Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective (27 cr)",
+     "prerequisites": "ECO 3303"
+    }
+   ]
+  }
+ ]
+}

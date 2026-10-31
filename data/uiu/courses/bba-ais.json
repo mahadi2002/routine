@@ -1,0 +1,2134 @@
+{
+ "programme": "bba-ais",
+ "curricula": [
+  {
+   "id": "spring-2023-onwards",
+   "name": "Spring 2023 onwards",
+   "courses": [
+    {
+     "code": "BUS 1102",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core"
+    },
+    {
+     "code": "AIS 1201",
+     "title": "Principles of Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core"
+    },
+    {
+     "code": "AIS 1302",
+     "title": "Intermediate Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "AIS 1201"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "ENG 1011, BUS 1102"
+    },
+    {
+     "code": "QNT 2105",
+     "title": "Mathematics for Business Decision",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "QNT 1104"
+    },
+    {
+     "code": "LAW 2106",
+     "title": "Commercial & Industrial Laws",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "BUS 2112",
+     "title": "Business Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "AIS 2204",
+     "title": "Advanced Accounting – I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "AIS 1302"
+    },
+    {
+     "code": "MGT 2208",
+     "title": "Human Resource Mgt. & Org. Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "MGT 1307"
+    },
+    {
+     "code": "AIS 2305",
+     "title": "Theory & Practice of Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "AIS 2306",
+     "title": "Principles of Auditing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "AIS 1201, QNT 1104"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "SOC 1105, ECN 2111"
+    },
+    {
+     "code": "AIS 3107",
+     "title": "Advanced Accounting – II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "FIN 2319, AIS 2204"
+    },
+    {
+     "code": "AIS 3208",
+     "title": "Cost Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "AIS 3209",
+     "title": "Tax Accounting and Tax Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "AIS 2305"
+    },
+    {
+     "code": "QNT 3307",
+     "title": "Applied Business Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "QNT 1202"
+    },
+    {
+     "code": "LAW 3328",
+     "title": "Corporate Law & Secretarial Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "LAW 2106"
+    },
+    {
+     "code": "AIS 4103",
+     "title": "Management Accounting –I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "AIS 3208, AIS 2204"
+    },
+    {
+     "code": "AIS 4208",
+     "title": "Advanced Accounting – III",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "AIS 3107"
+    },
+    {
+     "code": "AIS 4301",
+     "title": "Management Accounting-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "AIS 4103, AIS 3107"
+    },
+    {
+     "code": "MGT 4356",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "1. Core",
+     "prerequisites": "MGT 2208, MKT 2320, FIN 3123"
+    },
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "2. General Education (GED, 13 courses, 38 cr)"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "2. General Education (GED, 13 courses, 38 cr)",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 2,
+     "category": "2. General Education (GED, 13 courses, 38 cr)"
+    },
+    {
+     "code": "QNT 1104",
+     "title": "Basic Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "2. General Education (GED, 13 courses, 38 cr)"
+    },
+    {
+     "code": "SOC 1105",
+     "title": "Sociology and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "2. General Education (GED, 13 courses, 38 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "QNT 1202",
+     "title": "Basic Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "2. General Education (GED, 13 courses, 38 cr)",
+     "prerequisites": "QNT 1104"
+    },
+    {
+     "code": "CST 1303",
+     "title": "Computer Application in Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "2. General Education (GED, 13 courses, 38 cr)"
+    },
+    {
+     "code": "ECN 2111",
+     "title": "Micro Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "2. General Education (GED, 13 courses, 38 cr)",
+     "prerequisites": "QNT 1104"
+    },
+    {
+     "code": "ECN 2214",
+     "title": "Macro Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "2. General Education (GED, 13 courses, 38 cr)",
+     "prerequisites": "ECN 2111"
+    },
+    {
+     "code": "MIS 2218",
+     "title": "Advanced Computer Applications in Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "2. General Education (GED, 13 courses, 38 cr)",
+     "prerequisites": "CST 1303"
+    },
+    {
+     "code": "CST 2321",
+     "title": "Business Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "2. General Education (GED, 13 courses, 38 cr)",
+     "prerequisites": "QNT 3307, MIS 2218"
+    },
+    {
+     "code": "BUS 3339",
+     "title": "Business Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "2. General Education (GED, 13 courses, 38 cr)",
+     "prerequisites": "QNT 3307"
+    },
+    {
+     "code": "AIS 3310",
+     "title": "Accounting Information Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "2. General Education (GED, 13 courses, 38 cr)",
+     "prerequisites": "AIS 3107, MIS 2218"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "MGT 3225",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "MIS 2218, MKT 2320"
+    },
+    {
+     "code": "AIS 4302",
+     "title": "Management Audit and Auditing Standards",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "AIS 2306, AIS 4103"
+    },
+    {
+     "code": "AIS 4303",
+     "title": "Corporate Financial Reporting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "AIS 3107"
+    },
+    {
+     "code": "FIN 4117",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4218",
+     "title": "Financial Statements Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "AIS 4346",
+     "title": "Corporate Governance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "LAW 2106"
+    },
+    {
+     "code": "MIS 3124",
+     "title": "Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "MIS 3231",
+     "title": "Programming Language Foundations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "BNG 1102",
+     "title": "Bangla Language and Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective"
+    },
+    {
+     "code": "BUS 4201",
+     "title": "Employability and Entrepreneurial Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "MGT 2208, MKT 2320"
+    },
+    {
+     "code": "AIS 4350",
+     "title": "Sustainability Accounting: Theory and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "AIS 3208, AIS 4103"
+    },
+    {
+     "code": "URC 1101",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective"
+    },
+    {
+     "code": "MGT 4132",
+     "title": "Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "QNT 1202, QNT 2105"
+    },
+    {
+     "code": "FIN 4331",
+     "title": "Financial Modeling",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "AIS 4352",
+     "title": "Human Resource Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "AIS 2306"
+    },
+    {
+     "code": "MIS 2220",
+     "title": "Fundamentals of Management Information Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "MIS 2218"
+    },
+    {
+     "code": "AIS 4353",
+     "title": "Management Audit & Audit Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "3. Open Elective",
+     "prerequisites": "AIS 2306, AIS 4103, CST 2321"
+    },
+    {
+     "code": "FIN 4116",
+     "title": "Management of Financial Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4322",
+     "title": "International Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123, IBS 3121"
+    },
+    {
+     "code": "FIN 4323",
+     "title": "Working Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4324",
+     "title": "Real Estate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4325",
+     "title": "Investment Banking and Lease Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4328",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4330",
+     "title": "Cases in Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Securities Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4320",
+     "title": "Capital Investment Decisions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4326",
+     "title": "Development Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4327",
+     "title": "Monetary Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4329",
+     "title": "Financial Derivatives",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4332",
+     "title": "Financial Technology (FinTech)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4333",
+     "title": "Financial Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "FIN 4334",
+     "title": "Bank Fund Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4335",
+     "title": "Financial Risk Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4336",
+     "title": "Entrepreneurial Finance and Venture Capital",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4337",
+     "title": "Financial Trading Strategies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "AIS 4441",
+     "title": "Internship/Project",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Internship/Project",
+     "prerequisites": "Internship: ≥119 credit hours completed; Project: ≥116 credit hours completed"
+    }
+   ]
+  },
+  {
+   "id": "up-to-summer-2018",
+   "name": "up to Summer 2018",
+   "courses": [
+    {
+     "code": "BUS 1102",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core"
+    },
+    {
+     "code": "AIS 1201",
+     "title": "Principles of Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core"
+    },
+    {
+     "code": "AIS 1302",
+     "title": "Intermediate Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 1201"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "QNT 2105",
+     "title": "Mathematics for Business Decision",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "QNT 1104"
+    },
+    {
+     "code": "LAW 2106",
+     "title": "Commercial & Industrial Laws",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "BUS 2112",
+     "title": "Business Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "ENG 1204"
+    },
+    {
+     "code": "AIS 2204",
+     "title": "Advanced Accounting – I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 1302"
+    },
+    {
+     "code": "MGT 2208",
+     "title": "Human Resource Management & Organizational Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "MGT 1307"
+    },
+    {
+     "code": "AIS 2305",
+     "title": "Theory & Practice of Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "AIS 2306",
+     "title": "Principles of Auditing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 1201, QNT 1104"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "SOC 1105"
+    },
+    {
+     "code": "AIS 3107",
+     "title": "Advanced Accounting-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "FIN 2319, AIS 2204"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "LAW 2106"
+    },
+    {
+     "code": "AIS 3208",
+     "title": "Cost Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "AIS 3209",
+     "title": "Tax Accounting and Tax Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 2305"
+    },
+    {
+     "code": "QNT 3307",
+     "title": "Applied Business Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "QNT 1202, QNT 2105"
+    },
+    {
+     "code": "AIS 3310",
+     "title": "Accounting Information Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 3107, CST 3108"
+    },
+    {
+     "code": "LAW 3328",
+     "title": "Corporate Law & Secretarial Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "LAW 2106"
+    },
+    {
+     "code": "AIS 3343",
+     "title": "Accounting System Design and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 3310"
+    },
+    {
+     "code": "AIS 4103",
+     "title": "Management Accounting –I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 3208, AIS 2204"
+    },
+    {
+     "code": "AIS 4208",
+     "title": "Advanced Accounting – III",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 3107"
+    },
+    {
+     "code": "AIS 4301",
+     "title": "Management Accounting-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 4103, AIS 3107"
+    },
+    {
+     "code": "MGT 4356",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "MGT 2208"
+    },
+    {
+     "code": "ENG 0005",
+     "title": "Spoken English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)"
+    },
+    {
+     "code": "ENG 1101",
+     "title": "Basic English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)"
+    },
+    {
+     "code": "QNT 1101",
+     "title": "Basic Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)"
+    },
+    {
+     "code": "SOC 1105",
+     "title": "Sociology and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)"
+    },
+    {
+     "code": "QNT 1202",
+     "title": "Basic Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "QNT 1104"
+    },
+    {
+     "code": "ENG 1204",
+     "title": "Composition and Communication Skills",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)"
+    },
+    {
+     "code": "CST 1303",
+     "title": "Computer Application in Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)"
+    },
+    {
+     "code": "CST 3108",
+     "title": "Computer Language & Programming",
+     "kind": "theory",
+     "category": "B. General Education (GED)",
+     "prerequisites": "CST 1303"
+    },
+    {
+     "code": "ECN 2111",
+     "title": "Micro Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "QNT 1104"
+    },
+    {
+     "code": "ECN 2214",
+     "title": "Macro Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "ECN 2111"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "MGT 3225",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "MGT 1307, CST 1303"
+    },
+    {
+     "code": "MGT 4132",
+     "title": "Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "QNT 1202, QNT 2105"
+    },
+    {
+     "code": "AIS 4302",
+     "title": "Management Audit and Auditing Standards",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "AIS 2306, AIS 4103"
+    },
+    {
+     "code": "AIS 4303",
+     "title": "Corporate Financial Reporting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "AIS 3107"
+    },
+    {
+     "code": "AIS 4304",
+     "title": "Accounting Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "AIS 3107"
+    },
+    {
+     "code": "AIS 4345",
+     "title": "Accounting for Non-Profit Organizations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "AIS 3107"
+    },
+    {
+     "code": "FIN 4117",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "FIN 3123, AIS 2204"
+    },
+    {
+     "code": "FIN 4218",
+     "title": "Financial Statements Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Securities Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4116",
+     "title": "Management of Financial Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4322",
+     "title": "International Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4323",
+     "title": "Working Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4324",
+     "title": "Real Estate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4325",
+     "title": "Investment Banking and Lease Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4328",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4330",
+     "title": "Cases in Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "AIS 4441",
+     "title": "Internship / Project",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Internship/Project",
+     "prerequisites": "At least 39 Courses"
+    }
+   ]
+  },
+  {
+   "id": "fall-2018-fall-2020",
+   "name": "Fall 2018-Fall 2020",
+   "courses": [
+    {
+     "code": "AIS 1201",
+     "title": "Principles of Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core"
+    },
+    {
+     "code": "AIS 1302",
+     "title": "Intermediate Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "AIS 1201"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "ENG 1105"
+    },
+    {
+     "code": "QNT 2105",
+     "title": "Mathematics for Business Decision",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "QNT 1104"
+    },
+    {
+     "code": "LAW 2106",
+     "title": "Commercial & Industrial Laws",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "ENG 1105"
+    },
+    {
+     "code": "BUS 2112",
+     "title": "Business Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "ENG 1207"
+    },
+    {
+     "code": "AIS 2204",
+     "title": "Advanced Accounting – I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "AIS 1302"
+    },
+    {
+     "code": "MGT 2208",
+     "title": "Human Resource Mgt. & Org. Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "MGT 1307"
+    },
+    {
+     "code": "AIS 2305",
+     "title": "Theory & Practice of Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "AIS 2306",
+     "title": "Principles of Auditing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "AIS 1201, QNT 1104"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "SOC 1105"
+    },
+    {
+     "code": "AIS 3107",
+     "title": "Advanced Accounting – II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "FIN 2319, AIS 2204"
+    },
+    {
+     "code": "AIS 3208",
+     "title": "Cost Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "AIS 3209",
+     "title": "Tax Accounting and Tax Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "AIS 2305"
+    },
+    {
+     "code": "QNT 3307",
+     "title": "Applied Business Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "QNT 1202, QNT 2105"
+    },
+    {
+     "code": "LAW 3328",
+     "title": "Corporate Law & Secretarial Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "LAW 2106"
+    },
+    {
+     "code": "AIS 3311",
+     "title": "Accounting Information Systems and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "CST 1303, AIS 3107"
+    },
+    {
+     "code": "AIS 4103",
+     "title": "Management Accounting –I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "AIS 3208, AIS 2204"
+    },
+    {
+     "code": "AIS 4208",
+     "title": "Advanced Accounting – III",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "AIS 3107"
+    },
+    {
+     "code": "AIS 4301",
+     "title": "Management Accounting-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "AIS 4103, AIS 3107"
+    },
+    {
+     "code": "MGT 4356",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core",
+     "prerequisites": "MGT 2208"
+    },
+    {
+     "code": "ENG 1105",
+     "title": "Intensive English-I",
+     "kind": "theory",
+     "credits": 4.5,
+     "category": "General Education (GED, 11 courses, 36 cr)"
+    },
+    {
+     "code": "ENG 1207",
+     "title": "Intensive English-II",
+     "kind": "theory",
+     "credits": 4.5,
+     "category": "General Education (GED, 11 courses, 36 cr)",
+     "prerequisites": "ENG 1105"
+    },
+    {
+     "code": "URC 1101",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED, 11 courses, 36 cr)"
+    },
+    {
+     "code": "QNT 1104",
+     "title": "Basic Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED, 11 courses, 36 cr)"
+    },
+    {
+     "code": "SOC 1105",
+     "title": "Sociology and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED, 11 courses, 36 cr)",
+     "prerequisites": "ENG 1207"
+    },
+    {
+     "code": "QNT 1202",
+     "title": "Basic Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED, 11 courses, 36 cr)",
+     "prerequisites": "QNT 1104"
+    },
+    {
+     "code": "CST 1303",
+     "title": "Computer Application in Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED, 11 courses, 36 cr)"
+    },
+    {
+     "code": "ECN 2111",
+     "title": "Micro Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED, 11 courses, 36 cr)",
+     "prerequisites": "QNT 1104"
+    },
+    {
+     "code": "ECN 2214",
+     "title": "Macro Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED, 11 courses, 36 cr)",
+     "prerequisites": "ECN 2111"
+    },
+    {
+     "code": "MIS 2218",
+     "title": "Advanced Computer Applications in Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED, 11 courses, 36 cr)",
+     "prerequisites": "CST 1303"
+    },
+    {
+     "code": "CST 2321",
+     "title": "Business Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "General Education (GED, 11 courses, 36 cr)",
+     "prerequisites": "QNT 3307, MIS 2218"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "MGT 3225",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "MGT 1307, CST 1303, CST 2321, MKT 2320"
+    },
+    {
+     "code": "MGT 4132",
+     "title": "Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "QNT 1202, QNT 2105"
+    },
+    {
+     "code": "AIS 4302",
+     "title": "Management Audit and Auditing Standards",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "AIS 2306, AIS 4103"
+    },
+    {
+     "code": "AIS 4303",
+     "title": "Corporate Financial Reporting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "AIS 3107"
+    },
+    {
+     "code": "AIS 4304",
+     "title": "Accounting Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "AIS 3107"
+    },
+    {
+     "code": "AIS 4345",
+     "title": "Accounting for Non-Profit Organizations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "AIS 3107"
+    },
+    {
+     "code": "FIN 4117",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "FIN 3123, AIS 2204"
+    },
+    {
+     "code": "FIN 4218",
+     "title": "Financial Statements Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Securities Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "AIS 4346",
+     "title": "Corporate Governance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "LAW 2106"
+    },
+    {
+     "code": "BUS 3226",
+     "title": "Bangladesh Studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "ENG 1105"
+    },
+    {
+     "code": "MIS 3124",
+     "title": "Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "MIS 3231",
+     "title": "Programming Language Foundations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "MIS 3124"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective",
+     "prerequisites": "LAW 2106"
+    },
+    {
+     "code": "BAN 2501",
+     "title": "Bangla",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Open Elective"
+    },
+    {
+     "code": "MIS 4181",
+     "title": "System Analysis & Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Minor / Second Major",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4395",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Minor / Second Major",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4385",
+     "title": "E-Commerce and Web Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Minor / Second Major",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4388",
+     "title": "Advanced Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Minor / Second Major",
+     "prerequisites": "MIS 3231, MIS 4395"
+    },
+    {
+     "code": "FIN 4116",
+     "title": "Management of Financial Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Minor / Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Minor / Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4322",
+     "title": "International Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Minor / Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4323",
+     "title": "Working Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Minor / Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4324",
+     "title": "Real Estate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Minor / Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4325",
+     "title": "Investment Banking and Lease Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Minor / Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4328",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Minor / Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "FIN 4330",
+     "title": "Cases in Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Minor / Second Major",
+     "prerequisites": "FIN 3123, AIS 3107"
+    },
+    {
+     "code": "AIS 4441",
+     "title": "Internship/Project",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Internship/Project",
+     "prerequisites": "Internship: ≥117 credit hours completed; Project: ≥114 credit hours completed"
+    }
+   ]
+  },
+  {
+   "id": "spring-2021-fall-2022",
+   "name": "Spring 2021-Fall 2022",
+   "courses": [
+    {
+     "code": "BUS 1102",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core"
+    },
+    {
+     "code": "AIS 1201",
+     "title": "Principles of Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core"
+    },
+    {
+     "code": "AIS 1302",
+     "title": "Intermediate Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 1201"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "ENG 1011, BUS 1102"
+    },
+    {
+     "code": "QNT 2105",
+     "title": "Mathematics for Business Decision",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "QNT 1104"
+    },
+    {
+     "code": "LAW 2106",
+     "title": "Commercial & Industrial Laws",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "BUS 2112",
+     "title": "Business Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "AIS 2204",
+     "title": "Advanced Accounting – I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 1302"
+    },
+    {
+     "code": "MGT 2208",
+     "title": "Human Resource Mgt. & Org. Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "MGT 1307"
+    },
+    {
+     "code": "AIS 2305",
+     "title": "Theory & Practice of Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "AIS 2306",
+     "title": "Principles of Auditing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 1201, QNT 1104"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "SOC 1105"
+    },
+    {
+     "code": "AIS 3107",
+     "title": "Advanced Accounting – II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "FIN 2319, AIS 2204"
+    },
+    {
+     "code": "AIS 3208",
+     "title": "Cost Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 2204"
+    },
+    {
+     "code": "AIS 3209",
+     "title": "Tax Accounting and Tax Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 2305"
+    },
+    {
+     "code": "QNT 3307",
+     "title": "Applied Business Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "QNT 1202, QNT 2105"
+    },
+    {
+     "code": "LAW 3328",
+     "title": "Corporate Law & Secretarial Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "LAW 2106"
+    },
+    {
+     "code": "AIS 4103",
+     "title": "Management Accounting –I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 3208, AIS 2204"
+    },
+    {
+     "code": "AIS 4208",
+     "title": "Advanced Accounting – III",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 3107"
+    },
+    {
+     "code": "AIS 4301",
+     "title": "Management Accounting-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "AIS 4103, AIS 3107"
+    },
+    {
+     "code": "MGT 4356",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core",
+     "prerequisites": "MGT 2208"
+    },
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 13 courses, 37 cr)"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 13 courses, 37 cr)",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "URC 1103",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 2,
+     "category": "B. General Education (GED, 13 courses, 37 cr)"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 2,
+     "category": "B. General Education (GED, 13 courses, 37 cr)"
+    },
+    {
+     "code": "QNT 1104",
+     "title": "Basic Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 13 courses, 37 cr)"
+    },
+    {
+     "code": "SOC 1105",
+     "title": "Sociology and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 13 courses, 37 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "QNT 1202",
+     "title": "Basic Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 13 courses, 37 cr)",
+     "prerequisites": "QNT 1104"
+    },
+    {
+     "code": "CST 1303",
+     "title": "Computer Application in Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 13 courses, 37 cr)"
+    },
+    {
+     "code": "ECN 2111",
+     "title": "Micro Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 13 courses, 37 cr)",
+     "prerequisites": "QNT 1104"
+    },
+    {
+     "code": "ECN 2214",
+     "title": "Macro Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 13 courses, 37 cr)",
+     "prerequisites": "ECN 2111"
+    },
+    {
+     "code": "MIS 2218",
+     "title": "Advanced Computer Applications in Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 13 courses, 37 cr)",
+     "prerequisites": "CST 1303"
+    },
+    {
+     "code": "CST 2321",
+     "title": "Business Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 13 courses, 37 cr)",
+     "prerequisites": "QNT 3307, MIS 2218"
+    },
+    {
+     "code": "BUS 4201",
+     "title": "Employability and Entrepreneurial Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 13 courses, 37 cr)",
+     "prerequisites": "MGT 2208, MKT 2320"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "MGT 3225",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "MGT 1307, CST 1303, CST 2321, MKT 2320"
+    },
+    {
+     "code": "AIS 4302",
+     "title": "Management Audit and Auditing Standards",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "AIS 2306, AIS 4103"
+    },
+    {
+     "code": "AIS 4303",
+     "title": "Corporate Financial Reporting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "AIS 3107"
+    },
+    {
+     "code": "FIN 4117",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4218",
+     "title": "Financial Statements Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "AIS 4346",
+     "title": "Corporate Governance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "LAW 2106"
+    },
+    {
+     "code": "MIS 3124",
+     "title": "Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "MIS 3231",
+     "title": "Programming Language Foundations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective",
+     "prerequisites": "MIS 3124"
+    },
+    {
+     "code": "BNG 1102",
+     "title": "Bangla Language and Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Open Elective"
+    },
+    {
+     "code": "MIS 4181",
+     "title": "System Analysis & Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4395",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4385",
+     "title": "E-Commerce and Web Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4388",
+     "title": "Advanced Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "MIS 3231, MIS 4395"
+    },
+    {
+     "code": "MIS 4386",
+     "title": "Decision Support and Expert System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4391",
+     "title": "Management of Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4396",
+     "title": "Cases in Management Information System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "FIN 4116",
+     "title": "Management of Financial Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4322",
+     "title": "International Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123, IBS 3121"
+    },
+    {
+     "code": "FIN 4323",
+     "title": "Working Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4324",
+     "title": "Real Estate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4325",
+     "title": "Investment Banking and Lease Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4328",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4330",
+     "title": "Cases in Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Securities Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4320",
+     "title": "Capital Investment Decisions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4326",
+     "title": "Development Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4327",
+     "title": "Monetary Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4329",
+     "title": "Financial Derivatives",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4332",
+     "title": "Financial Technology (FinTech)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4333",
+     "title": "Financial Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "FIN 4334",
+     "title": "Bank Fund Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4335",
+     "title": "Financial Risk Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4336",
+     "title": "Entrepreneurial Finance and Venture Capital",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4337",
+     "title": "Financial Trading Strategies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Second Major",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "AIS 4441",
+     "title": "Internship/Project",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Internship/Project",
+     "prerequisites": "Internship: ≥117 credit hours completed; Project: ≥114 credit hours completed"
+    }
+   ]
+  }
+ ]
+}

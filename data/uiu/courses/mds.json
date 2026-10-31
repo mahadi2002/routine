@@ -1,0 +1,123 @@
+{
+ "programme": "mds",
+ "curricula": [
+  {
+   "id": "current-course-details",
+   "name": "Current course details",
+   "courses": [
+    {
+     "code": "MDS 501",
+     "title": "Economics for Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses"
+    },
+    {
+     "code": "MDS 503",
+     "title": "Sociology & Social Anthropology of Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses"
+    },
+    {
+     "code": "MDS 505",
+     "title": "The Political Economy of Underdevelopment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses"
+    },
+    {
+     "code": "MDS 510",
+     "title": "Sustainable Development: Policies & Tools",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses"
+    },
+    {
+     "code": "MDS 511",
+     "title": "Philosophy and Forms of Development and Governance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses"
+    },
+    {
+     "code": "MDS 530",
+     "title": "Program and Project Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses"
+    },
+    {
+     "code": "MDS 633",
+     "title": "Poverty Analysis and Programs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses"
+    },
+    {
+     "code": "MDS 686",
+     "title": "Disaster Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses"
+    },
+    {
+     "code": "MDS 690",
+     "title": "Research Methodology and Tools for Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses"
+    },
+    {
+     "code": "MDS 521",
+     "title": "Development Organization and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (any two)"
+    },
+    {
+     "code": "MDS 550",
+     "title": "Micro finance: Theory, Principles and Performance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (any two)"
+    },
+    {
+     "code": "MDS 605",
+     "title": "Public Policy Analysis, Approaches and Techniques",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (any two)"
+    },
+    {
+     "code": "MDS 622",
+     "title": "Governance and Development Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (any two)"
+    },
+    {
+     "code": "MDS 640",
+     "title": "Environmental Impact Assessment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (any two)"
+    },
+    {
+     "code": "MDS 682",
+     "title": "Gender and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Elective Courses (any two)"
+    },
+    {
+     "code": "MDS 698",
+     "title": "Thesis",
+     "kind": "theory",
+     "credits": 6,
+     "category": "Elective Courses (any two)"
+    }
+   ]
+  }
+ ]
+}

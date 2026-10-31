@@ -1,0 +1,417 @@
+{
+ "programme": "english",
+ "curricula": [
+  {
+   "id": "current-curriculum",
+   "name": "Current curriculum",
+   "courses": [
+    {
+     "code": "ENG 1011",
+     "title": "English-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 1st Semester (Core and GED: 3 = 09 credits)"
+    },
+    {
+     "code": "ENG 1102",
+     "title": "Introduction to Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 1st Semester (Core and GED: 3 = 09 credits)"
+    },
+    {
+     "code": "BDS 1202",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 1st Semester (Core and GED: 3 = 09 credits)"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd Semester (Core and GED: 3 = 09 credits)",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "ENG 1103",
+     "title": "Introduction to Linguistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd Semester (Core and GED: 3 = 09 credits)"
+    },
+    {
+     "code": "CSE 1105",
+     "title": "Introduction to Computer",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 2nd Semester (Core and GED: 3 = 09 credits)"
+    },
+    {
+     "code": "ENG 1202",
+     "title": "Phonetics and Phonology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd Semester (Core and GED: 4 = 12 credits)",
+     "prerequisites": "ENG 1103"
+    },
+    {
+     "code": "ENG 1203",
+     "title": "Introduction to Poetry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd Semester (Core and GED: 4 = 12 credits)",
+     "prerequisites": "ENG 1102"
+    },
+    {
+     "code": "ENG 1205",
+     "title": "Introduction to Drama",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd Semester (Core and GED: 4 = 12 credits)",
+     "prerequisites": "ENG 1102"
+    },
+    {
+     "code": "GED 2005",
+     "title": "Bangla Language and Literature / Technology Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd Semester (Core and GED: 4 = 12 credits)"
+    },
+    {
+     "code": "GED 4003",
+     "title": "Bangla Language and Literature / Technology Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 3rd Semester (Core and GED: 4 = 12 credits)"
+    },
+    {
+     "code": "ENG 2101",
+     "title": "Introduction to Prose: Fiction and Non-fiction",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 4th Semester (Core 2 + GED = 09 credits)",
+     "prerequisites": "ENG 1102, ENG 1203, ENG 1205"
+    },
+    {
+     "code": "ENG 2201",
+     "title": "16th and 17th Century Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 4th Semester (Core 2 + GED = 09 credits)",
+     "prerequisites": "ENG 1102, ENG 1203, ENG 1205"
+    },
+    {
+     "code": "GED 2103",
+     "title": "English for Specific Purposes",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 4th Semester (Core 2 + GED = 09 credits)"
+    },
+    {
+     "code": "ENG 2102",
+     "title": "Romantic Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 5th Semester (Core)",
+     "prerequisites": "ENG 1102"
+    },
+    {
+     "code": "ENG 2103",
+     "title": "Victorian Prose and Poetry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 5th Semester (Core)",
+     "prerequisites": "ENG 1102"
+    },
+    {
+     "code": "ENG 2104",
+     "title": "History of English Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 5th Semester (Elective, any one)"
+    },
+    {
+     "code": "ENG 2105",
+     "title": "Popular Literature (This will not be offered)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 5th Semester (Elective, any one)"
+    },
+    {
+     "code": "ENG 2205",
+     "title": "English in the Workplace",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 6th Semester (Core)"
+    },
+    {
+     "code": "ENG 2202",
+     "title": "Morphology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 6th Semester (Core)",
+     "prerequisites": "ENG 1103"
+    },
+    {
+     "code": "ENG 2203",
+     "title": "Old and Middle English Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 6th Semester (Core)",
+     "prerequisites": "ENG 1102"
+    },
+    {
+     "code": "ENG 2204",
+     "title": "Composition and Stylistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 6th Semester (Elective, any one)"
+    },
+    {
+     "code": "ENG 2206",
+     "title": "Language Acquisition & Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 6th Semester (Elective, any one)"
+    },
+    {
+     "code": "ENG 3101",
+     "title": "Restoration and 18th Century Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 7th Semester (Core + GED)",
+     "prerequisites": "ENG 1102"
+    },
+    {
+     "code": "GED 3101",
+     "title": "Introduction to Sociology and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 7th Semester (Core + GED)"
+    },
+    {
+     "code": "ENG 3103",
+     "title": "Teaching Grammar (This will not be offered)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 7th Semester (Elective, any one)"
+    },
+    {
+     "code": "ENG 3105",
+     "title": "English in Media",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 7th Semester (Elective, any one)",
+     "prerequisites": "ENG 2204"
+    },
+    {
+     "code": "ENG 3201",
+     "title": "Shakespeare: Poetry and Drama",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 8th Semester (Core)",
+     "prerequisites": "ENG 1203, ENG 1205"
+    },
+    {
+     "code": "ENG 3203",
+     "title": "Sociolinguistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 8th Semester (Core)"
+    },
+    {
+     "code": "ENG 3102",
+     "title": "Syntax and Semantics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 8th Semester (Core)",
+     "prerequisites": "ENG 1103"
+    },
+    {
+     "code": "ENG 3205",
+     "title": "Introduction to Critical Theories",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 8th Semester (Elective, any one)"
+    },
+    {
+     "code": "ENG 3206",
+     "title": "Creative Writing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 8th Semester (Elective, any one)",
+     "prerequisites": "ENG 2204"
+    },
+    {
+     "code": "ENG 3202",
+     "title": "Psycholinguistics and SLA",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 9th Semester (Core 3 + GED 1 = 12 credits)",
+     "prerequisites": "ENG 3203"
+    },
+    {
+     "code": "ENG 3104",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 9th Semester (Core 3 + GED 1 = 12 credits)"
+    },
+    {
+     "code": "GED 3202",
+     "title": "Introduction to Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 9th Semester (Core 3 + GED 1 = 12 credits)"
+    },
+    {
+     "code": "ENG 3204",
+     "title": "English Language Teaching Techniques",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 9th Semester (Core 3 + GED 1 = 12 credits)"
+    },
+    {
+     "code": "ENG 4201A",
+     "title": "Thesis I",
+     "kind": "theory",
+     "credits": 1.5,
+     "category": "(from plan) 10th Trimester (Major: Literature, 10.5 credits)"
+    },
+    {
+     "code": "ENG 4102",
+     "title": "Classics in Translation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 10th Trimester (Major: Literature, 10.5 credits)"
+    },
+    {
+     "code": "ENG 4103",
+     "title": "Modern Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 10th Trimester (Major: Literature, 10.5 credits)"
+    },
+    {
+     "code": "ENG 4205",
+     "title": "Translation Studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 10th Trimester (Major: Literature, 10.5 credits)"
+    },
+    {
+     "code": "ENG 4209",
+     "title": "Teaching Reading and Writing Skills",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 10th Trimester (Major: ELT, 10.5 credits)",
+     "prerequisites": "ENG 3204"
+    },
+    {
+     "code": "ENG 4211",
+     "title": "Teaching Listening and Speaking Skills",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 10th Trimester (Major: ELT, 10.5 credits)",
+     "prerequisites": "ENG 3204"
+    },
+    {
+     "code": "ENG 4210",
+     "title": "Pragmatics and Discourse Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 10th Trimester (Major: ELT, 10.5 credits)",
+     "prerequisites": "ENG 3102"
+    },
+    {
+     "code": "ENG 4202",
+     "title": "African and Caribbean Literature in English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 11th Trimester (Major: Literature, 10.5 credits)",
+     "prerequisites": "ENG 2104"
+    },
+    {
+     "code": "ENG 4203",
+     "title": "South Asian Literature in English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 11th Trimester (Major: Literature, 10.5 credits)",
+     "prerequisites": "ENG 2104"
+    },
+    {
+     "code": "ENG 4206",
+     "title": "Postcolonial Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 11th Trimester (Major: Literature, 10.5 credits)",
+     "prerequisites": "ENG 2104"
+    },
+    {
+     "code": "ENG 4201B",
+     "title": "Thesis II",
+     "kind": "theory",
+     "credits": 1.5,
+     "category": "(from plan) 11th Trimester (Major: Literature, 10.5 credits)",
+     "prerequisites": "ENG 4201A"
+    },
+    {
+     "code": "ENG 4207",
+     "title": "Testing and Assessment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 11th Trimester (Major: ELT, 10.5 credits)",
+     "prerequisites": "ENG 3204"
+    },
+    {
+     "code": "ENG 4107",
+     "title": "Syllabus Design and Materials Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 11th Trimester (Major: ELT, 10.5 credits)",
+     "prerequisites": "ENG 3204"
+    },
+    {
+     "code": "ENG 4108",
+     "title": "World Englishes",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 11th Trimester (Major: ELT, 10.5 credits)"
+    },
+    {
+     "code": "ENG 4101",
+     "title": "American Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 12th Trimester (Major: Literature, 9 credits)",
+     "prerequisites": "ENG 2104"
+    },
+    {
+     "code": "ENG 4105",
+     "title": "Teaching Language Through Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 12th Trimester (Major: Literature, 9 credits)",
+     "prerequisites": "ENG 3204"
+    },
+    {
+     "code": "ENG 4106",
+     "title": "Teaching Practicum",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 12th Trimester (Major: Literature, 9 credits)"
+    },
+    {
+     "code": "ENG 4208",
+     "title": "Technology Assisted Language Learning and Teaching",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) 12th Trimester (Major: ELT, 9 credits)",
+     "prerequisites": "ENG 3204"
+    }
+   ]
+  }
+ ]
+}

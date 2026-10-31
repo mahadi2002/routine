@@ -1,0 +1,872 @@
+{
+ "programme": "cse",
+ "curricula": [
+  {
+   "id": "summer-2026-onwards",
+   "name": "Summer 2026 onwards",
+   "courses": [
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) Language (6 credits)"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(A) Language (6 credits)"
+    },
+    {
+     "code": "SOC 2101",
+     "title": "Society, Environment and Engineering Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Compulsory (8 credits)"
+    },
+    {
+     "code": "PMG 4101",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Compulsory (8 credits)"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(B) General Education – Compulsory (8 credits)"
+    },
+    {
+     "code": "ECO 4101",
+     "title": "Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "SOC 4101",
+     "title": "Introduction to Sociology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "ACT 2111",
+     "title": "Financial and Managerial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "IPE 3401",
+     "title": "Industrial and Operational Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "GED 4003",
+     "title": "Technology Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "PSY 2101",
+     "title": "Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "BDS 2201",
+     "title": "Bangladesh Studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "BAN 2501",
+     "title": "Bangla",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "SOC 4301",
+     "title": "Introduction to Anthropology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "FLN 1101",
+     "title": "Introduction to a Foreign Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "SWL 4101",
+     "title": "Software and Law",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "BHV 2101",
+     "title": "Introduction to Behavioral Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "URC 1101",
+     "title": "Life Skill for Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "GED 1005",
+     "title": "AI Literacy and Prompt Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(B) General Education – Optional (Any three: 9 credits)"
+    },
+    {
+     "code": "PHY 2105",
+     "title": "Physics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) Basic Sciences (7 credits)"
+    },
+    {
+     "code": "PHY 2106",
+     "title": "Physics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(C) Basic Sciences (7 credits)"
+    },
+    {
+     "code": "BIO 3105",
+     "title": "Biology for Engineers",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) Basic Sciences (7 credits)"
+    },
+    {
+     "code": "MATH 1151",
+     "title": "Fundamental Calculus",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Mathematics (12 credits)"
+    },
+    {
+     "code": "MATH 2183",
+     "title": "Calculus and Linear Algebra",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Mathematics (12 credits)"
+    },
+    {
+     "code": "MATH 2201",
+     "title": "Coordinate Geometry and Vector Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Mathematics (12 credits)"
+    },
+    {
+     "code": "MATH 2205",
+     "title": "Probability and Statistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(D) Mathematics (12 credits)"
+    },
+    {
+     "code": "EEE 2113",
+     "title": "Electrical Circuits",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(E) Other Engineering (10 credits)"
+    },
+    {
+     "code": "EEE 2123",
+     "title": "Electronics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(E) Other Engineering (10 credits)"
+    },
+    {
+     "code": "EEE 2124",
+     "title": "Electronics Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(E) Other Engineering (10 credits)"
+    },
+    {
+     "code": "EEE 4261",
+     "title": "Green Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(E) Other Engineering (10 credits)"
+    },
+    {
+     "code": "CSE 1110",
+     "title": "Introduction to Computer Systems",
+     "kind": "theory",
+     "credits": 1,
+     "category": "(F) Core – Programming (13 credits)"
+    },
+    {
+     "code": "CSE 1111",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Programming (13 credits)"
+    },
+    {
+     "code": "CSE 1112",
+     "title": "Structured Programming Language Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Programming (13 credits)"
+    },
+    {
+     "code": "CSE 1115",
+     "title": "Object Oriented Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Programming (13 credits)"
+    },
+    {
+     "code": "CSE 1116",
+     "title": "Object Oriented Programming Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Programming (13 credits)"
+    },
+    {
+     "code": "CSE 2118",
+     "title": "Advanced Object Oriented Programming Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Programming (13 credits)"
+    },
+    {
+     "code": "CSE 4165",
+     "title": "Web Programming",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Programming (13 credits)"
+    },
+    {
+     "code": "CSE 1325",
+     "title": "Digital Logic Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Hardware (11 credits)"
+    },
+    {
+     "code": "CSE 1326",
+     "title": "Digital Logic Design Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Hardware (11 credits)"
+    },
+    {
+     "code": "CSE 3313",
+     "title": "Computer Architecture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Hardware (11 credits)"
+    },
+    {
+     "code": "CSE 4325",
+     "title": "Microprocessors and Microcontrollers",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Hardware (11 credits)"
+    },
+    {
+     "code": "CSE 4326",
+     "title": "Microprocessors and Microcontrollers Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Hardware (11 credits)"
+    },
+    {
+     "code": "CSE 2213",
+     "title": "Discrete Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Logics and Algorithms (14 credits)"
+    },
+    {
+     "code": "CSE 2215",
+     "title": "Data Structure and Algorithms I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Logics and Algorithms (14 credits)"
+    },
+    {
+     "code": "CSE 2216",
+     "title": "Data Structure and Algorithms I Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Logics and Algorithms (14 credits)"
+    },
+    {
+     "code": "CSE 2217",
+     "title": "Data Structure and Algorithms II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Logics and Algorithms (14 credits)"
+    },
+    {
+     "code": "CSE 2218",
+     "title": "Data Structure and Algorithms II Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Logics and Algorithms (14 credits)"
+    },
+    {
+     "code": "CSE 2233",
+     "title": "Theory of Computation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Logics and Algorithms (14 credits)"
+    },
+    {
+     "code": "CSE 3411",
+     "title": "System Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Software (8 credits)"
+    },
+    {
+     "code": "CSE 3412",
+     "title": "System Analysis and Design Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Software (8 credits)"
+    },
+    {
+     "code": "CSE 3421",
+     "title": "Software Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Software (8 credits)"
+    },
+    {
+     "code": "CSE 3422",
+     "title": "Software Engineering Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Software (8 credits)"
+    },
+    {
+     "code": "CSE 4531",
+     "title": "Computer Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Systems (22 credits)"
+    },
+    {
+     "code": "CSE 3521",
+     "title": "Database Management Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Systems (22 credits)"
+    },
+    {
+     "code": "CSE 3522",
+     "title": "Database Management Systems Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Systems (22 credits)"
+    },
+    {
+     "code": "CSE 4509",
+     "title": "Operating Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Systems (22 credits)"
+    },
+    {
+     "code": "CSE 4510",
+     "title": "Operating Systems Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Systems (22 credits)"
+    },
+    {
+     "code": "CSE 3711",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Systems (22 credits)"
+    },
+    {
+     "code": "CSE 3712",
+     "title": "Computer Networks Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Systems (22 credits)"
+    },
+    {
+     "code": "CSE 3811",
+     "title": "Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Systems (22 credits)"
+    },
+    {
+     "code": "CSE 3812",
+     "title": "Artificial Intelligence Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(F) Core – Systems (22 credits)"
+    },
+    {
+     "code": "CSE 4889",
+     "title": "Machine Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(F) Core – Systems (22 credits)"
+    },
+    {
+     "code": "CSE 4121",
+     "title": "Security Monitoring",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4759",
+     "title": "Wireless and Cellular Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4123",
+     "title": "Software and Application Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4125",
+     "title": "Ethical Hacking and Network Defense",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4127",
+     "title": "Cloud Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4129",
+     "title": "Digital Forensics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4131",
+     "title": "Internet of Things (IoT) Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 3715",
+     "title": "Data Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4199",
+     "title": "Special Topics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4793",
+     "title": "Advanced Network Services and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4783",
+     "title": "Cryptography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4777",
+     "title": "Network Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4943",
+     "title": "Web Application Security",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4949",
+     "title": "IT Audit: Concepts and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 3542",
+     "title": "Industry Internship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Network and Cyber Security"
+    },
+    {
+     "code": "CSE 4435",
+     "title": "Software Architecture",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4181",
+     "title": "Mobile Application Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4495",
+     "title": "Software Testing and Quality Assurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4587",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4567",
+     "title": "Advanced Database Management Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4413",
+     "title": "Virtual Reality/Augmented Reality System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4611",
+     "title": "Compiler Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4945",
+     "title": "UI: Concepts and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4871",
+     "title": "Data Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4299",
+     "title": "Special Topics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4133",
+     "title": "Business Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4451",
+     "title": "Human Computer Interaction",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4485",
+     "title": "Game Design and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4519",
+     "title": "Distributed Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4523",
+     "title": "Simulation and Modeling",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4621",
+     "title": "Computer Graphics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4601",
+     "title": "Mathematical Analysis for Computer Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4633",
+     "title": "Basic Graph Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4655",
+     "title": "Algorithm Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4547",
+     "title": "Multimedia Systems Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4613",
+     "title": "Computational Geometry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Software Engineering"
+    },
+    {
+     "code": "CSE 4379",
+     "title": "Real-time Embedded Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Embedded System and Robotics"
+    },
+    {
+     "code": "CSE 4337",
+     "title": "Robotics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Embedded System and Robotics"
+    },
+    {
+     "code": "CSE 4399",
+     "title": "Special Topics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Embedded System and Robotics"
+    },
+    {
+     "code": "CSE 4327",
+     "title": "VLSI Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Embedded System and Robotics"
+    },
+    {
+     "code": "CSE 4853",
+     "title": "Internet of Things (IoT)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Embedded System and Robotics"
+    },
+    {
+     "code": "CSE 4819",
+     "title": "AI for Autonomous Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Embedded System and Robotics"
+    },
+    {
+     "code": "CSE 4813",
+     "title": "Deep Learning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Embedded System and Robotics"
+    },
+    {
+     "code": "CSE 4815",
+     "title": "Large Language Model and Generative AI",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Embedded System and Robotics"
+    },
+    {
+     "code": "CSE 4329",
+     "title": "Digital System Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Embedded System and Robotics"
+    },
+    {
+     "code": "CSE 4397",
+     "title": "Interfacing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Embedded System and Robotics"
+    },
+    {
+     "code": "CSE 4891",
+     "title": "Data Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Business System Engineering"
+    },
+    {
+     "code": "CSE 4823",
+     "title": "Data Driven Decision Making",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Business System Engineering"
+    },
+    {
+     "code": "CSE 4817",
+     "title": "Big Data Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Business System Engineering"
+    },
+    {
+     "code": "CSE 4821",
+     "title": "Digital Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Business System Engineering"
+    },
+    {
+     "code": "CSE 4941",
+     "title": "Enterprise Systems: Concepts and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Business System Engineering"
+    },
+    {
+     "code": "CSE 4765",
+     "title": "Electronic Commerce",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Business System Engineering"
+    },
+    {
+     "code": "CSE 4499",
+     "title": "Special Topics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – Business System Engineering"
+    },
+    {
+     "code": "CSE 4811",
+     "title": "Natural Language Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – AI and Data Science"
+    },
+    {
+     "code": "CSE 4893",
+     "title": "Introduction to Bioinformatics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – AI and Data Science"
+    },
+    {
+     "code": "CSE 4883",
+     "title": "Digital Image Processing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – AI and Data Science"
+    },
+    {
+     "code": "CSE 4825",
+     "title": "Speech Processing and Recognition",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – AI and Data Science"
+    },
+    {
+     "code": "CSE 4599",
+     "title": "Special Topics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(G) Elective (any five: 15 cr) – AI and Data Science"
+    },
+    {
+     "code": "CSE 4000A",
+     "title": "Final Year Design Project – I",
+     "kind": "theory",
+     "credits": 2,
+     "category": "Final Year Design Project (6 credits)"
+    },
+    {
+     "code": "CSE 4000B",
+     "title": "Final Year Design Project – II",
+     "kind": "theory",
+     "credits": 2,
+     "category": "Final Year Design Project (6 credits)"
+    },
+    {
+     "code": "CSE 4000C",
+     "title": "Final Year Design Project – III",
+     "kind": "theory",
+     "credits": 2,
+     "category": "Final Year Design Project (6 credits)"
+    }
+   ]
+  }
+ ]
+}

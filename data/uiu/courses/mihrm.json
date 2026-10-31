@@ -1,0 +1,639 @@
+{
+ "programme": "mihrm",
+ "curricula": [
+  {
+   "id": "spring-2021-and-onward",
+   "name": "Spring 2021 and onward",
+   "courses": [
+    {
+     "code": "MIHRM 501",
+     "title": "Fundamentals of Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 712",
+     "title": "Human Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 503",
+     "title": "Organization Design and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 502",
+     "title": "Training and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 507",
+     "title": "Employee Appraisal & Compensation Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 506",
+     "title": "Employee Relations and Employment Laws",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 602",
+     "title": "Leadership and Change Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 704",
+     "title": "Global Talent and Human Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 706",
+     "title": "Integrated Human Resource & Information System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 708",
+     "title": "Cross-Cultural Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 603",
+     "title": "International Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 604",
+     "title": "Research Methods in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 701",
+     "title": "Core-Competencies for HR Professionals",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 702",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 703",
+     "title": "Strategic Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 705",
+     "title": "Conflict Management and Negotiation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 707",
+     "title": "Diversity Management in Global Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 710",
+     "title": "Accounting for Managerial Control",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 711",
+     "title": "Employability Skills for Managerial Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 713",
+     "title": "Organization Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 714",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 715",
+     "title": "Industrial Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 716",
+     "title": "Industrial Safety and Health",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 717",
+     "title": "Cases in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 718",
+     "title": "HRM Practices in Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 719",
+     "title": "Entrepreneurship Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 720",
+     "title": "Enterprise Resource Planning (ERP)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 801",
+     "title": "Project",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Dissertation/Project"
+    },
+    {
+     "code": "MIHRM 802",
+     "title": "Dissertation",
+     "kind": "theory",
+     "credits": 6,
+     "category": "Dissertation/Project"
+    }
+   ]
+  },
+  {
+   "id": "summer-2020-to-fall-2020",
+   "name": "Summer 2020 to Fall 2020",
+   "courses": [
+    {
+     "code": "MIHRM 501",
+     "title": "Fundamentals of Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 712",
+     "title": "Human Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 503",
+     "title": "Organization Design and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 502",
+     "title": "Training and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 507",
+     "title": "Employee Appraisal & Compensation Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 506",
+     "title": "Employee Relations and Employment Laws",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 602",
+     "title": "Leadership and Change Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 704",
+     "title": "Global Talent and Human Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 706",
+     "title": "Integrated Human Resource & Information System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 708",
+     "title": "Cross-Cultural Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 603",
+     "title": "International Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 604",
+     "title": "Research Methods in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 701",
+     "title": "Core-Competencies for HR Professionals",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 702",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 703",
+     "title": "Strategic Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 705",
+     "title": "Conflict Management and Negotiation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 707",
+     "title": "Diversity Management in Global Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 710",
+     "title": "Accounting for Managerial Control",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 711",
+     "title": "Employability Skills for Managerial Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 713",
+     "title": "Organization Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 714",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 715",
+     "title": "Industrial Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 716",
+     "title": "Industrial Safety and Health",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 717",
+     "title": "Cases in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 718",
+     "title": "HRM Practices in Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 719",
+     "title": "Entrepreneurship Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 720",
+     "title": "Enterprise Resource Planning (ERP)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 800",
+     "title": "Dissertation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Compulsory Dissertation/Project (any one)"
+    },
+    {
+     "code": "MIHRM 801",
+     "title": "Project",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Compulsory Dissertation/Project (any one)"
+    }
+   ]
+  },
+  {
+   "id": "spring-2019-to-spring-2020",
+   "name": "Spring 2019 to Spring 2020",
+   "courses": [
+    {
+     "code": "MIHRM 501",
+     "title": "Fundamentals of Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 502",
+     "title": "Training and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 503",
+     "title": "Organization Design and Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 504",
+     "title": "Compensation and Benefits Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 505",
+     "title": "Performance Appraisal Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 506",
+     "title": "Employee Relations and Employment Laws",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Foundation Courses (6 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 602",
+     "title": "Leadership and Change Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 704",
+     "title": "Global Talent and Human Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 706",
+     "title": "Integrated Human Resource & Information System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 708",
+     "title": "Cross-Cultural Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Core Courses (4 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 603",
+     "title": "International Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 604",
+     "title": "Research Methods in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 701",
+     "title": "Core-Competencies for HR Professionals",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 702",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 703",
+     "title": "Strategic Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 705",
+     "title": "Conflict Management and Negotiation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 707",
+     "title": "Diversity Management in Global Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 710",
+     "title": "Accounting for Managerial Control",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 711",
+     "title": "Employability Skills for Managerial Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 712",
+     "title": "Human Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 713",
+     "title": "Organization Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 714",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 715",
+     "title": "Industrial Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 716",
+     "title": "Industrial Safety and Health",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 717",
+     "title": "Cases in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 718",
+     "title": "HRM Practices in Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 719",
+     "title": "Entrepreneurship Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 720",
+     "title": "Enterprise Resource Planning (ERP)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Optional Courses (any 3 x 3 cr)"
+    },
+    {
+     "code": "MIHRM 800",
+     "title": "Dissertation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Compulsory Dissertation/Project (any one)"
+    },
+    {
+     "code": "MIHRM 801",
+     "title": "Project",
+     "kind": "theory",
+     "credits": 3,
+     "category": "Compulsory Dissertation/Project (any one)"
+    }
+   ]
+  }
+ ]
+}

@@ -1,4 +1,6 @@
 import uiu263 from '../../data/calendars/uiu-263.json';
+import uiu263Graduate from '../../data/calendars/uiu-263-graduate.json';
+import uiu263Pharmacy from '../../data/calendars/uiu-263-pharmacy.json';
 import catalogFile from '../../data/uiu/catalog.json';
 import { calendarIdFor, findDepartment, type Catalog } from '../engine/catalog';
 import type { Profile } from '../engine/profile';
@@ -17,7 +19,7 @@ import type {
 } from '../engine/types';
 import type { RoutineDB } from './db';
 
-export const BUNDLED_CALENDARS: readonly CalendarFile[] = [uiu263 as CalendarFile];
+export const BUNDLED_CALENDARS: readonly CalendarFile[] = [uiu263, uiu263Graduate, uiu263Pharmacy] as CalendarFile[];
 export const DEFAULT_TRIMESTER_ID = 'uiu-263';
 /** The trimester রুটিন plans for now, as a UIU code. */
 export const CURRENT_TRIMESTER_CODE = '263';

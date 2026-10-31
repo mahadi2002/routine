@@ -1,0 +1,396 @@
+{
+ "programme": "msj",
+ "curricula": [
+  {
+   "id": "current-curriculum",
+   "name": "Current curriculum",
+   "courses": [
+    {
+     "code": "ENG 1001",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(i) A. General Courses (9 courses/27 credits)"
+    },
+    {
+     "code": "IOC 1001",
+     "title": "Computer Operation Skills",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(i) A. General Courses (9 courses/27 credits)"
+    },
+    {
+     "code": "BDS 1001",
+     "title": "Bangladesh Studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(i) A. General Courses (9 courses/27 credits)"
+    },
+    {
+     "code": "ENG 1002",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(i) A. General Courses (9 courses/27 credits)"
+    },
+    {
+     "code": "GED 2001",
+     "title": "Contemporary Affairs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(i) A. General Courses (9 courses/27 credits)"
+    },
+    {
+     "code": "GED 2002",
+     "title": "Social and Political Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(i) A. General Courses (9 courses/27 credits)"
+    },
+    {
+     "code": "GED 2003",
+     "title": "Bangla Language and Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(i) A. General Courses (9 courses/27 credits)"
+    },
+    {
+     "code": "SSAP 1001",
+     "title": "Soft Skills and Art of Presentation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(i) A. General Courses (9 courses/27 credits)"
+    },
+    {
+     "code": "GED 3004",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(i) A. General Courses (9 courses/27 credits)"
+    },
+    {
+     "code": "MSJ 1101",
+     "title": "Introduction to Journalism",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 1102",
+     "title": "Information Gathering and News Writing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 4001",
+     "title": "Environment Journalism",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 2105",
+     "title": "Graphic Journalism (Theory)",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 2106",
+     "title": "Graphic Journalism (Lab)",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 2107",
+     "title": "Editing and Page Make-up (Theory)",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 2108",
+     "title": "Editing and Page Make-up (Lab)",
+     "kind": "lab",
+     "credits": 2,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 2109",
+     "title": "Specialized Reporting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 3110",
+     "title": "Radio Journalism & Podcasting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 3111",
+     "title": "Online and Multimedia Journalism",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 3112",
+     "title": "Online and Multimedia Journalism (Lab)",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 3113",
+     "title": "Photojournalism",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 3114",
+     "title": "Photojournalism (Lab)",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 4115",
+     "title": "Editorial and Feature Writing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(ii) Core Courses on Journalism (14 courses/31 credits)"
+    },
+    {
+     "code": "MSJ 1201",
+     "title": "Digital Storytelling and Scriptwriting",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(iii) Core Courses on Media Studies (09 courses/21 credits)"
+    },
+    {
+     "code": "MSJ 1202",
+     "title": "Digital Storytelling and Scriptwriting Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(iii) Core Courses on Media Studies (09 courses/21 credits)"
+    },
+    {
+     "code": "MSJ 2203",
+     "title": "Digital Content Production Lab",
+     "kind": "lab",
+     "credits": 3,
+     "category": "(iii) Core Courses on Media Studies (09 courses/21 credits)"
+    },
+    {
+     "code": "MSJ 2204",
+     "title": "Video Production Lab",
+     "kind": "lab",
+     "credits": 3,
+     "category": "(iii) Core Courses on Media Studies (09 courses/21 credits)"
+    },
+    {
+     "code": "MSJ 2205",
+     "title": "Media Laws and Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(iii) Core Courses on Media Studies (09 courses/21 credits)"
+    },
+    {
+     "code": "MSJ 3205",
+     "title": "Motion Graphic and Video Composition Lab",
+     "kind": "lab",
+     "credits": 2,
+     "category": "(iii) Core Courses on Media Studies (09 courses/21 credits)"
+    },
+    {
+     "code": "MSJ 3206",
+     "title": "Camera and Cinematography Lab",
+     "kind": "lab",
+     "credits": 2,
+     "category": "(iii) Core Courses on Media Studies (09 courses/21 credits)"
+    },
+    {
+     "code": "MSJ 4207",
+     "title": "Media, Culture and Society",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(iii) Core Courses on Media Studies (09 courses/21 credits)"
+    },
+    {
+     "code": "MSJ 1104",
+     "title": "Media and Communication Technology",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(iii) Core Courses on Media Studies (09 courses/21 credits)"
+    },
+    {
+     "code": "MSJ 3301",
+     "title": "Advertising and Content Creation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(iv) Core Courses on Strategic Communication and Public Relations (5 courses/12 credits)"
+    },
+    {
+     "code": "MSJ 3302",
+     "title": "Corporate Communication, CSR and Public Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(iv) Core Courses on Strategic Communication and Public Relations (5 courses/12 credits)"
+    },
+    {
+     "code": "MSJ 4303",
+     "title": "Digital Marketing (Theory)",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(iv) Core Courses on Strategic Communication and Public Relations (5 courses/12 credits)"
+    },
+    {
+     "code": "MSJ 4304",
+     "title": "Digital Marketing (Lab)",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(iv) Core Courses on Strategic Communication and Public Relations (5 courses/12 credits)"
+    },
+    {
+     "code": "MSJ 3406",
+     "title": "Development Communication and Strategic Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(iv) Core Courses on Strategic Communication and Public Relations (5 courses/12 credits)"
+    },
+    {
+     "code": "MSJ 1401",
+     "title": "Introduction to Human Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(v) Core Courses on Communication (6 courses/15 credits)"
+    },
+    {
+     "code": "MSJ 1402",
+     "title": "Interpersonal, Group and Organizational Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(v) Core Courses on Communication (6 courses/15 credits)"
+    },
+    {
+     "code": "MSJ 1403",
+     "title": "Social and Digital Media Communication",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(v) Core Courses on Communication (6 courses/15 credits)"
+    },
+    {
+     "code": "MSJ 1404",
+     "title": "Social and Digital Media Communication Lab",
+     "kind": "lab",
+     "credits": 1,
+     "category": "(v) Core Courses on Communication (6 courses/15 credits)"
+    },
+    {
+     "code": "MSJ 2405",
+     "title": "Mass Communication Process",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(v) Core Courses on Communication (6 courses/15 credits)"
+    },
+    {
+     "code": "MSJ 4407",
+     "title": "Theories of Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(v) Core Courses on Communication (6 courses/15 credits)"
+    },
+    {
+     "code": "MSJ 1502",
+     "title": "Media Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(vi) Other Core Courses (3 courses/09 credits)"
+    },
+    {
+     "code": "MSJ 3503",
+     "title": "Communication Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(vi) Other Core Courses (3 courses/09 credits)"
+    },
+    {
+     "code": "MSJ 3504",
+     "title": "Statistics for Communication Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(vi) Other Core Courses (3 courses/09 credits)"
+    },
+    {
+     "code": "MSJ 2001",
+     "title": "Business Analysis and Reporting or, Media Industry and Business Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(vii) Core Optional Courses (4 courses/12 credits; one of each pair)"
+    },
+    {
+     "code": "MSJ 2002",
+     "title": "Business Analysis and Reporting or, Media Industry and Business Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(vii) Core Optional Courses (4 courses/12 credits; one of each pair)"
+    },
+    {
+     "code": "MSJ 2003",
+     "title": "Gamification in Journalism or Animated Journalism",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(vii) Core Optional Courses (4 courses/12 credits; one of each pair)"
+    },
+    {
+     "code": "MSJ 2004",
+     "title": "Gamification in Journalism or Animated Journalism",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(vii) Core Optional Courses (4 courses/12 credits; one of each pair)"
+    },
+    {
+     "code": "MSJ 3005",
+     "title": "Film Theory and Language or Cinema and Cultural Industry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(vii) Core Optional Courses (4 courses/12 credits; one of each pair)"
+    },
+    {
+     "code": "MSJ 3006",
+     "title": "Film Theory and Language or Cinema and Cultural Industry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(vii) Core Optional Courses (4 courses/12 credits; one of each pair)"
+    },
+    {
+     "code": "MSJ 4007",
+     "title": "Television Journalism and News Presentation or, News Casting and Program Anchoring",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(vii) Core Optional Courses (4 courses/12 credits; one of each pair)"
+    },
+    {
+     "code": "MSJ 4008",
+     "title": "Television Journalism and News Presentation or, News Casting and Program Anchoring",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(vii) Core Optional Courses (4 courses/12 credits; one of each pair)"
+    },
+    {
+     "code": "MSJ 4009",
+     "title": "Internship/Project: Report Submission and Viva Voce",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(viii) Internship/Project"
+    }
+   ]
+  }
+ ]
+}

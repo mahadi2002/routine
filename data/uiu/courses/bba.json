@@ -1,0 +1,5733 @@
+{
+ "programme": "bba",
+ "curricula": [
+  {
+   "id": "spring-2023-onwards",
+   "name": "Spring 2023 onwards",
+   "courses": [
+    {
+     "code": "BUS 1102",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business"
+    },
+    {
+     "code": "BUS 2112",
+     "title": "Business Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ENG 1013, MGT 1307"
+    },
+    {
+     "code": "ECN 2111",
+     "title": "Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "ECN 2214",
+     "title": "Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ECN 2111"
+    },
+    {
+     "code": "BST 1308",
+     "title": "Business Statistics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "BST 2216",
+     "title": "Business Statistics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BST 1308"
+    },
+    {
+     "code": "BMT 2113",
+     "title": "Business Mathematics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "ACN 1205",
+     "title": "Financial Accounting I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business"
+    },
+    {
+     "code": "ACN 1309",
+     "title": "Financial Accounting II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ACN 1205"
+    },
+    {
+     "code": "ACN 2215",
+     "title": "Management Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ACN 1309"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ENG 1011, BUS 1102"
+    },
+    {
+     "code": "MGT 2318",
+     "title": "Organizational Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 1307"
+    },
+    {
+     "code": "MGT 3225",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MIS 2218, MKT 2320"
+    },
+    {
+     "code": "MGT 3224",
+     "title": "Production & Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BST 1308, BMT 2113"
+    },
+    {
+     "code": "MGT 3122",
+     "title": "Human Resources Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 2318"
+    },
+    {
+     "code": "MGT 4356",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 3122, MKT 3336, FIN 3123"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ECN 2111, SOC 1105"
+    },
+    {
+     "code": "MKT 3336",
+     "title": "Marketing Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MKT 2320"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103, ACN 1205, BST 1308"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "FIN 2319, ECN 2111, ACN 1309"
+    },
+    {
+     "code": "LAW 4151",
+     "title": "Business Law",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "ACN 4135",
+     "title": "Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ACN 2215"
+    },
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 2,
+     "category": "B. General Education (GED)"
+    },
+    {
+     "code": "BMT 1103",
+     "title": "Business Mathematics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)"
+    },
+    {
+     "code": "CST 1206",
+     "title": "Computer Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)"
+    },
+    {
+     "code": "SOC 1105",
+     "title": "Sociology and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "MIS 2218",
+     "title": "Advanced Computer Applications in Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "CST 1206"
+    },
+    {
+     "code": "CST 2321",
+     "title": "Business Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "BST 2216, MIS 2218"
+    },
+    {
+     "code": "BUS 3339",
+     "title": "Business Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "BST 2216"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "ENV 3227",
+     "title": "Fundamentals of Natural Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "SOC 3228",
+     "title": "Anthropology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "SOC 1105"
+    },
+    {
+     "code": "ECN 3230",
+     "title": "Economic Geography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "ECN 2111"
+    },
+    {
+     "code": "ECN 3343",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "IBS 3338",
+     "title": "Export Import Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "MKT 2320, FIN 2319"
+    },
+    {
+     "code": "MGT 3341",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "MGT 3340",
+     "title": "Operations Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "BST 2216, MGT 3224"
+    },
+    {
+     "code": "MGT 3229",
+     "title": "Entrepreneurship and Business Plan Dev.",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "MGT 1307, ECN 2214"
+    },
+    {
+     "code": "MGT 3342",
+     "title": "Business Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "MGT 2318"
+    },
+    {
+     "code": "MIS 3124",
+     "title": "Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "MIS 3231",
+     "title": "Programming Language Foundations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "FIN 2319"
+    },
+    {
+     "code": "BUS 3231",
+     "title": "Business and Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "BUS 1102, ECN 2214"
+    },
+    {
+     "code": "BNG 1102",
+     "title": "Bangla Language and Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)"
+    },
+    {
+     "code": "BUS 4201",
+     "title": "Employability and Entrepreneurial Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "MGT 3122, MKT 2320"
+    },
+    {
+     "code": "URC 1101",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)"
+    },
+    {
+     "code": "MIS 2220",
+     "title": "Fundamentals of Management Information Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED)",
+     "prerequisites": "MIS 2218"
+    },
+    {
+     "code": "MKT 4203",
+     "title": "Integrated Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4101",
+     "title": "Consumer Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4102",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4204",
+     "title": "Strategic Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4311",
+     "title": "Brand Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4313",
+     "title": "Digital Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336, MGT 3225"
+    },
+    {
+     "code": "MKT 4306",
+     "title": "Marketing Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336, BST2216"
+    },
+    {
+     "code": "MKT 4307",
+     "title": "Retail Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4308",
+     "title": "Supply Chain Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4309",
+     "title": "Global Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336, IBS 3121"
+    },
+    {
+     "code": "MKT 4310",
+     "title": "Product Planning & Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4312",
+     "title": "Cases in Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4315",
+     "title": "Green Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4314",
+     "title": "Marketing Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336, BST2216"
+    },
+    {
+     "code": "MKT 4319",
+     "title": "Selling & Sales Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "FIN 4116",
+     "title": "Management of Financial Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4117",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4218",
+     "title": "Financial Statements Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Securities Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4331",
+     "title": "Financial Modeling",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4320",
+     "title": "Capital Investment Decisions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4322",
+     "title": "International Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123, IBS3121"
+    },
+    {
+     "code": "FIN 4324",
+     "title": "Real Estate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4325",
+     "title": "Investment Banking and Lease Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4326",
+     "title": "Development Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4327",
+     "title": "Monetary Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4328",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4330",
+     "title": "Cases in Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4329",
+     "title": "Financial Derivatives",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4323",
+     "title": "Working Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4332",
+     "title": "Financial Technology (FinTech)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4333",
+     "title": "Financial Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "FIN 4334",
+     "title": "Bank Fund Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4335",
+     "title": "Financial Risk Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4336",
+     "title": "Entrepreneurial Finance and Venture Capital",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4337",
+     "title": "Financial Trading Strategies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "ACN 4136",
+     "title": "Advanced Financial Accounting – I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4237",
+     "title": "Cost Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4238",
+     "title": "Advanced Financial Accounting – II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN 4136"
+    },
+    {
+     "code": "ACN 4340",
+     "title": "Auditing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4342",
+     "title": "Accounting Information Systems",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN2215, MIS 2218"
+    },
+    {
+     "code": "LAW 4339",
+     "title": "Corporate Laws",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "LAW 4151"
+    },
+    {
+     "code": "ACN 4343",
+     "title": "Accounting System Design and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4344",
+     "title": "Advanced Management Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4345",
+     "title": "Accounting for Non-Profit Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4346",
+     "title": "Cases in Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4350",
+     "title": "Sustainability Accounting: Theory and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN 4237"
+    },
+    {
+     "code": "ACN 4351",
+     "title": "Advanced Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN 4135"
+    },
+    {
+     "code": "ACN 4352",
+     "title": "Human Resource Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN 4340"
+    },
+    {
+     "code": "ACN 4353",
+     "title": "Management Audit & Audit Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "ACN 4340, CST 2321"
+    },
+    {
+     "code": "HRM 4152",
+     "title": "Compensation Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT3122"
+    },
+    {
+     "code": "HRM 4153",
+     "title": "Human Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT3122"
+    },
+    {
+     "code": "HRM 4269",
+     "title": "Learning and Development Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT3122"
+    },
+    {
+     "code": "HRM 4270",
+     "title": "Industrial Law and Employee Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT3122"
+    },
+    {
+     "code": "HRM 4366",
+     "title": "Strategic Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT3122"
+    },
+    {
+     "code": "HRM 4357",
+     "title": "Industrial Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4358",
+     "title": "Performance Appraisal and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4359",
+     "title": "Career Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4360",
+     "title": "Selection and Staffing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4361",
+     "title": "Economics of Human Resources",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4362",
+     "title": "HRM Practices in Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4363",
+     "title": "International Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122, IBS3121"
+    },
+    {
+     "code": "HRM 4364",
+     "title": "Conflict Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4365",
+     "title": "Change Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4367",
+     "title": "Cases in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4368",
+     "title": "Human Recourses Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122, CST2321"
+    },
+    {
+     "code": "IBS 4170",
+     "title": "Legal Environment of International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "ECN 4171",
+     "title": "International Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4169",
+     "title": "International Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4372",
+     "title": "Business in Emerging Markets",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4373",
+     "title": "International Business Organizations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4374",
+     "title": "Analytical Study of International Trade Agreements",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "ECN 4375",
+     "title": "Comparative Economic System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "LAW 4376",
+     "title": "International Commercial Law",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4377",
+     "title": "Economic and Political Environment for Int. Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4378",
+     "title": "International Business Strategy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4379",
+     "title": "Cases in International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "MIS 4181",
+     "title": "System Analysis & Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4395",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4385",
+     "title": "E-Commerce and Web Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220, MGT 3225"
+    },
+    {
+     "code": "MIS 4388",
+     "title": "Advanced Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4394",
+     "title": "Network Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4283",
+     "title": "Data Communication System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4284",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4386",
+     "title": "Decision Support and Expert System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4387",
+     "title": "Applied Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4390",
+     "title": "Computer Based Simulation System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4391",
+     "title": "Management of Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4392",
+     "title": "Business Modeling through System Dynamics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4393",
+     "title": "Customer Relationship Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220, CST 2321"
+    },
+    {
+     "code": "MIS 4396",
+     "title": "Cases in Management Information System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4397",
+     "title": "Web Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4398",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "MIS 4399",
+     "title": "Introduction to Big Data",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MIS 2220"
+    },
+    {
+     "code": "SCM 4101",
+     "title": "Introduction to Supply Chain Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "SCM 4103",
+     "title": "Global Sourcing and Procurement",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "SCM 4102",
+     "title": "Logistics Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "SCM 4202",
+     "title": "Enterprise Resource Planning (ERP)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "SCM 4203",
+     "title": "Inventory Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "SCM 4311",
+     "title": "Supply Chain Risk and Disruption Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "SCM 4312",
+     "title": "Supply Chain Planning and Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224, CST 2321"
+    },
+    {
+     "code": "SCM 4313",
+     "title": "Service Operation Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "SCM 4314",
+     "title": "Sustainable Operations and Humanitarian Supply Chains",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "SCM 4316",
+     "title": "Product Development and Process Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "SCM 4317",
+     "title": "Quality Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "SCM 4318",
+     "title": "Negotiations and Contract Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "SCM 4319",
+     "title": "Forecasting and Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "SCM 4320",
+     "title": "Managerial Decision Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "BSA 4101",
+     "title": "Business Database System Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4201",
+     "title": "Applied Decision Modeling",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4202",
+     "title": "Advanced Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4401",
+     "title": "Business Analytics Capstone",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4316",
+     "title": "Big Data Analytics and Data Visualization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4311",
+     "title": "Statistical Computing with R",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4313",
+     "title": "Foundation of Data Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4314",
+     "title": "Business Computing Languages",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4315",
+     "title": "Supply Chain Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4317",
+     "title": "Principles of Business Process Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4318",
+     "title": "Predictive Analytics for Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4319",
+     "title": "Computer Simulation Models",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4320",
+     "title": "Forecasting Methods for Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4321",
+     "title": "Web Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4322",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4323",
+     "title": "Sample Survey Design and Big Data Analytics for Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4324",
+     "title": "Analysis of Services and Revenue Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4102",
+     "title": "Business Data Warehousing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "TEM 4101",
+     "title": "Principles of Technology Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4102",
+     "title": "Quality in Technology Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4201",
+     "title": "IT Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4202",
+     "title": "Databases for Technology Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4401",
+     "title": "Technology Management Capstone",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4211",
+     "title": "Data Communication and Networking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4212",
+     "title": "Introduction to Computer Hardware",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4213",
+     "title": "Foundation of Data Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4214",
+     "title": "Introduction to Technical Visualization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4318",
+     "title": "Computer Simulation Models",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4320",
+     "title": "Risk Management in Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4321",
+     "title": "Managing Organization in a Technological Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "BIE 4101",
+     "title": "Small and Medium Business Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4102",
+     "title": "Corporate Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4103",
+     "title": "International Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4201",
+     "title": "Business Plan Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4202",
+     "title": "Business Innovation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4211",
+     "title": "Business Ethics & Social Responsibility",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4212",
+     "title": "Family Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4213",
+     "title": "Franchising",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4314",
+     "title": "Social Context of Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4315",
+     "title": "Creativity and Innovation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4316",
+     "title": "Developing Employability Skills",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4317",
+     "title": "Enterprise and Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4318",
+     "title": "Evaluating Options for Entrepreneurial Organizations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4401",
+     "title": "Enterprise Dissertation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4319",
+     "title": "Innovation in A Global Context",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4320",
+     "title": "Financial Decision Making",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major",
+     "prerequisites": "MGT 3122CST 2321"
+    },
+    {
+     "code": "ECO 2314",
+     "title": "Intermediate Microeconomics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 2315",
+     "title": "Intermediate Macroeconomics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "ECO 3370",
+     "title": "Econometrics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1374"
+    },
+    {
+     "code": "ECO 3371",
+     "title": "Econometrics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 3370"
+    },
+    {
+     "code": "ECO 3301",
+     "title": "Intermediate Microeconomics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2303, ECO 2314"
+    },
+    {
+     "code": "ECO 3302",
+     "title": "Intermediate Macroeconomics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2303, ECO 2315"
+    },
+    {
+     "code": "ECO 3310",
+     "title": "Money and Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2315"
+    },
+    {
+     "code": "ECO 3311",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 3326",
+     "title": "International Trade",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2304, ECO 2315"
+    },
+    {
+     "code": "ECO 3327",
+     "title": "International Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2315"
+    },
+    {
+     "code": "ECO 3349",
+     "title": "Issues in International Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 3350",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 3353",
+     "title": "Economic Development in South Asia",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 3361",
+     "title": "Health Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4155",
+     "title": "Current Issues in Bangladeshi Economic Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 4320",
+     "title": "International Trade Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 4319",
+     "title": "Economics of Financial Crisis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 3327"
+    },
+    {
+     "code": "ECO 4329",
+     "title": "Trade Policy Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2315, ECO 3326"
+    },
+    {
+     "code": "ECO 4350",
+     "title": "Labor Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4379",
+     "title": "Financial Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 3371"
+    },
+    {
+     "code": "ECO 3331",
+     "title": "Economics of Cost Benefit Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4392",
+     "title": "Law and Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 4531",
+     "title": "Industrial Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4380",
+     "title": "Urban Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4390",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1374, ECO 3370"
+    },
+    {
+     "code": "INT 4399",
+     "title": "Internship / Project",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Internship/Project",
+     "prerequisites": "Internship: ≥119 credits completed; Project: ≥116 credits completed"
+    }
+   ]
+  },
+  {
+   "id": "spring-2021-fall-2022",
+   "name": "Spring 2021-Fall 2022",
+   "courses": [
+    {
+     "code": "BUS 1102",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business"
+    },
+    {
+     "code": "BUS 2112",
+     "title": "Business Communications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ENG 1013, MGT 1307"
+    },
+    {
+     "code": "ECN 2111",
+     "title": "Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "ECN 2214",
+     "title": "Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ECN 2111"
+    },
+    {
+     "code": "BST 1308",
+     "title": "Business Statistics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "BST 2216",
+     "title": "Business Statistics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BST 1308"
+    },
+    {
+     "code": "BMT 2113",
+     "title": "Business Mathematics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "ACN 1205",
+     "title": "Financial Accounting I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business"
+    },
+    {
+     "code": "ACN 1309",
+     "title": "Financial Accounting II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ACN 1205"
+    },
+    {
+     "code": "ACN 2215",
+     "title": "Management Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ACN 1309"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ENG 1011, BUS 1102"
+    },
+    {
+     "code": "MGT 2318",
+     "title": "Organizational Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 1307"
+    },
+    {
+     "code": "MGT 3225",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "CST 1206, MGT 1307, CST 2321, MKT 2320"
+    },
+    {
+     "code": "MGT 3224",
+     "title": "Production and Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BST 1308, BMT 2113"
+    },
+    {
+     "code": "MGT 3122",
+     "title": "Human Resources Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 2318"
+    },
+    {
+     "code": "MGT 4356",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 3122, MKT 3336, FIN 3123"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ECN 2111, SOC 1105"
+    },
+    {
+     "code": "MKT 3336",
+     "title": "Marketing Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MKT 2320"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103, ACN 1205, BST 1308"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "FIN 2319, ECN 2111, ACN 1309"
+    },
+    {
+     "code": "LAW 4151",
+     "title": "Business Law",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "ENG 1011",
+     "title": "English I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)"
+    },
+    {
+     "code": "ENG 1013",
+     "title": "English II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "ENG 1011"
+    },
+    {
+     "code": "URC 1103",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 2,
+     "category": "B. General Education (GED, 34 cr)"
+    },
+    {
+     "code": "BDS 1201",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 2,
+     "category": "B. General Education (GED, 34 cr)"
+    },
+    {
+     "code": "BMT 1103",
+     "title": "Business Mathematics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)"
+    },
+    {
+     "code": "CST 1206",
+     "title": "Computer Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)"
+    },
+    {
+     "code": "SOC 1105",
+     "title": "Sociology and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "ENG 1013"
+    },
+    {
+     "code": "MIS 2218",
+     "title": "Advanced Computer Applications in Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "CST 1206"
+    },
+    {
+     "code": "CST 2321",
+     "title": "Business Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "BST 2216, MIS 2218"
+    },
+    {
+     "code": "BUS 4201",
+     "title": "Employability and Entrepreneurial Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "MGT 3122, MKT 2320"
+    },
+    {
+     "code": "ENV 3227",
+     "title": "Fundamentals of Natural Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "SOC 3228",
+     "title": "Anthropology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "SOC 1105"
+    },
+    {
+     "code": "ECN 3230",
+     "title": "Economic Geography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "ECN 2111"
+    },
+    {
+     "code": "ECN 3343",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "IBS 3338",
+     "title": "Export Import Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "MKT 2320, FIN 2319"
+    },
+    {
+     "code": "BUS 3339",
+     "title": "Business Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "BST 2216"
+    },
+    {
+     "code": "MGT 3341",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "MGT 3340",
+     "title": "Operations Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "BST 2216, MGT 3224"
+    },
+    {
+     "code": "MGT 3229",
+     "title": "Entrepreneurship and Business Plan Dev.",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "MGT 1307, ECN 2214"
+    },
+    {
+     "code": "MGT 3342",
+     "title": "Business Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "MGT 2318"
+    },
+    {
+     "code": "MIS 3124",
+     "title": "Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "MIS 3231",
+     "title": "Programming Language Foundations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "MIS 3124, MGT 3225"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "BUS 3231",
+     "title": "Business and Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)",
+     "prerequisites": "BUS 1102, ECN 2214"
+    },
+    {
+     "code": "BNG 1102",
+     "title": "Bangla Language and Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 34 cr)"
+    },
+    {
+     "code": "MKT 4203",
+     "title": "Integrated Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "MKT 4101",
+     "title": "Consumer Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "MKT 4102",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "MKT 4204",
+     "title": "Strategic Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "MKT 4311",
+     "title": "Brand Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "MKT 4313",
+     "title": "Digital Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "MKT 4306",
+     "title": "Marketing Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336, BST 2216"
+    },
+    {
+     "code": "MKT 4307",
+     "title": "Retail Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "MKT 4308",
+     "title": "Supply Chain Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "MKT 4309",
+     "title": "Global Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336, IBS 3121"
+    },
+    {
+     "code": "MKT 4310",
+     "title": "Product Planning & Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "MKT 4312",
+     "title": "Cases in Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "MKT 4315",
+     "title": "Green Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "MKT 4314",
+     "title": "Marketing Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336, BST 2216"
+    },
+    {
+     "code": "FIN 4116",
+     "title": "Management of Financial Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4117",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4218",
+     "title": "Financial Statements Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Securities Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4331",
+     "title": "Financial Modeling",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "ACN 4135",
+     "title": "Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN 2215"
+    },
+    {
+     "code": "FIN 4320",
+     "title": "Capital Investment Decisions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4322",
+     "title": "International Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123, IBS 3121"
+    },
+    {
+     "code": "FIN 4324",
+     "title": "Real Estate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4325",
+     "title": "Investment Banking and Lease Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4326",
+     "title": "Development Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4327",
+     "title": "Monetary Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4328",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4330",
+     "title": "Cases in Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4329",
+     "title": "Financial Derivatives",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4323",
+     "title": "Working Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4332",
+     "title": "Financial Technology (FinTech)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4333",
+     "title": "Financial Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "FIN 4334",
+     "title": "Bank Fund Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4335",
+     "title": "Financial Risk Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4336",
+     "title": "Entrepreneurial Finance and Venture Capital",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN 3123"
+    },
+    {
+     "code": "FIN 4337",
+     "title": "Financial Trading Strategies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "ACN 4136",
+     "title": "Advanced Financial Accounting – I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN 2215"
+    },
+    {
+     "code": "ACN 4237",
+     "title": "Cost Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN 2215"
+    },
+    {
+     "code": "ACN 4238",
+     "title": "Advanced Financial Accounting – II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN 4136"
+    },
+    {
+     "code": "ACN 4340",
+     "title": "Auditing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN 2215"
+    },
+    {
+     "code": "LAW 4339",
+     "title": "Corporate Laws",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "LAW 4151"
+    },
+    {
+     "code": "ACN 4341",
+     "title": "Theory and Practice of Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN 2215"
+    },
+    {
+     "code": "ACN 4342",
+     "title": "Accounting Information System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN 2215"
+    },
+    {
+     "code": "ACN 4343",
+     "title": "Accounting System Design and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN 2215"
+    },
+    {
+     "code": "ACN 4344",
+     "title": "Advanced Management Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN 2215"
+    },
+    {
+     "code": "ACN 4345",
+     "title": "Accounting for Non-Profit Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN 2215"
+    },
+    {
+     "code": "ACN 4346",
+     "title": "Cases in Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN 2215"
+    },
+    {
+     "code": "HRM 4152",
+     "title": "Compensation Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4153",
+     "title": "Human Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4269",
+     "title": "Learning and Development Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4270",
+     "title": "Industrial Law and Employee Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4366",
+     "title": "Strategic Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4357",
+     "title": "Industrial Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4358",
+     "title": "Performance Appraisal and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4359",
+     "title": "Career Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4360",
+     "title": "Selection and Staffing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4361",
+     "title": "Economics of Human Resources",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4362",
+     "title": "HRM Practices in Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4363",
+     "title": "International Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122, IBS 3121"
+    },
+    {
+     "code": "HRM 4364",
+     "title": "Conflict Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4365",
+     "title": "Change Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4367",
+     "title": "Cases in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4368",
+     "title": "Human Recourses Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122, CST 2321"
+    },
+    {
+     "code": "IBS 4170",
+     "title": "Legal Environment of International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS 3121"
+    },
+    {
+     "code": "ECN 4171",
+     "title": "International Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS 3121"
+    },
+    {
+     "code": "IBS 4169",
+     "title": "International Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS 3121"
+    },
+    {
+     "code": "IBS 4372",
+     "title": "Business in Emerging Markets",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS 3121"
+    },
+    {
+     "code": "IBS 4373",
+     "title": "International Business Organizations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS 3121"
+    },
+    {
+     "code": "IBS 4374",
+     "title": "Analytical Study of International Trade Agreements",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS 3121"
+    },
+    {
+     "code": "ECN 4375",
+     "title": "Comparative Economic System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS 3121"
+    },
+    {
+     "code": "LAW 4376",
+     "title": "International Commercial Law",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS 3121"
+    },
+    {
+     "code": "IBS 4377",
+     "title": "Economic and Political Environment for Int. Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS 3121"
+    },
+    {
+     "code": "IBS 4378",
+     "title": "International Business Strategy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS 3121"
+    },
+    {
+     "code": "IBS 4379",
+     "title": "Cases in International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS 3121"
+    },
+    {
+     "code": "MIS 4181",
+     "title": "System Analysis & Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4395",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4385",
+     "title": "E-Commerce and Web Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4388",
+     "title": "Advanced Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231, MIS 4395"
+    },
+    {
+     "code": "MIS 4394",
+     "title": "Network Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4283",
+     "title": "Data Communication System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4284",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4386",
+     "title": "Decision Support and Expert System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4387",
+     "title": "Applied Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4390",
+     "title": "Computer Based Simulation System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4391",
+     "title": "Management of Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4392",
+     "title": "Business Modeling through System Dynamics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4393",
+     "title": "Customer Relationship Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4396",
+     "title": "Cases in Management Information System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4397",
+     "title": "Web Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4398",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "MIS 4399",
+     "title": "Introduction to Big Data",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS 3231"
+    },
+    {
+     "code": "SCM 4101",
+     "title": "Introduction to Supply Chain Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "SCM 4103",
+     "title": "Global Sourcing and Procurement",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "SCM 4102",
+     "title": "Logistics Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "SCM 4202",
+     "title": "Enterprise Resource Planning (ERP)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "SCM 4203",
+     "title": "Inventory Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "SCM 4311",
+     "title": "Supply Chain Risk and Disruption Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "SCM 4312",
+     "title": "Supply Chain Planning and Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336 CST 2321"
+    },
+    {
+     "code": "SCM 4313",
+     "title": "Service Operation Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "SCM 4314",
+     "title": "Sustainable Operations and Humanitarian Supply Chains",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "SCM 4316",
+     "title": "Product Development and Process Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "SCM 4317",
+     "title": "Quality Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "SCM 4318",
+     "title": "Negotiations and Contract Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "SCM 4319",
+     "title": "Forecasting and Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "SCM 4320",
+     "title": "Managerial Decision Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT 3336"
+    },
+    {
+     "code": "BSA 4101",
+     "title": "Business Database System Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4102",
+     "title": "Business Data Warehousing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4201",
+     "title": "Applied Decision Modeling",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4202",
+     "title": "Advanced Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4401",
+     "title": "Business Analytics Capstone",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4311",
+     "title": "Statistical Computing with R",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4313",
+     "title": "Foundation of Data Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4314",
+     "title": "Business Computing Languages",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4315",
+     "title": "Supply Chain Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4316",
+     "title": "Big Data Analytics and Data Visualization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4317",
+     "title": "Principles of Business Process Analysis and Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4318",
+     "title": "Predictive Analytics for Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4319",
+     "title": "Computer Simulation Models",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4320",
+     "title": "Forecasting Methods for Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4321",
+     "title": "Web Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4322",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4323",
+     "title": "Sample Survey Design and Big Data Analytics for Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "BSA 4324",
+     "title": "Analysis of Services and Revenue Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "TEM 4101",
+     "title": "Principles of Technology Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4102",
+     "title": "Quality in Technology Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4201",
+     "title": "IT Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4202",
+     "title": "Databases for Technology Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4401",
+     "title": "Technology Management Capstone",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4211",
+     "title": "Data Communication and Networking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4212",
+     "title": "Introduction to Computer Hardware",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4213",
+     "title": "Foundation of Data Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4214",
+     "title": "Introduction to Technical Visualization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4318",
+     "title": "Computer Simulation Models",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4320",
+     "title": "Risk Management in Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "TEM 4321",
+     "title": "Managing Organization in a Technological Environment",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3225"
+    },
+    {
+     "code": "BIE 4101",
+     "title": "Small and Medium Business Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4102",
+     "title": "Corporate Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4103",
+     "title": "International Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4201",
+     "title": "Business Plan Development",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4202",
+     "title": "Business Innovation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4211",
+     "title": "Business Ethics & Social Responsibility",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4212",
+     "title": "Family Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4213",
+     "title": "Franchising",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4314",
+     "title": "Social Context of Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4315",
+     "title": "Creativity and Innovation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4316",
+     "title": "Developing Employability Skills",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4317",
+     "title": "Enterprise and Entrepreneurship",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4318",
+     "title": "Evaluating Options for Entrepreneurial Organizations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4401",
+     "title": "Enterprise Dissertation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4319",
+     "title": "Innovation in A Global Context",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "BIE 4320",
+     "title": "Financial Decision Making",
+     "kind": "theory",
+     "credits": 3,
+     "category": "C. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122 CST 2321"
+    },
+    {
+     "code": "ECO 2314",
+     "title": "Intermediate Microeconomics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1301"
+    },
+    {
+     "code": "ECO 2315",
+     "title": "Intermediate Macroeconomics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1302"
+    },
+    {
+     "code": "ECO 3370",
+     "title": "Econometrics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1374"
+    },
+    {
+     "code": "ECO 3371",
+     "title": "Econometrics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 3370"
+    },
+    {
+     "code": "ECO 3301",
+     "title": "Intermediate Microeconomics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2303, ECO 2314"
+    },
+    {
+     "code": "ECO 3302",
+     "title": "Intermediate Macroeconomics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2303, ECO 2315"
+    },
+    {
+     "code": "ECO 3310",
+     "title": "Money and Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2315"
+    },
+    {
+     "code": "ECO 3311",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 3326",
+     "title": "International Trade",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2304, ECO 2315"
+    },
+    {
+     "code": "ECO 3327",
+     "title": "International Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2315"
+    },
+    {
+     "code": "ECO 3349",
+     "title": "Issues in International Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 3350",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 3353",
+     "title": "Economic Development in South Asia",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 3361",
+     "title": "Health Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4155",
+     "title": "Current Issues in Bangladeshi Economic Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 4320",
+     "title": "International Trade Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 4319",
+     "title": "Economics of Financial Crisis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 3327"
+    },
+    {
+     "code": "ECO 4329",
+     "title": "Trade Policy Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2315, ECO 3326"
+    },
+    {
+     "code": "ECO 4350",
+     "title": "Labor Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4379",
+     "title": "Financial Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 3371"
+    },
+    {
+     "code": "ECO 3331",
+     "title": "Economics of Cost Benefit Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4392",
+     "title": "Law and Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314, ECO 2315"
+    },
+    {
+     "code": "ECO 4531",
+     "title": "Industrial Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 2314"
+    },
+    {
+     "code": "ECO 4380",
+     "title": "Urban Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4390",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Second Major / Minor",
+     "prerequisites": "ECO 1374, ECO 3370"
+    },
+    {
+     "code": "INT 4399",
+     "title": "Internship / Project",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Internship/Project",
+     "prerequisites": "Internship: ≥117 credits completed; Project: ≥114 credits completed"
+    }
+   ]
+  },
+  {
+   "id": "fall-2018-fall-2020",
+   "name": "Fall 2018-Fall 2020",
+   "courses": [
+    {
+     "code": "BUS 2112",
+     "title": "Business Communications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ENG 1207, MGT 1307"
+    },
+    {
+     "code": "ECN 2111",
+     "title": "Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "ECN 2214",
+     "title": "Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ECN 2111"
+    },
+    {
+     "code": "BST 1308",
+     "title": "Business Statistics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "BST 2216",
+     "title": "Business Statistics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BST 1308"
+    },
+    {
+     "code": "BMT 2113",
+     "title": "Business Mathematics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "ACN 1205",
+     "title": "Financial Accounting I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business"
+    },
+    {
+     "code": "ACN 1309",
+     "title": "Financial Accounting II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ACN 1205"
+    },
+    {
+     "code": "ACN 2215",
+     "title": "Management Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ACN 1309"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ENG 1105"
+    },
+    {
+     "code": "MGT 2318",
+     "title": "Organizational Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 1307"
+    },
+    {
+     "code": "MGT 3225",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "CST 1206, MGT 1307, CST 2321, MKT 2320"
+    },
+    {
+     "code": "MGT 3224",
+     "title": "Production and Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BST 1308, BMT 2113"
+    },
+    {
+     "code": "MGT 3122",
+     "title": "Human Resources Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 2318"
+    },
+    {
+     "code": "MGT 4356",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 3122, MKT 3336, FIN 3123, MGT 3224, MGT 3225"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ECN 2111, SOC 1105"
+    },
+    {
+     "code": "MKT 3336",
+     "title": "Marketing Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MKT 2320"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103, ACN 1205, BST 1308"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "FIN 2319, ECN 2111, ACN 1309"
+    },
+    {
+     "code": "LAW 4151",
+     "title": "Business Law",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ENG 1105"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "ENG 1105",
+     "title": "Intensive English –I",
+     "kind": "theory",
+     "credits": 4.5,
+     "category": "B. General Education (GED, 30 cr)"
+    },
+    {
+     "code": "ENG 1207",
+     "title": "Intensive English –II",
+     "kind": "theory",
+     "credits": 4.5,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "ENG 1105"
+    },
+    {
+     "code": "URC 1101",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)"
+    },
+    {
+     "code": "BMT 1103",
+     "title": "Business Mathematics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)"
+    },
+    {
+     "code": "CST 1206",
+     "title": "Computer Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)"
+    },
+    {
+     "code": "SOC 1105",
+     "title": "Sociology and Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "ENG 1207"
+    },
+    {
+     "code": "MIS 2218",
+     "title": "Advanced Computer Applications in Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "CST 1206"
+    },
+    {
+     "code": "CST 2321",
+     "title": "Business Analytics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "BST 2216, MIS 2218"
+    },
+    {
+     "code": "BUS 3226",
+     "title": "Bangladesh Studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "ENG 1105"
+    },
+    {
+     "code": "ENV 3227",
+     "title": "Fundamentals of Natural Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "SOC 3228",
+     "title": "Anthropology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "SOC 1105"
+    },
+    {
+     "code": "ECN 3230",
+     "title": "Economic Geography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "ECN 2111"
+    },
+    {
+     "code": "ECN 3343",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "IBS 3338",
+     "title": "Export Import Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "MKT 2320, FIN 2319"
+    },
+    {
+     "code": "BUS 3339",
+     "title": "Business Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "BST 2216"
+    },
+    {
+     "code": "MGT 3341",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "MGT 3340",
+     "title": "Operations Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "BST 2216, MGT 3224"
+    },
+    {
+     "code": "MGT 3229",
+     "title": "Entrepreneurship and Business Plan Dev.",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "MGT 1307, ECN 2214"
+    },
+    {
+     "code": "MGT 3342",
+     "title": "Business Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "MGT 2318"
+    },
+    {
+     "code": "MIS 3124",
+     "title": "Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "CST 2321"
+    },
+    {
+     "code": "MIS 3231",
+     "title": "Programming Language Foundations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "MIS 3124, MGT 3225"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "BAN 2501",
+     "title": "Bangla",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 30 cr)"
+    },
+    {
+     "code": "MKT 4203",
+     "title": "Integrated Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4101",
+     "title": "Consumer Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4102",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4204",
+     "title": "Strategic Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4311",
+     "title": "Brand Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4313",
+     "title": "Digital Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4306",
+     "title": "Marketing Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT3336, BST2216"
+    },
+    {
+     "code": "MKT 4307",
+     "title": "Retail Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4308",
+     "title": "Supply Chain Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4309",
+     "title": "Global Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT3336, IBS3121"
+    },
+    {
+     "code": "MKT 4310",
+     "title": "Product Planning & Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "MKT 4312",
+     "title": "Cases in Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MKT3336"
+    },
+    {
+     "code": "FIN 4116",
+     "title": "Management of Financial Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4117",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4218",
+     "title": "Financial Statements Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Securities Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4323",
+     "title": "Working Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "ACN 4135",
+     "title": "Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "FIN 4320",
+     "title": "Capital Investment Decisions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4322",
+     "title": "International Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123, IBS3121"
+    },
+    {
+     "code": "FIN 4324",
+     "title": "Real Estate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4325",
+     "title": "Investment Banking and Lease Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4326",
+     "title": "Development Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4327",
+     "title": "Monetary Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4328",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4330",
+     "title": "Cases in Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "FIN 4329",
+     "title": "Financial Derivatives",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "FIN3123"
+    },
+    {
+     "code": "ACN 4136",
+     "title": "Advanced Financial Accounting – I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4237",
+     "title": "Cost Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4238",
+     "title": "Advanced Financial Accounting – II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN 4136"
+    },
+    {
+     "code": "ACN 4340",
+     "title": "Auditing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "LAW 4339",
+     "title": "Corporate Laws",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "LAW 4151"
+    },
+    {
+     "code": "ACN 4341",
+     "title": "Theory and Practice of Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4342",
+     "title": "Accounting Information System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4343",
+     "title": "Accounting System Design and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4344",
+     "title": "Advanced Management Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4345",
+     "title": "Accounting for Non-Profit Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "ACN 4346",
+     "title": "Cases in Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "ACN2215"
+    },
+    {
+     "code": "HRM 4152",
+     "title": "Compensation Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT3122"
+    },
+    {
+     "code": "HRM 4153",
+     "title": "Human Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT3122"
+    },
+    {
+     "code": "HRM 4254",
+     "title": "Training and Development Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT3122"
+    },
+    {
+     "code": "HRM 4255",
+     "title": "Industrial Law and Labor Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT3122"
+    },
+    {
+     "code": "HRM 4366",
+     "title": "Strategic Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT3122, HRM4153 HRM4255, HRM4152"
+    },
+    {
+     "code": "HRM 4357",
+     "title": "Industrial Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4358",
+     "title": "Performance Appraisal and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4359",
+     "title": "Career Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4360",
+     "title": "Selection and Staffing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4361",
+     "title": "Economics of Human Resources",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4362",
+     "title": "HRM Practices in Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4363",
+     "title": "International Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122, IBS3121"
+    },
+    {
+     "code": "HRM 4364",
+     "title": "Conflict Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4365",
+     "title": "Change Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "HRM 4367",
+     "title": "Cases in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "IBS 4170",
+     "title": "Legal Environment of International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "ECN 4171",
+     "title": "International Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4169",
+     "title": "International Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4372",
+     "title": "Business in Emerging Markets",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4373",
+     "title": "International Business Organizations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4374",
+     "title": "Analytical Study of International Trade Agreements",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "ECN 4375",
+     "title": "Comparative Economic System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "LAW 4376",
+     "title": "International Commercial Law",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4377",
+     "title": "Economic and Political Environment for Int. Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4378",
+     "title": "International Business Strategy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "IBS 4379",
+     "title": "Cases in International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "IBS3121"
+    },
+    {
+     "code": "MIS 4181",
+     "title": "System Analysis & Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4395",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4385",
+     "title": "E-Commerce and Web Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4388",
+     "title": "Advanced Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231, MIS4395"
+    },
+    {
+     "code": "MIS 4394",
+     "title": "Network Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4283",
+     "title": "Data Communication System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4284",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4386",
+     "title": "Decision Support and Expert System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4387",
+     "title": "Applied Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4390",
+     "title": "Computer Based Simulation System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4391",
+     "title": "Management of Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4392",
+     "title": "Business Modeling through System Dynamics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4393",
+     "title": "Customer Relationship Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4396",
+     "title": "Cases in Management Information System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4397",
+     "title": "Web Mining",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4398",
+     "title": "Cloud Computing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "MIS 4399",
+     "title": "Introduction to Big Data",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (7 courses, 21 cr)",
+     "prerequisites": "MIS3231"
+    },
+    {
+     "code": "ECO 3370",
+     "title": "Econometrics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 1374"
+    },
+    {
+     "code": "ECO 3371",
+     "title": "Econometrics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 3370"
+    },
+    {
+     "code": "ECO 3301",
+     "title": "Intermediate Microeconomics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2303, ECO 2304"
+    },
+    {
+     "code": "ECO 3302",
+     "title": "Intermediate Macroeconomics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2303, ECO 2305"
+    },
+    {
+     "code": "ECO 3310",
+     "title": "Money and Banking",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2305"
+    },
+    {
+     "code": "ECO 3311",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2304"
+    },
+    {
+     "code": "ECO 3326",
+     "title": "International Trade",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2304, ECO 2305"
+    },
+    {
+     "code": "ECO 3327",
+     "title": "International Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2305"
+    },
+    {
+     "code": "ECO 3349",
+     "title": "Issues in International Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 3350",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2304, ECO 2305"
+    },
+    {
+     "code": "ECO 3353",
+     "title": "Economic Development in South Asia",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 3361",
+     "title": "Health Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2304"
+    },
+    {
+     "code": "ECO 4155",
+     "title": "Current Issues in Bangladeshi Economic Policy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2304, ECO 2305"
+    },
+    {
+     "code": "ECO 4320",
+     "title": "International Trade Theory",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 3326"
+    },
+    {
+     "code": "ECO 4319",
+     "title": "Economics of Financial Crisis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 3327"
+    },
+    {
+     "code": "ECO 4329",
+     "title": "Trade Policy Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2305, ECO 3326"
+    },
+    {
+     "code": "ECO 4350",
+     "title": "Labor Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4379",
+     "title": "Financial Econometrics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 3371"
+    },
+    {
+     "code": "ECO 3331",
+     "title": "Economics of Cost Benefit Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2304"
+    },
+    {
+     "code": "ECO 4392",
+     "title": "Law and Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2304, ECO 2305"
+    },
+    {
+     "code": "ECO 4531",
+     "title": "Industrial Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 2304"
+    },
+    {
+     "code": "ECO 4380",
+     "title": "Urban Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 1301, ECO 1302"
+    },
+    {
+     "code": "ECO 4390",
+     "title": "Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Second Major / Minor",
+     "prerequisites": "ECO 1374, ECO 3370"
+    },
+    {
+     "code": "INT 4399",
+     "title": "Internship / Project",
+     "kind": "theory",
+     "credits": 3,
+     "category": "F. Internship/Project",
+     "prerequisites": "Internship: ≥117 credits completed; Project: ≥114 credits completed"
+    }
+   ]
+  },
+  {
+   "id": "up-to-summer-2018",
+   "name": "up to Summer 2018",
+   "courses": [
+    {
+     "code": "BUS 1102",
+     "title": "Introduction to Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business"
+    },
+    {
+     "code": "BUS 2112",
+     "title": "Business Communications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ENG 1204, MGT 1307"
+    },
+    {
+     "code": "ECN 2111",
+     "title": "Microeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "ECN 2214",
+     "title": "Macroeconomics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ECN 2111"
+    },
+    {
+     "code": "BST 1308",
+     "title": "Business Statistics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "BST 2216",
+     "title": "Business Statistics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BST 1308"
+    },
+    {
+     "code": "BMT 2113",
+     "title": "Business Mathematics II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "ACN 1205",
+     "title": "Financial Accounting I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business"
+    },
+    {
+     "code": "ACN 1309",
+     "title": "Financial Accounting II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ACN 1205"
+    },
+    {
+     "code": "ACN 2215",
+     "title": "Management Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ACN 1309"
+    },
+    {
+     "code": "MGT 1307",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ENG 1101, BUS 1102"
+    },
+    {
+     "code": "MGT 2318",
+     "title": "Organizational Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 1307"
+    },
+    {
+     "code": "MGT 3225",
+     "title": "E-Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "CST 1206, MGT 1307"
+    },
+    {
+     "code": "MGT 3224",
+     "title": "Production and Operations Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BST 1308, BMT 2113"
+    },
+    {
+     "code": "MGT 3122",
+     "title": "Human Resources Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 2318"
+    },
+    {
+     "code": "MGT 4356",
+     "title": "Strategic Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MGT 3122"
+    },
+    {
+     "code": "MKT 2320",
+     "title": "Introduction to Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ECN 2111, SOC 1310, PSY 2217"
+    },
+    {
+     "code": "MKT 3336",
+     "title": "Marketing Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "MKT 2320"
+    },
+    {
+     "code": "FIN 2319",
+     "title": "Principles of Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "BMT1103, ACN 1205, BST 1308"
+    },
+    {
+     "code": "FIN 3123",
+     "title": "Managerial Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "FIN 2319, ECN 2111, ACN 1309"
+    },
+    {
+     "code": "FIN 3337",
+     "title": "Principles of Banking and Insurance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "LAW 4151",
+     "title": "Business Law",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ENG 1101, BUS 1102"
+    },
+    {
+     "code": "IBS 3121",
+     "title": "International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A. Core Business",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "ENG 0005",
+     "title": "Spoken English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)"
+    },
+    {
+     "code": "ENG 1101",
+     "title": "Basic English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)"
+    },
+    {
+     "code": "ENG 1204",
+     "title": "Composition and Communication Skills",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)"
+    },
+    {
+     "code": "BMT 1103",
+     "title": "Business Mathematics I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)"
+    },
+    {
+     "code": "CST 1206",
+     "title": "Computer Applications",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)"
+    },
+    {
+     "code": "SOC 1310",
+     "title": "Introduction to Sociology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "PSY 2217",
+     "title": "Introduction to Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "BUS 3226",
+     "title": "Bangladesh Studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "ENG 1101"
+    },
+    {
+     "code": "ENV 3227",
+     "title": "Fundamentals of Natural Science",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "BMT 1103"
+    },
+    {
+     "code": "SOC 3228",
+     "title": "Anthropology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "SOC 1310, PSY 2217"
+    },
+    {
+     "code": "ECN 3230",
+     "title": "Economic Geography",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "ECN 2111"
+    },
+    {
+     "code": "ECN 3343",
+     "title": "Development Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "ECN 2214"
+    },
+    {
+     "code": "IBS 3338",
+     "title": "Export Import Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "MKT 2320, FIN 2319"
+    },
+    {
+     "code": "BUS 3339",
+     "title": "Business Research Methodology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "BST 2216"
+    },
+    {
+     "code": "MGT 3341",
+     "title": "Project Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "MGT 3224"
+    },
+    {
+     "code": "MGT 3340",
+     "title": "Operations Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "BST 2216, MGT 3224"
+    },
+    {
+     "code": "MGT 3229",
+     "title": "Entrepreneurship and Business Plan Dev.",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "MGT 1307, ECN 2214"
+    },
+    {
+     "code": "MGT 3342",
+     "title": "Business Ethics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education (GED, 24 cr)",
+     "prerequisites": "MGT 2318"
+    },
+    {
+     "code": "MKT 4101",
+     "title": "Consumer Behavior",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MKT 4102",
+     "title": "Services Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MKT 4203",
+     "title": "Integrated Communication",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MKT 4204",
+     "title": "Strategic Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MKT 4305",
+     "title": "Electronic Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MKT 4306",
+     "title": "Marketing Research",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MKT 4307",
+     "title": "Retail Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MKT 4308",
+     "title": "Supply Chain Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MKT 4309",
+     "title": "Global Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MKT 4310",
+     "title": "Product Planning & Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MKT 4311",
+     "title": "Brand Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MKT 4312",
+     "title": "Cases in Marketing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4116",
+     "title": "Management of Financial Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4117",
+     "title": "Corporate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4218",
+     "title": "Financial Statements Analysis",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4219",
+     "title": "Securities Analysis and Portfolio Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ACN 4135",
+     "title": "Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4320",
+     "title": "Capital Investment Decisions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4321",
+     "title": "Financial Markets and Institutions",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4322",
+     "title": "International Financial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4323",
+     "title": "Working Capital Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4324",
+     "title": "Real Estate Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4325",
+     "title": "Investment Banking and Lease Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4326",
+     "title": "Development Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4327",
+     "title": "Monetary Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4328",
+     "title": "Public Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4329",
+     "title": "Financial Derivatives",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "FIN 4330",
+     "title": "Cases in Finance",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ACN 4136",
+     "title": "Advanced Financial Accounting – I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ACN 4237",
+     "title": "Cost Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ACN 4238",
+     "title": "Advanced Financial Accounting – II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ACN 4340",
+     "title": "Auditing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ACN 4341",
+     "title": "Theory and Practice of Taxation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ACN 4342",
+     "title": "Accounting Information System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ACN 4343",
+     "title": "Accounting System Design and Practice",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ACN 4344",
+     "title": "Advanced Management Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ACN 4345",
+     "title": "Accounting for Non-Profit Organization",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ACN 4346",
+     "title": "Cases in Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "LAW 4339",
+     "title": "Corporate Laws",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4152",
+     "title": "Compensation Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4153",
+     "title": "Human Resource Planning",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4254",
+     "title": "Training and Development Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4255",
+     "title": "Industrial Law and Labor Relations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4357",
+     "title": "Industrial Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4358",
+     "title": "Performance Appraisal and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4359",
+     "title": "Career Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4360",
+     "title": "Selection and Staffing",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4361",
+     "title": "Economics of Human Resources",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4362",
+     "title": "HRM Practices in Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4363",
+     "title": "International Human Resource Management",
+     "kind": "theory",
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4364",
+     "title": "Conflict Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4365",
+     "title": "Change Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4366",
+     "title": "Strategic Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "HRM 4367",
+     "title": "Cases in Human Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ECN 4171",
+     "title": "International Economics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "IBS 4170",
+     "title": "Legal Environment of International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "ECN 4375",
+     "title": "Comparative Economic System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "IBS 4377",
+     "title": "Economic and Political Environment for Int. Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "IBS 4378",
+     "title": "International Business Strategy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "IBS 4372",
+     "title": "Business in Emerging Markets",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "IBS 4373",
+     "title": "International Business Organizations",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "IBS 4374",
+     "title": "Analytical Study of International Trade Agreements",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "IBS 4379",
+     "title": "Cases in International Business",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "LAW 4376",
+     "title": "International Commercial Law",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4385",
+     "title": "E-Commerce and Web Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4181",
+     "title": "System Analysis & Design",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4182",
+     "title": "Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4283",
+     "title": "Data Communication System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4284",
+     "title": "Computer Networks",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4386",
+     "title": "Decision Support and Expert System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4387",
+     "title": "Applied Artificial Intelligence",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4388",
+     "title": "Advanced Database Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4389",
+     "title": "Advanced Management Information System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4390",
+     "title": "Computer Based Simulation System",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4391",
+     "title": "Management of Technology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4392",
+     "title": "Business Modeling through System Dynamics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4393",
+     "title": "Customer Relationship Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4394",
+     "title": "Network Resource Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4395",
+     "title": "Structured Programming Language",
+     "kind": "theory",
+     "credits": 3,
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "MIS 4396",
+     "title": "Cases in Management Information System",
+     "kind": "theory",
+     "category": "D. Major (6 courses, 18 cr; needs ≥60 credits)"
+    },
+    {
+     "code": "INT 4399",
+     "title": "Internship / Project",
+     "kind": "theory",
+     "credits": 3,
+     "category": "E. Internship/Project"
+    }
+   ]
+  }
+ ]
+}

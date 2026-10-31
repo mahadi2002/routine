@@ -72,6 +72,15 @@ describe('roles and the publish workflow', () => {
     expect(r.rows[0]!.content.rules).toHaveLength(12);
   });
 
+  test('the graduate and B.Pharm calendars are seeded as their bundled files', async () => {
+    for (const id of ['uiu-263-graduate', 'uiu-263-pharmacy']) {
+      const file = JSON.parse(readFileSync(`data/calendars/${id}.json`, 'utf8'));
+      const r = await as(null, (q) => q<CalendarRow>(`select * from public.calendar_versions where trimester_id = $1 and status = 'published'`, [id]));
+      expect(r.rows).toHaveLength(1);
+      expect(r.rows[0]!.content).toMatchObject({ classesStart: file.version.classesStart, classesEnd: file.version.classesEnd, rules: file.version.rules });
+    }
+  });
+
   test('students cannot draft; editors can, starting from the latest version', async () => {
     const v1 = (await as(null, published)).rows[0]!;
     await expect(

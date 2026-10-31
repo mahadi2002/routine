@@ -1,0 +1,578 @@
+{
+ "programme": "pharmacy",
+ "curricula": [
+  {
+   "id": "current-curriculum",
+   "name": "Current curriculum",
+   "courses": [
+    {
+     "code": "PHR 1001",
+     "title": "Introduction to Pharmacy",
+     "kind": "theory",
+     "credits": 2,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 1002",
+     "title": "Inorganic Pharmacy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 1003",
+     "title": "Organic Pharmacy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 1004",
+     "title": "Physical Pharmacy-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 1005",
+     "title": "Pharmacognosy & Natural Product Chemistry-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 1006",
+     "title": "Physiology-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 1007",
+     "title": "Basic Anatomy",
+     "kind": "theory",
+     "credits": 2,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 1008",
+     "title": "Oral Assessment- I",
+     "kind": "theory",
+     "credits": 1,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR1004"
+    },
+    {
+     "code": "PHR 2001",
+     "title": "Physical Pharmacy-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR1005"
+    },
+    {
+     "code": "PHR 2002",
+     "title": "Pharmacognosy & Natural Product Chemistry-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR1006"
+    },
+    {
+     "code": "PHR 2004",
+     "title": "Pharmaceutical Microbiology-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 2005",
+     "title": "Basic Pharmaceutics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 2006",
+     "title": "Pharmaceutical Analysis-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 2007",
+     "title": "Pharmaceutical Microbiology-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR 2004"
+    },
+    {
+     "code": "PHR 2008",
+     "title": "Pharmacology-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 2009",
+     "title": "Pharmaceutical Technology-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 2010",
+     "title": "Biochemistry & Molecular Biology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 2011",
+     "title": "Oral Assessment- II",
+     "kind": "theory",
+     "credits": 1,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 3001",
+     "title": "Pharmaceutical Analysis-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR 2006"
+    },
+    {
+     "code": "PHR 3002",
+     "title": "Pharmacology-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR 2008"
+    },
+    {
+     "code": "PHR 3003",
+     "title": "Medicinal Chemistry-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 3004",
+     "title": "Pharmaceutical Technology-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR 2009"
+    },
+    {
+     "code": "PHR 3005",
+     "title": "Pathology and Clinical Biochemistry",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 3006",
+     "title": "Medicinal Chemistry-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR3003"
+    },
+    {
+     "code": "PHR 3007",
+     "title": "Pharmaceutical Technology-III",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR3004"
+    },
+    {
+     "code": "PHR 3008",
+     "title": "Pharmaceutical Biotechnology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 3009",
+     "title": "Biopharmaceutics & Pharmacokinetics-I",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 3010",
+     "title": "Pharmaceutical Packaging Technology",
+     "kind": "theory",
+     "credits": 2,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 3011",
+     "title": "Hospital, Clinical & Community Pharmacy",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 3012",
+     "title": "Oral Assessment-III",
+     "kind": "theory",
+     "credits": 1,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 4001",
+     "title": "Medicinal Chemistry-III",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR3006"
+    },
+    {
+     "code": "PHR 4002",
+     "title": "Pharmacology-III",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR3002"
+    },
+    {
+     "code": "PHR 4003",
+     "title": "Biopharmaceutics & Pharmacokinetics-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR3009"
+    },
+    {
+     "code": "PHR 4004",
+     "title": "Pharmaceutical Quality Control and Validation",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 4005",
+     "title": "Pharmaceutical Engineering",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 4006",
+     "title": "Pharmacy Practice",
+     "kind": "theory",
+     "credits": 2,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 4007",
+     "title": "Pharmacology-IV",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training",
+     "prerequisites": "PHR4002"
+    },
+    {
+     "code": "PHR 4008",
+     "title": "Cosmetology",
+     "kind": "theory",
+     "credits": 2,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 4009",
+     "title": "Pharmaceutical Regulatory Affairs",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 4010",
+     "title": "Food Technology, Nutraceuticals and Alternative Medicines",
+     "kind": "theory",
+     "credits": 3,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 4011",
+     "title": "Oral Assessment-4",
+     "kind": "theory",
+     "credits": 1,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 4012",
+     "title": "In-plant Training",
+     "kind": "theory",
+     "credits": 1,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 4013",
+     "title": "Project",
+     "kind": "theory",
+     "credits": 1,
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 4014",
+     "title": "Hospital Training (one to three months, optional)",
+     "kind": "theory",
+     "category": "A(i). Pharmacy core – theory, oral assessment, project and training"
+    },
+    {
+     "code": "PHR 1002L",
+     "title": "Inorganic Pharmacy Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 1003L",
+     "title": "Organic Pharmacy Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 1005L",
+     "title": "Pharmacognosy & Natural Product Chemistry-I Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 1006L",
+     "title": "Physiology-I Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 2001L",
+     "title": "Physical Pharmacy-II Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 2002L",
+     "title": "Pharmacognosy & Natural Product Chemistry-II Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses",
+     "prerequisites": "PHR1005L"
+    },
+    {
+     "code": "PHR 2003L",
+     "title": "Physiology-II Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses",
+     "prerequisites": "PHR1006L"
+    },
+    {
+     "code": "PHR 2004L",
+     "title": "Pharmaceutical Microbiology-I Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 2006L",
+     "title": "Pharmaceutical Analysis-I Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 2007L",
+     "title": "Pharmaceutical Microbiology-II Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses",
+     "prerequisites": "PHR 2004L"
+    },
+    {
+     "code": "PHR 2009L",
+     "title": "Pharmaceutical Technology-I Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 3001L",
+     "title": "Pharmaceutical Analysis-II Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses",
+     "prerequisites": "PHR 2006L"
+    },
+    {
+     "code": "PHR 3002L",
+     "title": "Pharmacology-II Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 3003L",
+     "title": "Medicinal Chemistry-I Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 3004L",
+     "title": "Pharmaceutical Technology-II Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses",
+     "prerequisites": "PHR 2009L"
+    },
+    {
+     "code": "PHR 3006L",
+     "title": "Medicinal Chemistry-II Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses",
+     "prerequisites": "PHR3003L"
+    },
+    {
+     "code": "PHR 3007L",
+     "title": "Pharmaceutical Technology-III Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses",
+     "prerequisites": "PHR3004L"
+    },
+    {
+     "code": "PHR 3008L",
+     "title": "Pharmaceutical Biotechnology Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 3009L",
+     "title": "Biopharmaceutics & Pharmacokinetics-I Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 4001L",
+     "title": "Medicinal Chemistry-III Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses",
+     "prerequisites": "PHR3006L"
+    },
+    {
+     "code": "PHR 4003L",
+     "title": "Biopharmaceutics & Pharmacokinetics-II Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses",
+     "prerequisites": "PHR3009L"
+    },
+    {
+     "code": "PHR 4004L",
+     "title": "Pharmaceutical Quality Control and Validation Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "PHR 4008L",
+     "title": "Cosmetology Laboratory",
+     "kind": "lab",
+     "credits": 1,
+     "category": "A(ii). Pharmacy core – practical courses"
+    },
+    {
+     "code": "GED 1101",
+     "title": "English",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education – Compulsory"
+    },
+    {
+     "code": "GED 1102",
+     "title": "Fundamentals of Mathematics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education – Compulsory"
+    },
+    {
+     "code": "GED 1103",
+     "title": "Introduction to Computer Science",
+     "kind": "theory",
+     "credits": 2,
+     "category": "B. General Education – Compulsory"
+    },
+    {
+     "code": "GED 2101",
+     "title": "Biostatistics",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education – Compulsory"
+    },
+    {
+     "code": "GED 2102",
+     "title": "Financial and Managerial Accounting",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education – Compulsory"
+    },
+    {
+     "code": "GED 4101",
+     "title": "Marketing and Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education – Compulsory"
+    },
+    {
+     "code": "GED 1104",
+     "title": "Bangla Language and Literature",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education – Elective (any one)"
+    },
+    {
+     "code": "GED 1105",
+     "title": "Bangladesh studies",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education – Elective (any one)"
+    },
+    {
+     "code": "GED 1106",
+     "title": "History of the Emergence of Bangladesh",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education – Elective (any one)"
+    },
+    {
+     "code": "GED 1107H",
+     "title": "Higher Mathematics (mandatory only for students without HSC mathematics)",
+     "kind": "theory",
+     "credits": 3,
+     "category": "B. General Education – Optional"
+    },
+    {
+     "code": "PHR 2003",
+     "title": "Physiology-II",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(from plan) Year 2, 1st Semester"
+    }
+   ]
+  }
+ ]
+}
