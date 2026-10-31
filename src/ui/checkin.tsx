@@ -176,12 +176,21 @@ function TermSummary({ checkin, onClose }: { checkin: TermCheckin; onClose: () =
             </dd>
           </>
         )}
-        <dt>Work finished</dt>
-        <dd>
-          {finished.length} · {onTime} on time
-        </dd>
-        <dt>Latest run</dt>
-        <dd>{onTimeStreak(finished)} on time in a row</dd>
+        {/* Only counts that have something in them: a summary, not a scorecard. */}
+        {finished.length > 0 && (
+          <>
+            <dt>Work finished</dt>
+            <dd>
+              {finished.length} · {onTime} on time
+            </dd>
+          </>
+        )}
+        {onTimeStreak(finished) > 1 && (
+          <>
+            <dt>Latest run</dt>
+            <dd>{onTimeStreak(finished)} on time in a row</dd>
+          </>
+        )}
       </dl>
     </Dialog>
   );
