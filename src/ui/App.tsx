@@ -85,6 +85,11 @@ export function App() {
 
   const [desktopDay, setDesktopDay] = useState<string | null>(null);
   useEffect(() => setDesktopDay(null), [route]);
+  // A new page (or the app right after first-run setup) opens at its top.
+  const hasProfile = !!data.profile;
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, [route, hasProfile]);
   const close = useCallback(() => setModals((m) => m.slice(0, -1)), []);
   const actions = useMemo<Actions>(
     () => ({

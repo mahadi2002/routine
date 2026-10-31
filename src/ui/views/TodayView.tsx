@@ -66,6 +66,7 @@ export function TodayView() {
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title={name ? `${greeting(now)}, ${name}` : 'Today'} sub={`${formatDate(today, { weekday: true, year: true })} · ${when}`} />
+      {next ? <NextClassCard next={next} now={now} data={data} /> : due[0] && <NextUp item={due[0]} />}
       <TermPlan plan={plan} />
       {!data.courses.length && !plan?.length && (
         <Empty icon={BookOpen} title="Add your courses">
@@ -91,7 +92,6 @@ export function TodayView() {
           {off.tentative ? ' (tentative)' : ''}.
         </p>
       )}
-      {next ? <NextClassCard next={next} now={now} data={data} /> : due[0] && <NextUp item={due[0]} />}
 
       <div className="grid min-w-0 gap-[var(--space)] lg:grid-cols-2">
         <section aria-labelledby="today-h" className="min-w-0">

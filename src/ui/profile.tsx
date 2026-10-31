@@ -215,7 +215,6 @@ export function ProfileForm({ submitLabel, onSaved }: { submitLabel: string; onS
     if (Object.keys(found).length) return;
     setSaving(true);
     const { calendarFound } = await saveProfile(data.db, toProfile(draft, data.profile));
-    scrollTo(0, 0);
     setSaving(false);
     toast(calendarFound ? 'Profile saved' : "Profile saved. Your programme's calendar isn't in রুটিন yet, so the undergraduate calendar is used for now.");
     onSaved?.();
