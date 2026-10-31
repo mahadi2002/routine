@@ -137,20 +137,6 @@ export function Field({ label, children, hint }: { label: string; children: (id:
   );
 }
 
-/** Colour chip: background colour with auto-contrast text and an icon, so meaning never depends on colour. */
-export function Chip({ color, icon, children, title }: { color: string; icon?: string; children: ReactNode; title?: string }) {
-  return (
-    <span
-      title={title}
-      className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[var(--step--1)] font-semibold"
-      style={{ background: color, color: textOn(color) }}
-    >
-      {icon && <span aria-hidden="true">{icon}</span>}
-      <span className="truncate-safe">{children}</span>
-    </span>
-  );
-}
-
 export function Toggle({ checked, onChange, label, description }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; description?: string }) {
   return (
     <button

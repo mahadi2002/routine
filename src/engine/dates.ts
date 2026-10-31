@@ -59,10 +59,6 @@ export function weekdayOf(d: ISODate): Weekday {
   return BY_JS_DAY[toUTC(d).getUTCDay()]!;
 }
 
-export function jsDayOf(w: Weekday): number {
-  return BY_JS_DAY.indexOf(w);
-}
-
 /** Inclusive range check. */
 export function inRange(d: ISODate, start: ISODate, end: ISODate = start): boolean {
   return d >= start && d <= end;

@@ -1,4 +1,4 @@
-import { addDays, eachDay, inRange } from './dates';
+import { eachDay, inRange } from './dates';
 import { expandWeekly, removalRules } from './schedule';
 import type {
   Assessment,
@@ -268,6 +268,3 @@ export function search(items: readonly AgendaItem[], query: string, courses: rea
   });
 }
 
-export function nextDays(from: ISODate, n: number): [ISODate, ISODate] {
-  return [from, addDays(from, n - 1)];
-}
