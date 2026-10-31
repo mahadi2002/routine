@@ -27,10 +27,13 @@ test('security headers, SPA fallback and cache rules', async ({ request }) => {
 test('the browser enforces the CSP, and a violation fails the test', async ({ page }) => {
   test.fail(); // The auto fixture in ./test must turn the blocked inline script below into a failure.
   await page.goto('/');
-  const ran = await page.evaluate(() => {
+  const ran = await page.evaluate(async () => {
+    // WebKit reports the violation asynchronously: wait for it, so the fixture has seen it before the test ends.
+    const reported = new Promise((resolve) => document.addEventListener('securitypolicyviolation', resolve, { once: true }));
     const s = document.createElement('script');
     s.textContent = 'window.__injected = true';
     document.head.append(s);
+    await Promise.race([reported, new Promise((resolve) => setTimeout(resolve, 5000))]);
     return (window as unknown as { __injected?: boolean }).__injected === true;
   });
   expect(ran, 'inline script must be blocked').toBe(false);
