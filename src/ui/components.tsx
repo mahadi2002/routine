@@ -363,8 +363,8 @@ export function ColorPicker({
   const [moreOpen] = useState(
     () => !COURSE_TINTS.some((t) => t.hex === normalizeHex(value)),
   );
-  const swatches = (colors: readonly { hex: string; name: string }[]) => (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5">
+  const swatches = (colors: readonly { hex: string; name: string }[], grid = 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]') => (
+    <div className={`grid ${grid} gap-1.5`}>
       {colors.map((p) => {
         const owner = colorOwner(p.hex, owners, selfId);
         const selected = normalizeHex(value) === p.hex;
@@ -398,7 +398,7 @@ export function ColorPicker({
   return (
     <fieldset className="min-w-0">
       <legend className="label">{legend}</legend>
-      {swatches(COURSE_TINTS)}
+      {swatches(COURSE_TINTS, 'grid-cols-4 sm:grid-cols-8')}
       {/* The brighter colours stay one tap away. */}
       <details className="mt-2" open={moreOpen || undefined}>
         <summary className="small cursor-pointer font-semibold text-[var(--muted)]">
