@@ -1,53 +1,81 @@
 @import 'tailwindcss';
+@import '@fontsource/hind-siliguri/400.css';
+@import '@fontsource/hind-siliguri/600.css';
+@import '@fontsource/hind-siliguri/700.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Bengali', sans-serif;
+  /* One face for Bangla and English: Hind Siliguri, self-hosted (CSP font-src 'self'). */
+  --font-sans: 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
   --breakpoint-wide: 100rem; /* 1600px */
 }
 
+/*
+ * Khata: the student's ruled exercise book. Paper and ink, hairline rules instead of boxes, one ink-blue
+ * accent for actions, and red kept for exams (CT, mid, final) the way a teacher marks them.
+ * Dark is the classroom blackboard: chalk on slate, not an inverted page.
+ */
 :root {
   color-scheme: light;
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --muted: #475569;
-  --accent: #0f766e;
+  --bg: #f7f8f4; /* paper */
+  --surface: #fbfcf8;
+  --surface-2: #eef0e9;
+  --border: #d6d9cf; /* hairline rule */
+  --rule: #d6d9cf;
+  --margin-rule: #a9b6ea; /* the exercise book's blue margin line */
+  --line-strong: #7d837c; /* field edges: 3:1 or more on paper */
+  --text: #16181d; /* ink */
+  --muted: #555b64;
+  --accent: #2347d5; /* ink blue */
   --accent-text: #ffffff;
-  --accent-soft: #ccfbf1;
-  --danger: #b91c1c;
-  --warn-bg: #fef3c7;
-  --warn-text: #78350f;
+  --accent-soft: #e3e8fb;
+  --exam: #d7263d; /* CT, mid and final only */
+  --exam-soft: #fbe4e7;
+  --exam-text: #ae1a30; /* exam red deep enough for small text on --exam-soft */
+  --danger: #b3261e;
+  --warn-bg: #fbf0d0;
+  --warn-text: #5f4200;
+  --shadow: 0 1px 2px rgb(22 24 29 / 0.06), 0 12px 32px -8px rgb(22 24 29 / 0.18);
   /* Fluid type and spacing (PLAN.md: clamp() for type and spacing). */
-  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
+  --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
   --step-0: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
   --step-1: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  --step-2: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+  --step-2: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
   --space: clamp(0.75rem, 0.6rem + 0.6vw, 1.25rem);
   --tap: 2.75rem; /* 44px */
+  --bar: calc(3.5rem + env(safe-area-inset-top)); /* top bar height */
+  --radius: 0.375rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #0b1120;
-  --surface: #111a2e;
-  --surface-2: #18233b;
-  --border: #26334f;
-  --text: #e2e8f0;
-  --muted: #a3b1c6;
-  --accent: #2dd4bf;
-  --accent-text: #042f2e;
-  --accent-soft: #134e4a;
-  --danger: #f87171;
-  --warn-bg: #422006;
-  --warn-text: #fde68a;
+  --bg: #141b19; /* blackboard */
+  --surface: #1a2421;
+  --surface-2: #22302b;
+  --border: #2f3e38;
+  --rule: #2f3e38;
+  --margin-rule: #4f639f; /* blue chalk */
+  --line-strong: #74867e;
+  --text: #e8ece4; /* chalk */
+  --muted: #a8b3ac;
+  --accent: #9db2ff; /* blue chalk */
+  --accent-text: #0e1530;
+  --accent-soft: #263257;
+  --exam: #ff8a95; /* red chalk */
+  --exam-soft: #47232a;
+  --exam-text: #ff8a95;
+  --danger: #ff8a80;
+  --warn-bg: #3a3115;
+  --warn-text: #f3d98b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -8px rgb(0 0 0 / 0.55);
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Anything scrolled into view (today's cell, a focused field) clears the sticky top bar. */
+  scroll-padding-top: calc(var(--bar) + 0.5rem);
 }
 
 /* No double-tap zoom delay on controls; the focus and hover styles give feedback instead of the grey flash. */
@@ -68,13 +96,34 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--step-0);
-  line-height: 1.5;
+  line-height: 1.55;
   min-height: 100dvh;
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+/* Times, dates and counts line up in columns. */
+time,
+.num {
+  font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* No scrollbars: wheel, touch and keyboard scrolling still work. The sideways-scrolling areas
@@ -87,23 +136,34 @@ body {
 }
 [role='region']:hover {
   scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 [role='region']:hover::-webkit-scrollbar {
   display: block;
   height: 6px;
 }
 [role='region']:hover::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: var(--line-strong);
   border-radius: 3px;
 }
 
 @layer components {
+  /*
+   * A section of the page, ruled off like a khata: a hairline above, no box. Grids and wide tables
+   * (role=grid / region) keep a full hairline frame so their columns have edges.
+   */
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 0.875rem;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--rule);
+    border-radius: 0;
     container-type: inline-size;
+  }
+  .card[role='grid'],
+  .card[role='region'] {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
   }
   .btn {
     display: inline-flex;
@@ -113,7 +173,7 @@ body {
     min-height: var(--tap);
     min-width: var(--tap);
     padding: 0 0.9rem;
-    border-radius: 0.65rem;
+    border-radius: var(--radius);
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
@@ -121,9 +181,17 @@ body {
     font-size: var(--step--1);
     cursor: pointer;
     white-space: nowrap;
+    transition:
+      background-color 160ms var(--ease-out),
+      border-color 160ms var(--ease-out),
+      transform 120ms var(--ease-out);
   }
   .btn:hover {
     background: var(--surface-2);
+    border-color: var(--line-strong);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
   }
   .btn:disabled {
     opacity: 0.5;
@@ -136,11 +204,15 @@ body {
   }
   .btn-primary:hover {
     background: var(--accent);
+    border-color: var(--accent);
     filter: brightness(1.08);
   }
   .btn-ghost {
     border-color: transparent;
     background: transparent;
+  }
+  .btn-ghost:hover {
+    border-color: transparent;
   }
   .btn-danger {
     color: var(--danger);
@@ -149,14 +221,25 @@ body {
     width: 100%;
     min-height: var(--tap);
     padding: 0.5rem 0.75rem;
-    border-radius: 0.65rem;
-    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    border: 1px solid var(--line-strong);
     background: var(--surface);
     color: var(--text);
     font: inherit;
     /* 16px or more, or iOS Safari zooms the page when the field is focused. */
     font-size: max(1rem, var(--step-0));
     min-width: 0;
+  }
+  .input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  .input:focus-visible {
+    outline-offset: 0;
+    border-color: var(--accent);
+  }
+  .input[aria-invalid='true'] {
+    border-color: var(--danger);
   }
   .label {
     display: block;
@@ -170,14 +253,16 @@ body {
   }
   .h1 {
     font-size: var(--step-2);
-    font-weight: 750;
+    font-weight: 700;
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
   .h2 {
     font-size: var(--step-1);
     font-weight: 700;
     line-height: 1.3;
+    text-wrap: balance;
   }
   .small {
     font-size: var(--step--1);
@@ -193,17 +278,22 @@ body {
     overflow-wrap: anywhere;
   }
   .pad {
+    padding: var(--space) 0;
+  }
+  .card[role].pad,
+  dialog .card.pad {
     padding: var(--space);
   }
 }
 
 /* Native modal dialogs: centred on larger screens, bottom sheets on phones. */
 dialog.sheet {
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 0;
+  background: var(--bg);
   color: var(--text);
   padding: 0;
-  border-radius: 1rem;
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow);
   width: min(36rem, calc(100vw - 2rem));
   max-height: min(90dvh, 52rem);
   overflow: hidden;
@@ -211,9 +301,16 @@ dialog.sheet {
 dialog.sheet[open] {
   display: flex;
   flex-direction: column;
+  animation: sheet-in 220ms var(--ease-out);
 }
 dialog.sheet::backdrop {
-  background: rgb(2 6 23 / 0.55);
+  background: rgb(22 24 29 / 0.45);
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.985);
+  }
 }
 @media (max-width: 639.98px) {
   dialog.sheet {
@@ -221,9 +318,98 @@ dialog.sheet::backdrop {
     width: 100vw;
     max-width: 100vw;
     max-height: 92dvh;
-    border-radius: 1.1rem 1.1rem 0 0;
+    border-radius: 0.875rem 0.875rem 0 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* Shell. The side rail ends in the khata's double margin rule. */
+.khata-margin {
+  box-shadow:
+    inset -1px 0 var(--margin-rule),
+    inset -4px 0 var(--bg),
+    inset -5px 0 var(--margin-rule);
+}
+.nav-item {
+  color: var(--muted);
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+.nav-item:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+/* The current page is marked like a ticked line: ink-blue words and a short rule in the margin. */
+.nav-item {
+  position: relative;
+}
+.nav-item[aria-current='page'] {
+  color: var(--accent);
+  font-weight: 700;
+}
+.nav-item[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset-block: 0.6rem;
+  right: -0.4rem;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.search-field {
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+.dark dialog.sheet,
+.dark .theme-menu {
+  border: 1px solid var(--rule);
+  box-shadow: none;
+}
+.theme-menu {
+  border: 0;
+  animation: menu-in 140ms var(--ease-out);
+  transform-origin: top right;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem) scale(0.98);
+  }
+}
+
+/* A line in the book: ruled above, a soft wash on hover. */
+.item-row {
+  /* The hover wash bleeds past the text column, as a highlighter would. */
+  margin-inline: -0.5rem;
+  width: calc(100% + 1rem);
+  /* The rule stays on the column's edges; only the wash bleeds. */
+  border-top: 0;
+  transition: background-color 160ms var(--ease-out);
+}
+.item-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 0.5rem;
+  border-top: 1px solid var(--rule);
+}
+@media (hover: hover) {
+  .item-row:hover {
+    background: var(--surface-2);
+  }
+}
+/* Colour marks keep an edge on either page, so a dark colour still shows on the blackboard. */
+.swatch-edge {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.item-row:active {
+  background: var(--accent-soft);
 }
 
 .safe-bottom {

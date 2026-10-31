@@ -127,7 +127,7 @@ export default function DownloadsView() {
       .map((i) => {
         const st = styleOf(i, data);
         const end = i.end ?? `${String(Math.min(23, Number(i.start!.slice(0, 2)) + 1)).padStart(2, '0')}${i.start!.slice(2)}`;
-        return { day: weekdayOf(i.date), start: i.start!, end, color: st.color, icon: st.icon, title: i.kind === 'class' ? (data.courseById.get(i.courseId!)?.code ?? st.title) : st.title, sub: [f.showRoom && i.room, timeLabel(i)].filter(Boolean).join(' · ') };
+        return { day: weekdayOf(i.date), start: i.start!, end, color: st.print.color, icon: st.print.icon, title: i.kind === 'class' ? (data.courseById.get(i.courseId!)?.code ?? st.title) : st.title, sub: [f.showRoom && i.room, timeLabel(i)].filter(Boolean).join(' · ') };
       });
     const days = Array.from({ length: 7 }, (_, k) => addDays(s, k))
       .filter((d) => weekdayOf(d) !== 'FRI' || week.some((i) => i.date === d))
@@ -299,7 +299,7 @@ export default function DownloadsView() {
                       const st = styleOf(i, data);
                       const c = i.courseId ? data.courseById.get(i.courseId) : undefined;
                       const title = i.kind === 'assessment' ? `${assessmentLabel(i.typeId, c?.kind ?? 'theory', data.types)}${c ? ` · ${c.code}` : ''}${i.title ? `: ${i.title}` : ''}` : st.title;
-                      return { date: i.date, time: timeLabel(i), color: st.color, stripe: st.stripe, icon: st.icon, title, sub: [st.typeLabel, f.showRoom && i.room, f.showTeacher && c?.teacher].filter(Boolean).join(' · '), done: i.done };
+                      return { date: i.date, time: timeLabel(i), color: st.print.color, stripe: st.print.stripe, icon: st.print.icon, title, sub: [st.typeLabel, f.showRoom && i.room, f.showTeacher && c?.teacher].filter(Boolean).join(' · '), done: i.done };
                     });
                     const pages = drawAgendaPages(rows, { title: 'Agenda', subtitle: label, legend: legend(), footer: FOOTER });
                     await savePdf(pages, 'portrait', `routine-agenda-${f.from}-to-${f.to}.pdf`);

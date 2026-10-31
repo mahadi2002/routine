@@ -1,0 +1,195 @@
+---
+name: রুটিন (Routine)
+description: Khata, the student's ruled exercise book. Paper and ink, hairline rules, ink-blue actions, and red only for exams.
+colors:
+  paper: "#f7f8f4"
+  paper-raised: "#fbfcf8"
+  paper-wash: "#eef0e9"
+  rule: "#d6d9cf"
+  margin-rule: "#a9b6ea"
+  line-strong: "#7d837c"
+  ink: "#16181d"
+  ink-muted: "#555b64"
+  accent: "#2347d5"
+  accent-on: "#ffffff"
+  accent-soft: "#e3e8fb"
+  exam: "#d7263d"
+  exam-soft: "#fbe4e7"
+  exam-text: "#ae1a30"
+  danger: "#b3261e"
+  warn-bg: "#fbf0d0"
+  warn-text: "#5f4200"
+  board: "#141b19"
+  board-raised: "#1a2421"
+  board-wash: "#22302b"
+  board-rule: "#2f3e38"
+  board-margin-rule: "#4f639f"
+  board-line-strong: "#74867e"
+  chalk: "#e8ece4"
+  chalk-muted: "#a8b3ac"
+  chalk-blue: "#9db2ff"
+  chalk-blue-on: "#0e1530"
+  chalk-blue-soft: "#263257"
+  chalk-red: "#ff8a95"
+  chalk-red-soft: "#47232a"
+typography:
+  display:
+    fontFamily: "Hind Siliguri, system-ui, sans-serif"
+    fontSize: "clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem)"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "-0.015em"
+  heading:
+    fontFamily: "Hind Siliguri, system-ui, sans-serif"
+    fontSize: "clamp(1.0625rem, 1rem + 0.3vw, 1.25rem)"
+    fontWeight: 700
+    lineHeight: 1.3
+  body:
+    fontFamily: "Hind Siliguri, system-ui, sans-serif"
+    fontSize: "clamp(0.9375rem, 0.9rem + 0.15vw, 1rem)"
+    fontWeight: 400
+    lineHeight: 1.55
+  small:
+    fontFamily: "Hind Siliguri, system-ui, sans-serif"
+    fontSize: "clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem)"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "Hind Siliguri, system-ui, sans-serif"
+    fontSize: "clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem)"
+    fontWeight: 600
+rounded:
+  sm: "2px"
+  md: "6px"
+  sheet: "12px"
+spacing:
+  space: "clamp(0.75rem, 0.6rem + 0.6vw, 1.25rem)"
+  tap: "44px"
+  bar: "56px"
+components:
+  button:
+    backgroundColor: "{colors.paper-raised}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    height: "{spacing.tap}"
+    padding: "0 14px"
+  button-hover:
+    backgroundColor: "{colors.paper-wash}"
+  button-primary:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.accent-on}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    height: "{spacing.tap}"
+  input:
+    backgroundColor: "{colors.paper-raised}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    height: "{spacing.tap}"
+    padding: "8px 12px"
+  official-tile:
+    backgroundColor: "{colors.paper-wash}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    size: "36px"
+  exam-tile:
+    backgroundColor: "{colors.exam-soft}"
+    textColor: "{colors.exam-text}"
+    rounded: "{rounded.md}"
+    size: "36px"
+  top-bar:
+    backgroundColor: "{colors.paper}"
+    height: "{spacing.bar}"
+  sheet:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.sheet}"
+---
+
+## Overview
+
+The app is the student's khata: the ruled exercise book every UIU student carries. The page is paper, the text is ink, and sections are ruled off by hairlines, not boxed into cards. Every action is written in one ink-blue. Red is the teacher's pen, kept for CTs, mids and finals. The dark theme is the classroom blackboard: chalk on slate, a place of its own rather than an inverted page.
+
+This is an Operate surface: a few seconds on a phone between classes. Expression lives in precise details (the double margin rule, the ink tick on the current page, the colour mark beside a course name), never in decoration that slows the glance. Tokens live in `src/index.css` (`:root` for paper, `.dark` for the blackboard). The theme state is in `src/ui/theme.ts`, and the top-bar menu is `src/ui/themeToggle.tsx`.
+
+## Colors
+
+Restrained: neutrals plus one accent, with one reserved signal colour.
+
+- **Paper** `#f7f8f4` is the page. `paper-raised` `#fbfcf8` is used only under controls (buttons, fields). `paper-wash` `#eef0e9` is used for hover and for official-calendar tiles.
+- **Ink** `#16181d` is for text. **Muted ink** `#555b64` is for secondary text (6.5:1 on paper).
+- **Rule** `#d6d9cf` is the hairline between sections and rows. It is decorative, so its low contrast is intended.
+- **Line strong** `#7d837c` is for edges that must be seen: input borders and hovered buttons (at least 3:1).
+- **Margin rule** `#a9b6ea` is the exercise book's blue margin line, drawn twice along the side rail.
+- **Accent (ink blue)** `#2347d5` is for every action, the current page and links. White text on it is 6.9:1. `accent-soft` is used for selection and pressed rows.
+- **Exam red** `#d7263d` (soft `#fbe4e7`; text on the soft tint `#ae1a30`, 5.6:1) is only for CT, mid and final: exam-window tiles, and later the exam badges. Never use it for errors or decoration.
+- **Danger** `#b3261e` is for destructive actions and errors. It is deliberately a different red from the exam red.
+- **Blackboard:**
+  - board `#141b19` and chalk `#e8ece4`;
+  - blue chalk `#9db2ff` is the accent, with dark text `#0e1530` on it;
+  - red chalk `#ff8a95` is for exams;
+  - the blackboard margin rule is `#4f639f`.
+- **Course and category colours** are chosen by the user (`src/engine/colors.ts`). They appear as a 10px square beside the course name and as the item's icon tile. Each mark carries an inset `line-strong` edge (`.swatch-edge`), so a dark colour still shows on the blackboard. The 8 muted Khata course tints replace the current palette in the routine-setup step.
+
+## Typography
+
+One face, **Hind Siliguri**, self-hosted from `@fontsource/hind-siliguri` at 400, 600 and 700. It covers Bangla and Latin with matching proportions, so রুটিন and English sit on one baseline. The ramp is fluid (`--step--1` to `--step-2`):
+
+- display: h1, 700, -0.015em, balanced;
+- heading: h2, 700;
+- body: 1.55 line height;
+- small and label: label weight 600, in muted ink.
+
+Times, dates and counts use tabular numerals (`time`, `.num`). No other face, and no monospace.
+
+## Layout
+
+- **Top bar.** It is on every screen size, 56px plus the safe area, sticky, on paper with a hairline below. It holds রুটিন and "unofficial" on the left, and search and the theme menu on the right. On tablet and up, search is a field-shaped button.
+- **Side rail.**
+  - Tablet shows icons only, 5.5rem wide; desktop shows labels, 15rem wide.
+  - The rail ends in the double margin rule (1px, a 3px gap, 1px, in `margin-rule`).
+  - The current page is ink-blue bold text plus a 3px ink tick in the margin. It is never a tinted pill.
+- **Phone.** The phone uses the top bar plus five bottom tabs (Today, Calendar, Courses, Tasks, More).
+- **Content.** Content sits in `main`, which is capped at 72rem on very wide screens. Sections are `.card`: a hairline above and vertical padding, with no box. Grids and wide tables (`role=grid` or `region`) keep a full hairline frame on raised paper so their columns have edges.
+- **Scrolling.** The `html` scroll padding clears the sticky bar, so anything scrolled into view isn't hidden under it.
+- **Sizing.** Layout works from 320px to 2560px+ with no horizontal page scroll, and tap targets are 44px or more.
+
+## Elevation & Depth
+
+The book is flat: rules separate things, not shadows. Only overlays rise. Dialogs (bottom sheets on phones) and the theme menu use a single soft `--shadow` on paper. On the blackboard, where shadows die, they use a hairline border instead. An overlay never has both a border and a shadow.
+
+## Shapes
+
+- Corners are small: 6px (`--radius`) for buttons, fields, tiles and menus, 2px for colour marks, and 12px for dialogs (14px top corners for phone sheets).
+- No pills except the round add button, which is redesigned in the feed step.
+- Focus is a 2px ink-blue outline with a 2px offset. Fields show it flush (offset 0) and turn their border ink-blue.
+
+## Components
+
+- **Buttons (`.btn`).**
+  - Raised paper, a hairline edge that strengthens on hover, label weight, 44px tall. When pressed, the button moves down 1px in 120ms.
+  - `.btn-primary` is ink-blue. `.btn-ghost` has no edge. `.btn-danger` uses danger-red text.
+- **Fields (`.input`).** They have a `line-strong` border, at least 16px text (so iOS doesn't zoom), a muted placeholder, and a danger border when `aria-invalid`.
+- **Ruled section (`.card` + `.pad`).** A hairline above with vertical padding. Inside dialogs and framed grids it keeps its padding all round.
+- **Item row (`ItemRow`).**
+  - A ruled line holds a 36px icon tile, a bold title, and a muted subtitle led by the course's 10px colour mark.
+  - The hover wash bleeds 0.5rem past the text column like a highlighter (only on devices that hover).
+  - Done shows an ink-blue check with "Done".
+  - Official calendar items use paper-wash tiles with ink line icons. Exam windows are the only red tiles.
+- **Theme menu.**
+  - It is a menu button in the top bar with three `menuitemradio` options: Paper, Blackboard, Same as device.
+  - Arrow, Home and End keys move between them, Escape closes the menu, and focus returns to the button.
+  - The choice is stored in `localStorage` (`routine-theme`), shared with Settings, and painted before first paint by `index.html`. It also updates the `theme-color` meta.
+- **Dialog (`dialog.sheet`).** On paper it rises 0.75rem and fades in over 220ms. On phones it slides up from the bottom.
+- **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–220ms, for state changes only. Reduced motion turns all of it off.
+
+## Do's and Don'ts
+
+- **Do** separate sections with hairline rules. **Don't** box content in shadowed or rounded cards.
+- **Do** use ink-blue for every action and the current place. **Don't** add a second accent.
+- **Do** keep red for exams (CT, mid, final). **Don't** use exam red for errors, warnings or emphasis.
+- **Do** draw icons from lucide at a 2px stroke, paired with visible or accessible text. **Don't** use emoji or Unicode glyphs as icons in the app's own UI.
+- **Do** theme the browser's own parts (selection, caret, accent-color, focus ring) from the palette.
+- **Do** give every coloured mark an edge (`.swatch-edge`) so it reads on both paper and the blackboard.
+- **Don't** use thick coloured side stripes on rows or callouts, gradients, glass, or uppercase tracked eyebrow labels. Uppercase does nothing for Bangla.
