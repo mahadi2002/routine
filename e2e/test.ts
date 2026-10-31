@@ -6,7 +6,7 @@ export async function completeProfileWhenAsked(page: Page) {
     await page.getByLabel('Full name').fill('Test Student');
     await page.getByLabel('Student ID').fill('011201234');
     await page.getByRole('button', { name: 'Continue' }).click();
-    await page.getByLabel('Programme').selectOption('cse');
+    await page.getByLabel('Programme', { exact: true }).selectOption('cse');
     await page.getByLabel('Which trimester are you in now?').fill('1');
     await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('button', { name: 'Start my term' }).click();

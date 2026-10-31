@@ -29,7 +29,7 @@ test('first run: three steps, each checked; the term at a glance; the greeting a
   await expect(page.getByRole('heading', { name: 'Your programme', level: 1 })).toBeFocused();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Choose your programme.')).toBeVisible();
-  await page.getByLabel('Programme').selectOption({ label: 'Electrical & Electronic Engineering (BSEEE)' });
+  await page.getByLabel('Programme', { exact: true }).selectOption({ label: 'Electrical & Electronic Engineering (BSEEE)' });
   await expect(page.getByLabel('Curriculum')).toHaveValue('batch-231-onward-spring-2023');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Enter which trimester you are in.')).toBeVisible();
@@ -37,7 +37,7 @@ test('first run: three steps, each checked; the term at a glance; the greeting a
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page.getByLabel('Full name')).toHaveValue('Mahadi Hasan Tanmay');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByLabel('Programme').selectOption({ label: 'Computer Science and Engineering (BSCSE)' });
+  await page.getByLabel('Programme', { exact: true }).selectOption({ label: 'Computer Science and Engineering (BSCSE)' });
   await page.getByLabel('Which trimester are you in now?').fill('3');
   await page.getByRole('button', { name: 'Continue' }).click();
 
@@ -89,7 +89,7 @@ for (const width of [320, 768, 1440]) {
     await page.getByLabel('Full name').fill('Test Student');
     await page.getByLabel('Student ID').fill('011201234');
     await page.getByRole('button', { name: 'Continue' }).click();
-    await page.getByLabel('Programme').selectOption('cse');
+    await page.getByLabel('Programme', { exact: true }).selectOption('cse');
     await page.getByLabel('Which trimester are you in now?').fill('1');
     await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('region', { name: 'This trimester' }).waitFor();
