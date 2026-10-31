@@ -464,9 +464,9 @@ dialog.sheet::backdrop {
   box-shadow: var(--shadow);
   animation: toast-in 220ms var(--ease-out);
 }
+/* Slides in at full strength: text is never shown half-faded (contrast holds throughout). */
 @keyframes toast-in {
   from {
-    opacity: 0;
     transform: translateY(0.5rem);
   }
 }
