@@ -1,11 +1,10 @@
 import { useMemo, type ReactNode } from 'react';
 import { applyLayers, buildAgenda, groupByDate, spreadMultiDay, type AgendaItem } from '../../engine/agenda';
-import { textOn } from '../../engine/colors';
 import { formatDate, hmToMinutes, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
 import type { ISODate } from '../../engine/types';
 import { useActions } from '../actions';
 import { useData, type AppData } from '../data';
-import { ItemRow, styleOf } from '../items';
+import { ItemRow, styleOf, tileStyle } from '../items';
 
 /** Agenda items in a range with the user's layers applied. */
 export function useItems(from: ISODate, to: ISODate, spread = false): AgendaItem[] {
@@ -192,7 +191,7 @@ function GridChip({ it, data, onOpen, fill }: { it: AgendaItem; data: AppData; o
       onClick={() => onOpen(it)}
       title={`${s.title}\n${s.subtitle}`}
       className={`relative flex w-full min-w-0 flex-col overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-left text-[0.75rem] leading-tight ${fill ? 'h-full' : 'min-h-6'}`}
-      style={{ background: s.color, color: textOn(s.color), borderLeftColor: s.stripe }}
+      style={{ ...tileStyle(s), borderLeftColor: s.stripe }}
     >
       <span className={`truncate-safe font-semibold ${it.done ? 'line-through' : ''}`}>
         <span className="sr-only">{s.typeLabel}: </span>

@@ -1,6 +1,5 @@
 import { CalendarCheck, ChevronLeft, ChevronRight, Moon, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { textOn as textOnSafe } from '../../engine/colors';
 import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, startOfMonth, startOfWeek, MONTH_SHORT, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
 import { groupByDate } from '../../engine/agenda';
 import { calendarEnd, removalOn } from '../../engine/schedule';
@@ -9,7 +8,7 @@ import { Empty } from '../components';
 import { Icon } from '../icons';
 import { useData } from '../data';
 import { useLayout, useMedia } from '../hooks';
-import { styleOf } from '../items';
+import { styleOf, tileStyle } from '../items';
 import { DayList, Dot, GroupedList, TimeGrid, useItems, ViewHeader } from './shared';
 import type { ISODate } from '../../engine/types';
 
@@ -198,7 +197,7 @@ export function MonthView() {
                         {list.slice(0, maxChips).map((it) => {
                           const s = styleOf(it, data);
                           return (
-                            <span key={it.id} className="flex min-w-0 items-center gap-1 rounded px-1 text-[0.7rem] leading-5" style={{ background: s.color, color: textOnSafe(s.color) }}>
+                            <span key={it.id} className="flex min-w-0 items-center gap-1 rounded px-1 text-[0.7rem] leading-5" style={tileStyle(s)}>
                               <span aria-hidden="true">{s.icon}</span>
                               <span className="truncate-safe">{s.title}</span>
                             </span>
@@ -327,7 +326,7 @@ export function TrimesterView() {
                           title={[formatDate(d, { weekday: true }), off?.title, classes ? `${classes} classes` : '', makeup ? 'makeup day' : ''].filter(Boolean).join(' · ')}
                           aria-label={[formatDate(d, { weekday: true }), off?.title, `${classes} classes`, exams.length ? `${exams.length} assessments` : '', makeup ? 'makeup day' : ''].filter(Boolean).join(', ')}
                           className={`flex min-h-[var(--tap)] w-full flex-col items-center justify-center rounded text-[0.7rem] leading-tight ${d === data.today ? 'ring-2 ring-[var(--accent)]' : ''}`}
-                          style={s ? { background: s.color, color: textOnSafe(s.color) } : classes ? { background: 'var(--accent-soft)' } : { background: 'var(--surface-2)' }}
+                          style={s ? tileStyle(s) : classes ? { background: 'var(--accent-soft)' } : { background: 'var(--surface-2)' }}
                         >
                           <span className="tabular-nums">{formatDate(d).split(' ')[0]}</span>
                           <span aria-hidden="true">
