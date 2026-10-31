@@ -1,4 +1,4 @@
-import { BookOpen, Check, Download, FileUp, ListChecks, Plus, Smartphone, Upload } from 'lucide-react';
+import { BookOpen, Check, CircleAlert, Download, FileUp, ListChecks, Plus, Smartphone, Upload } from 'lucide-react';
 import { useToggleDone } from '../rewards';
 import { THEME_ICON, THEME_LABEL } from '../themeToggle';
 import { useTheme } from '../theme';
@@ -10,7 +10,8 @@ import { findDepartment } from '../../engine/catalog';
 import { groupCourses } from '../../engine/linking';
 import { nextFreeColor } from '../../engine/colors';
 import { search } from '../../engine/agenda';
-import { formatDate } from '../../engine/dates';
+import { formatDate, formatRange, formatTime, nowHMInDhaka } from '../../engine/dates';
+import { isMissed, timingOfTask } from '../../engine/taskTiming';
 import type { Category, EventTypeStyle, Task } from '../../engine/types';
 import { useActions } from '../actions';
 import { ColorPicker, Dialog, Empty, Field, ICON_CHOICES, IconPicker, Toggle, useToast } from '../components';
@@ -68,6 +69,15 @@ export function CoursesView() {
 
 const justDone = (at?: string) => !!at && Date.now() - Date.parse(at) < 2000;
 
+/** "Due Thu 5 Nov 9:00 PM", "Sat 7 Nov, 6:00 PM – 8:00 PM" or "20 Nov – 1 Dec". */
+function whenLabel(t: Task): string | undefined {
+  if (!t.due) return undefined;
+  const timing = timingOfTask(t);
+  if (timing.mode === 'period') return `${formatDate(t.due, { weekday: true })}, ${formatTime(timing.start)} – ${formatTime(timing.end)}`;
+  if (timing.mode === 'span') return formatRange(timing.from, t.due);
+  return `Due ${formatDate(t.due, { weekday: true })}${t.dueTime ? ` ${formatTime(t.dueTime)}` : ''}`;
+}
+
 export function TasksView() {
   const data = useData();
   const actions = useActions();
@@ -76,9 +86,11 @@ export function TasksView() {
   const tasks = data.tasks.filter((t) => !cat || t.categoryId === cat);
   const prio = { high: 0, medium: 1, low: 2 };
   const sort = (a: Task, b: Task) => (a.due ?? '9999').localeCompare(b.due ?? '9999') || prio[a.priority] - prio[b.priority];
+  const now = nowHMInDhaka();
+  const missed = (t: Task) => isMissed(t, data.today, now);
   const groups: [string, Task[]][] = [
-    ['Overdue', tasks.filter((t) => !t.done && t.due && t.due < data.today).sort(sort)],
-    ['To do', tasks.filter((t) => !t.done && (!t.due || t.due >= data.today)).sort(sort)],
+    ['Missed', tasks.filter((t) => missed(t)).sort(sort)],
+    ['To do', tasks.filter((t) => !t.done && !missed(t)).sort(sort)],
     ['Done', tasks.filter((t) => t.done).sort(sort)],
   ];
   return (
@@ -89,11 +101,11 @@ export function TasksView() {
         </button>
       </ViewHeader>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by category">
-        <button type="button" className={`btn ${!cat ? 'btn-primary' : ''}`} aria-pressed={!cat} onClick={() => setCat('')}>
+        <button type="button" className={`chip ${!cat ? 'is-on' : ''}`} aria-pressed={!cat} onClick={() => setCat('')}>
           All
         </button>
         {data.categories.map((c) => (
-          <button key={c.id} type="button" className={`btn ${cat === c.id ? 'btn-primary' : ''}`} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
+          <button key={c.id} type="button" className={`chip ${cat === c.id ? 'is-on' : ''}`} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
             <span aria-hidden="true">{c.icon}</span> {c.name}
           </button>
         ))}
@@ -103,14 +115,15 @@ export function TasksView() {
         ([label, list]) =>
           list.length > 0 && (
             <section key={label} aria-label={label} className="min-w-0">
-              <h2 className="small mb-1.5 font-bold uppercase tracking-wide text-[var(--muted)]">{label}</h2>
-              <ul className="flex flex-col gap-2">
+              <h2 className="mb-1 font-semibold text-[var(--muted)]">
+                {label} ({list.length})
+              </h2>
+              <ul className="flex flex-col">
                 {list.map((t) => {
                   const c = t.categoryId ? data.categoryById.get(t.categoryId) : undefined;
                   const subDone = t.subtasks.filter((s) => s.done).length;
                   return (
-                    <li key={t.id} className="card flex min-w-0 items-center gap-2 overflow-hidden pr-2">
-                      <span aria-hidden="true" className="w-1.5 self-stretch" style={{ background: c?.color ?? data.typeById.get('task')?.color }} />
+                    <li key={t.id} className="flex min-w-0 items-center gap-1 border-t border-[var(--rule)] pr-2">
                       <button
                         type="button"
                         role="checkbox"
@@ -126,13 +139,19 @@ export function TasksView() {
                       </button>
                       <button type="button" className="min-h-[var(--tap)] min-w-0 flex-1 py-1 text-left" onClick={() => actions.show({ kind: 'task', task: t })}>
                         <span className={`block truncate-safe font-semibold ${t.done ? 'line-through opacity-60' : ''}`} title={t.title}>
-                          {t.priority === 'high' && <span aria-label="High priority">‼️ </span>}
+                          {t.priority === 'high' && (
+                            <span className="mr-1 inline-flex align-[-3px] text-[var(--danger)]" title="High priority">
+                              <Icon icon={CircleAlert} size={16} />
+                              <span className="sr-only">High priority: </span>
+                            </span>
+                          )}
                           {t.title}
                         </span>
-                        <span className="small muted block truncate-safe">
-                          {[c && `${c.icon} ${c.name}`, t.due && `Due ${formatDate(t.due, { weekday: true })}${t.dueTime ? ` ${t.dueTime}` : ''}`, t.subtasks.length && `${subDone}/${t.subtasks.length} subtasks`]
-                            .filter(Boolean)
-                            .join(' · ') || 'No due date'}
+                        <span className="small muted flex min-w-0 items-center gap-1.5">
+                          <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: c?.color ?? data.typeById.get('task')?.color }} />
+                          <span className="truncate-safe">
+                            {[c && `${c.icon} ${c.name}`, whenLabel(t), t.subtasks.length && `${subDone}/${t.subtasks.length} subtasks`].filter(Boolean).join(' · ') || 'No due date'}
+                          </span>
                         </span>
                       </button>
                     </li>
