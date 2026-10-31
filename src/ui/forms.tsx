@@ -103,7 +103,7 @@ function CurriculumSearch({ catalog, onPick }: { catalog: readonly CatalogCourse
           aria-describedby={`${id}-count`}
         />
       </div>
-      <p id={`${id}-count`} className="sr-only" aria-live="polite">
+      <p id={`${id}-count`} role="status" className="sr-only">
         {words.length ? `${hits.length} course${hits.length === 1 ? '' : 's'} found` : ''}
       </p>
       {hits.length > 0 && (
