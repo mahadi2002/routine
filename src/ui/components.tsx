@@ -1,4 +1,4 @@
-import { Check, type LucideIcon, X } from 'lucide-react';
+import { Check, Dot, type LucideIcon, X } from "lucide-react";
 import {
   createContext,
   use,
@@ -8,10 +8,18 @@ import {
   useRef,
   useState,
   type ReactNode,
-} from 'react';
-import { Icon } from './icons';
-import { PALETTE, colorName, colorOwner, normalizeHex, textOn, type ColorOwner } from '../engine/colors';
-import type { EditScope } from '../engine/edits';
+} from "react";
+import { Icon } from "./icons";
+import {
+  COURSE_TINTS,
+  PALETTE,
+  colorName,
+  colorOwner,
+  normalizeHex,
+  textOn,
+  type ColorOwner,
+} from "../engine/colors";
+import type { EditScope } from "../engine/edits";
 
 // ---------- Dialog ----------
 
@@ -60,12 +68,19 @@ export function Dialog({
         <h2 id={id} className="h2 wrap-safe flex-1">
           {title}
         </h2>
-        <button type="button" className="btn btn-ghost" onClick={onClose} aria-label="Close">
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={onClose}
+          aria-label="Close"
+        >
           <Icon icon={X} size={20} />
         </button>
       </div>
       {/* Only the body scrolls, so the header and footer never cover a focused control. */}
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4">
+        {children}
+      </div>
       {footer && (
         <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3">
           {footer}
@@ -82,15 +97,24 @@ interface ToastMsg {
   text: string;
   action?: { label: string; run: () => void };
   /** 'reward': finished work, shown with a drawn ink tick. */
-  tone?: 'reward';
+  tone?: "reward";
 }
-type ShowToast = (text: string, action?: ToastMsg['action'], tone?: ToastMsg['tone']) => void;
+type ShowToast = (
+  text: string,
+  action?: ToastMsg["action"],
+  tone?: ToastMsg["tone"],
+) => void;
 const ToastCtx = createContext<ShowToast>(() => {});
 export const useToast = () => use(ToastCtx);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [msgs, setMsgs] = useState<(ToastMsg & { leaving?: boolean })[]>([]);
-  const timers = useRef(new Map<number, { left: number; since: number; handle?: ReturnType<typeof setTimeout> }>());
+  const timers = useRef(
+    new Map<
+      number,
+      { left: number; since: number; handle?: ReturnType<typeof setTimeout> }
+    >(),
+  );
   const held = useRef(false);
 
   const remove = useCallback((id: number) => {
@@ -109,22 +133,28 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [remove],
   );
   // Hovering or focusing the toasts holds them; they continue where they stopped.
-  const hold = useCallback((on: boolean) => {
-    held.current = on;
-    for (const [id, t] of timers.current) {
-      if (on) {
-        clearTimeout(t.handle);
-        t.left = Math.max(1500, t.left - (Date.now() - t.since));
-      } else run(id);
-    }
-  }, [run]);
+  const hold = useCallback(
+    (on: boolean) => {
+      held.current = on;
+      for (const [id, t] of timers.current) {
+        if (on) {
+          clearTimeout(t.handle);
+          t.left = Math.max(1500, t.left - (Date.now() - t.since));
+        } else run(id);
+      }
+    },
+    [run],
+  );
 
   const show = useCallback<ShowToast>(
     (text, action, tone) => {
       const id = Date.now() + Math.random();
       setMsgs((m) => [...m.slice(-2), { id, text, action, tone }]);
       // Time to read it (about 70 ms a character), longer when there is something to press (Undo).
-      timers.current.set(id, { left: Math.max(action ? 10_000 : 6000, text.length * 70), since: Date.now() });
+      timers.current.set(id, {
+        left: Math.max(action ? 10_000 : 6000, text.length * 70),
+        since: Date.now(),
+      });
       run(id);
     },
     [run],
@@ -132,9 +162,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!msgs.length) return;
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('dialog[open]') && msgs.forEach((m) => remove(m.id));
-    addEventListener('keydown', esc);
-    return () => removeEventListener('keydown', esc);
+    const esc = (e: KeyboardEvent) =>
+      e.key === "Escape" &&
+      !document.querySelector("dialog[open]") &&
+      msgs.forEach((m) => remove(m.id));
+    addEventListener("keydown", esc);
+    return () => removeEventListener("keydown", esc);
   }, [msgs, remove]);
 
   return (
@@ -150,9 +183,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         className="toasts no-print pointer-events-none fixed inset-x-0 z-50 flex flex-col items-center gap-2 px-4"
       >
         {msgs.map((m) => (
-          <div key={m.id} className={`toast pointer-events-auto flex max-w-[min(100%,34rem)] items-center gap-3 px-4 py-2 ${m.tone === 'reward' ? 'toast-reward' : ''} ${m.leaving ? 'is-leaving' : ''}`}>
-            {m.tone === 'reward' && (
-              <svg className="ink-tick shrink-0" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <div
+            key={m.id}
+            className={`toast pointer-events-auto flex max-w-[min(100%,34rem)] items-center gap-3 px-4 py-2 ${m.tone === "reward" ? "toast-reward" : ""} ${m.leaving ? "is-leaving" : ""}`}
+          >
+            {m.tone === "reward" && (
+              <svg
+                className="ink-tick shrink-0"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
                 <path d="M4 12.5l5 5L20 6.5" />
               </svg>
             )}
@@ -178,7 +220,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 // ---------- Small pieces ----------
 
-export function Field({ label, children, hint }: { label: string; children: (id: string) => ReactNode; hint?: string }) {
+export function Field({
+  label,
+  children,
+  hint,
+}: {
+  label: string;
+  children: (id: string) => ReactNode;
+  hint?: string;
+}) {
   const id = useId();
   return (
     <div className="min-w-0">
@@ -191,7 +241,17 @@ export function Field({ label, children, hint }: { label: string; children: (id:
   );
 }
 
-export function Toggle({ checked, onChange, label, description }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; description?: string }) {
+export function Toggle({
+  checked,
+  onChange,
+  label,
+  description,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: ReactNode;
+  description?: string;
+}) {
   return (
     <button
       type="button"
@@ -202,19 +262,31 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
     >
       <span
         aria-hidden="true"
-        className={`relative h-6 w-10 shrink-0 rounded-full transition ${checked ? 'bg-[var(--accent)]' : 'bg-slate-300 dark:bg-slate-600'}`}
+        className={`relative h-6 w-10 shrink-0 rounded-full transition ${checked ? "bg-[var(--accent)]" : "bg-slate-300 dark:bg-slate-600"}`}
       >
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${checked ? 'left-[1.125rem]' : 'left-0.5'}`} />
+        <span
+          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${checked ? "left-[1.125rem]" : "left-0.5"}`}
+        />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate-safe">{label}</span>
-        {description && <span className="small muted block">{description}</span>}
+        {description && (
+          <span className="small muted block">{description}</span>
+        )}
       </span>
     </button>
   );
 }
 
-export function Empty({ icon, title, children }: { icon: LucideIcon; title: string; children?: ReactNode }) {
+export function Empty({
+  icon,
+  title,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  children?: ReactNode;
+}) {
   return (
     <div className="card pad flex flex-col items-center gap-2 text-center">
       <Icon icon={icon} size={32} className="text-[var(--muted)]" />
@@ -226,17 +298,37 @@ export function Empty({ icon, title, children }: { icon: LucideIcon; title: stri
 
 // ---------- Edit scope ----------
 
-export function ScopeDialog({ action, onPick, onClose }: { action: string; onPick: (s: EditScope) => void; onClose: () => void }) {
+export function ScopeDialog({
+  action,
+  onPick,
+  onClose,
+}: {
+  action: string;
+  onPick: (s: EditScope) => void;
+  onClose: () => void;
+}) {
   return (
     <Dialog title={`${action}: which classes?`} onClose={onClose}>
       <div className="flex flex-col gap-2">
-        <button type="button" className="btn justify-start" onClick={() => onPick('one')}>
+        <button
+          type="button"
+          className="btn justify-start"
+          onClick={() => onPick("one")}
+        >
           This class only
         </button>
-        <button type="button" className="btn justify-start" onClick={() => onPick('following')}>
+        <button
+          type="button"
+          className="btn justify-start"
+          onClick={() => onPick("following")}
+        >
           This and following classes
         </button>
-        <button type="button" className="btn justify-start" onClick={() => onPick('all')}>
+        <button
+          type="button"
+          className="btn justify-start"
+          onClick={() => onPick("all")}
+        >
           All classes in this series
         </button>
       </div>
@@ -255,7 +347,7 @@ export function ColorPicker({
   owners,
   selfId,
   onPick,
-  legend = 'Colour',
+  legend = "Colour",
 }: {
   value: string;
   owners: readonly ColorOwner[];
@@ -263,33 +355,68 @@ export function ColorPicker({
   onPick: (color: string, swapWith?: ColorOwner) => void;
   legend?: string;
 }) {
-  const [pending, setPending] = useState<{ color: string; owner: ColorOwner } | null>(null);
+  const [pending, setPending] = useState<{
+    color: string;
+    owner: ColorOwner;
+  } | null>(null);
+  // Opens on the brighter colours when the current one is among them; the student can toggle it after.
+  const [moreOpen] = useState(
+    () => !COURSE_TINTS.some((t) => t.hex === normalizeHex(value)),
+  );
+  const swatches = (colors: readonly { hex: string; name: string }[]) => (
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5">
+      {colors.map((p) => {
+        const owner = colorOwner(p.hex, owners, selfId);
+        const selected = normalizeHex(value) === p.hex;
+        return (
+          <button
+            key={p.hex}
+            type="button"
+            aria-pressed={selected}
+            aria-label={`${p.name}${owner ? `, used by ${owner.label}` : ""}${selected ? ", selected" : ""}`}
+            title={owner ? `${p.name} · used by ${owner.label}` : p.name}
+            onClick={() =>
+              owner ? setPending({ color: p.hex, owner }) : onPick(p.hex)
+            }
+            className="relative grid aspect-square min-h-[var(--tap)] place-items-center rounded-[var(--radius)] border-2 text-sm font-bold"
+            style={{
+              background: p.hex,
+              color: textOn(p.hex),
+              borderColor: selected ? "var(--text)" : "transparent",
+            }}
+          >
+            {selected ? (
+              <Icon icon={Check} size={18} />
+            ) : owner ? (
+              <Icon icon={Dot} size={22} />
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
   return (
     <fieldset className="min-w-0">
       <legend className="label">{legend}</legend>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5">
-        {PALETTE.map((p) => {
-          const owner = colorOwner(p.hex, owners, selfId);
-          const selected = normalizeHex(value) === p.hex;
-          return (
-            <button
-              key={p.hex}
-              type="button"
-              aria-pressed={selected}
-              aria-label={`${p.name}${owner ? `, used by ${owner.label}` : ''}${selected ? ', selected' : ''}`}
-              title={owner ? `${p.name} · used by ${owner.label}` : p.name}
-              onClick={() => (owner ? setPending({ color: p.hex, owner }) : onPick(p.hex))}
-              className="relative grid aspect-square min-h-[var(--tap)] place-items-center rounded-lg border-2 text-sm font-bold"
-              style={{ background: p.hex, color: textOn(p.hex), borderColor: selected ? 'var(--text)' : 'transparent' }}
-            >
-              {selected ? <Icon icon={Check} size={18} /> : owner ? <span aria-hidden="true">•</span> : null}
-            </button>
-          );
-        })}
-      </div>
-      <p className="small muted mt-1">Selected: {colorName(value)}. A dot means the colour is taken.</p>
+      {swatches(COURSE_TINTS)}
+      {/* The brighter colours stay one tap away. */}
+      <details className="mt-2" open={moreOpen || undefined}>
+        <summary className="small cursor-pointer font-semibold text-[var(--muted)]">
+          More colours
+        </summary>
+        <div className="mt-1.5">
+          {swatches(PALETTE.filter((p) => !COURSE_TINTS.includes(p)))}
+        </div>
+      </details>
+      <p className="small muted mt-1">
+        Selected: {colorName(value)}. A dot means the colour is taken.
+      </p>
       {pending && (
-        <div role="alertdialog" aria-live="assertive" className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">
+        <div
+          role="alertdialog"
+          aria-live="assertive"
+          className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]"
+        >
           <span className="small min-w-0 flex-1">
             Used by {pending.owner.label}. Swap?
           </span>
@@ -303,7 +430,11 @@ export function ColorPicker({
           >
             Swap colours
           </button>
-          <button type="button" className="btn btn-ghost" onClick={() => setPending(null)}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => setPending(null)}
+          >
             Cancel
           </button>
         </div>
@@ -312,7 +443,15 @@ export function ColorPicker({
   );
 }
 
-export function IconPicker({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: readonly string[] }) {
+export function IconPicker({
+  value,
+  onChange,
+  options,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: readonly string[];
+}) {
   return (
     <fieldset className="min-w-0">
       <legend className="label">Icon</legend>
@@ -324,7 +463,7 @@ export function IconPicker({ value, onChange, options }: { value: string; onChan
             aria-pressed={o === value}
             aria-label={`Icon ${o}`}
             onClick={() => onChange(o)}
-            className={`grid min-h-[var(--tap)] min-w-[var(--tap)] place-items-center rounded-lg border-2 text-xl ${o === value ? 'border-[var(--text)]' : 'border-[var(--border)]'}`}
+            className={`grid min-h-[var(--tap)] min-w-[var(--tap)] place-items-center rounded-lg border-2 text-xl ${o === value ? "border-[var(--text)]" : "border-[var(--border)]"}`}
           >
             {o}
           </button>
@@ -334,4 +473,29 @@ export function IconPicker({ value, onChange, options }: { value: string; onChan
   );
 }
 
-export const ICON_CHOICES = ['📝', '📄', '📊', '🔄', '🎯', '🏁', '🧪', '🔬', '✅', '📌', '🏫', '📚', '🎭', '💼', '🏠', '🎤', '💻', '⚽', '🎵', '💡', '🧮', '🗓️', '⭐', '🔔'];
+export const ICON_CHOICES = [
+  "📝",
+  "📄",
+  "📊",
+  "🔄",
+  "🎯",
+  "🏁",
+  "🧪",
+  "🔬",
+  "✅",
+  "📌",
+  "🏫",
+  "📚",
+  "🎭",
+  "💼",
+  "🏠",
+  "🎤",
+  "💻",
+  "⚽",
+  "🎵",
+  "💡",
+  "🧮",
+  "🗓️",
+  "⭐",
+  "🔔",
+];

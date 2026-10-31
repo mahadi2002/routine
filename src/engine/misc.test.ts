@@ -102,6 +102,7 @@ describe('colours', () => {
   test('uniqueness lookup and next free colour', () => {
     const owners = [
       { kind: 'eventType' as const, id: 'ct', label: 'CT', color: '#DC2626' },
+      { kind: 'course' as const, id: 'c0', label: 'CSE 1110', color: PALETTE[0]!.hex },
       { kind: 'course' as const, id: 'c1', label: 'CSE 1111', color: PALETTE[1]!.hex },
     ];
     expect(colorOwner('#dc2626', owners)?.label).toBe('CT');

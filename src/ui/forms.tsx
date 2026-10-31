@@ -1,6 +1,6 @@
-import { Plus, TriangleAlert, X } from 'lucide-react';
+import { Plus, Search, TriangleAlert, X } from 'lucide-react';
 import { Icon } from './icons';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import { useProgrammeCourses } from './catalogHooks';
 import { assignColor, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
 import { curriculumCourses, findCatalogCourse, type CatalogCourse } from '../engine/catalog';
@@ -9,6 +9,7 @@ import { formatDate, formatTime, isHM, isISODate, WEEK, WEEKDAY_SHORT, hmToMinut
 import { editEvent, type EditScope } from '../engine/edits';
 import { ASSESSMENT_TYPES, assessmentLabel } from '../engine/eventTypes';
 import { suggestTheoryLink } from '../engine/linking';
+import { DAY_PAIRS, LAB_SLOTS, sameDays, sameSlot, THEORY_SLOTS } from '../engine/slots';
 import { classTimeOn, nextClass } from '../engine/schedule';
 import { detectConflicts } from '../engine/conflicts';
 import type { Assessment, Course, CourseKind, CustomEvent, EventTypeId, Priority, Session, Task, Weekday } from '../engine/types';
@@ -39,6 +40,98 @@ export function DayPicker({ days, onChange, legend = 'Days' }: { days: Weekday[]
         })}
       </div>
     </fieldset>
+  );
+}
+
+/** One-tap choices for UIU's usual class days and times; the day buttons and time fields stay for anything else. */
+function SlotChips({ session, kind, onChange }: { session: Session; kind: CourseKind; onChange: (p: Partial<Session>) => void }) {
+  const slots = kind === 'lab' ? LAB_SLOTS : THEORY_SLOTS;
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      {kind === 'theory' && (
+        <div role="group" aria-label="Usual day pairs" className="flex flex-wrap gap-1.5">
+          {DAY_PAIRS.map((pair) => {
+            const on = sameDays(session.days, pair);
+            return (
+              <button key={pair.join()} type="button" aria-pressed={on} className={`chip ${on ? 'is-on' : ''}`} onClick={() => onChange({ days: [...pair] })}>
+                {WEEKDAY_SHORT[pair[0]]} + {WEEKDAY_SHORT[pair[1]]}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div role="group" aria-label={kind === 'lab' ? 'Usual lab times' : 'Usual class times'} className="flex flex-wrap gap-1.5">
+        {slots.map((slot) => {
+          const on = sameSlot(session, slot);
+          return (
+            <button key={slot.start} type="button" aria-pressed={on} className={`chip num ${on ? 'is-on' : ''}`} onClick={() => onChange({ start: slot.start, end: slot.end })}>
+              {formatTime(slot.start)} – {formatTime(slot.end)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Finds a course in the student's curriculum by code or title. */
+function CurriculumSearch({ catalog, onPick }: { catalog: readonly CatalogCourse[]; onPick: (c: CatalogCourse) => void }) {
+  const [q, setQ] = useState('');
+  const id = useId();
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = words.length
+    ? catalog.filter((c) => {
+        const hay = `${c.code} ${c.code.replace(/\s+/g, '')} ${c.title}`.toLowerCase();
+        return words.every((w) => hay.includes(w));
+      })
+    : [];
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <label htmlFor={id} className="label">
+        Find in your curriculum
+      </label>
+      <div className="relative">
+        <Icon icon={Search} size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--muted)]" />
+        <input
+          id={id}
+          className="input pl-10"
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Code or title, e.g. data structure"
+          autoComplete="off"
+          aria-describedby={`${id}-count`}
+        />
+      </div>
+      <p id={`${id}-count`} className="sr-only" aria-live="polite">
+        {words.length ? `${hits.length} course${hits.length === 1 ? '' : 's'} found` : ''}
+      </p>
+      {hits.length > 0 && (
+        <ul className="flex flex-col">
+          {hits.slice(0, 6).map((c) => (
+            <li key={c.code}>
+              <button
+                type="button"
+                className="item-row relative flex w-full min-w-0 items-baseline gap-3 px-2 py-2 text-left"
+                onClick={() => {
+                  onPick(c);
+                  setQ('');
+                }}
+              >
+                <span className="num w-[5.5rem] shrink-0 font-semibold">{c.code}</span>
+                <span className="wrap-safe min-w-0 flex-1">{c.title}</span>
+                <span className="small muted shrink-0">
+                  {c.kind === 'lab' ? 'Lab' : 'Theory'}
+                  {c.credits ? ` · ${c.credits} cr` : ''}
+                </span>
+              </button>
+            </li>
+          ))}
+          {hits.length > 6 && <li className="small muted px-2 py-1">{hits.length - 6} more. Keep typing to narrow it down.</li>}
+        </ul>
+      )}
+      {words.length > 0 && !hits.length && <p className="small muted">Not in your curriculum. You can still type the code and title below.</p>}
+    </div>
   );
 }
 
@@ -162,6 +255,16 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
             ))}
           </div>
         </fieldset>
+        {!course && catalog.length > 0 && (
+          <CurriculumSearch
+            catalog={catalog}
+            onPick={(c) => {
+              setCode(c.code);
+              setTitle(c.title);
+              setKind(c.kind);
+            }}
+          />
+        )}
         <div className="grid gap-3 sm:grid-cols-[1fr_6rem]">
           <Field label="Course code">
             {(id) => (
@@ -182,18 +285,8 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
                   }}
                   placeholder="CSE 1111"
                   autoComplete="off"
-                  list={catalog.length ? `${id}-catalog` : undefined}
                   required
                 />
-                {catalog.length > 0 && (
-                  <datalist id={`${id}-catalog`}>
-                    {catalog.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.title}
-                      </option>
-                    ))}
-                  </datalist>
-                )}
               </>
             )}
           </Field>
@@ -253,6 +346,7 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
         {!noSlot && sessions.map((s, i) => (
           <fieldset key={s.id} className="card flex min-w-0 flex-col gap-3 p-3">
             <legend className="label px-1">Class time {sessions.length > 1 ? i + 1 : ''}</legend>
+            <SlotChips session={s} kind={kind} onChange={(p) => patchSession(i, p)} />
             <DayPicker days={s.days} onChange={(d) => patchSession(i, { days: d })} />
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <Field label="Starts">{(id) => <input id={id} type="time" className="input" value={s.start} onChange={(e) => patchSession(i, { start: e.target.value })} />}</Field>
