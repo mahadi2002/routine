@@ -2,8 +2,8 @@
  "programme": "eee",
  "curricula": [
   {
-   "id": "curriculum-batch-231-onward-spring-2023",
-   "name": "Curriculum: Batch 231 onward (Spring 2023)",
+   "id": "batch-231-onward-spring-2023",
+   "name": "Batch 231 onward (Spring 2023)",
    "courses": [
     {
      "code": "ENG 1011",
@@ -1193,8 +1193,8 @@
    ]
   },
   {
-   "id": "curriculum-batch-211-223-amended-231",
-   "name": "Curriculum: Batch 211–223 (amended 231)",
+   "id": "batch-211-223-amended-231",
+   "name": "Batch 211–223 (amended 231)",
    "courses": [
     {
      "code": "ENG 1011",
@@ -2388,8 +2388,8 @@
    ]
   },
   {
-   "id": "curriculum-batch-183-onward-fall-2018-am",
-   "name": "Curriculum: Batch 183 onward (Fall 2018, amended 211)",
+   "id": "batch-183-onward-fall-2018-amended-211",
+   "name": "Batch 183 onward (Fall 2018, amended 211)",
    "courses": [
     {
      "code": "ENG 1105",
@@ -3525,8 +3525,8 @@
    ]
   },
   {
-   "id": "curriculum-spring-2016-curriculum",
-   "name": "Curriculum: Spring 2016 curriculum",
+   "id": "spring-2016-curriculum",
+   "name": "Spring 2016 curriculum",
    "courses": [
     {
      "code": "MATH 187",
@@ -4565,8 +4565,8 @@
    ]
   },
   {
-   "id": "curriculum-spring-2014-curriculum",
-   "name": "Curriculum: Spring 2014 curriculum",
+   "id": "spring-2014-curriculum",
+   "name": "Spring 2014 curriculum",
    "courses": [
     {
      "code": "EEE 431",

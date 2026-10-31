@@ -59,6 +59,11 @@ def clean(v):
     return None if s in ('', '–', '-', '—') else s
 
 
+def batch_name(v):
+    """"Curriculum: Batch 231 onward (Spring 2023)" -> "Batch 231 onward (Spring 2023)"."""
+    return re.sub(r'^(?:Curriculum|Course flow chart):\s*', '', clean(v) or 'Current')
+
+
 def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')[:40]
 
@@ -75,7 +80,7 @@ def import_curricula(path):
         if prog not in PROGRAMMES or not code or not title:
             continue
         title = clean(title)
-        cur = per.setdefault(prog, {}).setdefault(clean(batch) or 'Current', {})
+        cur = per.setdefault(prog, {}).setdefault(batch_name(batch), {})
         # "MSJ 2001/MSJ 2002" lists two codes for one course; elective slots ("GED OPT1", "CE 42XX") aren't courses.
         codes = [re.sub(r'\s+', ' ', p.strip().upper()) for p in str(code).split('/')]
         codes = [c for c in codes if re.fullmatch(r'[A-Z]{2,5} \d{3,4}[A-Z]?', c) and c not in cur]
@@ -147,7 +152,7 @@ def import_plans(path):
         code = re.sub(r'\s+', ' ', str(code or '').strip().upper())
         if re.fullmatch(r'[A-Z]{2,5} \d{3,4}[A-Z]?', code):
             entry['code'] = code
-        terms = plans.setdefault(prog, {}).setdefault(clean(batch) or 'Current', {})
+        terms = plans.setdefault(prog, {}).setdefault(batch_name(batch), {})
         terms.setdefault(int(term), []).append(entry)
     return plans
 

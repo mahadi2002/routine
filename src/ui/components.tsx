@@ -81,16 +81,20 @@ interface ToastMsg {
   id: number;
   text: string;
   action?: { label: string; run: () => void };
+  /** 'reward': finished work, shown with a drawn ink tick. */
+  tone?: 'reward';
 }
-const ToastCtx = createContext<(text: string, action?: ToastMsg['action']) => void>(() => {});
+type ShowToast = (text: string, action?: ToastMsg['action'], tone?: ToastMsg['tone']) => void;
+const ToastCtx = createContext<ShowToast>(() => {});
 export const useToast = () => use(ToastCtx);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [msgs, setMsgs] = useState<ToastMsg[]>([]);
-  const show = useCallback((text: string, action?: ToastMsg['action']) => {
+  const show = useCallback<ShowToast>((text, action, tone) => {
     const id = Date.now() + Math.random();
-    setMsgs((m) => [...m.slice(-2), { id, text, action }]);
-    setTimeout(() => setMsgs((m) => m.filter((x) => x.id !== id)), 6000);
+    setMsgs((m) => [...m.slice(-2), { id, text, action, tone }]);
+    // Longer when there is something to press (Undo), so it can be reached in time.
+    setTimeout(() => setMsgs((m) => m.filter((x) => x.id !== id)), action ? 10_000 : 6000);
   }, []);
   return (
     <ToastCtx value={show}>
@@ -101,12 +105,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         className="no-print pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 sm:bottom-6"
       >
         {msgs.map((m) => (
-          <div key={m.id} className="pointer-events-auto flex max-w-full items-center gap-3 rounded-xl bg-slate-900 px-4 py-2 text-white shadow-lg dark:bg-slate-100 dark:text-slate-900">
+          <div key={m.id} className={`toast pointer-events-auto flex max-w-[min(100%,34rem)] items-center gap-3 px-4 py-2 ${m.tone === 'reward' ? 'toast-reward' : ''}`}>
+            {m.tone === 'reward' && (
+              <svg className="ink-tick shrink-0" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12.5l5 5L20 6.5" />
+              </svg>
+            )}
             <span className="wrap-safe small">{m.text}</span>
             {m.action && (
               <button
                 type="button"
-                className="btn btn-ghost min-h-0 px-2 text-teal-300 dark:text-teal-800"
+                className="btn btn-ghost toast-action min-h-0 px-2"
                 onClick={() => {
                   m.action!.run();
                   setMsgs((all) => all.filter((x) => x.id !== m.id));

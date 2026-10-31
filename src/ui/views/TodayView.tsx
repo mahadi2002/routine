@@ -1,6 +1,10 @@
-import { BookOpen, Clock, MapPin, Moon, Plus, TriangleAlert } from 'lucide-react';
+import { BookOpen, Clock, MapPin, Moon, Plus, TriangleAlert, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { CATALOG } from '../../db/repo';
+import { codeKey, findDepartment, termPlan, type CatalogCourse } from '../../engine/catalog';
 import { addDays, formatDate, formatTime, nowHMInDhaka } from '../../engine/dates';
+import { greeting, ordinal, termWeek } from '../../engine/encourage';
+import { greetName } from '../../engine/profile';
 import { removalOn } from '../../engine/schedule';
 import { attendanceAlerts, classPlace, countdown, daysAway, dueSoon, nextClass } from '../../engine/today';
 import type { AgendaItem } from '../../engine/agenda';
@@ -12,6 +16,7 @@ import { DataSafetyNotice } from '../dataSafety';
 import { useData, type AppData } from '../data';
 import { AttendanceMeter } from '../details';
 import { Icon } from '../icons';
+import { termWord, useProgrammeCourses } from '../catalogHooks';
 import { courseColor, ItemRow, styleOf } from '../items';
 import { DayList, useItems, ViewHeader } from './shared';
 
@@ -46,10 +51,19 @@ export function TodayView() {
   const alerts = attendanceAlerts(data.courses, data.schedule.occurrences, data.logs, today);
   const off = removalOn(data.calendar, today);
   const conflicts = data.conflicts.filter((c) => c.date >= today);
+  const week = termWeek(data.calendar, today);
+  const name = data.profile ? greetName(data.profile) : '';
+  const when =
+    week
+      ? `Week ${week.week} of ${week.of} · ${data.trimesterName}`
+      : today < data.calendar.classesStart
+        ? `${data.trimesterName} classes start ${formatDate(data.calendar.classesStart, { weekday: true })}`
+        : data.trimesterName;
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
-      <ViewHeader title="Today" sub={`${formatDate(today, { weekday: true, year: true })} · ${data.trimesterName}`} />
+      <ViewHeader title={name ? `${greeting(now)}, ${name}` : 'Today'} sub={`${formatDate(today, { weekday: true, year: true })} · ${when}`} />
+      <TermPlan />
       {!data.courses.length && (
         <Empty icon={BookOpen} title="Add your courses">
           <p>Enter each course once. রুটিন fills in every class of the trimester from the official academic calendar.</p>
@@ -94,7 +108,7 @@ export function TodayView() {
           )}
           {others.length > 0 && (
             <>
-              <h3 className="small mt-4 mb-1.5 font-bold uppercase tracking-wide text-[var(--muted)]">Also today</h3>
+              <h3 className="mt-4 mb-1.5 font-semibold text-[var(--muted)]">Also today</h3>
               <DayList items={others} />
             </>
           )}
@@ -171,14 +185,16 @@ function NextClassCard({ next, now, data }: { next: NonNullable<ReturnType<typeo
       : `${formatDate(o.date, { weekday: true })} · ${daysAway(data.today, o.date)}`;
   const item = toItem(o, course.code, course.title);
   return (
-    <section aria-labelledby="next-h" className="card flex min-w-0 overflow-hidden">
-      <span aria-hidden="true" className="w-2 shrink-0" style={{ background: courseColor(course, data) }} />
-      <div className="flex min-w-0 flex-1 flex-col gap-1 p-4">
-        <h2 id="next-h" className="small font-bold uppercase tracking-wide text-[var(--muted)]">
-          {next.inProgress ? 'Class now' : 'Next class'}
-        </h2>
-        <p className="h2 wrap-safe">
-          {course.code} <span className="font-normal">{course.title}</span>
+    <section aria-labelledby="next-h" className="card pad flex min-w-0 flex-col gap-1">
+      <h2 id="next-h" className="font-semibold text-[var(--muted)]">
+        {next.inProgress ? 'Class now' : 'Next class'}
+      </h2>
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="h2 wrap-safe flex items-baseline gap-2">
+          <span aria-hidden="true" className="swatch-edge h-3 w-3 shrink-0 self-center rounded-[2px]" style={{ background: courseColor(course, data) }} />
+          <span className="min-w-0">
+            {course.code} <span className="font-normal">{course.title}</span>
+          </span>
         </p>
         <p className="font-semibold text-[var(--accent)]">
           {when}
@@ -199,6 +215,67 @@ function NextClassCard({ next, now, data }: { next: NonNullable<ReturnType<typeo
           Class details
         </button>
       </div>
+    </section>
+  );
+}
+
+/**
+ * The courses the student's curriculum suggests for their current trimester, until they are added.
+ * Students who set up before term numbers existed are asked for theirs.
+ */
+function TermPlan() {
+  const data = useData();
+  const actions = useActions();
+  const p = data.profile;
+  const dept = p ? findDepartment(CATALOG, p.departmentId) : undefined;
+  const file = useProgrammeCourses(dept?.id);
+  if (!p || !dept) return null;
+  const word = termWord(dept);
+  if (!p.termNumber) {
+    return (
+      <section className="card pad flex min-w-0 flex-wrap items-center gap-3" aria-labelledby="term-ask-h">
+        <Icon icon={UserRound} size={22} className="text-[var(--accent)]" />
+        <div className="min-w-0 flex-1 basis-60">
+          <h2 id="term-ask-h" className="font-semibold">
+            Which {word} are you in?
+          </h2>
+          <p className="small muted">Add it to your profile and রুটিন will suggest this {word}'s courses from your curriculum.</p>
+        </div>
+        <a href="#/settings" className="btn">
+          Update profile
+        </a>
+      </section>
+    );
+  }
+  const have = new Set(data.courses.map((c) => codeKey(c.code)));
+  const plan = termPlan(file, p.curriculumId, p.termNumber).filter((c) => !c.code || !have.has(codeKey(c.code)));
+  if (!plan.length) return null;
+  return (
+    <section className="card pad flex min-w-0 flex-col gap-2" aria-labelledby="plan-h">
+      <div>
+        <h2 id="plan-h" className="h2">
+          Your {ordinal(p.termNumber)} {word}
+        </h2>
+        <p className="small muted">Usually taken now, from your curriculum. Add the ones you're taking, then set their days and times.</p>
+      </div>
+      <ul className="flex min-w-0 flex-col">
+        {plan.map((c, i) => (
+          <li key={`${c.code ?? c.title}-${i}`} className="flex min-w-0 items-center gap-3 border-t border-[var(--rule)] py-1.5 first:border-t-0">
+            <span className="num w-[5.5rem] shrink-0 font-semibold">{c.code ?? ''}</span>
+            <span className="wrap-safe min-w-0 flex-1">{c.title}</span>
+            {c.code && (
+              <button
+                type="button"
+                className="btn btn-ghost shrink-0 text-[var(--accent)]"
+                onClick={() => actions.show({ kind: 'course', preset: { code: c.code!, title: c.title, kind: (c as CatalogCourse).kind ?? 'theory' } })}
+                aria-label={`Add ${c.code} ${c.title}`}
+              >
+                <Icon icon={Plus} /> Add
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

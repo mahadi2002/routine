@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import catalogFile from '../../data/uiu/catalog.json';
 import cseFile from '../../data/uiu/courses/cse.json';
 import { allDepartments, calendarIdFor, codeKey, curriculumCourses, findCatalogCourse, findDepartment, termPlan, type Catalog, type ProgrammeCourses } from './catalog';
-import { normalizeStudentId, trimesterLabel, validateProfile } from './profile';
+import { greetName, normalizeStudentId, trimesterLabel, validateProfile } from './profile';
 
 const CATALOG = catalogFile as Catalog;
 const COURSE_FILES = import.meta.glob<ProgrammeCourses>('../../data/uiu/courses/*.json', { eager: true, import: 'default' });
@@ -32,6 +32,26 @@ describe('validateProfile', () => {
     });
     expect(validateProfile({ ...ok, studentId: '12ab' }, ids).studentId).toBe('A student ID is 6 to 12 digits.');
     expect(validateProfile({ ...ok, name: 'x'.repeat(81) }, ids).name).toBe('Use at most 80 characters.');
+  });
+});
+
+describe('setup fields', () => {
+  const ids = new Set(['cse']);
+  const ok = { name: 'Mahadi Hasan Tanmay', departmentId: 'cse', studentId: '011201234', curriculumId: 'summer-2026-onwards', termNumber: 3 };
+  const batches = new Set(['summer-2026-onwards']);
+  test('batch and term are required when the programme has batches', () => {
+    expect(validateProfile(ok, ids, batches)).toEqual({});
+    expect(validateProfile({ ...ok, curriculumId: undefined, termNumber: undefined }, ids, batches)).toEqual({
+      curriculumId: 'Choose your curriculum.',
+      termNumber: 'Enter which trimester you are in.',
+    });
+    expect(validateProfile({ ...ok, termNumber: 0 }, ids, batches).termNumber).toBe('Use a number from 1 to 20.');
+    expect(validateProfile({ ...ok, termNumber: 2.5 }, ids, batches).termNumber).toBe('Use a number from 1 to 20.');
+    expect(validateProfile({ ...ok, greetingName: 'x'.repeat(41) }, ids, batches).greetingName).toBe('Use at most 40 characters.');
+  });
+  test('greetings use the chosen name, else the first name', () => {
+    expect(greetName(ok)).toBe('Mahadi');
+    expect(greetName({ ...ok, greetingName: ' Tanmay ' })).toBe('Tanmay');
   });
 });
 

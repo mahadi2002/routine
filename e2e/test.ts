@@ -1,12 +1,16 @@
 import { expect, test as base, type Page } from '@playwright/test';
 
-/** Fills the first-run profile step whenever it appears. */
+/** Completes the three first-run setup steps whenever they appear. */
 export async function completeProfileWhenAsked(page: Page) {
-  await page.addLocatorHandler(page.getByRole('heading', { name: 'Set up your profile' }), async () => {
-    await page.getByLabel('Name').fill('Test Student');
-    await page.getByLabel('Programme').selectOption('cse');
+  await page.addLocatorHandler(page.getByRole('heading', { name: /set up your term/ }), async () => {
+    await page.getByLabel('Full name').fill('Test Student');
     await page.getByLabel('Student ID').fill('011201234');
     await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByLabel('Programme').selectOption('cse');
+    await page.getByLabel('Which trimester are you in now?').fill('1');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Start my term' }).click();
+    await page.getByRole('heading', { name: /here’s your term/ }).waitFor({ state: 'detached' });
   });
 }
 

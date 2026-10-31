@@ -224,6 +224,8 @@ export interface Assessment {
   end?: HM;
   notes?: string;
   done?: boolean;
+  /** When it was marked done (ISO timestamp); used for on-time streaks. */
+  doneAt?: string;
   history: PostponeEntry[];
   createdAt: string;
   updatedAt: string;
@@ -267,6 +269,8 @@ export interface Task {
   due?: ISODate;
   dueTime?: HM;
   done: boolean;
+  /** When it was marked done (ISO timestamp); used for on-time streaks. */
+  doneAt?: string;
   priority: Priority;
   subtasks: Subtask[];
   categoryId?: string;

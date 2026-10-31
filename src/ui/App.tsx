@@ -5,7 +5,7 @@ import type { AgendaItem } from '../engine/agenda';
 import { formatDate } from '../engine/dates';
 import { platformInfo, requestPersistentStorage } from '../lib/platform';
 import { hasStoredSession, signingInFromLink, useAccount } from './account';
-import { ProfileSetup } from './profile';
+import { Onboarding } from './profile';
 import { StaffShell } from './staffShell';
 import { readWelcomeSkipped, Welcome } from './welcome';
 import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
@@ -155,7 +155,7 @@ export function App() {
     return <p className="safe-x muted py-[var(--space)]">Loading…</p>;
   if (account.staff) return <StaffShell />;
   // Then the profile: it picks the department's calendar and course list.
-  if (!data.profile && route !== 'privacy') return <ProfileSetup />;
+  if (!data.profile && route !== 'privacy') return <Onboarding />;
 
   return (
     <ActionsCtx value={actions}>
@@ -335,7 +335,7 @@ function ModalView({ modal, onClose }: { modal: Modal; onClose: () => void }) {
   const actions = useActions();
   switch (modal.kind) {
     case 'course':
-      return <CourseForm course={modal.course} onClose={onClose} />;
+      return <CourseForm course={modal.course} preset={modal.preset} onClose={onClose} />;
     case 'assessment':
       return <AssessmentForm assessment={modal.assessment} preset={modal.preset} onClose={onClose} />;
     case 'event':
