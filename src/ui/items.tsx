@@ -104,7 +104,7 @@ export function ItemRow({ item, data, onOpen, compact }: { item: AgendaItem; dat
       <span className={`flex min-w-0 flex-1 items-center gap-3 ${compact ? 'px-1 py-1.5' : 'px-1 py-2.5'}`}>
         <span
           aria-hidden="true"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius)] text-lg"
+          className="swatch-edge grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius)] text-lg"
           style={{ background: s.color, color: textOn(s.color) }}
         >
           {s.icon}
@@ -116,7 +116,7 @@ export function ItemRow({ item, data, onOpen, compact }: { item: AgendaItem; dat
           </span>
           <span className="small muted flex min-w-0 items-center gap-1.5" title={s.subtitle}>
             {/* The course's (or category's) colour, as a small mark beside its name. */}
-            <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: s.stripe }} />
+            <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: s.stripe }} />
             <span className="truncate-safe">{s.subtitle}</span>
           </span>
         </span>
