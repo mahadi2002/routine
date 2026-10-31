@@ -15,6 +15,7 @@ colors:
   accent-soft: "#e3e8fb"
   exam: "#d7263d"
   exam-soft: "#fbe4e7"
+  exam-text: "#ae1a30"
   danger: "#b3261e"
   warn-bg: "#fbf0d0"
   warn-text: "#5f4200"
@@ -95,7 +96,7 @@ components:
     size: "36px"
   exam-tile:
     backgroundColor: "{colors.exam-soft}"
-    textColor: "{colors.exam}"
+    textColor: "{colors.exam-text}"
     rounded: "{rounded.md}"
     size: "36px"
   top-bar:
@@ -122,7 +123,7 @@ Restrained: neutrals plus one accent, with one reserved signal colour.
 - **Line strong** `#7d837c` is for edges that must be seen: input borders and hovered buttons (at least 3:1).
 - **Margin rule** `#a9b6ea` is the exercise book's blue margin line, drawn twice along the side rail.
 - **Accent (ink blue)** `#2347d5` is for every action, the current page and links. White text on it is 6.9:1. `accent-soft` is used for selection and pressed rows.
-- **Exam red** `#d7263d` (soft `#fbe4e7`) is only for CT, mid and final: exam-window tiles, and later the exam badges. Never use it for errors or decoration.
+- **Exam red** `#d7263d` (soft `#fbe4e7`; text on the soft tint `#ae1a30`, 5.6:1) is only for CT, mid and final: exam-window tiles, and later the exam badges. Never use it for errors or decoration.
 - **Danger** `#b3261e` is for destructive actions and errors. It is deliberately a different red from the exam red.
 - **Blackboard:**
   - board `#141b19` and chalk `#e8ece4`;

@@ -21,7 +21,7 @@ export function placeLabel(o: Pick<ClassOccurrence, 'isMakeup' | 'room'>): strin
  * teacher's red only for exams. Theme tokens, so it reads on paper and on the blackboard.
  */
 const INK = { color: 'var(--surface-2)', fg: 'var(--text)' };
-const RED = { color: 'var(--exam-soft)', fg: 'var(--exam)' };
+const RED = { color: 'var(--exam-soft)', fg: 'var(--exam-text)' };
 export const OFFICIAL_STYLE: Record<string, { icon: LucideIcon; color: string; fg: string; label: string }> = {
   HOLIDAY: { icon: Moon, ...INK, label: 'Holiday' },
   BREAK: { icon: Pause, ...INK, label: 'Break' },

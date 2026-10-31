@@ -32,6 +32,7 @@
   --accent-soft: #e3e8fb;
   --exam: #d7263d; /* CT, mid and final only */
   --exam-soft: #fbe4e7;
+  --exam-text: #ae1a30; /* exam red deep enough for small text on --exam-soft */
   --danger: #b3261e;
   --warn-bg: #fbf0d0;
   --warn-text: #5f4200;
@@ -64,6 +65,7 @@
   --accent-soft: #263257;
   --exam: #ff8a95; /* red chalk */
   --exam-soft: #47232a;
+  --exam-text: #ff8a95;
   --danger: #ff8a80;
   --warn-bg: #3a3115;
   --warn-text: #f3d98b;
