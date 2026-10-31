@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { deleteCourse, newId, nowIso, postponeAssessment, saveAssessment, saveCourse, setAttendance, setClassNote, toggleTask } from '../db/repo';
 import type { AgendaItem } from '../engine/agenda';
 import { attendanceStats } from '../engine/attendance';
-import { textOn } from '../engine/colors';
 import { formatDate, formatRange, formatTime, isISODate, WEEKDAY_SHORT } from '../engine/dates';
 import { deleteClass, editClass, editEvent, type EditScope } from '../engine/edits';
 import { ASSESSMENT_TYPES, assessmentLabel } from '../engine/eventTypes';
@@ -14,7 +13,7 @@ import { useActions } from './actions';
 import { Field, ScopeDialog, useToast } from './components';
 import { useData, type AppData } from './data';
 import { courseHref } from './hooks';
-import { courseColor, styleOf } from './items';
+import { courseColor, styleOf, tileStyle } from './items';
 import { TemplateActions } from './templates';
 
 export function ItemDetail({ item }: { item: AgendaItem }) {
@@ -23,7 +22,7 @@ export function ItemDetail({ item }: { item: AgendaItem }) {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex min-w-0 items-start gap-3">
-        <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-2xl" style={{ background: s.color, color: textOn(s.color) }}>
+        <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-2xl" style={tileStyle(s)}>
           {s.icon}
         </span>
         <div className="min-w-0 flex-1">

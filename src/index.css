@@ -23,6 +23,7 @@
   --surface-2: #eef0e9;
   --border: #d6d9cf; /* hairline rule */
   --rule: #d6d9cf;
+  --margin-rule: #a9b6ea; /* the exercise book's blue margin line */
   --line-strong: #7d837c; /* field edges: 3:1 or more on paper */
   --text: #16181d; /* ink */
   --muted: #555b64;
@@ -54,6 +55,7 @@
   --surface-2: #22302b;
   --border: #2f3e38;
   --rule: #2f3e38;
+  --margin-rule: #4f639f; /* blue chalk */
   --line-strong: #74867e;
   --text: #e8ece4; /* chalk */
   --muted: #a8b3ac;
@@ -284,7 +286,7 @@ time,
 
 /* Native modal dialogs: centred on larger screens, bottom sheets on phones. */
 dialog.sheet {
-  border: 1px solid var(--rule);
+  border: 0;
   background: var(--bg);
   color: var(--text);
   padding: 0;
@@ -327,9 +329,9 @@ dialog.sheet::backdrop {
 /* Shell. The side rail ends in the khata's double margin rule. */
 .khata-margin {
   box-shadow:
-    inset -1px 0 var(--rule),
+    inset -1px 0 var(--margin-rule),
     inset -4px 0 var(--bg),
-    inset -5px 0 var(--rule);
+    inset -5px 0 var(--margin-rule);
 }
 .nav-item {
   color: var(--muted);
@@ -341,15 +343,34 @@ dialog.sheet::backdrop {
   color: var(--text);
   background: var(--surface-2);
 }
+/* The current page is marked like a ticked line: ink-blue words and a short rule in the margin. */
+.nav-item {
+  position: relative;
+}
 .nav-item[aria-current='page'] {
   color: var(--accent);
-  background: var(--accent-soft);
+  font-weight: 700;
+}
+.nav-item[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset-block: 0.6rem;
+  right: -0.4rem;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
 }
 .search-field {
   border-color: var(--line-strong);
   background: var(--surface);
 }
+.dark dialog.sheet,
+.dark .theme-menu {
+  border: 1px solid var(--rule);
+  box-shadow: none;
+}
 .theme-menu {
+  border: 0;
   animation: menu-in 140ms var(--ease-out);
   transform-origin: top right;
 }
@@ -362,6 +383,9 @@ dialog.sheet::backdrop {
 
 /* A line in the book: ruled above, a soft wash on hover. */
 .item-row {
+  /* The hover wash bleeds past the text column, as a highlighter would. */
+  margin-inline: -0.5rem;
+  width: calc(100% + 1rem);
   transition: background-color 160ms var(--ease-out);
 }
 @media (hover: hover) {

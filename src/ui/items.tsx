@@ -1,4 +1,5 @@
-import { Check } from 'lucide-react';
+import { CalendarRange, Check, CreditCard, Landmark, type LucideIcon, Moon, Pause, Repeat } from 'lucide-react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Icon } from './icons';
 import type { AgendaItem } from '../engine/agenda';
 import { lighten, textOn } from '../engine/colors';
@@ -15,17 +16,28 @@ export function placeLabel(o: Pick<ClassOccurrence, 'isMakeup' | 'room'>): strin
 }
 
 /** Fixed system styles for official items (PLAN.md: not user-pickable). */
-export const OFFICIAL_STYLE: Record<string, { icon: string; color: string; label: string }> = {
-  HOLIDAY: { icon: '🌙', color: '#475569', label: 'Holiday' },
-  BREAK: { icon: '⏸️', color: '#475569', label: 'Break' },
-  SUSPENSION: { icon: '⏸️', color: '#475569', label: 'Classes off' },
-  EXAM_WINDOW: { icon: '🗓️', color: '#334155', label: 'Exam window' },
-  MAKEUP_DAY: { icon: '🔁', color: '#0f766e', label: 'Makeup day' },
-  PAYMENT: { icon: '💳', color: '#1e293b', label: 'Payment' },
-  ACADEMIC: { icon: '🏛️', color: '#1e293b', label: 'Academic' },
-  HOLIDAY_EVENT: { icon: '🌙', color: '#475569', label: 'Holiday' },
-  EXAM: { icon: '🗓️', color: '#334155', label: 'Exam' },
+/**
+ * The official calendar is printed in the book's own ink: a paper tile with an ink line icon, and the
+ * teacher's red only for exams. Theme tokens, so it reads on paper and on the blackboard.
+ */
+const INK = { color: 'var(--surface-2)', fg: 'var(--text)' };
+const RED = { color: 'var(--exam-soft)', fg: 'var(--exam)' };
+export const OFFICIAL_STYLE: Record<string, { icon: LucideIcon; color: string; fg: string; label: string }> = {
+  HOLIDAY: { icon: Moon, ...INK, label: 'Holiday' },
+  BREAK: { icon: Pause, ...INK, label: 'Break' },
+  SUSPENSION: { icon: Pause, ...INK, label: 'Classes off' },
+  EXAM_WINDOW: { icon: CalendarRange, ...RED, label: 'Exam window' },
+  MAKEUP_DAY: { icon: Repeat, ...INK, label: 'Makeup day' },
+  PAYMENT: { icon: CreditCard, ...INK, label: 'Payment' },
+  ACADEMIC: { icon: Landmark, ...INK, label: 'Academic' },
+  HOLIDAY_EVENT: { icon: Moon, ...INK, label: 'Holiday' },
+  EXAM: { icon: CalendarRange, ...RED, label: 'Exam' },
 };
+
+/** Background and text colour of an item's icon tile. */
+export function tileStyle(s: Pick<ItemStyle, 'color' | 'fg'>): CSSProperties {
+  return { background: s.color, color: s.fg ?? textOn(s.color) };
+}
 
 /** Course colour; a linked lab uses a lighter shade of its theory course. */
 export function courseColor(c: Course | undefined, data: Pick<AppData, 'courseById'>): string {
@@ -38,9 +50,13 @@ export function courseColor(c: Course | undefined, data: Pick<AppData, 'courseBy
 }
 
 export interface ItemStyle {
-  icon: string;
+  icon: ReactNode;
   /** Type colour (chip). */
   color: string;
+  /** Text colour on the chip, when it isn't worked out from `color` (theme colours). */
+  fg?: string;
+  /** For drawn exports (PDF, wallpaper): plain colours and a text glyph instead of theme colours and icons. */
+  print: { icon: string; color: string; stripe: string };
   /** Course or category colour (left stripe). */
   stripe: string;
   typeLabel: string;
@@ -56,9 +72,11 @@ export function styleOf(it: AgendaItem, data: AppData): ItemStyle {
   if (it.kind === 'official') {
     const s = OFFICIAL_STYLE[it.officialKind ?? 'ACADEMIC'] ?? OFFICIAL_STYLE.ACADEMIC!;
     return {
-      icon: s.icon,
+      icon: <Icon icon={s.icon} size={18} />,
       color: s.color,
-      stripe: s.color,
+      fg: s.fg,
+      stripe: s.fg,
+      print: { icon: '', color: s.fg === RED.fg ? '#d7263d' : '#555b64', stripe: s.fg === RED.fg ? '#d7263d' : '#555b64' },
       typeLabel: s.label,
       title: it.title + (it.tentative ? ' (tentative)' : ''),
       subtitle: it.endDate && it.endDate !== it.date ? `Until ${formatDate(it.endDate, { weekday: true })}` : 'Official calendar',
@@ -70,10 +88,12 @@ export function styleOf(it: AgendaItem, data: AppData): ItemStyle {
     if (o.isMakeup) notes.push(`makeup for ${WEEKDAY_SHORT[o.makeupFor!]}`);
     if (o.movedFrom) notes.push(`moved from ${formatDate(o.movedFrom)}`);
     if (o.isExtra) notes.push('extra class');
+    const color = courseColor(course, data);
     return {
       icon: type?.icon ?? '🏫',
-      color: courseColor(course, data),
-      stripe: courseColor(course, data),
+      color,
+      stripe: color,
+      print: { icon: type?.icon ?? '🏫', color, stripe: color },
       typeLabel: course?.kind === 'lab' ? 'Lab' : 'Class',
       title: course ? `${course.code} · ${course.title}` : 'Class',
       subtitle: [time, placeLabel(o), `#${o.classNo}`, ...notes].filter(Boolean).join(' · '),
@@ -82,10 +102,14 @@ export function styleOf(it: AgendaItem, data: AppData): ItemStyle {
   const typeLabel = it.kind === 'assessment' ? assessmentLabel(it.typeId, course?.kind ?? 'theory', data.types) : (type?.label ?? '');
   const title =
     it.kind === 'assessment' ? `${typeLabel}${it.title ? `: ${it.title}` : ''}${course ? ` · ${course.code}` : ''}` : it.title;
+  const icon = it.kind === 'event' && cat ? cat.icon : (type?.icon ?? '📌');
+  const color = type?.color ?? '#64748b';
+  const stripe = course ? courseColor(course, data) : (cat?.color ?? type?.color ?? '#64748b');
   return {
-    icon: it.kind === 'event' && cat ? cat.icon : (type?.icon ?? '📌'),
-    color: type?.color ?? '#64748b',
-    stripe: course ? courseColor(course, data) : (cat?.color ?? type?.color ?? '#64748b'),
+    icon,
+    color,
+    stripe,
+    print: { icon, color, stripe },
     typeLabel: it.kind === 'event' && cat ? cat.name : typeLabel,
     title,
     subtitle: [time, it.room, course && it.kind !== 'assessment' ? course.code : undefined].filter(Boolean).join(' · '),
@@ -101,11 +125,11 @@ export function ItemRow({ item, data, onOpen, compact }: { item: AgendaItem; dat
       onClick={() => onOpen(item)}
       className="item-row card relative flex w-full min-w-0 items-stretch text-left"
     >
-      <span className={`flex min-w-0 flex-1 items-center gap-3 ${compact ? 'px-1 py-1.5' : 'px-1 py-2.5'}`}>
+      <span className={`flex min-w-0 flex-1 items-center gap-3 ${compact ? 'px-2 py-1.5' : 'px-2 py-2.5'}`}>
         <span
           aria-hidden="true"
           className="swatch-edge grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius)] text-lg"
-          style={{ background: s.color, color: textOn(s.color) }}
+          style={tileStyle(s)}
         >
           {s.icon}
         </span>

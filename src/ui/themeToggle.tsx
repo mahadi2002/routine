@@ -74,7 +74,7 @@ export function ThemeToggle() {
           role="menu"
           aria-label="Theme"
           onKeyDown={onMenuKey}
-          className="theme-menu absolute top-[calc(100%+0.25rem)] right-0 z-40 flex w-56 flex-col rounded-[var(--radius)] border border-[var(--rule)] bg-[var(--bg)] p-1 shadow-[var(--shadow)]"
+          className="theme-menu absolute top-[calc(100%+0.25rem)] right-0 z-40 flex w-56 flex-col rounded-[var(--radius)] bg-[var(--bg)] p-1 shadow-[var(--shadow)]"
         >
           {ORDER.map((t, i) => (
             <button
