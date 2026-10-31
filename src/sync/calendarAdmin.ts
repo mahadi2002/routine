@@ -48,8 +48,10 @@ export async function deleteDraft(c: SupabaseClient, id: string): Promise<void> 
 export async function attachPdf(c: SupabaseClient, row: CalendarRow, file: File): Promise<CalendarRow> {
   if (file.type !== 'application/pdf') throw new Error('Choose a PDF file.');
   if (file.size > 10 * 1024 * 1024) throw new Error('The PDF must be 10 MB or smaller.');
-  const path = `${row.trimester_id}/${row.id}.pdf`;
-  const { error } = await c.storage.from('calendar-pdfs').upload(path, file, { upsert: true, contentType: 'application/pdf' });
+  // Uploaded PDFs are never overwritten (insert-only bucket): each upload gets its own name, so the
+  // file behind a published version can't be swapped later.
+  const path = `${row.trimester_id}/${row.id}-${crypto.randomUUID()}.pdf`;
+  const { error } = await c.storage.from('calendar-pdfs').upload(path, file, { upsert: false, contentType: 'application/pdf' });
   fail(error);
   return updateVersion(c, row.id, { pdf_path: path });
 }

@@ -169,6 +169,12 @@ describe('roles and the publish workflow', () => {
     await expect(set(ADMIN, 'student@example.com', 'super_admin', UG)).rejects.toThrow(/admin or rep/);
     await expect(set(ADMIN, 'student@example.com', 'rep', [])).rejects.toThrow(/at least one area/);
     await expect(set(ADMIN, 'nobody@example.com', 'rep', UG)).rejects.toThrow(/signed in yet/);
+    // Only people who already set up two-step sign-in can be appointed: otherwise whoever knows their
+    // password could enrol their own authenticator and inherit the role.
+    await expect(set(ADMIN, 'student@example.com', 'rep', UG)).rejects.toThrow(/two-step sign-in first/);
+    await pg.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'unverified')`, [STUDENT]);
+    await expect(set(ADMIN, 'student@example.com', 'rep', UG)).rejects.toThrow(/two-step sign-in first/);
+    await pg.query(`update auth.mfa_factors set status = 'verified' where user_id = $1`, [STUDENT]);
 
     await set(ADMIN, 'Student@Example.com', 'rep', [...UG, { kind: 'subject', scope: 'CSE' }]);
     const mine = await as(STUDENT, (q) => q<{ role: string; scopes: object[]; mfa_ok: boolean }>(`select * from public.my_staff()`));
@@ -231,9 +237,36 @@ describe('roles and the publish workflow', () => {
     await as(ADMIN, (q) => q(`select public.staff_remove($1)`, [STUDENT]));
   });
 
-  test('official PDFs: staff upload, students cannot', async () => {
+  test('official PDFs: staff upload, students cannot, and nobody can swap a file afterwards', async () => {
     await as(REP, (q) => q(`insert into storage.objects (bucket_id, name) values ('calendar-pdfs', 'uiu-263/v2.pdf')`));
     await expect(as(STUDENT, (q) => q(`insert into storage.objects (bucket_id, name) values ('calendar-pdfs', 'evil.pdf')`))).rejects.toThrow(/row-level security/);
+    // A rep of another series can't upload into this one.
+    await expect(as(GRAD_ADMIN, (q) => q(`insert into storage.objects (bucket_id, name) values ('calendar-pdfs', 'uiu-263/fake.pdf')`))).rejects.toThrow(/row-level security/);
+    // Insert-only: no update or delete, even for the uploader or the super admin.
+    for (const who of [REP, ADMIN]) {
+      expect((await as(who, (q) => q(`update storage.objects set name = 'uiu-263/v3.pdf' where bucket_id = 'calendar-pdfs'`))).affectedRows).toBe(0);
+      expect((await as(who, (q) => q(`delete from storage.objects where bucket_id = 'calendar-pdfs'`))).affectedRows).toBe(0);
+    }
+  });
+
+  test("the super admin's account can't be deleted; reps without areas belong to the super admin only", async () => {
+    await expect(pg.query(`delete from auth.users where id = $1`, [ADMIN])).rejects.toThrow(/super admin cannot be deleted/);
+    // OTHER_REP loses their areas: area admins can no longer see or change them.
+    await pg.query(`delete from public.staff_scopes where user_id = $1`, [OTHER_REP]);
+    await pg.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified')`, [OTHER_REP]);
+    await expect(as(GRAD_ADMIN, (q) => q(`select public.staff_set('rep2@example.com', 'rep', '[{"kind":"calendar","scope":"graduate"}]'::jsonb)`))).rejects.toThrow(
+      /managed by someone else/,
+    );
+    const seen = await as(GRAD_ADMIN, (q) => q<{ email: string }>(`select email from public.staff_list()`));
+    expect(seen.rows.map((r) => r.email)).not.toContain('rep2@example.com');
+  });
+
+  test('someone who authored a published version can still delete their account; the version stays as published', async () => {
+    const before = await pg.query<{ id: string; content: unknown; version: number }>(`select id, content, version from public.calendar_versions where created_by = $1 and status = 'published'`, [REP]);
+    expect(before.rows.length).toBeGreaterThan(0);
+    await pg.query(`delete from auth.users where id = $1`, [REP]);
+    const after = await pg.query<{ created_by: string | null; content: unknown; version: number }>(`select created_by, content, version from public.calendar_versions where id = $1`, [before.rows[0]!.id]);
+    expect(after.rows[0]).toEqual({ created_by: null, content: before.rows[0]!.content, version: before.rows[0]!.version });
   });
 });
 

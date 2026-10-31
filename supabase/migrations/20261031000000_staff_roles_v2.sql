@@ -40,6 +40,24 @@ create table public.staff (
 create unique index staff_one_super_admin on public.staff (role) where role = 'super_admin';
 create index staff_created_by_idx on public.staff (created_by);
 
+/* Deleting the super admin's account, or the row itself, is refused: hand the role over first (see top). */
+create function private.protect_super_admin()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if old.role = 'super_admin' then
+    raise exception 'the super admin cannot be deleted; hand the role over first' using errcode = '42501';
+  end if;
+  return old;
+end;
+$$;
+revoke execute on function private.protect_super_admin() from public, anon, authenticated;
+create trigger staff_protect_super_admin before delete on public.staff
+  for each row execute function private.protect_super_admin();
+
 create table public.staff_scopes (
   user_id uuid not null references public.staff (user_id) on delete cascade,
   kind text not null check (kind in ('calendar', 'subject')),
@@ -76,11 +94,23 @@ create function private.my_role()
 returns text
 language sql
 stable
-security invoker
+security definer
 set search_path = ''
 as $$
   select case when coalesce((select auth.jwt()) ->> 'aal', '') = 'aal2' then private.staff_role_of((select auth.uid())) end
 $$;
+
+/* Whether a user has a verified second factor (an authenticator app set up and confirmed). */
+create function private.has_verified_factor(uid uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from auth.mfa_factors f where f.user_id = uid and f.status = 'verified')
+$$;
+revoke execute on function private.has_verified_factor(uuid) from public, anon, authenticated;
 
 create function private.role_rank(r text)
 returns integer
@@ -161,7 +191,6 @@ $$;
 revoke execute on function private.staff_role_of(uuid) from public, anon, authenticated;
 revoke execute on function private.my_role(), private.role_rank(text), private.is_staff(), private.is_super_admin(),
   private.can(text, text, text), private.calendar_series(text), private.subject_of(text) from public;
-grant execute on function private.staff_role_of(uuid) to anon, authenticated;
 grant execute on function private.my_role(), private.role_rank(text), private.is_staff(), private.is_super_admin(),
   private.can(text, text, text), private.calendar_series(text), private.subject_of(text) to anon, authenticated;
 
@@ -275,6 +304,12 @@ declare
   is_admin boolean := (select private.can('calendar', private.calendar_series(new.trimester_id), 'admin'));
 begin
   if old.status = 'published' then
+    -- The one change allowed: an account deletion clearing who created or reviewed it (ON DELETE SET NULL).
+    if (to_jsonb(new) - 'created_by' - 'reviewed_by') = (to_jsonb(old) - 'created_by' - 'reviewed_by')
+       and (new.created_by is null or new.created_by = old.created_by)
+       and (new.reviewed_by is null or new.reviewed_by = old.reviewed_by) then
+      return new;
+    end if;
     raise exception 'published calendar versions cannot be changed' using errcode = '42501';
   end if;
   if new.status in ('published', 'rejected') and new.status is distinct from old.status and not is_admin then
@@ -326,13 +361,8 @@ grant execute on function private.can_calendar_path(text) to authenticated;
 create policy "calendar pdfs: staff upload for their series" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'calendar-pdfs' and (select private.can_calendar_path(name)));
-create policy "calendar pdfs: staff replace for their series" on storage.objects
-  for update to authenticated
-  using (bucket_id = 'calendar-pdfs' and (select private.can_calendar_path(name)))
-  with check (bucket_id = 'calendar-pdfs' and (select private.can_calendar_path(name)));
-create policy "calendar pdfs: staff read for upsert in their series" on storage.objects
-  for select to authenticated
-  using (bucket_id = 'calendar-pdfs' and (select private.can_calendar_path(name)));
+-- No update or delete policy: an uploaded PDF never changes, so the file behind a published
+-- (immutable) version can't be swapped. Re-attaching uploads a new file under a new name.
 
 -- ---------------------------------------------------------------------------
 -- Section templates, by subject prefix: reps verify, edit and delete in their subjects.
@@ -484,6 +514,7 @@ as $$
     when private.is_super_admin() then coalesce(private.staff_role_of(target), '') <> 'super_admin'
     when private.my_role() = 'admin' then
       exists (select 1 from public.staff s where s.user_id = target and s.role = 'rep')
+      and cardinality(private.scopes_of(target)) > 0
       and private.scopes_of(target) <@ private.scopes_of((select auth.uid()))
     else false
   end
@@ -561,6 +592,9 @@ begin
   end if;
   if existing is not null and not private.manages(target) then
     raise exception 'that person is managed by someone else' using errcode = '42501';
+  end if;
+  if not private.has_verified_factor(target) then
+    raise exception 'they need to turn on two-step sign-in first (Settings → Two-step sign-in)' using errcode = '42501';
   end if;
 
   select array_agg(distinct (e ->> 'kind') || ':' || (e ->> 'scope')) into wanted from jsonb_array_elements(new_scopes) e;
