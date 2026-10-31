@@ -175,7 +175,7 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
 - **Item row (`ItemRow`).**
   - A ruled line holds a 36px icon tile, a bold title, and a muted subtitle led by the course's 10px colour mark.
   - The hover wash bleeds 0.5rem past the text column like a highlighter (only on devices that hover).
-  - Done shows an ink-blue check with "Done".
+  - Done shows an ink-blue check with "Done". Done marks (`.draw-in`) are drawn in 360ms, the same stroke as the reward tick.
   - Official calendar items use paper-wash tiles with ink line icons. Exam windows are the only red tiles.
 - **Theme menu.**
   - It is a menu button in the top bar with three `menuitemradio` options: Paper, Blackboard, Same as device.
@@ -188,10 +188,17 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Steps enter with a 240ms slide from the right.
   - Back keeps what was typed, and nothing is saved until "Start my term".
 - **Term at a glance (`.glance`).** A two-column ledger: muted labels and plain values. The mid-term and final rows are labelled in exam-text red.
+- **Next up.**
+  - Directly under the greeting comes an ink `.h2` "Next up" (or "Next class"), with a small muted date line under it.
+  - Below that is one item row whose title may wrap instead of truncating.
+  - When there's no class to come, the first deadline moves up here and leaves Due soon.
+- **Curriculum line.** A programme with one published batch shows it read-only ("Curriculum: …, the only one published"). A student who started before that batch began gets a plain warning note on the suggestions.
 - **Term plan.** Suggested courses are ruled lines in three parts: the code in a fixed tabular column, the title, and a ghost ink-blue "Add".
 - **Toast (`.toast`).**
   - A slip of ink on paper, inverted: ink background and paper text, with the overlay shadow.
-  - It shows for 6s, or 10s when it has an action.
+  - It shows for at least 6s (about 70ms a character), or 10s with an action. It pauses while hovered or focused, and closes on Escape.
+  - It leaves with a 160ms fade, and on phones it sits above the tab bar and the round add button.
+  - On the blackboard it uses a `line-strong` hairline instead of a shadow.
   - **Reward** toasts lead with an ink tick drawn in 420ms, in semibold, and say how early the work was finished, plus the on-time streak from three onwards. The voice is a warm senior, with no emoji.
 - **Dialog (`dialog.sheet`).** On paper it rises 0.75rem and fades in over 220ms. On phones it slides up from the bottom.
 - **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–220ms, for state changes only. Reduced motion turns all of it off.

@@ -470,6 +470,26 @@ dialog.sheet::backdrop {
     transform: translateY(0.5rem);
   }
 }
+/* The stack sits above the phone's tab bar and the round add button. */
+.toasts {
+  bottom: calc(9rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 640px) {
+  .toasts {
+    bottom: 1.5rem;
+  }
+}
+.toast.is-leaving {
+  opacity: 0;
+  transform: translateY(0.25rem);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+.dark .toast {
+  box-shadow: none;
+  border: 1px solid var(--line-strong);
+}
 .toast-action,
 .toast-action:hover {
   color: var(--accent-soft);
@@ -488,13 +508,22 @@ dialog.sheet::backdrop {
   stroke-dashoffset: 24;
   animation: ink-draw 420ms 120ms var(--ease-out) forwards;
 }
+/* A done mark is drawn, not stamped: the same stroke as the reward's tick. */
+.draw-in path,
+.draw-in polyline {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: ink-draw 360ms var(--ease-out) forwards;
+}
 @keyframes ink-draw {
   to {
     stroke-dashoffset: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ink-tick path {
+  .ink-tick path,
+  .draw-in path,
+  .draw-in polyline {
     stroke-dashoffset: 0;
   }
 }

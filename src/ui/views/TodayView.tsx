@@ -5,6 +5,7 @@ import { codeKey, findDepartment, termPlan, type CatalogCourse } from '../../eng
 import { addDays, formatDate, formatTime, nowHMInDhaka } from '../../engine/dates';
 import { greeting, ordinal, termWeek } from '../../engine/encourage';
 import { greetName } from '../../engine/profile';
+import { OlderIntakeNote } from '../profile';
 import { removalOn } from '../../engine/schedule';
 import { attendanceAlerts, classPlace, countdown, daysAway, dueSoon, nextClass } from '../../engine/today';
 import type { AgendaItem } from '../../engine/agenda';
@@ -80,7 +81,7 @@ export function TodayView() {
       {conflicts.length > 0 && (
         <section aria-label="Warnings" className="flex flex-col gap-2">
           {conflicts.map((c) => (
-            <p key={c.id} role="alert" className="wrap-safe rounded-lg bg-[var(--warn-bg)] p-3 text-[var(--warn-text)]">
+            <p key={c.id} role="alert" className="wrap-safe rounded-[var(--radius)] bg-[var(--warn-bg)] p-3 text-[var(--warn-text)]">
               <Icon icon={TriangleAlert} className="mr-1 inline align-[-3px]" /> {c.message}
             </p>
           ))}
@@ -123,12 +124,12 @@ export function TodayView() {
               <h2 id="att-h" className="h2 mb-2">
                 Attendance
               </h2>
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col">
                 {alerts.map(({ course, stats }) => (
-                  <li key={course.id} className="card flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 p-3">
-                    <span aria-hidden="true" className="h-8 w-1.5 shrink-0 rounded" style={{ background: courseColor(course, data) }} />
+                  <li key={course.id} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--rule)] py-2.5">
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: courseColor(course, data) }} />
                         {course.code}: {stats.status === 'below' ? 'below the minimum' : 'close to the minimum'}
                       </span>
                       <span className="small muted block">
@@ -266,6 +267,7 @@ function TermPlan({ plan }: { plan: ReturnType<typeof useTermPlan> }) {
           Your {ordinal(p.termNumber)} {word}
         </h2>
         <p className="small muted">Usually taken now, from your curriculum. Add the ones you're taking, then set their days and times.</p>
+        <OlderIntakeNote termNumber={p.termNumber} curriculumId={p.curriculumId} dept={dept} />
       </div>
       <ul className="flex min-w-0 flex-col">
         {plan.map((c, i) => (
@@ -295,10 +297,15 @@ function NextUp({ item }: { item: AgendaItem }) {
   const actions = useActions();
   return (
     <section aria-labelledby="nextup-h" className="card pad flex min-w-0 flex-col gap-1">
-      <h2 id="nextup-h" className="font-semibold text-[var(--muted)]">
-        Next up · {formatDate(item.date, { weekday: true })}, {daysAway(data.today, item.date)}
-      </h2>
-      <ItemRow item={item} data={data} onOpen={actions.open} />
+      <div>
+        <h2 id="nextup-h" className="h2">
+          Next up
+        </h2>
+        <p className="small muted">
+          <time>{formatDate(item.date, { weekday: true })}</time>, {daysAway(data.today, item.date)}
+        </p>
+      </div>
+      <ItemRow item={item} data={data} onOpen={actions.open} wrap />
     </section>
   );
 }

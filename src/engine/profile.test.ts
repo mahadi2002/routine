@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import catalogFile from '../../data/uiu/catalog.json';
 import cseFile from '../../data/uiu/courses/cse.json';
 import { allDepartments, calendarIdFor, codeKey, curriculumCourses, findCatalogCourse, findDepartment, termPlan, type Catalog, type ProgrammeCourses } from './catalog';
-import { greetName, normalizeStudentId, trimesterLabel, validateProfile } from './profile';
+import { batchStart, greetName, normalizeStudentId, shiftTrimester, startedBeforeBatch, trimesterLabel, validateProfile } from './profile';
 
 const CATALOG = catalogFile as Catalog;
 const COURSE_FILES = import.meta.glob<ProgrammeCourses>('../../data/uiu/courses/*.json', { eager: true, import: 'default' });
@@ -32,6 +32,22 @@ describe('validateProfile', () => {
     });
     expect(validateProfile({ ...ok, studentId: '12ab' }, ids).studentId).toBe('A student ID is 6 to 12 digits.');
     expect(validateProfile({ ...ok, name: 'x'.repeat(81) }, ids).name).toBe('Use at most 80 characters.');
+  });
+});
+
+describe('curriculum batches and intake', () => {
+  test('trimester arithmetic and batch starts', () => {
+    expect(shiftTrimester('263', -2)).toBe('261');
+    expect(shiftTrimester('261', -1)).toBe('253');
+    expect(shiftTrimester('253', 1)).toBe('261');
+    expect(batchStart('Summer 2026 onwards')).toBe('262');
+    expect(batchStart('Spring 2023-Summer 2026')).toBe('231');
+    expect(batchStart('Batch 233 curriculum')).toBeUndefined();
+  });
+  test('a 3rd-trimester student in Fall 2026 started in Spring 2026, before the Summer 2026 batch', () => {
+    expect(startedBeforeBatch('263', 3, 'Summer 2026 onwards')).toBe(true);
+    expect(startedBeforeBatch('263', 2, 'Summer 2026 onwards')).toBe(false);
+    expect(startedBeforeBatch('263', 9, 'Current curriculum')).toBe(false);
   });
 });
 

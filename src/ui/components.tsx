@@ -89,23 +89,68 @@ const ToastCtx = createContext<ShowToast>(() => {});
 export const useToast = () => use(ToastCtx);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [msgs, setMsgs] = useState<ToastMsg[]>([]);
-  const show = useCallback<ShowToast>((text, action, tone) => {
-    const id = Date.now() + Math.random();
-    setMsgs((m) => [...m.slice(-2), { id, text, action, tone }]);
-    // Longer when there is something to press (Undo), so it can be reached in time.
-    setTimeout(() => setMsgs((m) => m.filter((x) => x.id !== id)), action ? 10_000 : 6000);
+  const [msgs, setMsgs] = useState<(ToastMsg & { leaving?: boolean })[]>([]);
+  const timers = useRef(new Map<number, { left: number; since: number; handle?: ReturnType<typeof setTimeout> }>());
+  const held = useRef(false);
+
+  const remove = useCallback((id: number) => {
+    timers.current.delete(id);
+    // Fade out, then leave the page.
+    setMsgs((m) => m.map((x) => (x.id === id ? { ...x, leaving: true } : x)));
+    setTimeout(() => setMsgs((m) => m.filter((x) => x.id !== id)), 160);
   }, []);
+  const run = useCallback(
+    (id: number) => {
+      const t = timers.current.get(id);
+      if (!t || held.current) return;
+      t.since = Date.now();
+      t.handle = setTimeout(() => remove(id), t.left);
+    },
+    [remove],
+  );
+  // Hovering or focusing the toasts holds them; they continue where they stopped.
+  const hold = useCallback((on: boolean) => {
+    held.current = on;
+    for (const [id, t] of timers.current) {
+      if (on) {
+        clearTimeout(t.handle);
+        t.left = Math.max(1500, t.left - (Date.now() - t.since));
+      } else run(id);
+    }
+  }, [run]);
+
+  const show = useCallback<ShowToast>(
+    (text, action, tone) => {
+      const id = Date.now() + Math.random();
+      setMsgs((m) => [...m.slice(-2), { id, text, action, tone }]);
+      // Time to read it (about 70 ms a character), longer when there is something to press (Undo).
+      timers.current.set(id, { left: Math.max(action ? 10_000 : 6000, text.length * 70), since: Date.now() });
+      run(id);
+    },
+    [run],
+  );
+
+  useEffect(() => {
+    if (!msgs.length) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('dialog[open]') && msgs.forEach((m) => remove(m.id));
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, [msgs, remove]);
+
   return (
     <ToastCtx value={show}>
       {children}
       <div
         role="status"
         aria-live="polite"
-        className="no-print pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 sm:bottom-6"
+        onPointerEnter={() => hold(true)}
+        onPointerLeave={() => hold(false)}
+        onFocus={() => hold(true)}
+        onBlur={() => hold(false)}
+        className="toasts no-print pointer-events-none fixed inset-x-0 z-50 flex flex-col items-center gap-2 px-4"
       >
         {msgs.map((m) => (
-          <div key={m.id} className={`toast pointer-events-auto flex max-w-[min(100%,34rem)] items-center gap-3 px-4 py-2 ${m.tone === 'reward' ? 'toast-reward' : ''}`}>
+          <div key={m.id} className={`toast pointer-events-auto flex max-w-[min(100%,34rem)] items-center gap-3 px-4 py-2 ${m.tone === 'reward' ? 'toast-reward' : ''} ${m.leaving ? 'is-leaving' : ''}`}>
             {m.tone === 'reward' && (
               <svg className="ink-tick shrink-0" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 12.5l5 5L20 6.5" />
@@ -118,7 +163,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 className="btn btn-ghost toast-action min-h-0 px-2"
                 onClick={() => {
                   m.action!.run();
-                  setMsgs((all) => all.filter((x) => x.id !== m.id));
+                  remove(m.id);
                 }}
               >
                 {m.action.label}

@@ -4,7 +4,7 @@ import { CATALOG, CURRENT_TRIMESTER_CODE, DEFAULT_TRIMESTER_ID, latestCalendar, 
 import { allDepartments, calendarIdFor, findDepartment, termPlan, type Department } from '../engine/catalog';
 import { formatRange } from '../engine/dates';
 import { ordinal, termGlance, type TermGlance } from '../engine/encourage';
-import { greetName, MAX_TERM, normalizeStudentId, validateProfile, type Profile, type ProfileErrors } from '../engine/profile';
+import { greetName, MAX_TERM, normalizeStudentId, startedBeforeBatch, validateProfile, type Profile, type ProfileErrors } from '../engine/profile';
 import { termWord, useProgrammeCourses } from './catalogHooks';
 import { useToast } from './components';
 import { useData } from './data';
@@ -197,6 +197,20 @@ function toProfile(draft: Draft, old: Profile | null | undefined): Profile {
     avatarPath: old?.avatarPath,
     updatedAt: nowIso(),
   };
+}
+
+/**
+ * A student further along than the curriculum batch is old (a 3rd-trimester student and a batch that
+ * began last trimester) probably follows an older curriculum, so the suggestions may not be theirs.
+ */
+export function OlderIntakeNote({ termNumber, curriculumId, dept }: { termNumber?: number; curriculumId?: string; dept: Department }) {
+  const batch = dept.curricula.find((c) => c.id === curriculumId) ?? dept.curricula[0];
+  if (!termNumber || !batch || dept.calendar === 'pharmacy' || !startedBeforeBatch(CURRENT_TRIMESTER_CODE, termNumber, batch.name)) return null;
+  return (
+    <p className="small mt-1 rounded-[var(--radius)] bg-[var(--warn-bg)] px-3 py-2 text-[var(--warn-text)]">
+      You started before the {batch.name} curriculum began, so your course list may be an older one. Check these against your own curriculum.
+    </p>
+  );
 }
 
 /** Every profile field in one form, for Settings. */
@@ -393,6 +407,7 @@ function GlanceStep({ draft, dept }: { draft: Draft; dept: Department }) {
             Usually in your {ordinal(draft.termNumber!)} {word}
           </h2>
           <p className="small muted">From your curriculum. You'll add the ones you're taking, with their times, from Today.</p>
+          <OlderIntakeNote termNumber={draft.termNumber} curriculumId={draft.curriculumId} dept={dept} />
           <ul className="mt-1 flex flex-col">
             {plan.map((c, i) => (
               <li key={`${c.code ?? c.title}-${i}`} className="flex min-w-0 items-baseline gap-3 border-b border-[var(--rule)] py-1.5 last:border-b-0">

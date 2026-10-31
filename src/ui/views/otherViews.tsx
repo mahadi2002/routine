@@ -118,7 +118,7 @@ export function TasksView() {
                         className="grid min-h-[var(--tap)] min-w-[var(--tap)] place-items-center"
                       >
                         <span className={`grid h-6 w-6 place-items-center rounded-md border-2 ${t.done ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--muted)]'}`}>
-                          {t.done && <Icon icon={Check} size={16} />}
+                          {t.done && <Icon icon={Check} size={16} className="draw-in" />}
                         </span>
                       </button>
                       <button type="button" className="min-h-[var(--tap)] min-w-0 flex-1 py-1 text-left" onClick={() => actions.show({ kind: 'task', task: t })}>

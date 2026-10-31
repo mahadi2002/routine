@@ -40,6 +40,27 @@ export function trimesterLabel(code: string): string | undefined {
   return `${TERMS[m[2] as keyof typeof TERMS]} 20${m[1]}`;
 }
 
+/** The trimester `n` trimesters before (negative) or after `code`: ("263", -2) → "261". */
+export function shiftTrimester(code: string, n: number): string {
+  const i = Number(code.slice(0, 2)) * 3 + Number(code[2]) - 1 + n;
+  return `${String(Math.floor(i / 3)).padStart(2, '0')}${(i % 3) + 1}`;
+}
+
+/** The first trimester of a batch named like "Summer 2026 onwards" or "Spring 2023-Summer 2026". */
+export function batchStart(name: string): string | undefined {
+  const m = /^(Spring|Summer|Fall) 20(\d{2})\b/.exec(name.trim());
+  return m ? `${m[2]}${{ Spring: 1, Summer: 2, Fall: 3 }[m[1] as 'Spring' | 'Summer' | 'Fall']}` : undefined;
+}
+
+/**
+ * Whether a student in their `termNumber`th trimester now started before the batch began, so the batch's
+ * course list may not be theirs (UIU trimester programmes; three a year).
+ */
+export function startedBeforeBatch(currentCode: string, termNumber: number, batchName: string): boolean {
+  const start = batchStart(batchName);
+  return !!start && shiftTrimester(currentCode, 1 - termNumber) < start;
+}
+
 /** Removes spaces and dashes people type in IDs ("011 201 234", "011-201-234"). */
 export function normalizeStudentId(raw: string): string {
   return raw.replace(/[\s-]/g, '');
