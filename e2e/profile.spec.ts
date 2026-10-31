@@ -44,7 +44,7 @@ test('first run: three steps, each checked; the term at a glance; the greeting a
   // Step 3: the term at a glance, this trimester's courses from the curriculum, and the theme.
   await expect(page.getByRole('heading', { name: 'Tanmay, here’s your term' })).toBeVisible();
   const glance = page.getByRole('region', { name: 'This trimester' });
-  await expect(glance).toContainText('27 Oct to 20 Jan 2027 · 13 weeks');
+  await expect(glance).toContainText('27 Oct – 20 Jan · 13 weeks');
   await expect(glance).toContainText('Mid-terms');
   await expect(page.getByRole('region', { name: 'Usually in your 3rd trimester' })).toContainText('CSE 2215');
   await page.getByRole('radio', { name: 'Blackboard' }).click();
