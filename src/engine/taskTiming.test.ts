@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
+import type { EventTypeId } from './types';
 import { earnedCredits, gpa, gradePoints, GRADES, passedAll } from './grades';
-import { isAssessmentMissed, isMissed, spanProgress, timingError, timingOfTask } from './taskTiming';
+import { isAssessmentMissed, isMissed, isMissedItem, spanProgress, timingError, timingOfTask } from './taskTiming';
 
 describe('task timing', () => {
   test('tasks without a timing are deadlines', () => {
@@ -61,5 +62,17 @@ describe('grades', () => {
     expect(passedAll(term)).toBe(false);
     expect(earnedCredits(term)).toBe(4);
     expect(passedAll(term.slice(0, 1))).toBe(true);
+  });
+});
+
+describe('missed items on the agenda', () => {
+  const base = { kind: 'task' as const, typeId: 'task' as EventTypeId, date: '2026-11-05', done: false };
+  test('tasks and hand-ins are missed once past; CTs and exams never are', () => {
+    expect(isMissedItem(base, '2026-11-06', '09:00')).toBe(true);
+    expect(isMissedItem({ ...base, start: '10:00' }, '2026-11-05', '10:30')).toBe(true);
+    expect(isMissedItem({ ...base, start: '10:00', end: '12:00' }, '2026-11-05', '10:30')).toBe(false);
+    expect(isMissedItem({ ...base, kind: 'assessment' as const, typeId: 'assignment' as EventTypeId }, '2026-11-06', '09:00')).toBe(true);
+    expect(isMissedItem({ ...base, kind: 'assessment' as const, typeId: 'ct' as EventTypeId }, '2026-11-06', '09:00')).toBe(false);
+    expect(isMissedItem({ ...base, done: true }, '2026-11-06', '09:00')).toBe(false);
   });
 });

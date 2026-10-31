@@ -7,6 +7,7 @@
  * - span: worked on from one day to another ("Project, 2–15 Nov").
  */
 import { diffDays, hmToMinutes } from './dates';
+import type { AgendaItem } from './agenda';
 import type { Assessment, HM, ISODate, Task, TaskTiming } from './types';
 
 export type { TaskTiming };
@@ -57,4 +58,20 @@ export function timingError(due: ISODate | undefined, timing: TaskTiming): strin
     if (timing.from > due) return 'The first day must be on or before the last day.';
   }
   return null;
+}
+
+/** Assessments the student hands in, so they can be missed; CTs and exams are sat, not submitted. */
+export const DELIVERABLES: ReadonlySet<string> = new Set(['assignment', 'presentation', 'project', 'labtask']);
+
+/** A task or hand-in on the agenda whose time has passed without being marked done. */
+export function isMissedItem(
+  it: Pick<AgendaItem, 'kind' | 'typeId' | 'date' | 'start' | 'end' | 'done'>,
+  today: ISODate,
+  now: HM,
+): boolean {
+  if (it.done) return false;
+  if (it.kind !== 'task' && !(it.kind === 'assessment' && DELIVERABLES.has(it.typeId))) return false;
+  if (it.date < today) return true;
+  const over = it.end ?? it.start;
+  return it.date === today && !!over && hmToMinutes(over) < hmToMinutes(now);
 }

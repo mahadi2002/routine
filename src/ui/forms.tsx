@@ -10,9 +10,10 @@ import { editEvent, type EditScope } from '../engine/edits';
 import { ASSESSMENT_TYPES, assessmentLabel } from '../engine/eventTypes';
 import { suggestTheoryLink } from '../engine/linking';
 import { DAY_PAIRS, LAB_SLOTS, sameDays, sameSlot, THEORY_SLOTS } from '../engine/slots';
+import { timingError, timingOfTask } from '../engine/taskTiming';
 import { classTimeOn, nextClass } from '../engine/schedule';
 import { detectConflicts } from '../engine/conflicts';
-import type { Assessment, Course, CourseKind, CustomEvent, EventTypeId, Priority, Session, Task, Weekday } from '../engine/types';
+import type { Assessment, Course, CourseKind, CustomEvent, EventTypeId, Priority, Session, Task, TaskTiming, Weekday } from '../engine/types';
 import { safeUrl } from '../lib/safeUrl';
 import { ColorPicker, Dialog, Field, ScopeDialog, useToast } from './components';
 import { useData } from './data';
@@ -772,6 +773,11 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
   const [title, setTitle] = useState(task?.title ?? '');
   const [due, setDue] = useState(task?.due ?? preset?.due ?? '');
   const [dueTime, setDueTime] = useState(task?.dueTime ?? '');
+  const initial = timingOfTask(task ?? {});
+  const [mode, setMode] = useState<TaskTiming['mode']>(initial.mode);
+  const [periodStart, setPeriodStart] = useState(initial.mode === 'period' ? initial.start : '16:00');
+  const [periodEnd, setPeriodEnd] = useState(initial.mode === 'period' ? initial.end : '18:00');
+  const [spanFrom, setSpanFrom] = useState(initial.mode === 'span' ? initial.from : '');
   const [priority, setPriority] = useState<Priority>(task?.priority ?? 'medium');
   const [categoryId, setCategoryId] = useState(task?.categoryId ?? '');
   const [courseId, setCourseId] = useState(task?.courseId ?? preset?.courseId ?? '');
@@ -783,12 +789,18 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
     e.preventDefault();
     if (!title.trim()) return setError('Give the task a title.');
     if (due && !isISODate(due)) return setError('Pick a valid due date.');
+    const timing: TaskTiming =
+      mode === 'period' ? { mode, start: periodStart, end: periodEnd } : mode === 'span' ? { mode, from: spanFrom } : { mode: 'deadline' };
+    if (mode === 'span' && !isISODate(spanFrom)) return setError('Pick the first day.');
+    const wrong = timingError(due || undefined, timing);
+    if (wrong) return setError(wrong);
     const now = nowIso();
     await data.db.tasks.put({
       id: task?.id ?? newId(),
       title: title.trim(),
       due: due || undefined,
-      dueTime: due && dueTime ? dueTime : undefined,
+      dueTime: mode === 'deadline' && due && dueTime ? dueTime : undefined,
+      timing: mode === 'deadline' ? undefined : timing,
       done: task?.done ?? false,
       priority,
       subtasks: subtasks.filter((s) => s.title.trim()),
@@ -814,10 +826,43 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
     >
       <form id="task-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Field label="Task">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Grade lab reports" />}</Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Due date">{(id) => <input id={id} type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
-          <Field label="Time">{(id) => <input id={id} type="time" className="input" value={dueTime} disabled={!due} onChange={(e) => setDueTime(e.target.value)} />}</Field>
-        </div>
+        <fieldset className="flex min-w-0 flex-col gap-3">
+          <legend className="label">When</legend>
+          <div role="group" aria-label="How it's timed" className="grid grid-cols-3 gap-1.5">
+            {(
+              [
+                ['deadline', 'Deadline'],
+                ['period', 'Time period'],
+                ['span', 'From – to'],
+              ] as const
+            ).map(([m, label]) => (
+              <button key={m} type="button" aria-pressed={mode === m} className={`chip w-full ${mode === m ? 'is-on' : ''}`} onClick={() => setMode(m)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {mode === 'deadline' && (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Due date">{(id) => <input id={id} type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
+              <Field label="By (optional)">{(id) => <input id={id} type="time" className="input" value={dueTime} disabled={!due} onChange={(e) => setDueTime(e.target.value)} />}</Field>
+            </div>
+          )}
+          {mode === 'period' && (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="col-span-2 sm:col-span-1">
+                <Field label="Day">{(id) => <input id={id} type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
+              </div>
+              <Field label="From">{(id) => <input id={id} type="time" className="input" value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} />}</Field>
+              <Field label="To">{(id) => <input id={id} type="time" className="input" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} />}</Field>
+            </div>
+          )}
+          {mode === 'span' && (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="First day">{(id) => <input id={id} type="date" className="input" value={spanFrom} onChange={(e) => setSpanFrom(e.target.value)} />}</Field>
+              <Field label="Last day">{(id) => <input id={id} type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
+            </div>
+          )}
+        </fieldset>
         <fieldset className="min-w-0">
           <legend className="label">Priority</legend>
           <div className="grid grid-cols-3 gap-2">
