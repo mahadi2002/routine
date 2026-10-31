@@ -208,7 +208,7 @@ export function OlderIntakeNote({ termNumber, curriculumId, dept }: { termNumber
   if (!termNumber || !batch || dept.calendar === 'pharmacy' || !startedBeforeBatch(CURRENT_TRIMESTER_CODE, termNumber, batch.name)) return null;
   return (
     <p className="small mt-1 rounded-[var(--radius)] bg-[var(--warn-bg)] px-3 py-2 text-[var(--warn-text)]">
-      You started before the {batch.name} curriculum began, so your course list may be an older one. Check these against your own curriculum.
+      You started before the curriculum for {batch.name} began, so your course list may be an older one. Check these against your own.
     </p>
   );
 }

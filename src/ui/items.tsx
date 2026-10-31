@@ -146,7 +146,7 @@ export function ItemRow({ item, data, onOpen, compact, wrap }: { item: AgendaIte
         </span>
         {done && (
           <span className="small inline-flex shrink-0 items-center gap-1 font-semibold text-[var(--accent)]">
-            <Icon icon={Check} size={16} className="draw-in" /> Done
+            <Icon icon={Check} size={16} /> Done
           </span>
         )}
       </span>

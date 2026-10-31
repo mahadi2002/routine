@@ -175,7 +175,7 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
 - **Item row (`ItemRow`).**
   - A ruled line holds a 36px icon tile, a bold title, and a muted subtitle led by the course's 10px colour mark.
   - The hover wash bleeds 0.5rem past the text column like a highlighter (only on devices that hover).
-  - Done shows an ink-blue check with "Done". Done marks (`.draw-in`) are drawn in 360ms, the same stroke as the reward tick.
+  - Done shows an ink-blue check with "Done". A task's tick is drawn (`.draw-in`, 360ms, the reward's stroke) only in the moment it is ticked; earlier ticks sit still.
   - Official calendar items use paper-wash tiles with ink line icons. Exam windows are the only red tiles.
 - **Theme menu.**
   - It is a menu button in the top bar with three `menuitemradio` options: Paper, Blackboard, Same as device.
@@ -192,7 +192,7 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Directly under the greeting comes an ink `.h2` "Next up" (or "Next class"), with a small muted date line under it.
   - Below that is one item row whose title may wrap instead of truncating.
   - When there's no class to come, the first deadline moves up here and leaves Due soon.
-- **Curriculum line.** A programme with one published batch shows it read-only ("Curriculum: …, the only one published"). A student who started before that batch began gets a plain warning note on the suggestions.
+- **Curriculum line.** A programme with one published batch shows it read-only ("Curriculum: …, the only one published"). A student who started before that batch began gets a warning note on the suggestions: in setup, and on Today until their first course is added.
 - **Term plan.** Suggested courses are ruled lines in three parts: the code in a fixed tabular column, the title, and a ghost ink-blue "Add".
 - **Toast (`.toast`).**
   - A slip of ink on paper, inverted: ink background and paper text, with the overlay shadow.

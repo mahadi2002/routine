@@ -267,7 +267,8 @@ function TermPlan({ plan }: { plan: ReturnType<typeof useTermPlan> }) {
           Your {ordinal(p.termNumber)} {word}
         </h2>
         <p className="small muted">Usually taken now, from your curriculum. Add the ones you're taking, then set their days and times.</p>
-        <OlderIntakeNote termNumber={p.termNumber} curriculumId={p.curriculumId} dept={dept} />
+        {/* Once a course is added the student has checked their list; the note has done its job. */}
+        {!data.courses.length && <OlderIntakeNote termNumber={p.termNumber} curriculumId={p.curriculumId} dept={dept} />}
       </div>
       <ul className="flex min-w-0 flex-col">
         {plan.map((c, i) => (
