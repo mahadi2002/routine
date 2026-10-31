@@ -418,6 +418,296 @@
      "credits": 3,
      "category": "(from plan) 4th year 2nd Semester"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "English I",
+       "code": "ENG 1011"
+      },
+      {
+       "title": "Differential and Integral Calculus",
+       "code": "MATH 1101"
+      },
+      {
+       "title": "Financial and Managerial Accounting",
+       "code": "ACT 2111"
+      },
+      {
+       "title": "Chemistry",
+       "code": "CHEM 1211"
+      },
+      {
+       "title": "Surveying",
+       "code": "CE 1201"
+      },
+      {
+       "title": "Civil Engineering Drawing I",
+       "code": "CE 1100"
+      },
+      {
+       "title": "Chemistry Lab",
+       "code": "CHEM 1212"
+      },
+      {
+       "title": "Practical Surveying",
+       "code": "CE 1202"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "English II",
+       "code": "ENG 1013"
+      },
+      {
+       "title": "Linear Algebra, Ordinary and Partial Differential equations",
+       "code": "MATH 1201"
+      },
+      {
+       "title": "Engineering Mechanics",
+       "code": "CE 1101"
+      },
+      {
+       "title": "Physics",
+       "code": "PHY 1201"
+      },
+      {
+       "title": "Basic Electrical Engineering",
+       "code": "EEE 1201"
+      },
+      {
+       "title": "History of the Emergence of Bangladesh",
+       "code": "BDS 1201"
+      },
+      {
+       "title": "Civil Engineering Drawing II",
+       "code": "CE 1200"
+      },
+      {
+       "title": "Physics Lab",
+       "code": "PHY 1202"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Matrices and Vector Analysis",
+       "code": "MATH 2101"
+      },
+      {
+       "title": "Engineering Materials",
+       "code": "CE 2101"
+      },
+      {
+       "title": "Engineering Geology and Geomorphology",
+       "code": "CE 2201"
+      },
+      {
+       "title": "Mechanics of Solids I",
+       "code": "CE 2111"
+      },
+      {
+       "title": "Fluid Mechanics",
+       "code": "CE 2171"
+      },
+      {
+       "title": "Computer Programming Lab",
+       "code": "CSE 2100"
+      },
+      {
+       "title": "Engineering Materials Laboratory",
+       "code": "CE 2102"
+      },
+      {
+       "title": "Fluid Mechanics Laboratory",
+       "code": "CE 2172"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Laplace Transformation, Probability and Statistics",
+       "code": "MATH 2103"
+      },
+      {
+       "title": "Numerical Analysis and Computer Programming",
+       "code": "CE 2203"
+      },
+      {
+       "title": "Mechanics of Solids II",
+       "code": "CE 2211"
+      },
+      {
+       "title": "Engineering Hydrology",
+       "code": "CE 2271"
+      },
+      {
+       "title": "Economics",
+       "code": "ECO 4101"
+      },
+      {
+       "title": "Details of Construction",
+       "code": "CE 2200"
+      },
+      {
+       "title": "GIS and Remote Sensing Lab",
+       "code": "CE 2104"
+      },
+      {
+       "title": "Structural Mechanics and Materials Laboratory",
+       "code": "CE 2212"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Structural Analysis and Design I",
+       "code": "CE 3111"
+      },
+      {
+       "title": "Design of Concrete Structures",
+       "code": "CE 3113"
+      },
+      {
+       "title": "Water Supply Engineering",
+       "code": "CE 3131"
+      },
+      {
+       "title": "Soil Mechanics",
+       "code": "CE 3241"
+      },
+      {
+       "title": "Introduction to Sustainable Development",
+       "code": "SDV 1107"
+      },
+      {
+       "title": "Construction Detailing and Estimation Lab",
+       "code": "CE 2100"
+      },
+      {
+       "title": "Environmental Engineering Laboratory",
+       "code": "CE 3132"
+      },
+      {
+       "title": "Geotechnical Engineering Laboratory",
+       "code": "CE 3142"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Design of Steel Structures",
+       "code": "CE 3211"
+      },
+      {
+       "title": "Wastewater Engineering",
+       "code": "CE 3231"
+      },
+      {
+       "title": "Foundation Engineering",
+       "code": "CE 4141"
+      },
+      {
+       "title": "Transportation Planning and Traffic Engineering",
+       "code": "CE 3251"
+      },
+      {
+       "title": "Open Channel Flow",
+       "code": "CE 3171"
+      },
+      {
+       "title": "Architectural, Engineering & Planning Appreciation",
+       "code": "ARCH 3200"
+      },
+      {
+       "title": "Reinforced Concrete Structure Design Lab",
+       "code": "CE 3112"
+      },
+      {
+       "title": "Open Channel Flow Laboratory",
+       "code": "CE 3172"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Project Planning and Construction Management",
+       "code": "CE 3201"
+      },
+      {
+       "title": "Structural Analysis and Design II",
+       "code": "CE 4111"
+      },
+      {
+       "title": "Highway Design and Railway Engineering",
+       "code": "CE 4151"
+      },
+      {
+       "title": "Irrigation and Flood Control",
+       "code": "CE 4171"
+      },
+      {
+       "title": "Steel Structures Design Lab",
+       "code": "CE 3212"
+      },
+      {
+       "title": "Highway Materials and Traffic Engineering Design Lab",
+       "code": "CE 4152"
+      },
+      {
+       "title": "Final Year Design Project I",
+       "code": "CE 4000A"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Engineering Ethics and Professional Practices",
+       "code": "CE 4201"
+      },
+      {
+       "title": "Optional I"
+      },
+      {
+       "title": "Optional II"
+      },
+      {
+       "title": "Optional III"
+      },
+      {
+       "title": "Optional IV"
+      },
+      {
+       "title": "Industrial Attachment and Professional Practices",
+       "code": "CE 4202"
+      },
+      {
+       "title": "Computer Applications in Civil Engineering",
+       "code": "CE 4110"
+      },
+      {
+       "title": "Final Year Design Project II",
+       "code": "CE 4000B"
+      }
+     ]
+    }
    ]
   }
  ]

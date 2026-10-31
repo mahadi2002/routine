@@ -641,6 +641,267 @@
      "credits": 3,
      "category": "(from plan) Trimester 8"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "Programming for Data Science",
+       "code": "DS 1501"
+      },
+      {
+       "title": "Programming for Data Science Laboratory",
+       "code": "DS 1502"
+      },
+      {
+       "title": "English I",
+       "code": "ENG 1011"
+      },
+      {
+       "title": "History of the Emergence of Bangladesh",
+       "code": "BDS 1201"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "Object Oriented Programming for Data Science",
+       "code": "DS 1115"
+      },
+      {
+       "title": "Object Oriented Programming for Data Science Lab-",
+       "code": "DS 1116"
+      },
+      {
+       "title": "English II",
+       "code": "ENG 1013"
+      },
+      {
+       "title": "Fundamental Calculus",
+       "code": "MATH 1151"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Fundamentals of Data Science",
+       "code": "DS 1101"
+      },
+      {
+       "title": "Biology",
+       "code": "BIO 3105"
+      },
+      {
+       "title": "Linear Algebra",
+       "code": "MATH 2107"
+      },
+      {
+       "title": "Physics",
+       "code": "PHY 2105"
+      },
+      {
+       "title": "Physics Laboratory",
+       "code": "PHY 2106"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Data Structures and Algorithms I",
+       "code": "CSE 2215"
+      },
+      {
+       "title": "Data Structures and Algorithms I Laboratory",
+       "code": "CSE 2216"
+      },
+      {
+       "title": "Advanced Calculus",
+       "code": "MATH 1153"
+      },
+      {
+       "title": "Humanities Optional - I"
+      },
+      {
+       "title": "Discrete Mathematics",
+       "code": "CSE 2213"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Data Structures and Algorithms II",
+       "code": "CSE 2217"
+      },
+      {
+       "title": "Data Structures and Algorithms II Laboratory",
+       "code": "CSE 2218"
+      },
+      {
+       "title": "Probability and Statistics",
+       "code": "MATH 2205"
+      },
+      {
+       "title": "Data Wrangling",
+       "code": "DS 3885"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Database Management Systems",
+       "code": "CSE 3521"
+      },
+      {
+       "title": "Database Management Systems Laboratory",
+       "code": "CSE 3522"
+      },
+      {
+       "title": "Advanced Probability and Statistics",
+       "code": "DS 3101"
+      },
+      {
+       "title": "Data Visualization",
+       "code": "DS 3521"
+      },
+      {
+       "title": "Data Visualization Laboratory",
+       "code": "DS 3522"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Machine Learning",
+       "code": "DS 4889"
+      },
+      {
+       "title": "Simulation and Modelling",
+       "code": "DS 4523"
+      },
+      {
+       "title": "Data Analytics",
+       "code": "DS 4891"
+      },
+      {
+       "title": "Data Analytics Laboratory",
+       "code": "DS 4892"
+      },
+      {
+       "title": "Technical Report Writing and Presentation",
+       "code": "DS 3120"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Machine Learning Systems Design",
+       "code": "DS 4429"
+      },
+      {
+       "title": "Bayesian Statistics",
+       "code": "DS 2251"
+      },
+      {
+       "title": "Systems Optional - I"
+      },
+      {
+       "title": "Regression and Time Series Analysis",
+       "code": "DS 3881"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "Deep Learning",
+       "code": "DS 4211"
+      },
+      {
+       "title": "Systems Optional - II"
+      },
+      {
+       "title": "Option - I"
+      },
+      {
+       "title": "Option - II"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Capstone Project I",
+       "code": "DS 4000A"
+      },
+      {
+       "title": "Data Privacy and Ethics",
+       "code": "DS 4217"
+      },
+      {
+       "title": "Option - I"
+      },
+      {
+       "title": "Option - II"
+      },
+      {
+       "title": "Big Data",
+       "code": "DS 4817"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Capstone Project II",
+       "code": "DS 4000B"
+      },
+      {
+       "title": "Humanities Optional - II"
+      },
+      {
+       "title": "Option - I"
+      },
+      {
+       "title": "Option - II"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Capstone Project III",
+       "code": "DS 4000C"
+      },
+      {
+       "title": "Humanities Optional - III"
+      },
+      {
+       "title": "Option - I"
+      },
+      {
+       "title": "Option - II"
+      }
+     ]
+    }
    ]
   }
  ]

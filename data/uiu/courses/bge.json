@@ -355,6 +355,248 @@
      "credits": 3,
      "category": "Core Courses on Biotechnology and Genetic Engineering (BGE)"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "Basic English",
+       "code": "ENG 1105"
+      },
+      {
+       "title": "Fundamentals of Mathematics",
+       "code": "MATH 1105"
+      },
+      {
+       "title": "Biophysical Chemistry",
+       "code": "CHEM 1103"
+      },
+      {
+       "title": "General Biology",
+       "code": "BGE 1001"
+      },
+      {
+       "title": "Basic Biochemistry",
+       "code": "BGE 1002"
+      },
+      {
+       "title": "Lab Experiments-I",
+       "code": "BGE 1008"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "History of the Emergence of Bangladesh",
+       "code": "BDS 1201"
+      },
+      {
+       "title": "Physics for Biologists-I",
+       "code": "PHY 1201"
+      },
+      {
+       "title": "Introductory Biotechnology and Genetic Engineering",
+       "code": "BGE 1003"
+      },
+      {
+       "title": "Basic Microbiology",
+       "code": "BGE 1004"
+      },
+      {
+       "title": "Lab Experiments-II",
+       "code": "BGE 1010"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Bioorganic Chemistry",
+       "code": "CHEM 2103"
+      },
+      {
+       "title": "Physics for Biologists-II",
+       "code": "PHY 2101"
+      },
+      {
+       "title": "Enzymes and Enzyme Kinetics",
+       "code": "BGE 2001"
+      },
+      {
+       "title": "Basics of Molecular Biology",
+       "code": "BGE 2002"
+      },
+      {
+       "title": "Protein Structure and Function",
+       "code": "BGE 2003"
+      },
+      {
+       "title": "Lab Experiments-III",
+       "code": "BGE 2008"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Basics of Computing and Information Technology",
+       "code": "CSE 2001"
+      },
+      {
+       "title": "Molecular Genetics",
+       "code": "BGE 2004"
+      },
+      {
+       "title": "Bioenergetics and Metabolism",
+       "code": "BGE 2005"
+      },
+      {
+       "title": "Cell Biology",
+       "code": "BGE 2006"
+      },
+      {
+       "title": "Human Physiology",
+       "code": "BGE 2007"
+      },
+      {
+       "title": "Lab Experiments-IV",
+       "code": "BGE 2010"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Biostatistics",
+       "code": "MATH 3101"
+      },
+      {
+       "title": "Animal and Plant Tissue Culture",
+       "code": "BGE 3001"
+      },
+      {
+       "title": "Basic Immunology",
+       "code": "BGE 3002"
+      },
+      {
+       "title": "Genomics, Proteomic and Bioinformatics",
+       "code": "BGE 3003"
+      },
+      {
+       "title": "Agriculture Biotechnology",
+       "code": "BGE 3004"
+      },
+      {
+       "title": "Animal Biotechnology",
+       "code": "BGE 3005"
+      },
+      {
+       "title": "Laboratory Experiments-V",
+       "code": "BGE 3010"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Software fundamentals in Computation",
+       "code": "CSE 3001"
+      },
+      {
+       "title": "Molecular Biology of the Diseases",
+       "code": "BGE 3006"
+      },
+      {
+       "title": "Recombinant DNA Technology",
+       "code": "BGE 3007"
+      },
+      {
+       "title": "Microbial Genetics",
+       "code": "BGE 3008"
+      },
+      {
+       "title": "Developmental Biology",
+       "code": "BGE 3009"
+      },
+      {
+       "title": "(title missing on page)",
+       "code": "BGE 3012"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Fermentation Technology and Bio-processing",
+       "code": "BGE 4001"
+      },
+      {
+       "title": "Biotechnology of Microbial System",
+       "code": "BGE 4002"
+      },
+      {
+       "title": "Computational Genomics and System Biology",
+       "code": "BGE 4003"
+      },
+      {
+       "title": "Medical Biotechnology",
+       "code": "BGE 4004"
+      },
+      {
+       "title": "Cellular Communication and Signaling",
+       "code": "BGE 4005"
+      },
+      {
+       "title": "GMOs, Biosafety and Bioethics",
+       "code": "BGE 4006"
+      },
+      {
+       "title": "Research Project",
+       "code": "BGE 4000"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Advanced Molecular Biology",
+       "code": "BGE 4008"
+      },
+      {
+       "title": "Virology and Oncology",
+       "code": "BGE 4009"
+      },
+      {
+       "title": "Methods in Biotechnology",
+       "code": "BGE 4010"
+      },
+      {
+       "title": "Environmental Biotechnology",
+       "code": "BGE 4011"
+      },
+      {
+       "title": "Aquaculture and Marine Biotechnology",
+       "code": "BGE 4012"
+      },
+      {
+       "title": "Business Perspective of Biotechnology",
+       "code": "BGE 4013"
+      },
+      {
+       "title": "Laboratory Experiments-VII",
+       "code": "BGE 4014"
+      }
+     ]
+    }
    ]
   }
  ]

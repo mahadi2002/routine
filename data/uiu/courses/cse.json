@@ -866,6 +866,296 @@
      "credits": 2,
      "category": "Final Year Design Project (6 credits)"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "English I",
+       "code": "ENG 1011"
+      },
+      {
+       "title": "History of the Emergence of Bangladesh",
+       "code": "BDS 1201"
+      },
+      {
+       "title": "Introduction to Computer Systems",
+       "code": "CSE 1110"
+      },
+      {
+       "title": "Fundamental Calculus",
+       "code": "MATH 1151"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "English II",
+       "code": "ENG 1013"
+      },
+      {
+       "title": "Structured Programming Language",
+       "code": "CSE 1111"
+      },
+      {
+       "title": "Structured Programming Language Laboratory",
+       "code": "CSE 1112"
+      },
+      {
+       "title": "Discrete Mathematics",
+       "code": "CSE 2213"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Calculus and Linear Algebra",
+       "code": "MATH 2183"
+      },
+      {
+       "title": "Physics",
+       "code": "PHY 2105"
+      },
+      {
+       "title": "Physics Laboratory",
+       "code": "PHY 2106"
+      },
+      {
+       "title": "Data Structure and Algorithms I",
+       "code": "CSE 2215"
+      },
+      {
+       "title": "Data Structure and Algorithms I Laboratory",
+       "code": "CSE 2216"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Coordinate Geometry and Vector Analysis",
+       "code": "MATH 2201"
+      },
+      {
+       "title": "Digital Logic Design",
+       "code": "CSE 1325"
+      },
+      {
+       "title": "Digital Logic Design Laboratory",
+       "code": "CSE 1326"
+      },
+      {
+       "title": "Object Oriented Programming",
+       "code": "CSE 1115"
+      },
+      {
+       "title": "Object Oriented Programming Laboratory",
+       "code": "CSE 1116"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Probability and Statistics",
+       "code": "MATH 2205"
+      },
+      {
+       "title": "Society, Environment and Engineering Ethics",
+       "code": "SOC 2101"
+      },
+      {
+       "title": "Data Structure and Algorithms II",
+       "code": "CSE 2217"
+      },
+      {
+       "title": "Data Structure and Algorithms II Laboratory",
+       "code": "CSE 2218"
+      },
+      {
+       "title": "Electrical Circuits",
+       "code": "EEE 2113"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Database Management Systems",
+       "code": "CSE 3521"
+      },
+      {
+       "title": "Database Management Systems Laboratory",
+       "code": "CSE 3522"
+      },
+      {
+       "title": "Web Programming",
+       "code": "CSE 4165"
+      },
+      {
+       "title": "Electronics",
+       "code": "EEE 2123"
+      },
+      {
+       "title": "Electronics Laboratory",
+       "code": "EEE 2124"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Computer Architecture",
+       "code": "CSE 3313"
+      },
+      {
+       "title": "Advanced Object Oriented Programming Laboratory",
+       "code": "CSE 2118"
+      },
+      {
+       "title": "Biology for Engineers",
+       "code": "BIO 3105"
+      },
+      {
+       "title": "System Analysis and Design",
+       "code": "CSE 3411"
+      },
+      {
+       "title": "System Analysis and Design Laboratory",
+       "code": "CSE 3412"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Microprocessors and Microcontrollers",
+       "code": "CSE 4325"
+      },
+      {
+       "title": "Microprocessors and Microcontrollers Laboratory",
+       "code": "CSE 4326"
+      },
+      {
+       "title": "Software Engineering",
+       "code": "CSE 3421"
+      },
+      {
+       "title": "Software Engineering Laboratory",
+       "code": "CSE 3422"
+      },
+      {
+       "title": "Artificial Intelligence",
+       "code": "CSE 3811"
+      },
+      {
+       "title": "Artificial Intelligence Laboratory",
+       "code": "CSE 3812"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "Theory of Computation",
+       "code": "CSE 2233"
+      },
+      {
+       "title": "Project Management",
+       "code": "PMG 4101"
+      },
+      {
+       "title": "Computer Networks",
+       "code": "CSE 3711"
+      },
+      {
+       "title": "Computer Networks Laboratory",
+       "code": "CSE 3712"
+      },
+      {
+       "title": "Machine Learning",
+       "code": "CSE 4889"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Final Year Design Project – I",
+       "code": "CSE 4000A"
+      },
+      {
+       "title": "Elective – I"
+      },
+      {
+       "title": "Operating Systems",
+       "code": "CSE 4509"
+      },
+      {
+       "title": "Operating Systems Laboratory",
+       "code": "CSE 4510"
+      },
+      {
+       "title": "General Education Optional-I"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "Final Year Design Project – II",
+       "code": "CSE 4000B"
+      },
+      {
+       "title": "Elective – II"
+      },
+      {
+       "title": "Elective – III"
+      },
+      {
+       "title": "Computer Security",
+       "code": "CSE 4531"
+      },
+      {
+       "title": "General Education Optional-II"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "Final Year Design Project – III",
+       "code": "CSE 4000C"
+      },
+      {
+       "title": "Elective – IV"
+      },
+      {
+       "title": "Elective – V"
+      },
+      {
+       "title": "Green Computing",
+       "code": "EEE 4261"
+      },
+      {
+       "title": "General Education Optional-III"
+      }
+     ]
+    }
    ]
   }
  ]

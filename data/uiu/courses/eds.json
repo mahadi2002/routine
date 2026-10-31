@@ -320,6 +320,216 @@
      "credits": 3,
      "category": "(from plan) 4th Year 1st Semester (Compulsory)"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "English I",
+       "code": "ENG 1011"
+      },
+      {
+       "title": "Introduction to Environmental Studies",
+       "code": "EDS 1101"
+      },
+      {
+       "title": "Population, Poverty and the Environment",
+       "code": "EDS 1102"
+      },
+      {
+       "title": "Introduction to Computer",
+       "code": "CSE 1105"
+      },
+      {
+       "title": "Bangladesh Studies",
+       "code": "GEN 1201"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "English II",
+       "code": "ENG 1013"
+      },
+      {
+       "title": "Introduction to Development Studies",
+       "code": "EDS 1201"
+      },
+      {
+       "title": "Environment: Science and Society",
+       "code": "EDS 3601"
+      },
+      {
+       "title": "Environmental Sociology",
+       "code": "SOC 2105"
+      },
+      {
+       "title": "Introduction to Ecological Anthropology",
+       "code": "ANTH 1201"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Environment, Development and Sustainability",
+       "code": "EDS 2301"
+      },
+      {
+       "title": "Development and Climate Change",
+       "code": "EDS 2402"
+      },
+      {
+       "title": "Development Geography and Globalization",
+       "code": "EDS 2302"
+      },
+      {
+       "title": "Social Inequality",
+       "code": "EDS 2303"
+      },
+      {
+       "title": "Environment, Conflict and Security",
+       "code": "EDS 2305"
+      },
+      {
+       "title": "Cultural, Religion and Environment",
+       "code": "EDS 2306"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Gender and Sustainable Development",
+       "code": "EDS 2401"
+      },
+      {
+       "title": "Introduction to Environmental and Natural Resource Development",
+       "code": "EDS 1203"
+      },
+      {
+       "title": "Statistics",
+       "code": "STAT 2105"
+      },
+      {
+       "title": "Environmental Law",
+       "code": "EDS 2403"
+      },
+      {
+       "title": "Environmental Biology, Ecology and Conservation",
+       "code": "EDS 2404"
+      },
+      {
+       "title": "People’s Participation in Environmental Management",
+       "code": "EDS 2405"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Quantitative Research Methodology",
+       "code": "EDS 3510"
+      },
+      {
+       "title": "Political Ecology",
+       "code": "EDS 3502"
+      },
+      {
+       "title": "Environmental Ethics",
+       "code": "EDS 3503"
+      },
+      {
+       "title": "Environmental Issues in Bangladesh",
+       "code": "EDS 3508"
+      },
+      {
+       "title": "Environmental Analysis",
+       "code": "EDS 3509"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "Development Economics",
+       "code": "ECO 3105"
+      },
+      {
+       "title": "Urban Development and Environmental Management",
+       "code": "EDS 3602"
+      },
+      {
+       "title": "Environment, Health and Safety",
+       "code": "EDS 3604"
+      },
+      {
+       "title": "GIS and Remote Sensing-I",
+       "code": "EDS 3606"
+      },
+      {
+       "title": "Environmental Pollution Control",
+       "code": "EDS 3603"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Qualitative Research Methodology",
+       "code": "EDS 4710"
+      },
+      {
+       "title": "GIS and Remote Sensing-II",
+       "code": "EDS 4708"
+      },
+      {
+       "title": "Environmental Hazards and Disaster Management",
+       "code": "EDS 4809"
+      },
+      {
+       "title": "Environmental Economics",
+       "code": "EDS 3605"
+      },
+      {
+       "title": "Sustainable Agriculture",
+       "code": "EDS 4705"
+      },
+      {
+       "title": "Environment, Development and Livelihoods",
+       "code": "EDS 4706"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Techniques of Environmental Valuation",
+       "code": "EDS 4801"
+      },
+      {
+       "title": "Environmental and Social Impact Assessment",
+       "code": "EDS 4805"
+      },
+      {
+       "title": "Research Project/Monograph",
+       "code": "EDS 4803"
+      },
+      {
+       "title": "Practicum and Internship",
+       "code": "EDS 4804"
+      }
+     ]
+    }
    ]
   }
  ]

@@ -24,7 +24,13 @@ export interface CurriculumRef {
 /** One programme's course lists (data/uiu/courses/<programme>.json), loaded only when needed. */
 export interface ProgrammeCourses {
   programme: string;
-  curricula: (CurriculumRef & { courses: CatalogCourse[] })[];
+  curricula: (CurriculumRef & { courses: CatalogCourse[]; plan?: TermPlan[] })[];
+}
+
+/** The courses the curriculum suggests for one trimester or semester (1 = first). */
+export interface TermPlan {
+  term: number;
+  courses: { code?: string; title: string }[];
 }
 
 export interface Department {
@@ -77,6 +83,14 @@ export function codeKey(code: string): string {
 export function curriculumCourses(file: ProgrammeCourses | undefined, curriculumId?: string): CatalogCourse[] {
   if (!file?.curricula.length) return [];
   return (file.curricula.find((c) => c.id === curriculumId) ?? file.curricula[0])?.courses ?? [];
+}
+
+/** The suggested courses for a term number, with their catalog details where the code is known. */
+export function termPlan(file: ProgrammeCourses | undefined, curriculumId: string | undefined, term: number): (CatalogCourse | { code?: undefined; title: string })[] {
+  const cu = file?.curricula.find((c) => c.id === curriculumId) ?? file?.curricula[0];
+  const plan = cu?.plan?.find((p) => p.term === term);
+  if (!cu || !plan) return [];
+  return plan.courses.map((c) => (c.code && findCatalogCourse(cu.courses, c.code)) || { title: c.title });
 }
 
 export function findCatalogCourse(courses: readonly CatalogCourse[], code: string): CatalogCourse | undefined {

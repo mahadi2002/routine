@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import catalogFile from '../../data/uiu/catalog.json';
 import cseFile from '../../data/uiu/courses/cse.json';
-import { allDepartments, calendarIdFor, codeKey, curriculumCourses, findCatalogCourse, findDepartment, type Catalog, type ProgrammeCourses } from './catalog';
+import { allDepartments, calendarIdFor, codeKey, curriculumCourses, findCatalogCourse, findDepartment, termPlan, type Catalog, type ProgrammeCourses } from './catalog';
 import { normalizeStudentId, trimesterLabel, validateProfile } from './profile';
 
 const CATALOG = catalogFile as Catalog;
@@ -82,6 +82,12 @@ describe('catalog', () => {
       }
     }
     expect(Object.keys(COURSE_FILES)).toHaveLength(depts.length);
+  });
+  test('the curriculum suggests courses for each term', () => {
+    const t3 = termPlan(cseFile as ProgrammeCourses, 'summer-2026-onwards', 3);
+    expect(t3.map((c) => c.code)).toEqual(['MATH 2183', 'PHY 2105', 'PHY 2106', 'CSE 2215', 'CSE 2216']);
+    expect(t3[4]).toMatchObject({ title: 'Data Structure and Algorithms I Laboratory', kind: 'lab' });
+    expect(termPlan(cseFile as ProgrammeCourses, undefined, 99)).toEqual([]);
   });
   test('an unknown or missing curriculum falls back to the current batch', () => {
     const file = {

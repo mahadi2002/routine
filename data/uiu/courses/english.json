@@ -411,6 +411,295 @@
      "category": "(from plan) 12th Trimester (Major: ELT, 9 credits)",
      "prerequisites": "ENG 3204"
     }
+   ],
+   "plan": [
+    {
+     "term": 1,
+     "courses": [
+      {
+       "title": "English-I",
+       "code": "ENG 1011"
+      },
+      {
+       "title": "Introduction to Literature",
+       "code": "ENG 1102"
+      },
+      {
+       "title": "History of the Emergence of Bangladesh",
+       "code": "BDS 1202"
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "courses": [
+      {
+       "title": "English II",
+       "code": "ENG 1013"
+      },
+      {
+       "title": "Introduction to Linguistics",
+       "code": "ENG 1103"
+      },
+      {
+       "title": "Introduction to Computer",
+       "code": "CSE 1105"
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "courses": [
+      {
+       "title": "Phonetics and Phonology",
+       "code": "ENG 1202"
+      },
+      {
+       "title": "Introduction to Poetry",
+       "code": "ENG 1203"
+      },
+      {
+       "title": "Introduction to Drama",
+       "code": "ENG 1205"
+      },
+      {
+       "title": "Bangla Language and Literature / Technology Entrepreneurship"
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "courses": [
+      {
+       "title": "Introduction to Prose: Fiction and Non-fiction",
+       "code": "ENG 2101"
+      },
+      {
+       "title": "16th and 17th Century Literature",
+       "code": "ENG 2201"
+      },
+      {
+       "title": "English for Specific Purposes",
+       "code": "GED 2103"
+      }
+     ]
+    },
+    {
+     "term": 5,
+     "courses": [
+      {
+       "title": "Romantic Literature",
+       "code": "ENG 2102"
+      },
+      {
+       "title": "Victorian Prose and Poetry",
+       "code": "ENG 2103"
+      },
+      {
+       "title": "History of English Literature",
+       "code": "ENG 2104"
+      },
+      {
+       "title": "Popular Literature (This will not be offered)",
+       "code": "ENG 2105"
+      }
+     ]
+    },
+    {
+     "term": 6,
+     "courses": [
+      {
+       "title": "English in the Workplace",
+       "code": "ENG 2205"
+      },
+      {
+       "title": "Morphology",
+       "code": "ENG 2202"
+      },
+      {
+       "title": "Old and Middle English Literature",
+       "code": "ENG 2203"
+      },
+      {
+       "title": "Composition and Stylistics",
+       "code": "ENG 2204"
+      },
+      {
+       "title": "Language Acquisition & Development",
+       "code": "ENG 2206"
+      }
+     ]
+    },
+    {
+     "term": 7,
+     "courses": [
+      {
+       "title": "Restoration and 18th Century Literature",
+       "code": "ENG 3101"
+      },
+      {
+       "title": "Introduction to Sociology and Psychology",
+       "code": "GED 3101"
+      },
+      {
+       "title": "Teaching Grammar (This will not be offered)",
+       "code": "ENG 3103"
+      },
+      {
+       "title": "English in Media",
+       "code": "ENG 3105"
+      }
+     ]
+    },
+    {
+     "term": 8,
+     "courses": [
+      {
+       "title": "Shakespeare: Poetry and Drama",
+       "code": "ENG 3201"
+      },
+      {
+       "title": "Sociolinguistics",
+       "code": "ENG 3203"
+      },
+      {
+       "title": "Syntax and Semantics",
+       "code": "ENG 3102"
+      },
+      {
+       "title": "Introduction to Critical Theories",
+       "code": "ENG 3205"
+      },
+      {
+       "title": "Creative Writing",
+       "code": "ENG 3206"
+      }
+     ]
+    },
+    {
+     "term": 9,
+     "courses": [
+      {
+       "title": "Psycholinguistics and SLA",
+       "code": "ENG 3202"
+      },
+      {
+       "title": "Research Methodology",
+       "code": "ENG 3104"
+      },
+      {
+       "title": "Introduction to Statistics",
+       "code": "GED 3202"
+      },
+      {
+       "title": "English Language Teaching Techniques",
+       "code": "ENG 3204"
+      }
+     ]
+    },
+    {
+     "term": 10,
+     "courses": [
+      {
+       "title": "Thesis I",
+       "code": "ENG 4201A"
+      },
+      {
+       "title": "Classics in Translation",
+       "code": "ENG 4102"
+      },
+      {
+       "title": "Modern Literature",
+       "code": "ENG 4103"
+      },
+      {
+       "title": "Translation Studies",
+       "code": "ENG 4205"
+      },
+      {
+       "title": "Thesis I",
+       "code": "ENG 4201A"
+      },
+      {
+       "title": "Teaching Reading and Writing Skills",
+       "code": "ENG 4209"
+      },
+      {
+       "title": "Teaching Listening and Speaking Skills",
+       "code": "ENG 4211"
+      },
+      {
+       "title": "Pragmatics and Discourse Analysis",
+       "code": "ENG 4210"
+      }
+     ]
+    },
+    {
+     "term": 11,
+     "courses": [
+      {
+       "title": "African and Caribbean Literature in English",
+       "code": "ENG 4202"
+      },
+      {
+       "title": "South Asian Literature in English",
+       "code": "ENG 4203"
+      },
+      {
+       "title": "Postcolonial Literature",
+       "code": "ENG 4206"
+      },
+      {
+       "title": "Thesis II",
+       "code": "ENG 4201B"
+      },
+      {
+       "title": "Testing and Assessment",
+       "code": "ENG 4207"
+      },
+      {
+       "title": "Syllabus Design and Materials Development",
+       "code": "ENG 4107"
+      },
+      {
+       "title": "World Englishes",
+       "code": "ENG 4108"
+      },
+      {
+       "title": "Thesis II",
+       "code": "ENG 4201B"
+      }
+     ]
+    },
+    {
+     "term": 12,
+     "courses": [
+      {
+       "title": "American Literature",
+       "code": "ENG 4101"
+      },
+      {
+       "title": "Teaching Language Through Literature",
+       "code": "ENG 4105"
+      },
+      {
+       "title": "Teaching Practicum",
+       "code": "ENG 4106"
+      },
+      {
+       "title": "Teaching Language Through Literature",
+       "code": "ENG 4105"
+      },
+      {
+       "title": "Technology Assisted Language Learning and Teaching",
+       "code": "ENG 4208"
+      },
+      {
+       "title": "Teaching Practicum",
+       "code": "ENG 4106"
+      }
+     ]
+    }
    ]
   }
  ]
