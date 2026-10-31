@@ -34,9 +34,9 @@ test('"Continue without an account" opens the app and is remembered on this devi
   await mockServer(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue without an account' }).click();
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sign in' })).toHaveCount(0);
   // Signing in later is still in Settings.
   await page.goto('/#/settings');

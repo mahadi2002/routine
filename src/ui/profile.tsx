@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CATALOG, CURRENT_TRIMESTER_CODE, DEFAULT_TRIMESTER_ID, latestCalendar, nowIso, saveProfile } from '../db/repo';
 import { allDepartments, calendarIdFor, findDepartment, termPlan, type Department } from '../engine/catalog';
-import { formatDate, formatRange } from '../engine/dates';
+import { formatRange } from '../engine/dates';
 import { ordinal, termGlance, type TermGlance } from '../engine/encourage';
 import { greetName, MAX_TERM, normalizeStudentId, validateProfile, type Profile, type ProfileErrors } from '../engine/profile';
 import { termWord, useProgrammeCourses } from './catalogHooks';
@@ -146,6 +146,11 @@ function ProgrammeFields({ draft, set, errors }: { draft: Draft; set: (p: Partia
           </select>
         )}
       </Labelled>
+      {dept && dept.curricula.length === 1 && (
+        <p className="small muted">
+          Curriculum: <span className="font-semibold text-[var(--text)]">{dept.curricula[0]!.name}</span>, the only one published for this programme.
+        </p>
+      )}
       {dept && dept.curricula.length > 1 && (
         <Labelled label="Curriculum" error={errors.curriculumId} hint="The batch you were admitted under decides your course list. If unsure, keep the first one.">
           {(id, d) => (
@@ -210,6 +215,7 @@ export function ProfileForm({ submitLabel, onSaved }: { submitLabel: string; onS
     if (Object.keys(found).length) return;
     setSaving(true);
     const { calendarFound } = await saveProfile(data.db, toProfile(draft, data.profile));
+    scrollTo(0, 0);
     setSaving(false);
     toast(calendarFound ? 'Profile saved' : "Profile saved. Your programme's calendar isn't in রুটিন yet, so the undergraduate calendar is used for now.");
     onSaved?.();
@@ -289,9 +295,6 @@ export function Onboarding() {
       </div>
       <form onSubmit={next} noValidate className="flex flex-col gap-[var(--space)]" aria-labelledby="ob-h">
         <header className="flex flex-col gap-1">
-          <p className="small muted">
-            Step {step + 1} of {STEPS.length}
-          </p>
           <h1 id="ob-h" ref={heading} tabIndex={-1} className="h1 outline-none">
             {step === 0 ? 'Welcome. Let’s set up your term.' : step === 1 ? 'Your programme' : `${greetName(draft)}, here’s your term`}
           </h1>
@@ -359,7 +362,7 @@ function GlanceStep({ draft, dept }: { draft: Draft; dept: Department }) {
           <dl className="glance">
             <dt>Classes</dt>
             <dd>
-              <time>{formatDate(glance.classesStart)}</time> to <time>{formatDate(glance.classesEnd, { year: true })}</time> · {glance.weeks} weeks
+              <time>{formatRange(glance.classesStart, glance.classesEnd)}</time> · {glance.weeks} weeks
             </dd>
             {glance.mid && (
               <>
@@ -406,9 +409,16 @@ function GlanceStep({ draft, dept }: { draft: Draft; dept: Department }) {
         <p aria-hidden="true" className="h2">
           Your page
         </p>
-        <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))]" role="radiogroup" aria-label="Theme">
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Theme">
           {(['light', 'dark', 'system'] as const).map((t) => (
-            <button key={t} type="button" role="radio" aria-checked={theme === t} className={`btn ${theme === t ? 'btn-primary' : ''}`} onClick={() => setTheme(t)}>
+            <button
+              key={t}
+              type="button"
+              role="radio"
+              aria-checked={theme === t}
+              className={`btn h-auto min-w-0 flex-col gap-1 px-1 py-2 text-center whitespace-normal ${theme === t ? 'btn-primary' : ''}`}
+              onClick={() => setTheme(t)}
+            >
               <Icon icon={THEME_ICON[t]} /> {THEME_LABEL[t]}
             </button>
           ))}

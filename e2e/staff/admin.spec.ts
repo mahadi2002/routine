@@ -163,7 +163,7 @@ test('a draft is revised, approved by the super admin, and the app picks up the 
   await completeProfileWhenAsked(studentPage);
   await studentPage.goto('/#/today');
   await studentPage.getByRole('button', { name: 'Continue without an account' }).click();
-  await expect(studentPage.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await expect(studentPage.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
 
   await page.goto('/#/admin');
   await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toBeVisible();

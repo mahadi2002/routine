@@ -48,6 +48,8 @@ export function TodayView() {
   const classes = todays.filter((i) => i.kind === 'class');
   const others = todays.filter((i) => i.kind !== 'class');
   const due = dueSoon(soonItems, today);
+  // With no class to come, the first deadline moves up to "Next up" instead of showing twice.
+  const dueList = next ? due : due.slice(1);
   const alerts = attendanceAlerts(data.courses, data.schedule.occurrences, data.logs, today);
   const off = removalOn(data.calendar, today);
   const conflicts = data.conflicts.filter((c) => c.date >= today);
@@ -89,7 +91,7 @@ export function TodayView() {
           {off.tentative ? ' (tentative)' : ''}.
         </p>
       )}
-      {next && <NextClassCard next={next} now={now} data={data} />}
+      {next ? <NextClassCard next={next} now={now} data={data} /> : due[0] && <NextUp item={due[0]} />}
 
       <div className="grid min-w-0 gap-[var(--space)] lg:grid-cols-2">
         <section aria-labelledby="today-h" className="min-w-0">
@@ -144,9 +146,9 @@ export function TodayView() {
             <h2 id="due-h" className="h2 mb-2">
               Due soon
             </h2>
-            {due.length ? (
+            {dueList.length ? (
               <ul className="flex min-w-0 flex-col gap-2">
-                {due.map((it) => (
+                {dueList.map((it) => (
                   <li key={it.id} className="min-w-0">
                     <p className="small mb-0.5 font-semibold text-[var(--muted)]">
                       {formatDate(it.date, { weekday: true })} · {daysAway(today, it.date)}
@@ -156,7 +158,7 @@ export function TodayView() {
                 ))}
               </ul>
             ) : (
-              <p className="muted py-2">Nothing due in the next 14 days.</p>
+              <p className="muted py-2">{due.length ? 'Nothing else due in the next 14 days.' : 'Nothing due in the next 14 days.'}</p>
             )}
           </section>
           {overdue.length > 0 && (
@@ -283,6 +285,20 @@ function TermPlan({ plan }: { plan: ReturnType<typeof useTermPlan> }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** Without a class to come, the next deadline is what's next. */
+function NextUp({ item }: { item: AgendaItem }) {
+  const data = useData();
+  const actions = useActions();
+  return (
+    <section aria-labelledby="nextup-h" className="card pad flex min-w-0 flex-col gap-1">
+      <h2 id="nextup-h" className="font-semibold text-[var(--muted)]">
+        Next up · {formatDate(item.date, { weekday: true })}, {daysAway(data.today, item.date)}
+      </h2>
+      <ItemRow item={item} data={data} onOpen={actions.open} />
     </section>
   );
 }

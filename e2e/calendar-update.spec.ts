@@ -27,7 +27,7 @@ async function storeVersion(page: Page, version: unknown) {
 test('students see "Calendar updated: what changed" after a new version is published', async ({ page }) => {
   await importSample(page);
   await page.goto('/#/today');
-  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
   await expect(page.getByText('Calendar updated')).toHaveCount(0); // first run: nothing to announce
 
   const v1 = JSON.parse(readFileSync('data/calendars/uiu-263.json', 'utf8')).version;
@@ -51,7 +51,7 @@ test('students see "Calendar updated: what changed" after a new version is publi
 
   await expect(page.getByText('Calendar updated')).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
   await expect(page.getByText('Calendar updated')).toHaveCount(0);
   // The schedule now uses the new version: no CSE 1111 class on 10 Nov.
   await page.goto('/#/trimester');

@@ -27,7 +27,7 @@ test('works offline after the first visit (service worker)', async ({ page, cont
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
   await page.goto('/#/trimester');
   await expect(page.getByRole('heading', { name: /Fall 2026 overview/ })).toBeVisible();
 });
