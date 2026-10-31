@@ -386,7 +386,16 @@ dialog.sheet::backdrop {
   /* The hover wash bleeds past the text column, as a highlighter would. */
   margin-inline: -0.5rem;
   width: calc(100% + 1rem);
+  /* The rule stays on the column's edges; only the wash bleeds. */
+  border-top: 0;
   transition: background-color 160ms var(--ease-out);
+}
+.item-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 0.5rem;
+  border-top: 1px solid var(--rule);
 }
 @media (hover: hover) {
   .item-row:hover {
