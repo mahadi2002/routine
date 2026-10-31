@@ -87,6 +87,14 @@ export function CourseForm({ course, onClose }: { course?: Course; onClose: () =
   const [error, setError] = useState<string | null>(null);
 
   const catalog = useCatalogCourses(data.profile?.departmentId, data.profile?.curriculumId);
+  // The course list loads in the background: a code typed before it arrived is filled in once it does.
+  useEffect(() => {
+    const hit = !course && !title.trim() ? findCatalogCourse(catalog, code) : undefined;
+    if (!hit) return;
+    setCode(hit.code);
+    setTitle(hit.title);
+    setKind(hit.kind);
+  }, [catalog]); // eslint-disable-line react-hooks/exhaustive-deps -- only when the list arrives
   const suggestion = kind === 'lab' && !linked ? suggestTheoryLink({ code, title, kind }, data.courses.filter((c) => c.id !== course?.id)) : undefined;
   const theories = data.courses.filter((c) => c.kind === 'theory' && c.id !== course?.id);
   const patchSession = (i: number, p: Partial<Session>) => setSessions((s) => s.map((x, j) => (j === i ? { ...x, ...p } : x)));

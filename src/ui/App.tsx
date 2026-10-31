@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, CalendarPlus, ClipboardPen, Download, House, ListChecks, Lock, type LucideIcon, Menu, Plus, Search, Settings, Wrench } from 'lucide-react';
+import { BookOpen, CalendarDays, CalendarPlus, ClipboardPen, Download, House, ListChecks, Lock, type LucideIcon, Menu, Plus, Search, Settings } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AgendaItem } from '../engine/agenda';
@@ -6,6 +6,7 @@ import { formatDate } from '../engine/dates';
 import { platformInfo, requestPersistentStorage } from '../lib/platform';
 import { hasStoredSession, signingInFromLink, useAccount } from './account';
 import { ProfileSetup } from './profile';
+import { StaffShell } from './staffShell';
 import { readWelcomeSkipped, Welcome } from './welcome';
 import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
 import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
@@ -22,14 +23,13 @@ import { PasswordPrompts, PrivacyView, SyncStatus } from './views/accountViews';
 import { CoursesView, SearchView, SettingsView, TasksView } from './views/otherViews';
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
-const AdminView = lazy(() => import('./views/AdminView'));
 // Forms load when first opened; the service worker precaches them, so this works offline.
 const CourseForm = lazy(() => import('./forms').then((m) => ({ default: m.CourseForm })));
 const AssessmentForm = lazy(() => import('./forms').then((m) => ({ default: m.AssessmentForm })));
 const EventForm = lazy(() => import('./forms').then((m) => ({ default: m.EventForm })));
 const TaskForm = lazy(() => import('./forms').then((m) => ({ default: m.TaskForm })));
 
-type NavKey = 'today' | 'calendar' | 'courses' | 'tasks' | 'export' | 'settings' | 'admin';
+type NavKey = 'today' | 'calendar' | 'courses' | 'tasks' | 'export' | 'settings';
 const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
   { key: 'today', label: 'Today', icon: House },
   { key: 'calendar', label: 'Calendar', icon: CalendarDays },
@@ -40,7 +40,7 @@ const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
 ];
 const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'tasks'];
 /** The nav item a route belongs to: every calendar view lights up "Calendar". */
-const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : (NAV.some((n) => n.key === r) || r === 'admin' ? (r as NavKey) : null));
+const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : NAV.some((n) => n.key === r) ? (r as NavKey) : null);
 
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
@@ -119,15 +119,9 @@ export function App() {
     settings: <SettingsView installPrompt={install ? () => void install.prompt().then(() => setInstall(null)) : null} />,
     search: <SearchView query={query} setQuery={setQuery} />,
     privacy: <PrivacyView />,
-    admin: account.staff ? (
-      <Suspense fallback={<p className="muted">Loading…</p>}>
-        <AdminView />
-      </Suspense>
-    ) : (
-      <p>This page is for staff. Sign in with a staff account.</p>
-    ),
+    admin: <p>This page is for staff. Sign in with your staff account.</p>,
   };
-  const nav = account.staff ? [...NAV, { key: 'admin' as const, label: 'Staff', icon: Wrench }] : NAV;
+  const nav = NAV;
   const current = navKeyOf(route);
 
   const detail = selected ? (
@@ -154,6 +148,11 @@ export function App() {
   // A saved sign-in (even an expired one while offline) or a sign-in link in progress never shows it.
   if (account.configured && !account.user && !welcomeSkipped && route !== 'privacy' && !hasStoredSession() && !signingInFromLink())
     return <Welcome onSkip={() => setWelcomeSkipped(true)} />;
+  // Staff accounts get the staff console only. With a saved sign-in, wait for the session and the role so
+  // neither the planner nor the staff console flashes up for the wrong account (offline, the role read fails fast).
+  if (account.configured && hasStoredSession() && (!account.ready || (account.user && !account.roleKnown)))
+    return <p className="safe-x muted py-[var(--space)]">Loading…</p>;
+  if (account.staff) return <StaffShell />;
   // Then the profile: it picks the department's calendar and course list.
   if (!data.profile && route !== 'privacy') return <ProfileSetup />;
 

@@ -50,6 +50,8 @@ Choices made where `PLAN.md` was silent or ambiguous. Each is built and tested, 
 | [ ] | **Assignments can have an end date** (e.g. the trimester's last day). | Manual removal only | Low |
 | [ ] | **Calendar updates reach everyone, signed in or not.** | Signed-in users only | Low |
 | [ ] | **The audit log shows user ids, not emails.** | Admin-only email lookup | Low |
+| [x] | **Staff accounts are separate from student accounts** (owner, 31 Oct 2026). A staff account opens only the staff console: no planner, no profile step, and it never syncs the device's student data. A staff member who is also a student uses a second account. | One account with both | Low |
+| [ ] | **Template verification is not in the staff console yet**; it moves there with the staff console redesign (build step 8). Until then subject reps can't verify templates. | Keep it in the student app | Low: no subject reps appointed yet |
 
 ## Phase 4: slip import (partial)
 
