@@ -15,6 +15,7 @@ import { useData } from './data';
 import { ItemDetail } from './details';
 import { go, isCalendarView, useLayout, useRoute, type Route } from './hooks';
 import { Icon } from './icons';
+import { ThemeToggle } from './themeToggle';
 import { CalendarShell } from './calendarShell';
 import { AgendaView, DaySheetBody, DayView, MonthView, TrimesterView, WeekView } from './views/calendarViews';
 import { TodayView } from './views/TodayView';
@@ -162,58 +163,39 @@ export function App() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-[var(--surface)] focus:p-2">
         Skip to content
       </a>
-      <div className="mx-auto flex min-h-dvh w-full max-w-[160rem] min-w-0">
+      <TopBar layout={layout} searching={route === 'search'} />
+      <div className="mx-auto flex w-full max-w-[160rem] min-w-0">
         {layout !== 'phone' && (
           <nav
             aria-label="Main"
-            className={`no-print sticky top-0 flex h-dvh shrink-0 flex-col gap-1 overflow-y-auto border-r *:shrink-0 border-[var(--border)] bg-[var(--surface)] p-2 ${layout === 'desktop' ? 'w-60' : 'w-[5.5rem]'}`}
+            className={`no-print khata-margin sticky top-[var(--bar)] flex h-[calc(100dvh-var(--bar))] shrink-0 flex-col gap-0.5 overflow-y-auto p-2 pr-3 *:shrink-0 ${layout === 'desktop' ? 'w-60' : 'w-[5.5rem]'}`}
           >
-            <Brand compact={layout === 'tablet'} />
             {/* The tablet rail is too narrow for words: icons only, with the name as tooltip and accessible name. */}
-            <button
-              type="button"
-              className={`btn ${layout === 'tablet' ? 'px-1 text-lg' : 'justify-start'}`}
-              onClick={() => go('search')}
-              aria-current={route === 'search' ? 'page' : undefined}
-              title={layout === 'tablet' ? 'Search' : undefined}
-            >
-              <Icon icon={Search} size={layout === 'tablet' ? 20 : 18} /> <span className={layout === 'tablet' ? 'sr-only' : ''}>Search</span>
-            </button>
             {nav.map((n) => (
               <a
                 key={n.key}
                 href={`#/${n.key}`}
                 aria-current={current === n.key ? 'page' : undefined}
                 title={layout === 'tablet' ? n.label : undefined}
-                className={`flex min-h-[var(--tap)] items-center gap-2 rounded-lg px-3 font-semibold hover:bg-[var(--surface-2)] aria-[current=page]:bg-[var(--accent-soft)] ${layout === 'tablet' ? 'justify-center px-1' : ''}`}
+                className={`nav-item flex min-h-[var(--tap)] items-center gap-2.5 rounded-[var(--radius)] px-3 font-semibold ${layout === 'tablet' ? 'justify-center px-1' : ''}`}
               >
                 <Icon icon={n.icon} size={layout === 'tablet' ? 22 : 18} />
                 <span className={layout === 'tablet' ? 'sr-only' : 'truncate-safe max-w-full'}>{n.label}</span>
               </a>
             ))}
             {layout === 'desktop' && (
-              <>
-                <div className="mt-auto pt-4">
-                  <SyncStatus />
-                  <a href="#/privacy" className="small flex min-h-[var(--tap)] items-center px-3 underline">
-                    Privacy
-                  </a>
-                  <p className="small muted px-3">Unofficial · not affiliated with any university</p>
-                </div>
-              </>
+              <div className="mt-auto border-t border-[var(--rule)] pt-3">
+                <SyncStatus />
+                <a href="#/privacy" className="small flex min-h-[var(--tap)] items-center px-3 underline">
+                  Privacy
+                </a>
+                <p className="small muted px-3">Unofficial · not affiliated with any university</p>
+              </div>
             )}
           </nav>
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {layout === 'phone' && (
-            <header className="no-print safe-x sticky top-0 z-20 flex items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)] py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
-              <Brand />
-              <button type="button" className="btn btn-ghost ml-auto" onClick={() => go('search')} aria-label="Search">
-                <Icon icon={Search} size={20} />
-              </button>
-            </header>
-          )}
           <div className={`flex min-w-0 flex-1 ${layout === 'desktop' ? 'gap-0' : ''}`}>
             <main
               id="main"
@@ -227,7 +209,7 @@ export function App() {
             {layout === 'desktop' && detail && (
               <aside
                 aria-label="Details"
-                className="no-print sticky top-0 h-dvh w-[clamp(20rem,26vw,40rem)] shrink-0 overflow-y-auto border-l border-[var(--border)] bg-[var(--surface)] p-4 wide:flex-1"
+                className="no-print sticky top-[var(--bar)] h-[calc(100dvh-var(--bar))] w-[clamp(20rem,26vw,40rem)] shrink-0 overflow-y-auto border-l border-[var(--border)] bg-[var(--surface)] p-4 wide:flex-1"
               >
                 {detail}
                 <button
@@ -310,14 +292,41 @@ export function App() {
   );
 }
 
-function Brand({ compact }: { compact?: boolean }) {
+/** The bar across the top on every screen: the name on the left; search and the theme on the right. */
+function TopBar({ layout, searching }: { layout: ReturnType<typeof useLayout>; searching: boolean }) {
   return (
-    <a href="#/today" className={`flex min-h-[var(--tap)] min-w-0 items-center gap-2 rounded-lg px-2 ${compact ? 'flex-col justify-center gap-0 px-0' : ''}`}>
+    <header data-top-bar className="no-print safe-x sticky top-0 z-30 flex h-[var(--bar)] items-center gap-1 border-b border-[var(--rule)] bg-[var(--bg)] pt-[env(safe-area-inset-top)]">
+      <Brand />
+      <div className="ml-auto flex items-center gap-1">
+        {layout === 'phone' ? (
+          <button type="button" className="btn btn-ghost px-2" onClick={() => go('search')} aria-label="Search" aria-current={searching ? 'page' : undefined}>
+            <Icon icon={Search} size={20} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn search-field w-[clamp(12rem,24vw,22rem)] justify-start font-normal"
+            onClick={() => go('search')}
+            aria-current={searching ? 'page' : undefined}
+          >
+            <Icon icon={Search} size={18} className="text-[var(--muted)]" />
+            <span className="muted">Search classes, CTs, tasks</span>
+          </button>
+        )}
+        <ThemeToggle />
+      </div>
+    </header>
+  );
+}
+
+function Brand() {
+  return (
+    <a href="#/today" className="flex min-h-[var(--tap)] min-w-0 items-center gap-2 rounded-[var(--radius)] pr-2">
       <img src="/favicon.svg" alt="" width="28" height="28" className="shrink-0" />
-      <span className={`font-bold ${compact ? 'text-sm' : 'text-lg'}`} lang="bn">
+      <span className="text-xl leading-none font-bold" lang="bn">
         রুটিন
       </span>
-      {!compact && <span className="small muted">unofficial</span>}
+      <span className="small muted pt-0.5">unofficial</span>
     </a>
   );
 }

@@ -1,4 +1,6 @@
-import { BookOpen, Check, Download, FileUp, ListChecks, Monitor, Moon, Plus, Smartphone, Sun, Upload } from 'lucide-react';
+import { BookOpen, Check, Download, FileUp, ListChecks, Plus, Smartphone, Upload } from 'lucide-react';
+import { THEME_ICON, THEME_LABEL } from '../themeToggle';
+import { useTheme } from '../theme';
 import { Icon } from '../icons';
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { exportBackup, importBackup, parseBackup, BackupError } from '../../db/backup';
@@ -161,31 +163,10 @@ export function SearchView({ query, setQuery }: { query: string; setQuery: (q: s
 
 // ---------- Settings ----------
 
-export type Theme = 'system' | 'light' | 'dark';
-
-export function applyTheme(t: Theme) {
-  const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.classList.toggle('dark', dark);
-  try {
-    localStorage.setItem('routine-theme', t);
-  } catch {
-    /* storage blocked: theme still applies for this visit */
-  }
-}
-
-export function readTheme(): Theme {
-  try {
-    const t = localStorage.getItem('routine-theme');
-    return t === 'light' || t === 'dark' ? t : 'system';
-  } catch {
-    return 'system';
-  }
-}
-
 export function SettingsView({ installPrompt }: { installPrompt: (() => void) | null }) {
   const data = useData();
   const toast = useToast();
-  const [theme, setTheme] = useState<Theme>(readTheme);
+  const [theme, setTheme] = useTheme();
   const [editType, setEditType] = useState<EventTypeStyle | null>(null);
   const [editCat, setEditCat] = useState<Category | 'new' | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -200,20 +181,17 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
         <h2 id="s-theme" className="h2">
           Appearance
         </h2>
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Theme">
+        <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))]" role="group" aria-label="Theme">
           {(['system', 'light', 'dark'] as const).map((t) => (
             <button
               key={t}
               type="button"
               aria-pressed={theme === t}
               className={`btn ${theme === t ? 'btn-primary' : ''}`}
-              onClick={() => {
-                setTheme(t);
-                applyTheme(t);
-              }}
+              onClick={() => setTheme(t)}
             >
-              <Icon icon={t === 'system' ? Monitor : t === 'light' ? Sun : Moon} />
-              {t === 'system' ? 'System' : t === 'light' ? 'Light' : 'Dark'}
+              <Icon icon={THEME_ICON[t]} />
+              {THEME_LABEL[t]}
             </button>
           ))}
         </div>

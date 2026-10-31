@@ -1,3 +1,5 @@
+import { Check } from 'lucide-react';
+import { Icon } from './icons';
 import type { AgendaItem } from '../engine/agenda';
 import { lighten, textOn } from '../engine/colors';
 import { formatDate, formatTime, WEEKDAY_SHORT } from '../engine/dates';
@@ -97,13 +99,12 @@ export function ItemRow({ item, data, onOpen, compact }: { item: AgendaItem; dat
     <button
       type="button"
       onClick={() => onOpen(item)}
-      className="card relative flex w-full min-w-0 items-stretch overflow-hidden text-left hover:bg-[var(--surface-2)]"
+      className="item-row card relative flex w-full min-w-0 items-stretch text-left"
     >
-      <span aria-hidden="true" className="w-1.5 shrink-0" style={{ background: s.stripe }} />
-      <span className={`flex min-w-0 flex-1 items-center gap-3 ${compact ? 'px-2 py-1.5' : 'px-3 py-2.5'}`}>
+      <span className={`flex min-w-0 flex-1 items-center gap-3 ${compact ? 'px-1 py-1.5' : 'px-1 py-2.5'}`}>
         <span
           aria-hidden="true"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-lg"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius)] text-lg"
           style={{ background: s.color, color: textOn(s.color) }}
         >
           {s.icon}
@@ -113,12 +114,16 @@ export function ItemRow({ item, data, onOpen, compact }: { item: AgendaItem; dat
             <span className="sr-only">{s.typeLabel}: </span>
             {s.title}
           </span>
-          <span className="small muted block truncate-safe" title={s.subtitle}>
-            {s.subtitle}
+          <span className="small muted flex min-w-0 items-center gap-1.5" title={s.subtitle}>
+            {/* The course's (or category's) colour, as a small mark beside its name. */}
+            <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: s.stripe }} />
+            <span className="truncate-safe">{s.subtitle}</span>
           </span>
         </span>
         {done && (
-          <span className="small shrink-0 rounded bg-[var(--surface-2)] px-1.5 font-semibold">✓ Done</span>
+          <span className="small inline-flex shrink-0 items-center gap-1 font-semibold text-[var(--accent)]">
+            <Icon icon={Check} size={16} /> Done
+          </span>
         )}
       </span>
     </button>

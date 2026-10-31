@@ -13,7 +13,7 @@ export function audit(): Problem[] {
   // Allowed horizontal scroll areas (week grid, trimester table) and their contents are skipped.
   const inScroller = (el: Element) => !!el.closest('[role=region]');
   const isFixed = (el: Element) => {
-    for (let e: Element | null = el; e; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') return true;
+    for (let e: Element | null = el; e; e = e.parentElement) if (getComputedStyle(e).position === 'fixed' || e.hasAttribute('data-top-bar')) return true;
     return false;
   };
   const visible = (el: Element) => {
