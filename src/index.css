@@ -558,6 +558,17 @@ dialog.sheet::backdrop {
   }
 }
 
+/* Disclosure rows: a drawn chevron that turns when open, not the browser's triangle. */
+.disclosure::-webkit-details-marker {
+  display: none;
+}
+.disclosure-icon {
+  transition: transform 160ms var(--ease-out);
+}
+details[open] > .disclosure .disclosure-icon {
+  transform: rotate(90deg);
+}
+
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }

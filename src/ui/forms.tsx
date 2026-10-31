@@ -1,6 +1,6 @@
 import { Plus, Search, TriangleAlert, X } from 'lucide-react';
 import { Icon } from './icons';
-import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useProgrammeCourses } from './catalogHooks';
 import { assignColor, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
 import { curriculumCourses, findCatalogCourse, type CatalogCourse } from '../engine/catalog';
@@ -60,11 +60,11 @@ function SlotChips({ session, kind, onChange }: { session: Session; kind: Course
           })}
         </div>
       )}
-      <div role="group" aria-label={kind === 'lab' ? 'Usual lab times' : 'Usual class times'} className="flex flex-wrap gap-1.5">
+      <div role="group" aria-label={kind === 'lab' ? 'Usual lab times' : 'Usual class times'} className={`grid gap-1.5 ${kind === 'lab' ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3'}`}>
         {slots.map((slot) => {
           const on = sameSlot(session, slot);
           return (
-            <button key={slot.start} type="button" aria-pressed={on} className={`chip num ${on ? 'is-on' : ''}`} onClick={() => onChange({ start: slot.start, end: slot.end })}>
+            <button key={slot.start} type="button" aria-pressed={on} className={`chip num w-full ${on ? 'is-on' : ''}`} onClick={() => onChange({ start: slot.start, end: slot.end })}>
               {formatTime(slot.start)} – {formatTime(slot.end)}
             </button>
           );
@@ -77,6 +77,7 @@ function SlotChips({ session, kind, onChange }: { session: Session; kind: Course
 /** Finds a course in the student's curriculum by code or title. */
 function CurriculumSearch({ catalog, onPick }: { catalog: readonly CatalogCourse[]; onPick: (c: CatalogCourse) => void }) {
   const [q, setQ] = useState('');
+  const [filled, setFilled] = useState('');
   const id = useId();
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const hits = words.length
@@ -97,14 +98,17 @@ function CurriculumSearch({ catalog, onPick }: { catalog: readonly CatalogCourse
           className="input pl-10"
           type="search"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setFilled('');
+          }}
           placeholder="Code or title, e.g. data structure"
           autoComplete="off"
           aria-describedby={`${id}-count`}
         />
       </div>
       <p id={`${id}-count`} role="status" className="sr-only">
-        {words.length ? `${hits.length} course${hits.length === 1 ? '' : 's'} found` : ''}
+        {words.length ? `${hits.length} course${hits.length === 1 ? '' : 's'} found` : filled}
       </p>
       {hits.length > 0 && (
         <ul className="flex flex-col">
@@ -112,10 +116,11 @@ function CurriculumSearch({ catalog, onPick }: { catalog: readonly CatalogCourse
             <li key={c.code}>
               <button
                 type="button"
-                className="item-row relative flex w-full min-w-0 items-baseline gap-3 px-2 py-2 text-left"
+                className="item-row relative flex min-h-[var(--tap)] w-full min-w-0 items-baseline gap-3 px-2 py-2 text-left"
                 onClick={() => {
-                  onPick(c);
                   setQ('');
+                  setFilled(`Filled ${c.code}, ${c.title}`);
+                  onPick(c);
                 }}
               >
                 <span className="num w-[5.5rem] shrink-0 font-semibold">{c.code}</span>
@@ -179,6 +184,7 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
   const [error, setError] = useState<string | null>(null);
 
   const catalog = useCatalogCourses(data.profile?.departmentId, data.profile?.curriculumId);
+  const sectionRef = useRef<HTMLInputElement>(null);
   // The course list loads in the background: a code typed before it arrived is filled in once it does.
   useEffect(() => {
     const hit = !course && !title.trim() ? findCatalogCourse(catalog, code) : undefined;
@@ -262,6 +268,7 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
               setCode(c.code);
               setTitle(c.title);
               setKind(c.kind);
+              sectionRef.current?.focus();
             }}
           />
         )}
@@ -283,7 +290,7 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
                       setKind(hit.kind);
                     }
                   }}
-                  placeholder="CSE 1111"
+                  placeholder="e.g. CSE 1111"
                   autoComplete="off"
                   required
                 />
@@ -291,7 +298,7 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
             )}
           </Field>
           <Field label="Section">
-            {(id) => <input id={id} className="input" value={section} onChange={(e) => setSection(e.target.value)} placeholder="A" autoComplete="off" />}
+            {(id) => <input id={id} ref={sectionRef} className="input" value={section} onChange={(e) => setSection(e.target.value)} placeholder="e.g. A" autoComplete="off" />}
           </Field>
         </div>
         {!course && (
@@ -309,7 +316,7 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
           />
         )}
         <Field label="Title">
-          {(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Structured Programming Language" required />}
+          {(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Structured Programming Language" required />}
         </Field>
         <Field label="Teacher">
           {(id) => <input id={id} className="input" value={teacher} onChange={(e) => setTeacher(e.target.value)} autoComplete="off" />}
@@ -318,7 +325,7 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
         {kind === 'lab' && (
           <div className="flex flex-col gap-2">
             {suggestion && (
-              <div className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--accent-soft)] p-2">
+              <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius)] bg-[var(--accent-soft)] p-2">
                 <span className="min-w-0 flex-1">Link to {suggestion.code}?</span>
                 <button type="button" className="btn btn-primary" onClick={() => setLinked(suggestion.id)}>
                   Link
@@ -596,7 +603,7 @@ export function AssessmentForm({ assessment, preset, onClose }: { assessment?: A
           </>
         )}
         {warnings.map((w) => (
-          <p key={w.id} role="status" className="wrap-safe rounded-lg bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">
+          <p key={w.id} role="status" className="wrap-safe rounded-[var(--radius)] bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">
             <Icon icon={TriangleAlert} className="mr-1 inline align-[-3px]" /> {w.message} You can still save it.
           </p>
         ))}

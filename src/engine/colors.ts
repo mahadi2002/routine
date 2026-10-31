@@ -50,7 +50,7 @@ export const PALETTE: readonly { hex: string; name: string }[] = [
   { hex: '#7f1d1d', name: 'Maroon' },
   { hex: '#14532d', name: 'Forest' },
   { hex: '#1e3a8a', name: 'Navy' },
-  { hex: '#581c87', name: 'Plum' },
+  { hex: '#581c87', name: 'Grape' },
   { hex: '#713f12', name: 'Brown' },
 ];
 
