@@ -5,6 +5,7 @@ import { saveCourse } from '../db/repo';
 import { formatTime, WEEKDAY_SHORT } from '../engine/dates';
 import type { Course } from '../engine/types';
 import { findTemplate, publishTemplate, reportTemplate, verifyTemplate, type SectionTemplate } from '../sync/templates';
+import { subjectOf } from '../engine/staff';
 import { getClient, useAccount } from './account';
 import { Dialog, Field, useToast } from './components';
 import { useData } from './data';
@@ -141,7 +142,7 @@ export function TemplateActions({ course }: { course: Course }) {
       <button type="button" className="btn" disabled={busy} onClick={() => setReporting(true)}>
         Report wrong
       </button>
-      {account.isRep && (
+      {account.can('subject', subjectOf(t.course_code)) && (
         <button
           type="button"
           className="btn"

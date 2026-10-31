@@ -119,15 +119,15 @@ export function App() {
     settings: <SettingsView installPrompt={install ? () => void install.prompt().then(() => setInstall(null)) : null} />,
     search: <SearchView query={query} setQuery={setQuery} />,
     privacy: <PrivacyView />,
-    admin: account.isRep ? (
+    admin: account.staff ? (
       <Suspense fallback={<p className="muted">Loading…</p>}>
         <AdminView />
       </Suspense>
     ) : (
-      <p>This page is for reps and the admin. Sign in with a staff account.</p>
+      <p>This page is for staff. Sign in with a staff account.</p>
     ),
   };
-  const nav = account.isRep ? [...NAV, { key: 'admin' as const, label: 'Calendar admin', icon: Wrench }] : NAV;
+  const nav = account.staff ? [...NAV, { key: 'admin' as const, label: 'Staff', icon: Wrench }] : NAV;
   const current = navKeyOf(route);
 
   const detail = selected ? (

@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import { audit } from '../audit';
 
 /**
- * Calendar admin UI against a stateful mock of the Supabase REST API.
- * The server-side rules (RLS, workflow, version numbers, audit) are tested on the real SQL
- * in supabase/tests/calendar.test.ts; this covers the screens: draft → edit rules → preview →
- * submit → approve → students get the new version.
+ * Staff UI against a stateful mock of the Supabase REST and auth APIs.
+ * The server-side rules (roles, areas, RLS, workflow, version numbers, audit, 2FA) are tested on the
+ * real SQL in supabase/tests/calendar.test.ts; this covers the screens: two-step sign-in, draft →
+ * edit rules → preview → submit → approve → students get the new version, and the team.
  */
 const API = 'http://127.0.0.1:54321';
 const NOW = new Date('2026-11-03T04:00:00Z');
@@ -29,28 +29,42 @@ interface Row {
   published_at: string | null;
 }
 
-function fakeJwt(role: string): string {
-  const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
-  return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'admin-1', role: 'authenticated', exp: 4102444800, app_metadata: { role } })}.sig`;
+type Role = 'super_admin' | 'admin' | 'rep';
+interface Staff {
+  role: Role;
+  scopes: { kind: string; scope: string }[];
+  mfa_ok: boolean;
 }
 
-async function signInAs(page: Page, role: 'admin' | 'editor') {
-  const token = fakeJwt(role);
-  const session = {
-    access_token: token,
-    refresh_token: 'r',
-    token_type: 'bearer',
-    expires_in: 3600,
-    expires_at: 4102444800,
-    user: { id: 'admin-1', aud: 'authenticated', role: 'authenticated', email: `${role}@example.com`, app_metadata: { role }, user_metadata: { has_password: true }, created_at: NOW.toISOString() },
-  };
+function fakeJwt(aal: 'aal1' | 'aal2'): string {
+  const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'staff-1', role: 'authenticated', exp: 4102444800, aal, app_metadata: {} })}.sig`;
+}
+
+const user = (email: string) => ({
+  id: 'staff-1',
+  aud: 'authenticated',
+  role: 'authenticated',
+  email,
+  app_metadata: {},
+  user_metadata: { has_password: true },
+  factors: [],
+  created_at: NOW.toISOString(),
+});
+
+/** Signs in (the session is in localStorage) as a staff member, with or without a second factor. */
+async function signInAs(page: Page, email: string, aal: 'aal1' | 'aal2' = 'aal2') {
+  const session = { access_token: fakeJwt(aal), refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, user: user(email) };
   await page.addInitScript((s) => localStorage.setItem('sb-127-auth-token', JSON.stringify(s)), session);
 }
+
+const OWNER: Staff = { role: 'super_admin', scopes: [], mfa_ok: true };
+const UG_REP: Staff = { role: 'rep', scopes: [{ kind: 'calendar', scope: 'undergraduate' }], mfa_ok: true };
 
 /** The bundled calendar is the latest published version; the server mock starts from it. */
 const B: number = JSON.parse(readFileSync('data/calendars/uiu-263.json', 'utf8')).version.version;
 
-function mockSupabase(page: Page) {
+function mockSupabase(page: Page, staff: Staff | null = OWNER) {
   const v1 = JSON.parse(readFileSync('data/calendars/uiu-263.json', 'utf8')).version;
   const rows: Row[] = [
     {
@@ -71,6 +85,11 @@ function mockSupabase(page: Page) {
     },
   ];
   const audit: object[] = [];
+  const team = [
+    { user_id: 'staff-1', email: 'owner@example.com', role: 'super_admin', scopes: [], expires_at: null, created_at: NOW.toISOString(), is_you: true },
+    { user_id: 'rep-1', email: 'rep@example.com', role: 'rep', scopes: [{ kind: 'calendar', scope: 'undergraduate' }], expires_at: null, created_at: NOW.toISOString(), is_you: false },
+  ];
+  const appointed: object[] = [];
   const reply = (route: Route, body: unknown, single: boolean) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(single && Array.isArray(body) ? body[0] : body) });
 
@@ -108,22 +127,38 @@ function mockSupabase(page: Page) {
       }
     }
     if (path.endsWith('/rest/v1/audit_log')) return reply(route, [...audit].reverse(), single);
-    if (path.endsWith('/rpc/list_staff')) return reply(route, [{ email: 'admin@example.com', role: 'admin' }], false);
+    if (path.endsWith('/rpc/my_staff')) return reply(route, staff ? [staff] : [], false);
+    if (path.endsWith('/rpc/staff_list')) return reply(route, team, false);
+    if (path.endsWith('/rpc/staff_set')) {
+      appointed.push(req.postDataJSON());
+      return reply(route, null, false);
+    }
+    // Two-step sign-in (Supabase auth MFA).
+    if (path.endsWith('/auth/v1/user')) return reply(route, user('rep@example.com'), false);
+    if (path.endsWith('/auth/v1/factors') && req.method() === 'POST')
+      return reply(route, { id: 'f1', type: 'totp', totp: { qr_code: 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/x' } }, false);
+    if (path.endsWith('/auth/v1/factors/f1/challenge')) return reply(route, { id: 'c1', type: 'totp', expires_at: 4102444800 }, false);
+    if (path.endsWith('/auth/v1/factors/f1/verify')) {
+      if (staff) staff.mfa_ok = true;
+      return reply(route, { access_token: fakeJwt('aal2'), refresh_token: 'r2', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, user: user('rep@example.com') }, false);
+    }
     if (path.endsWith('/rest/v1/records')) return reply(route, [], single);
     if (path.endsWith('/rpc/push_records')) return reply(route, (req.postDataJSON()?.changes ?? []).map((c: object, i: number) => ({ ...c, rev: i + 1 })), false);
     if (path.endsWith('/rest/v1/section_templates')) return reply(route, [], single);
     return route.fulfill({ status: 404, body: '{}' });
   });
-  return rows;
+  return { rows, appointed };
 }
 
-test('a rep drafts a revision, the admin approves it, and the app picks up the new version', async ({ page }) => {
+test('a draft is revised, approved by the super admin, and the app picks up the new version', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
-  await signInAs(page, 'admin');
-  const rows = mockSupabase(page);
+  await signInAs(page, 'owner@example.com');
+  const { rows } = mockSupabase(page, { ...OWNER });
 
   await page.goto('/#/admin');
-  await expect(page.getByRole('heading', { name: 'Calendar admin' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toBeVisible();
+  // The super admin works on every calendar series.
+  for (const label of ['Undergraduate calendar', 'Graduate calendar', 'Pharmacy calendar']) await expect(page.getByRole('button', { name: label, exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: new RegExp(`Version ${B}`) })).toBeVisible();
 
   await page.getByRole('button', { name: 'New draft' }).click();
@@ -159,6 +194,7 @@ test('a rep drafts a revision, the admin approves it, and the app picks up the n
   await page.getByRole('button', { name: 'Approve and publish' }).click();
   await expect(page.getByText('Published. Students will see the update notice.')).toBeVisible();
   expect(rows.find((r) => r.id !== 'v1')).toMatchObject({ status: 'published', version: B + 1 });
+  await page.getByRole('tab', { name: 'Audit log' }).click();
   await expect(page.getByRole('heading', { name: 'Audit log' }).locator('..')).toContainText('published');
 
   // The app fetches the new version (on reload) and announces it.
@@ -167,30 +203,74 @@ test('a rep drafts a revision, the admin approves it, and the app picks up the n
   await expect(page.getByRole('status').filter({ hasText: 'Calendar updated' })).toContainText(`version ${B + 1}`);
 });
 
-test('an editor (rep) cannot see the approve buttons', async ({ page }) => {
+test('a rep drafts and submits but cannot publish or manage the team', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
-  await signInAs(page, 'editor');
-  mockSupabase(page);
+  await signInAs(page, 'rep@example.com');
+  mockSupabase(page, { ...UG_REP });
   await page.goto('/#/admin');
+  await expect(page.getByText('Rep · Undergraduate calendar')).toBeVisible();
   await page.getByRole('button', { name: 'New draft' }).click();
   await expect(page.getByRole('button', { name: 'Submit for approval' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Approve and publish/ })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Reps' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Team' })).toHaveCount(0);
 });
 
-test('students do not get the admin page', async ({ page }) => {
+test('staff set up two-step sign-in before the staff tools open', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
-  mockSupabase(page);
+  await signInAs(page, 'rep@example.com', 'aal1');
+  mockSupabase(page, { ...UG_REP, mfa_ok: false });
+  await page.goto('/#/admin');
+  await expect(page.getByRole('heading', { name: 'Set up two-step sign-in' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'QR code for your authenticator app' })).toBeVisible();
+  await expect(page.getByText('JBSWY3DPEHPK3PXP')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Calendars' })).toHaveCount(0);
+  await page.getByLabel('6-digit code').fill('123 456');
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await expect(page.getByRole('tab', { name: 'Calendars' })).toBeVisible();
+});
+
+test('the super admin appoints an admin with areas from the Team tab', async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+  await signInAs(page, 'owner@example.com');
+  const { appointed } = mockSupabase(page, { ...OWNER });
+  await page.goto('/#/admin');
+  await page.getByRole('tab', { name: 'Team' }).click();
+  await expect(page.getByText('owner@example.com (you)')).toBeVisible();
+  await expect(page.getByText('Rep · Undergraduate calendar')).toBeVisible();
+  const form = page.getByRole('region', { name: 'Appoint an admin or rep' });
+  await form.getByLabel('Email').fill('grad-admin@example.com');
+  await form.getByRole('button', { name: 'Admin', exact: true }).click();
+  await form.getByRole('button', { name: 'Graduate calendar', exact: true }).click();
+  await form.getByLabel('Section templates for course codes').fill('mba, emba');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('grad-admin@example.com is now an admin. The change applies right away.')).toBeVisible();
+  expect(appointed).toEqual([
+    {
+      target_email: 'grad-admin@example.com',
+      new_role: 'admin',
+      new_scopes: [
+        { kind: 'calendar', scope: 'graduate' },
+        { kind: 'subject', scope: 'MBA' },
+        { kind: 'subject', scope: 'EMBA' },
+      ],
+      new_expires_at: null,
+    },
+  ]);
+});
+
+test('students do not get the staff page', async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+  mockSupabase(page, null);
   await page.goto('/#/admin');
   await page.getByRole('button', { name: 'Continue without an account' }).click();
-  await expect(page.getByText('This page is for reps and the admin.')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Calendar admin/ })).toHaveCount(0);
+  await expect(page.getByText('This page is for staff.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Staff/ })).toHaveCount(0);
 });
 
-test('the admin screen has no overflow, clipping or overlap from 320px to 1440px', async ({ page }) => {
+test('the staff screen has no overflow, clipping or overlap from 320px to 1440px', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
-  await signInAs(page, 'admin');
-  mockSupabase(page);
+  await signInAs(page, 'owner@example.com');
+  mockSupabase(page, { ...OWNER });
   const problems: string[] = [];
   for (const [w, h] of [
     [320, 700],

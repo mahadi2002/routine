@@ -1,10 +1,13 @@
 import { Cloud, CloudOff, Eye, EyeOff, KeyRound, LogIn, Mail, RefreshCw, TriangleAlert } from 'lucide-react';
 import { Icon } from '../icons';
-import { useId, useState, type FormEvent } from 'react';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { MIN_PASSWORD, passwordProblem, passwordStrength } from '../../engine/password';
 import { formatDate, formatTime } from '../../engine/dates';
-import { useAccount } from '../account';
+import { getClient, useAccount } from '../account';
+import { TwoFactorGate } from '../twoFactor';
 import { Dialog, Field, useToast } from '../components';
+import { ROLE_LABEL } from '../../engine/staff';
 import { ViewHeader } from './shared';
 
 function syncLine(a: ReturnType<typeof useAccount>): string {
@@ -391,7 +394,7 @@ export function AccountSection() {
         <>
           <p className="wrap-safe">
             Signed in as <strong>{a.user.email ?? 'your account'}</strong>
-            {a.isRep && <span className="small muted"> · rep</span>}
+            {a.staff && <span className="small muted"> · {ROLE_LABEL[a.staff.role]}</span>}
           </p>
           <p className="small muted" aria-live="polite">
             {syncLine(a)}
@@ -408,6 +411,7 @@ export function AccountSection() {
             </button>
           </div>
           <SecurityControls />
+          <TwoFactorSection />
         </>
       ) : (
         <>
@@ -534,5 +538,48 @@ export function PrivacyView() {
       </section>
       <p className="small muted">Questions: contact the project maintainers through the repository.</p>
     </article>
+  );
+}
+
+/** Two-step sign-in for any account. Staff need it, and it must be on before someone can be appointed. */
+function TwoFactorSection() {
+  const a = useAccount();
+  const [client, setClient] = useState<SupabaseClient | null>(null);
+  const [on, setOn] = useState<boolean | null>(null);
+  const [setting, setSetting] = useState(false);
+  useEffect(() => {
+    void getClient().then(async (c) => {
+      setClient(c);
+      const { data } = await c.auth.mfa.listFactors();
+      setOn(!!data?.totp.some((f) => f.status === 'verified'));
+    });
+  }, []);
+  if (on === null) return null;
+  return (
+    <section aria-labelledby="s-2fa" className="flex flex-col gap-2 border-t border-[var(--border)] pt-3">
+      <h3 id="s-2fa" className="font-semibold">
+        Two-step sign-in
+      </h3>
+      {on ? (
+        <p className="small muted">On. After your password, রুটিন asks for the 6-digit code from your authenticator app.</p>
+      ) : setting && client ? (
+        <TwoFactorGate
+          client={client}
+          reason="account"
+          onVerified={() => {
+            setOn(true);
+            setSetting(false);
+            a.refreshStaff();
+          }}
+        />
+      ) : (
+        <>
+          <p className="small muted">Off. Turn it on to protect your account with a code from an authenticator app. Staff must turn it on before they can be appointed.</p>
+          <button type="button" className="btn self-start" onClick={() => setSetting(true)}>
+            Turn on two-step sign-in
+          </button>
+        </>
+      )}
+    </section>
   );
 }

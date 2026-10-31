@@ -9,6 +9,8 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 const ALICE = '00000000-0000-4000-8000-00000000000a';
 const BOB = '00000000-0000-4000-8000-00000000000b';
 const REP = '00000000-0000-4000-8000-0000000000cc';
+/** Staff powers need a second factor on the session (aal2), like Supabase MFA. */
+const MFA = { aal: 'aal2' };
 
 let db: PGlite;
 
@@ -17,13 +19,15 @@ beforeAll(async () => {
   await db.exec(readFileSync('supabase/tests/auth-shim.sql', 'utf8'));
   for (const f of readdirSync('supabase/migrations').sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
   await db.exec(`insert into auth.users (id) values ('${ALICE}'), ('${BOB}'), ('${REP}')`);
+  // REP is a rep for CSE section templates.
+  await db.exec(`insert into public.staff (user_id, role) values ('${REP}', 'rep'); insert into public.staff_scopes values ('${REP}', 'subject', 'CSE')`);
 });
 afterAll(() => db.close());
 
 /** Runs `fn` as a signed-in user (role authenticated + JWT claims), like PostgREST does. */
-async function as<T>(user: string | null, fn: (q: PGlite['query']) => Promise<T>, appMeta: Record<string, string> = {}): Promise<T> {
+async function as<T>(user: string | null, fn: (q: PGlite['query']) => Promise<T>, extraClaims: Record<string, unknown> = {}): Promise<T> {
   const role = user ? 'authenticated' : 'anon';
-  const claims = JSON.stringify(user ? { sub: user, role, app_metadata: appMeta } : { role });
+  const claims = JSON.stringify(user ? { sub: user, role, app_metadata: {}, ...extraClaims } : { role });
   return db.transaction(async (tx) => {
     await tx.query(`select set_config('request.jwt.claims', $1, true)`, [claims]);
     await tx.query(`set local role ${role}`);
@@ -123,9 +127,12 @@ describe('section templates', () => {
     await as(ALICE, (q) => q(`update public.section_templates set title = 'Structured Programming Language' where id = $1`, [id]));
   });
 
-  test('only reps can verify; a later content edit by the publisher clears it', async () => {
-    await expect(as(ALICE, (q) => q(`update public.section_templates set verified = true where id = $1`, [id]))).rejects.toThrow(/only reps/);
-    await as(REP, (q) => q(`update public.section_templates set verified = true where id = $1`, [id]), { role: 'editor' });
+  test('only staff for the subject can verify, and only with 2FA; a later content edit by the publisher clears it', async () => {
+    await expect(as(ALICE, (q) => q(`update public.section_templates set verified = true where id = $1`, [id]))).rejects.toThrow(/only staff for this subject/);
+    // Without a second factor on this session the rep has no staff powers: the row is filtered out.
+    const noMfa = await as(REP, (q) => q(`update public.section_templates set verified = true where id = $1`, [id]));
+    expect(noMfa.affectedRows).toBe(0);
+    await as(REP, (q) => q(`update public.section_templates set verified = true where id = $1`, [id]), MFA);
     const v = await db.query<{ verified: boolean }>(`select verified from public.section_templates where id = $1`, [id]);
     expect(v.rows[0]!.verified).toBe(true);
     await as(ALICE, (q) => q(`update public.section_templates set sessions = $2 where id = $1`, [id, JSON.stringify([{ days: ['SUN'], start: '08:30', end: '09:50' }])]));
@@ -140,7 +147,26 @@ describe('section templates', () => {
         await tx.query('set local role authenticated');
         await tx.query(`update public.section_templates set verified = true where id = $1`, [id]);
       }),
-    ).rejects.toThrow(/only reps/);
+    ).rejects.toThrow(/only staff for this subject/);
+  });
+
+  test('the old app_metadata role grants nothing any more', async () => {
+    await expect(as(ALICE, (q) => q(`update public.section_templates set verified = true where id = $1`, [id]), { ...MFA, app_metadata: { role: 'admin' } })).rejects.toThrow(
+      /only staff for this subject/,
+    );
+  });
+
+  test('staff act only in their own subject', async () => {
+    await as(ALICE, (q) =>
+      q(`insert into public.section_templates (trimester_id, course_code, section, kind, title, sessions) values ('uiu-263', 'EEE 2101', 'A', 'theory', 'Circuits', $1)`, [
+        JSON.stringify([{ days: ['SAT'], start: '08:30', end: '09:50' }]),
+      ]),
+    );
+    const eee = await db.query<{ id: string }>(`select id from public.section_templates where course_code = 'EEE 2101'`);
+    const verify = await as(REP, (q) => q(`update public.section_templates set verified = true where id = $1`, [eee.rows[0]!.id]), MFA);
+    expect(verify.affectedRows).toBe(0);
+    const del = await as(REP, (q) => q(`delete from public.section_templates where id = $1`, [eee.rows[0]!.id]), MFA);
+    expect(del.affectedRows).toBe(0);
   });
 
   test('reports: one per user, counted on the template, private to the reporter', async () => {
@@ -159,7 +185,7 @@ describe('section templates', () => {
   });
 
   test('a publisher cannot delete a verified template; deleting their account keeps the template but drops the link', async () => {
-    await as(REP, (q) => q(`update public.section_templates set verified = true where id = $1`, [id]), { role: 'admin' });
+    await as(REP, (q) => q(`update public.section_templates set verified = true where id = $1`, [id]), MFA);
     const r = await as(ALICE, (q) => q(`delete from public.section_templates where id = $1`, [id]));
     expect(r.affectedRows).toBe(0);
     await db.query(`delete from auth.users where id = $1`, [ALICE]);
