@@ -402,7 +402,10 @@ function GlanceStep({ draft, dept }: { draft: Draft; dept: Department }) {
         </section>
       )}
       <fieldset className="flex flex-col gap-2 border-t border-[var(--rule)] pt-4">
-        <legend className="h2 mb-2">Your page</legend>
+        <legend className="sr-only">Your page</legend>
+        <p aria-hidden="true" className="h2">
+          Your page
+        </p>
         <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))]" role="radiogroup" aria-label="Theme">
           {(['light', 'dark', 'system'] as const).map((t) => (
             <button key={t} type="button" role="radio" aria-checked={theme === t} className={`btn ${theme === t ? 'btn-primary' : ''}`} onClick={() => setTheme(t)}>

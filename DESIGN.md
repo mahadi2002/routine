@@ -181,6 +181,18 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - It is a menu button in the top bar with three `menuitemradio` options: Paper, Blackboard, Same as device.
   - Arrow, Home and End keys move between them, Escape closes the menu, and focus returns to the button.
   - The choice is stored in `localStorage` (`routine-theme`), shared with Settings, and painted before first paint by `index.html`. It also updates the `theme-color` meta.
+- **First-run steps (`Onboarding`).**
+  - Three steps (About you, Your programme, Your term at a glance), each a ruled section under a step heading.
+  - The heading takes focus on each step change.
+  - Step dots fill ink-blue, and the current one stretches to a short bar.
+  - Steps enter with a 240ms slide from the right.
+  - Back keeps what was typed, and nothing is saved until "Start my term".
+- **Term at a glance (`.glance`).** A two-column ledger: muted labels and plain values. The mid-term and final rows are labelled in exam-text red.
+- **Term plan.** Suggested courses are ruled lines in three parts: the code in a fixed tabular column, the title, and a ghost ink-blue "Add".
+- **Toast (`.toast`).**
+  - A slip of ink on paper, inverted: ink background and paper text, with the overlay shadow.
+  - It shows for 6s, or 10s when it has an action.
+  - **Reward** toasts lead with an ink tick drawn in 420ms, in semibold, and say how early the work was finished, plus the on-time streak from three onwards. The voice is a warm senior, with no emoji.
 - **Dialog (`dialog.sheet`).** On paper it rises 0.75rem and fades in over 220ms. On phones it slides up from the bottom.
 - **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–220ms, for state changes only. Reduced motion turns all of it off.
 

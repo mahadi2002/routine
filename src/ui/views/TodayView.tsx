@@ -53,6 +53,7 @@ export function TodayView() {
   const conflicts = data.conflicts.filter((c) => c.date >= today);
   const week = termWeek(data.calendar, today);
   const name = data.profile ? greetName(data.profile) : '';
+  const plan = useTermPlan();
   const when =
     week
       ? `Week ${week.week} of ${week.of} · ${data.trimesterName}`
@@ -63,8 +64,8 @@ export function TodayView() {
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title={name ? `${greeting(now)}, ${name}` : 'Today'} sub={`${formatDate(today, { weekday: true, year: true })} · ${when}`} />
-      <TermPlan />
-      {!data.courses.length && (
+      <TermPlan plan={plan} />
+      {!data.courses.length && !plan?.length && (
         <Empty icon={BookOpen} title="Add your courses">
           <p>Enter each course once. রুটিন fills in every class of the trimester from the official academic calendar.</p>
           <button type="button" className="btn btn-primary mt-3" onClick={() => actions.show({ kind: 'course' })}>
@@ -223,12 +224,20 @@ function NextClassCard({ next, now, data }: { next: NonNullable<ReturnType<typeo
  * The courses the student's curriculum suggests for their current trimester, until they are added.
  * Students who set up before term numbers existed are asked for theirs.
  */
-function TermPlan() {
+function useTermPlan() {
+  const data = useData();
+  const p = data.profile;
+  const file = useProgrammeCourses(p?.departmentId);
+  if (!p?.termNumber) return undefined;
+  const have = new Set(data.courses.map((c) => codeKey(c.code)));
+  return termPlan(file, p.curriculumId, p.termNumber).filter((c) => !c.code || !have.has(codeKey(c.code)));
+}
+
+function TermPlan({ plan }: { plan: ReturnType<typeof useTermPlan> }) {
   const data = useData();
   const actions = useActions();
   const p = data.profile;
   const dept = p ? findDepartment(CATALOG, p.departmentId) : undefined;
-  const file = useProgrammeCourses(dept?.id);
   if (!p || !dept) return null;
   const word = termWord(dept);
   if (!p.termNumber) {
@@ -247,9 +256,7 @@ function TermPlan() {
       </section>
     );
   }
-  const have = new Set(data.courses.map((c) => codeKey(c.code)));
-  const plan = termPlan(file, p.curriculumId, p.termNumber).filter((c) => !c.code || !have.has(codeKey(c.code)));
-  if (!plan.length) return null;
+  if (!plan?.length) return null;
   return (
     <section className="card pad flex min-w-0 flex-col gap-2" aria-labelledby="plan-h">
       <div>
