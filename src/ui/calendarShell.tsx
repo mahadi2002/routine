@@ -1,5 +1,5 @@
-import { SlidersHorizontal } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Download, SlidersHorizontal } from 'lucide-react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Dialog } from './components';
 import { useData } from './data';
 import { CALENDAR_VIEWS, rememberCalendarView, type CalendarView } from './hooks';
@@ -7,11 +7,13 @@ import { Icon } from './icons';
 import { LayerToggles } from './views/otherViews';
 
 const LABELS: Record<CalendarView, string> = { week: 'Week', month: 'Month', trimester: 'Term' };
+const DownloadsView = lazy(() => import('./views/DownloadsView'));
 
 /** The one "Calendar" page: a view switcher and a filter above the chosen view. */
 export function CalendarShell({ view, children }: { view: CalendarView; children: ReactNode }) {
   const data = useData();
   const [filtering, setFiltering] = useState(false);
+  const [exporting, setExporting] = useState(false);
   useEffect(() => rememberCalendarView(view), [view]);
   const hidden = data.courses.filter((c) => c.hidden).length + data.categories.filter((c) => c.hidden).length + (data.layers.showTasks ? 0 : 1) + (data.layers.showOfficial ? 0 : 1);
 
@@ -40,8 +42,20 @@ export function CalendarShell({ view, children }: { view: CalendarView; children
             </span>
           )}
         </button>
+        {/* Export lives with the calendar it exports: a sheet over this page, not a page of its own. */}
+        <button type="button" className="btn" onClick={() => setExporting(true)} aria-haspopup="dialog">
+          <Icon icon={Download} />
+          Export
+        </button>
       </div>
       {children}
+      {exporting && (
+        <Dialog title="Export" onClose={() => setExporting(false)}>
+          <Suspense fallback={<p className="muted">Loading…</p>}>
+            <DownloadsView asSheet />
+          </Suspense>
+        </Dialog>
+      )}
       {filtering && (
         <Dialog title="Show on the calendar" onClose={() => setFiltering(false)}>
           <p className="small muted">Turn courses and categories off to hide them from every calendar view. Nothing is deleted.</p>

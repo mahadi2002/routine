@@ -10,19 +10,20 @@ import { calendarEnd } from '../../engine/schedule';
 import type { CourseKind, EventTypeId, Weekday } from '../../engine/types';
 import { buildCsv } from '../../export/csv';
 import { buildIcs } from '../../export/ics';
-import { canvasToBlob, DARK, dayLabel, drawAgendaPages, drawGrid, LIGHT, timeLabel, WALLPAPER_SIZES, type Block, type LegendEntry } from '../../export/render';
+import { canvasToBlob, DARK, dayLabel, drawAgendaPages, drawGrid, drawSheet, LIGHT, timeLabel, WALLPAPER_SIZES, type Block, type LegendEntry } from '../../export/render';
 import { Field, Toggle, useToast } from '../components';
 import { useData, type AppData } from '../data';
 import { downloadBlob } from '../download';
 import { courseColor, styleOf } from '../items';
 import { ViewHeader } from './shared';
+import { routineSheet } from '../../engine/routineSheet';
 
 type RangePreset = 'week' | 'month' | 'trimester' | 'custom';
 type Format = 'routine' | 'wallpaper' | 'ics' | 'list';
 
 /** Pick the format first; only that format's options show. */
 const FORMATS: readonly { id: Format; icon: LucideIcon; title: string; text: string }[] = [
-  { id: 'routine', icon: Table, title: 'Weekly routine (PDF)', text: 'Your class grid for printing or sharing.' },
+  { id: 'routine', icon: Table, title: 'Routine sheet (PDF)', text: 'Your classes laid out like the UIU routine, for printing or sharing.' },
   { id: 'wallpaper', icon: Smartphone, title: 'Phone wallpaper (PNG)', text: 'Lock-screen routine with space left for the clock.' },
   { id: 'ics', icon: CalendarArrowDown, title: 'Calendar file (.ics)', text: 'Import into Google or Apple Calendar.' },
   { id: 'list', icon: List, title: 'List (CSV or PDF)', text: 'A list of dates, e.g. all my CTs this month.' },
@@ -48,7 +49,8 @@ function lastDate(data: AppData) {
 
 const FOOTER = 'রুটিন · unofficial planner · not affiliated with any university';
 
-export default function DownloadsView() {
+/** The Export page; `asSheet` runs it inside the Calendar's Export sheet, without the page heading. */
+export default function DownloadsView({ asSheet = false }: { asSheet?: boolean }) {
   const data = useData();
   const toast = useToast();
   const [f, setF] = useState<ExportFilter>(() => defaultFilter(data));
@@ -144,7 +146,11 @@ export default function DownloadsView() {
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
-      <ViewHeader title="Export" sub="Files are made on your device; nothing is uploaded." />
+      {asSheet ? (
+        <p className="small muted">Files are made on your device; nothing is uploaded.</p>
+      ) : (
+        <ViewHeader title="Export" sub="Files are made on your device; nothing is uploaded." />
+      )}
 
       <section aria-labelledby="fmt-h" className="min-w-0">
         <h2 id="fmt-h" className="h2 mb-2">
@@ -318,7 +324,16 @@ export default function DownloadsView() {
               onClick={() =>
                 run('routine PDF', async () => {
                   const c = document.createElement('canvas');
-                  drawGrid(c, { width: 2339, height: 1654, theme: LIGHT, title: 'Weekly routine', subtitle: `${data.trimesterName} · ${courses.map((x) => x.code).join(', ')}`, blocks: routineBlocks(), legend: legend(false), footer: FOOTER });
+                  drawSheet(c, {
+                    width: 2339,
+                    height: 1654,
+                    theme: LIGHT,
+                    title: 'Routine',
+                    subtitle: `${data.trimesterName} · ${data.profile?.name ?? ''}`.replace(/ · $/, ''),
+                    sheet: routineSheet(courses),
+                    colors: new Map(courses.map((x) => [x.id, courseColor(x, data)])),
+                    footer: FOOTER,
+                  });
                   await savePdf([c], 'landscape', `routine-weekly-${data.calendar.trimesterId}.pdf`);
                 })
               }

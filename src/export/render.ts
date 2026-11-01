@@ -2,6 +2,7 @@ import type { AgendaItem } from '../engine/agenda';
 import { textOn } from '../engine/colors';
 import { formatDate, formatTime, hmToMinutes, WEEK, WEEKDAY_SHORT, weekdayOf } from '../engine/dates';
 import type { ISODate, Weekday } from '../engine/types';
+import type { Sheet } from '../engine/routineSheet';
 
 /** Canvas renderers for the PNG wallpaper and PDF pages. Browser only. */
 
@@ -364,4 +365,105 @@ export function dayLabel(d: ISODate): string {
 
 export function canvasToBlob(c: HTMLCanvasElement): Promise<Blob> {
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not render image'))), 'image/png'));
+}
+
+export interface SheetOptions {
+  width: number;
+  height: number;
+  theme: Theme;
+  title: string;
+  subtitle: string;
+  sheet: Sheet<Weekday>;
+  /** Course colour by course id. */
+  colors: ReadonlyMap<string, string>;
+  footer: string;
+}
+
+/** The routine sheet as printed: weekdays across, the usual slots down, each class in its slot and colour. */
+export function drawSheet(canvas: HTMLCanvasElement, o: SheetOptions) {
+  canvas.width = o.width;
+  canvas.height = o.height;
+  const ctx = canvas.getContext('2d')!;
+  const u = o.width / 100;
+  const pad = 4 * u;
+  ctx.fillStyle = o.theme.bg;
+  ctx.fillRect(0, 0, o.width, o.height);
+  ctx.textBaseline = 'top';
+
+  let y = pad;
+  ctx.fillStyle = o.theme.text;
+  ctx.font = font(4 * u, 700);
+  ctx.fillText(fit(ctx, o.title, o.width - 2 * pad), pad, y);
+  y += 5.5 * u;
+  ctx.font = font(2.2 * u);
+  ctx.fillStyle = o.theme.muted;
+  ctx.fillText(fit(ctx, o.subtitle, o.width - 2 * pad), pad, y);
+  y += 4.5 * u;
+
+  const { columns, slots, cells } = o.sheet;
+  const timeW = 9 * u;
+  const headH = 4.5 * u;
+  const footerH = 4 * u;
+  const colW = (o.width - 2 * pad - timeW) / Math.max(1, columns.length);
+  const rowH = Math.min(12 * u, (o.height - y - headH - pad - footerH) / Math.max(1, slots.length));
+  const line = Math.max(1, u * 0.12);
+
+  // Header row and the time column.
+  ctx.fillStyle = o.theme.surface;
+  ctx.fillRect(pad, y, o.width - 2 * pad, headH + rowH * slots.length);
+  ctx.font = font(2.3 * u, 700);
+  ctx.fillStyle = o.theme.text;
+  columns.forEach((d, i) => ctx.fillText(WEEKDAY_SHORT[d], pad + timeW + i * colW + u, y + 1.2 * u));
+  const top = y + headH;
+  slots.forEach((s, r) => {
+    ctx.font = font(1.8 * u, 600);
+    ctx.fillStyle = o.theme.text;
+    ctx.fillText(formatTime(s.start), pad + u, top + r * rowH + u);
+    ctx.font = font(1.6 * u);
+    ctx.fillStyle = o.theme.muted;
+    ctx.fillText(formatTime(s.end), pad + u, top + r * rowH + 3.4 * u);
+  });
+
+  // Classes, each in its slot (a lab spans two rows).
+  columns.forEach((_, ci) => {
+    slots.forEach((_, si) => {
+      const cell = cells[ci]![si];
+      if (!cell) return;
+      const x = pad + timeW + ci * colW + 0.4 * u;
+      const yy = top + si * rowH + 0.4 * u;
+      const w = colW - 0.8 * u;
+      const h = rowH * cell.rows - 0.8 * u;
+      const color = o.colors.get(cell.courseId) ?? o.theme.muted;
+      ctx.fillStyle = color;
+      roundRect(ctx, x, yy, w, h, 0.6 * u);
+      ctx.fill();
+      ctx.fillStyle = textOn(color);
+      ctx.font = font(Math.min(2.3 * u, w / 6), 700);
+      ctx.fillText(fit(ctx, cell.code, w - 1.2 * u), x + 0.6 * u, yy + 0.7 * u);
+      ctx.font = font(Math.min(1.8 * u, w / 7), 500);
+      ctx.fillText(fit(ctx, [cell.section && `Sec ${cell.section}`, cell.room].filter(Boolean).join(' · '), w - 1.2 * u), x + 0.6 * u, yy + 3.3 * u);
+    });
+  });
+
+  // Ruling, like the printed sheet.
+  ctx.strokeStyle = o.theme.line;
+  ctx.lineWidth = line;
+  for (let r = 0; r <= slots.length; r++) {
+    ctx.beginPath();
+    ctx.moveTo(pad, top + r * rowH);
+    ctx.lineTo(o.width - pad, top + r * rowH);
+    ctx.stroke();
+  }
+  for (let c = 0; c <= columns.length; c++) {
+    const x = pad + timeW + c * colW;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, top + slots.length * rowH);
+    ctx.stroke();
+  }
+  ctx.strokeRect(pad, y, o.width - 2 * pad, headH + rowH * slots.length);
+
+  ctx.font = font(1.8 * u);
+  ctx.fillStyle = o.theme.muted;
+  ctx.fillText(fit(ctx, o.footer, o.width - 2 * pad), pad, o.height - pad - 2 * u);
 }
