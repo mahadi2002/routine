@@ -61,7 +61,9 @@ export function ProgressSection() {
         </div>
       )}
       {!dept?.degreeCredits && <p className="small muted">Your programme doesn't publish its total credits, so progress can't be shown yet.</p>}
-      <p className="small muted">A course you retake counts once for each attempt here, so check your official result sheet for the final figure.</p>
+      {terms.length > 0 && (
+        <p className="small muted">A course you retake counts once for each attempt here, so check your official result sheet for the final figure.</p>
+      )}
       {editing ? (
         <PriorForm prior={prior} onDone={() => setEditing(false)} />
       ) : (
