@@ -7,6 +7,7 @@ import {
   useId,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
 import { Icon } from './icons';
@@ -222,6 +223,28 @@ export function Empty({ icon, title, children }: { icon: LucideIcon; title: stri
       {children && <div className="small muted">{children}</div>}
     </div>
   );
+}
+
+/**
+ * Keyboard and ARIA wiring for a tab row (WAI-ARIA tabs pattern): only the selected tab is in the Tab order, the arrow
+ * keys, Home and End move between tabs and select them, and each tab names the panel it controls.
+ */
+export function useTabs<T extends string>(ids: readonly T[], selected: T, select: (id: T) => void) {
+  const base = useId();
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
+    const i = ids.indexOf(selected);
+    const next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: ids.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const id = ids[(next + ids.length) % ids.length]!;
+    select(id);
+    requestAnimationFrame(() => document.getElementById(`${base}-tab-${id}`)?.focus());
+  };
+  return {
+    list: { role: 'tablist', onKeyDown },
+    tab: (id: T) => ({ id: `${base}-tab-${id}`, role: 'tab', 'aria-selected': id === selected, 'aria-controls': `${base}-panel`, tabIndex: id === selected ? 0 : -1 }),
+    panel: { id: `${base}-panel`, role: 'tabpanel', 'aria-labelledby': `${base}-tab-${selected}`, tabIndex: -1 },
+  } as const;
 }
 
 // ---------- Edit scope ----------

@@ -311,7 +311,7 @@ function TaskDetail({ id, data }: { id: string; data: AppData }) {
                   checked={s.done}
                   onChange={() => void data.db.tasks.put({ ...t, subtasks: t.subtasks.map((x) => (x.id === s.id ? { ...x, done: !x.done } : x)), updatedAt: nowIso() })}
                 />
-                <span className={`wrap-safe ${s.done ? 'line-through opacity-60' : ''}`}>{s.title}</span>
+                <span className={`wrap-safe strike ${s.done ? 'done opacity-60' : ''}`}>{s.title}</span>
               </label>
             </li>
           ))}

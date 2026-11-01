@@ -212,7 +212,9 @@ export function App() {
               tabIndex={-1}
             >
               <CalendarNotice />
-              {isCalendarView(route) ? <CalendarShell view={route}>{view[route]}</CalendarShell> : view[route]}
+              <div key={route} className="page-in min-w-0">
+                {isCalendarView(route) ? <CalendarShell view={route}>{view[route]}</CalendarShell> : view[route]}
+              </div>
             </main>
             {/* The details panel opens only when something is selected; an empty panel just took space. */}
             {layout === 'desktop' && detail && (
