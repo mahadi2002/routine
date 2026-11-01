@@ -45,6 +45,10 @@ export interface Department {
    * `uiu-<code>-<series>`.
    */
   calendar: string;
+  /** Credits needed for the degree, from the programme's published rule (absent where none is published). */
+  degreeCredits?: number;
+  /** Minimum CGPA to graduate, where the rule states one. */
+  minCgpa?: number;
   curricula: CurriculumRef[];
 }
 

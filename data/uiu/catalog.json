@@ -12,6 +12,7 @@
           "program": "BBA",
           "level": "undergraduate",
           "calendar": "undergraduate",
+          "degreeCredits": 123,
           "curricula": [
             {
               "id": "spring-2023-onwards",
@@ -62,6 +63,7 @@
           "program": "BSECO",
           "level": "undergraduate",
           "calendar": "undergraduate",
+          "degreeCredits": 122,
           "curricula": [
             {
               "id": "fall-2026-onwards",
@@ -99,6 +101,7 @@
           "program": "MBA",
           "level": "graduate",
           "calendar": "graduate",
+          "degreeCredits": 60,
           "curricula": [
             {
               "id": "spring-2021-current",
@@ -120,6 +123,7 @@
           "program": "EMBA",
           "level": "graduate",
           "calendar": "graduate",
+          "degreeCredits": 45,
           "curricula": [
             {
               "id": "spring-2021-current",
@@ -141,6 +145,7 @@
           "program": "MSECO",
           "level": "graduate",
           "calendar": "graduate",
+          "degreeCredits": 30,
           "curricula": [
             {
               "id": "current",
@@ -154,6 +159,7 @@
           "program": "MIHRM",
           "level": "graduate",
           "calendar": "graduate",
+          "degreeCredits": 42,
           "curricula": [
             {
               "id": "spring-2021-and-onward",
@@ -181,6 +187,8 @@
           "program": "BSCSE",
           "level": "undergraduate",
           "calendar": "undergraduate",
+          "degreeCredits": 141,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "summer-2026-onwards",
@@ -194,6 +202,8 @@
           "program": "BSDS",
           "level": "undergraduate",
           "calendar": "undergraduate",
+          "degreeCredits": 138,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "batch-233-curriculum",
@@ -207,6 +217,8 @@
           "program": "BSEEE",
           "level": "undergraduate",
           "calendar": "undergraduate",
+          "degreeCredits": 140,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "batch-231-onward-spring-2023",
@@ -236,6 +248,7 @@
           "program": "BSCE",
           "level": "undergraduate",
           "calendar": "undergraduate",
+          "degreeCredits": 151.5,
           "curricula": [
             {
               "id": "current-course-sequence",
@@ -249,6 +262,8 @@
           "program": "MSCSE",
           "level": "graduate",
           "calendar": "graduate",
+          "degreeCredits": 36,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "course-list-web",
@@ -300,6 +315,7 @@
           "program": "BA in English",
           "level": "undergraduate",
           "calendar": "undergraduate",
+          "degreeCredits": 123,
           "curricula": [
             {
               "id": "current-curriculum",
@@ -313,6 +329,7 @@
           "program": "BSSEDS",
           "level": "undergraduate",
           "calendar": "undergraduate",
+          "degreeCredits": 123,
           "curricula": [
             {
               "id": "current-course-details",
@@ -326,6 +343,7 @@
           "program": "BSSMSJ",
           "level": "undergraduate",
           "calendar": "undergraduate",
+          "degreeCredits": 130,
           "curricula": [
             {
               "id": "current-curriculum",
@@ -358,6 +376,7 @@
           "program": "BPharm",
           "level": "undergraduate",
           "calendar": "pharmacy",
+          "degreeCredits": 160,
           "curricula": [
             {
               "id": "current-curriculum",
@@ -371,6 +390,7 @@
           "program": "BSBGE",
           "level": "undergraduate",
           "calendar": "undergraduate",
+          "degreeCredits": 140,
           "curricula": [
             {
               "id": "current-course-plan",
