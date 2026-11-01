@@ -19,7 +19,8 @@ test('a task can be a deadline, a time period or a from–to span', async ({ pag
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
   // It sits in the day at its time.
-  await page.goto('/#/agenda');
+  await page.goto('/#/search');
+  await page.getByLabel(/^Search courses/).fill('Study for CT');
   await expect(page.getByRole('main').getByRole('button', { name: /Study for CT 2/ })).toContainText('6:00 PM');
 
   await page.goto('/#/tasks');

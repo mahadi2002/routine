@@ -21,10 +21,8 @@ export function useLayout(): 'phone' | 'tablet' | 'desktop' {
 
 export type Route =
   | 'today'
-  | 'day'
   | 'week'
   | 'month'
-  | 'agenda'
   | 'trimester'
   | 'courses'
   /** One course: `#/courses/<id>`. */
@@ -35,10 +33,10 @@ export type Route =
   | 'search'
   | 'privacy'
   | 'admin';
-const ROUTES: readonly Route[] = ['today', 'day', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'export', 'settings', 'search', 'privacy', 'admin'];
+const ROUTES: readonly Route[] = ['today', 'week', 'month', 'trimester', 'courses', 'tasks', 'export', 'settings', 'search', 'privacy', 'admin'];
 
 /** The views behind the single "Calendar" nav item. */
-export const CALENDAR_VIEWS = ['day', 'week', 'month', 'agenda', 'trimester'] as const;
+export const CALENDAR_VIEWS = ['week', 'month', 'trimester'] as const;
 export type CalendarView = (typeof CALENDAR_VIEWS)[number];
 export const isCalendarView = (r: Route): r is CalendarView => (CALENDAR_VIEWS as readonly Route[]).includes(r);
 
@@ -63,8 +61,9 @@ export function rememberCalendarView(v: CalendarView) {
 
 function readHash(): Route {
   const h = location.hash.replace(/^#\/?/, '');
-  // Older links: #/downloads is now Export; #/calendar opens the last-used view.
+  // Older links: #/downloads is now Export; Day and Agenda became the Week sheet; #/calendar opens the last-used view.
   if (h === 'downloads') return 'export';
+  if (h === 'day' || h === 'agenda') return 'week';
   if (h === 'calendar') return lastCalendarView();
   if (h.startsWith('courses/') && h.length > 'courses/'.length) return 'course';
   return (ROUTES as readonly string[]).includes(h) ? (h as Route) : 'today';

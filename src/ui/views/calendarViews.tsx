@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, formatTime, startOfMonth, startOfWeek, MONTH_SHORT, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
 import { groupByDate } from '../../engine/agenda';
 import { calendarEnd, removalOn } from '../../engine/schedule';
+import { classPlace } from '../../engine/today';
 import { useActions } from '../actions';
 import { Empty } from '../components';
 import { Icon } from '../icons';
@@ -13,28 +14,6 @@ import { DayList, Dot, GroupedList, useItems, ViewHeader } from './shared';
 import type { AgendaItem } from '../../engine/agenda';
 import { weekSheet } from '../../engine/routineSheet';
 import type { ISODate } from '../../engine/types';
-
-// ---------- Day ----------
-
-export function DayView() {
-  const data = useData();
-  const [day, setDay] = useState<ISODate>(data.today);
-  const off = removalOn(data.calendar, day);
-  return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <ViewHeader title={formatDate(day, { weekday: true, year: true })} sub={day === data.today ? 'Today' : undefined}>
-        <Pager label="" onPrev={() => setDay(addDays(day, -1))} onNext={() => setDay(addDays(day, 1))} onToday={() => setDay(data.today)} />
-      </ViewHeader>
-      {off && (
-        <p className="card pad">
-          No classes: {off.title}
-          {off.tentative ? ' (tentative)' : ''}.
-        </p>
-      )}
-      <DaySheetBody date={day} />
-    </div>
-  );
-}
 
 // ---------- Week ----------
 
@@ -147,6 +126,8 @@ function RoutineSheet({ dates, items }: { dates: ISODate[]; items: AgendaItem[] 
                 if (!cell) return <td key={d} />;
                 for (let k = 1; k < cell.rows; k++) covered.add(`${ci}:${si + k}`);
                 const course = data.courseById.get(cell.courseId);
+                // Makeup-day classes are held online, so the usual room doesn't apply.
+                const place = cell.occurrence ? classPlace(cell.occurrence) : cell.room;
                 const item = items.find((i) => i.kind === 'class' && i.occurrence?.key === cell.occurrence?.key && i.start === cell.start);
                 return (
                   <td key={d} rowSpan={cell.rows}>
@@ -154,14 +135,14 @@ function RoutineSheet({ dates, items }: { dates: ISODate[]; items: AgendaItem[] 
                       type="button"
                       className="sheet-class"
                       onClick={() => item && actions.open(item)}
-                      aria-label={`${cell.code}${cell.section ? ` section ${cell.section}` : ''}, ${formatTime(cell.start)} to ${formatTime(cell.end)}${cell.room ? `, room ${cell.room}` : ''}`}
+                      aria-label={`${cell.code}${cell.section ? ` section ${cell.section}` : ''}, ${formatDate(d, { weekday: true })}, ${formatTime(cell.start)} to ${formatTime(cell.end)}${place === 'Online' ? ', online (makeup day)' : place ? `, room ${place}` : ''}`}
                     >
                       <span className="flex items-center gap-1.5 font-semibold">
                         <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: course ? courseColor(course, data) : undefined }} />
                         <span className="num">{cell.code}</span>
                       </span>
                       <span className="small muted block">
-                        {[cell.section && `Sec ${cell.section}`, cell.room, cell.occurrence?.isMakeup && 'makeup'].filter(Boolean).join(' · ')}
+                        {[cell.section && `Sec ${cell.section}`, place === 'Online' ? 'Online (makeup)' : place].filter(Boolean).join(' · ')}
                       </span>
                     </button>
                   </td>
@@ -330,31 +311,6 @@ export function DaySheetBody({ date }: { date: ISODate }) {
 }
 
 // ---------- Agenda ----------
-
-export function AgendaView() {
-  const data = useData();
-  const [showPast, setShowPast] = useState(false);
-  const [classes, setClasses] = useState(false);
-  const lastEvent = calendarEnd(data.calendar);
-  const from = showPast ? data.calendar.classesStart : data.today;
-  const all = useItems(from, addDays(lastEvent, 30));
-  const items = useMemo(() => all.filter((i) => classes || i.kind !== 'class'), [all, classes]);
-  return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <ViewHeader title="Agenda" sub={showPast ? 'Whole trimester' : 'From today'}>
-        <button type="button" className="btn" aria-pressed={classes} onClick={() => setClasses(!classes)}>
-          {classes ? 'Hide classes' : 'Show classes'}
-        </button>
-        <button type="button" className="btn" aria-pressed={showPast} onClick={() => setShowPast(!showPast)}>
-          {showPast ? 'Hide past' : 'Show past'}
-        </button>
-      </ViewHeader>
-      {items.length ? <GroupedList items={items} /> : <Empty icon={CalendarCheck} title="Nothing coming up" />}
-    </div>
-  );
-}
-
-// ---------- Trimester overview ----------
 
 export function TrimesterView() {
   const data = useData();

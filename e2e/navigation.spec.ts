@@ -18,16 +18,20 @@ test('Calendar: one nav item, a view switcher, deep links and the last view reme
   await views.getByRole('link', { name: 'Month' }).click();
   await expect(page).toHaveURL(/#\/month$/);
   await expect(views.getByRole('link', { name: 'Month' })).toHaveAttribute('aria-current', 'page');
-  await views.getByRole('link', { name: 'Day' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Tue, 3 Nov 2026');
+  await views.getByRole('link', { name: 'Term' }).click();
+  await expect(page).toHaveURL(/#\/trimester$/);
 
   // Calendar reopens on the last view; old links still work.
   await page.goto('/#/today');
   await nav.getByRole('link', { name: 'Calendar', exact: true }).click();
   await expect(page).toHaveURL(/#\/calendar$/);
-  await expect(views.getByRole('link', { name: 'Day' })).toHaveAttribute('aria-current', 'page');
-  await page.goto('/#/trimester');
-  await expect(views.getByRole('link', { name: 'Trimester' })).toHaveAttribute('aria-current', 'page');
+  await expect(views.getByRole('link', { name: 'Term' })).toHaveAttribute('aria-current', 'page');
+  // Day and Agenda became the Week sheet; old links land there.
+  for (const old of ['day', 'agenda']) {
+    await page.goto(`/#/${old}`);
+    await expect(views.getByRole('link', { name: 'Week' })).toHaveAttribute('aria-current', 'page');
+  }
+  await expect(views.getByRole('link')).toHaveCount(3);
   await page.goto('/#/downloads');
   await expect(page.getByRole('heading', { name: 'Export', level: 1 })).toBeVisible();
 });
@@ -35,7 +39,7 @@ test('Calendar: one nav item, a view switcher, deep links and the last view reme
 test('Filter hides a course from the calendar without deleting it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await importSample(page);
-  await page.goto('/#/agenda');
+  await page.goto('/#/today');
   await expect(page.getByRole('main').getByText(/Loops and arrays/).first()).toBeVisible();
   await page.getByRole('button', { name: 'Filter' }).click();
   const dlg = page.getByRole('dialog', { name: 'Show on the calendar' });

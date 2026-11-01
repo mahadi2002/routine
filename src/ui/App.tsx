@@ -17,7 +17,7 @@ import { go, isCalendarView, useLayout, useRoute, type Route } from './hooks';
 import { Icon } from './icons';
 import { ThemeToggle } from './themeToggle';
 import { CalendarShell } from './calendarShell';
-import { AgendaView, DaySheetBody, DayView, MonthView, TrimesterView, WeekView } from './views/calendarViews';
+import { DaySheetBody, MonthView, TrimesterView, WeekView } from './views/calendarViews';
 import { TodayView } from './views/TodayView';
 import { CoursePage } from './views/CoursePage';
 import { PasswordPrompts, PrivacyView, SyncStatus } from './views/accountViews';
@@ -110,10 +110,8 @@ export function App() {
 
   const view: Record<Route, ReactNode> = {
     today: <TodayView />,
-    day: <DayView />,
     week: <WeekView />,
     month: <MonthView />,
-    agenda: <AgendaView />,
     trimester: <TrimesterView />,
     courses: <CoursesView />,
     course: <CoursePage />,

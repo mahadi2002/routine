@@ -6,7 +6,7 @@ import { CALENDAR_VIEWS, rememberCalendarView, type CalendarView } from './hooks
 import { Icon } from './icons';
 import { LayerToggles } from './views/otherViews';
 
-const LABELS: Record<CalendarView, string> = { day: 'Day', week: 'Week', month: 'Month', agenda: 'Agenda', trimester: 'Trimester' };
+const LABELS: Record<CalendarView, string> = { week: 'Week', month: 'Month', trimester: 'Term' };
 
 /** The one "Calendar" page: a view switcher and a filter above the chosen view. */
 export function CalendarShell({ view, children }: { view: CalendarView; children: ReactNode }) {

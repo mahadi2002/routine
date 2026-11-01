@@ -33,9 +33,10 @@ test('add a course, add a CT, tick attendance, export .ics', async ({ page }) =>
   await expect(details.getByText('100% attended')).toBeVisible();
   await details.getByRole('button', { name: 'Close' }).click();
 
-  // The CT shows up in the agenda.
-  await page.goto('/#/agenda');
-  await expect(page.getByRole('button', { name: /CT: CT · CSE 1111/ })).toBeVisible();
+  // The CT shows up in search.
+  await page.goto('/#/search');
+  await page.getByLabel(/^Search courses/).fill('CT 1111');
+  await expect(page.getByRole('button', { name: /CT: CT · CSE 1111/ }).first()).toBeVisible();
 
   // Export .ics.
   await page.goto('/#/export');
