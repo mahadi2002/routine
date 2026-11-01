@@ -324,16 +324,17 @@ function MissedRow({ item, letGo }: { item: AgendaItem; letGo: ReadonlySet<strin
     else if (assessment) void toggleDone({ assessment });
   };
   return (
-    <div className="flex min-w-0 items-center gap-1">
+    // Same pair of square buttons as attendance on today's classes; the rule runs under both.
+    <div className="missed-row flex min-w-0 items-center gap-1 border-t border-[var(--rule)]">
       <div className="min-w-0 flex-1">
         <ItemRow item={item} data={data} onOpen={actions.open} />
       </div>
-      <button type="button" className="btn btn-ghost px-2 text-[var(--accent)]" aria-label={`Mark done: ${title}`} title="I did it" onClick={markDone}>
+      <button type="button" className="btn min-w-[var(--tap)] px-2" aria-label={`Mark done: ${title}`} title="I did it" onClick={markDone}>
         <Icon icon={Check} size={20} />
       </button>
       <button
         type="button"
-        className="btn btn-ghost px-2 text-[var(--muted)]"
+        className="btn min-w-[var(--tap)] px-2"
         aria-label={`Let it go: ${title}`}
         title="Let it go"
         onClick={() => void setSetting(data.db, LET_GO, [...letGo, item.id])}

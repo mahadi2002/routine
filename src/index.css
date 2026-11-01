@@ -570,6 +570,10 @@ details[open] > .disclosure .disclosure-icon {
 /* On paper the congratulations tick is ink-blue (the toast's tick is pale, for its dark slip). */
 .congrats-tick path {
   stroke: var(--accent);
+}
+/* A missed row carries its own rule under the action buttons too. */
+.missed-row .item-row::before {
+  display: none;
 }
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);

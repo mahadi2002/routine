@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { GraduationCap, PartyPopper } from 'lucide-react';
+import { CircleCheck, GraduationCap } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { setSetting } from '../db/repo';
 import { curriculumCourses, findCatalogCourse } from '../engine/catalog';
@@ -42,7 +42,7 @@ export function TermCheckinCard() {
   if (saved) {
     return (
       <section className="card pad flex min-w-0 flex-wrap items-center gap-3" aria-labelledby="term-done-h">
-        <Icon icon={saved.passedAll ? PartyPopper : GraduationCap} size={22} className="text-[var(--accent)]" />
+        <Icon icon={saved.passedAll ? CircleCheck : GraduationCap} size={22} className="text-[var(--accent)]" />
         <div className="min-w-0 flex-1 basis-60">
           <h2 id="term-done-h" className="font-semibold">
             {data.trimesterName} is done
