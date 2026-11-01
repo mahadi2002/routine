@@ -1,38 +1,19 @@
 import { CalendarCheck, ChevronLeft, ChevronRight, Moon, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, startOfMonth, startOfWeek, MONTH_SHORT, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
+import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, formatTime, startOfMonth, startOfWeek, MONTH_SHORT, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
 import { groupByDate } from '../../engine/agenda';
 import { calendarEnd, removalOn } from '../../engine/schedule';
+import { classPlace } from '../../engine/today';
 import { useActions } from '../actions';
 import { Empty } from '../components';
 import { Icon } from '../icons';
 import { useData } from '../data';
-import { useLayout, useMedia } from '../hooks';
-import { styleOf, tileStyle } from '../items';
-import { DayList, Dot, GroupedList, TimeGrid, useItems, ViewHeader } from './shared';
+import { useLayout } from '../hooks';
+import { courseColor, styleOf, tileStyle } from '../items';
+import { DayList, Dot, GroupedList, useItems, ViewHeader } from './shared';
+import type { AgendaItem } from '../../engine/agenda';
+import { weekSheet } from '../../engine/routineSheet';
 import type { ISODate } from '../../engine/types';
-
-// ---------- Day ----------
-
-export function DayView() {
-  const data = useData();
-  const [day, setDay] = useState<ISODate>(data.today);
-  const off = removalOn(data.calendar, day);
-  return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <ViewHeader title={formatDate(day, { weekday: true, year: true })} sub={day === data.today ? 'Today' : undefined}>
-        <Pager label="" onPrev={() => setDay(addDays(day, -1))} onNext={() => setDay(addDays(day, 1))} onToday={() => setDay(data.today)} />
-      </ViewHeader>
-      {off && (
-        <p className="card pad">
-          No classes: {off.title}
-          {off.tentative ? ' (tentative)' : ''}.
-        </p>
-      )}
-      <DaySheetBody date={day} />
-    </div>
-  );
-}
 
 // ---------- Week ----------
 
@@ -58,32 +39,129 @@ function Pager({ label, onPrev, onNext, onToday }: { label: string; onPrev: () =
 export function WeekView() {
   const data = useData();
   const layout = useLayout();
-  const wideTablet = useMedia('(min-width: 800px)');
   const [anchor, setAnchor] = useState<ISODate>(data.today);
-  const span = layout === 'desktop' ? 7 : layout === 'tablet' ? (wideTablet ? 5 : 3) : 7;
-  const start = span === 7 ? startOfWeek(anchor) : anchor;
-  const allDays = eachDay(start, addDays(start, span - 1));
+  // "Week" is always the routine week, Saturday first, as on the printed UIU routine.
+  const start = startOfWeek(anchor);
+  const allDays = eachDay(start, addDays(start, 6));
   const items = useItems(allDays[0]!, allDays.at(-1)!, true);
-  // Friday is the weekend in Bangladesh: show it only when something is on.
-  const days = span === 7 ? allDays.filter((d) => weekdayOf(d) !== 'FRI' || items.some((i) => i.date === d)) : allDays;
-  const label = `${formatDate(days[0]!)} – ${formatDate(days.at(-1)!, { year: true })}`;
+  const days = shownDays(allDays, items);
+  const label = weekLabel(days);
   const pager = (
     <Pager
       label={label}
-      onPrev={() => setAnchor(addDays(anchor, -span))}
-      onNext={() => setAnchor(addDays(anchor, span))}
+      onPrev={() => setAnchor(addDays(anchor, -7))}
+      onNext={() => setAnchor(addDays(anchor, 7))}
       onToday={() => setAnchor(data.today)}
     />
   );
 
   if (layout === 'phone') return <PhoneWeek anchor={anchor} setAnchor={setAnchor} />;
+  const others = items.filter((i) => i.kind !== 'class');
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title="Week">{pager}</ViewHeader>
-      <TimeGrid days={days} items={items} data={data} />
+      <RoutineSheet dates={allDays} items={items} />
+      {others.length > 0 && (
+        <section aria-labelledby="week-also-h" className="card pad min-w-0">
+          <h2 id="week-also-h" className="h2 mb-2">
+            Also this week
+          </h2>
+          <GroupedList items={others} />
+        </section>
+      )}
     </div>
   );
 }
+
+/**
+ * The week laid out like a UIU routine sheet: dates across, the usual slots down, each class in its slot
+ * in its course colour. A day with no classes by the calendar (holiday, exams) is marked down the column.
+ */
+function RoutineSheet({ dates, items }: { dates: ISODate[]; items: AgendaItem[] }) {
+  const data = useData();
+  const actions = useActions();
+  const sheet = useMemo(() => weekSheet(dates, data.schedule.occurrences, data.courseById), [dates, data.schedule.occurrences, data.courseById]);
+  if (!sheet.slots.length) {
+    return <Empty icon={CalendarCheck} title="No classes this week">Holidays, exams or no courses yet. Anything else on this week is listed below.</Empty>;
+  }
+  // Cells covered by a two-slot class above them are skipped (the class spans down with rowSpan).
+  const covered = new Set<string>();
+  return (
+    <div className="card print-full max-w-full overflow-x-auto" role="region" aria-label="Routine sheet" tabIndex={0}>
+      <table className="routine-sheet w-full min-w-[40rem] border-collapse">
+        <thead>
+          <tr>
+            <th scope="col" className="w-24">
+              <span className="sr-only">Time</span>
+            </th>
+            {sheet.columns.map((d) => (
+              <th key={d} scope="col" aria-current={d === data.today ? 'date' : undefined}>
+                <span className="block">{WEEKDAY_SHORT[weekdayOf(d)]}</span>
+                <span className="small num font-normal">{formatDate(d)}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {sheet.slots.map((slot, si) => (
+            <tr key={slot.start}>
+              <th scope="row" className="small num font-semibold">
+                {formatTime(slot.start)}
+                <span className="block font-normal text-[var(--muted)]">{formatTime(slot.end)}</span>
+              </th>
+              {sheet.columns.map((d, ci) => {
+                if (covered.has(`${ci}:${si}`)) return null;
+                const off = removalOn(data.calendar, d);
+                if (off && si === 0) {
+                  return (
+                    <td key={d} rowSpan={sheet.slots.length} className="is-off">
+                      <span className="small">{off.title}</span>
+                    </td>
+                  );
+                }
+                if (off) return null;
+                const cell = sheet.cells[ci]![si];
+                if (!cell) return <td key={d} />;
+                for (let k = 1; k < cell.rows; k++) covered.add(`${ci}:${si + k}`);
+                const course = data.courseById.get(cell.courseId);
+                // Makeup-day classes are held online, so the usual room doesn't apply.
+                const place = cell.occurrence ? classPlace(cell.occurrence) : cell.room;
+                const item = items.find((i) => i.kind === 'class' && i.occurrence?.key === cell.occurrence?.key && i.start === cell.start);
+                return (
+                  <td key={d} rowSpan={cell.rows}>
+                    <button
+                      type="button"
+                      className="sheet-class"
+                      onClick={() => item && actions.open(item)}
+                    >
+                      <span className="flex min-w-0 items-center gap-1 font-semibold">
+                        <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: course ? courseColor(course, data) : undefined }} />
+                        <span className="num">{cell.code}</span>
+                      </span>
+                      <span className="small muted block">
+                        {[cell.section && `Sec ${cell.section}`, place === 'Online' ? 'Online (makeup)' : place].filter(Boolean).join(' · ')}
+                      </span>
+                      {/* The visible text names the class; screen readers also hear when. */}
+                      <span className="sr-only">
+                        , {formatDate(d, { weekday: true })}, {formatTime(cell.start)} to {formatTime(cell.end)}
+                      </span>
+                    </button>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Friday is the weekend in Bangladesh: shown only when something is on it. */
+function shownDays(week: ISODate[], items: readonly AgendaItem[]): ISODate[] {
+  return week.filter((d) => weekdayOf(d) !== 'FRI' || items.some((i) => i.date === d));
+}
+const weekLabel = (days: ISODate[]) => `${formatDate(days[0]!)} – ${formatDate(days.at(-1)!, { year: true })}`;
 
 /** Phone: a day strip (swipe or tap) plus the selected day's list. */
 function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISODate) => void }) {
@@ -104,7 +182,7 @@ function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISOD
         setTouchX(null);
       }}
     >
-      <ViewHeader title="Week" sub={`${formatDate(days[0]!)} – ${formatDate(days[6]!, { year: true })}`}>
+      <ViewHeader title="Week" sub={weekLabel(shownDays(days, items))}>
         <button type="button" className="btn" aria-label="Previous week" onClick={() => setAnchor(addDays(anchor, -7))}>
           <Icon icon={ChevronLeft} />
         </button>
@@ -240,31 +318,6 @@ export function DaySheetBody({ date }: { date: ISODate }) {
 }
 
 // ---------- Agenda ----------
-
-export function AgendaView() {
-  const data = useData();
-  const [showPast, setShowPast] = useState(false);
-  const [classes, setClasses] = useState(false);
-  const lastEvent = calendarEnd(data.calendar);
-  const from = showPast ? data.calendar.classesStart : data.today;
-  const all = useItems(from, addDays(lastEvent, 30));
-  const items = useMemo(() => all.filter((i) => classes || i.kind !== 'class'), [all, classes]);
-  return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <ViewHeader title="Agenda" sub={showPast ? 'Whole trimester' : 'From today'}>
-        <button type="button" className="btn" aria-pressed={classes} onClick={() => setClasses(!classes)}>
-          {classes ? 'Hide classes' : 'Show classes'}
-        </button>
-        <button type="button" className="btn" aria-pressed={showPast} onClick={() => setShowPast(!showPast)}>
-          {showPast ? 'Hide past' : 'Show past'}
-        </button>
-      </ViewHeader>
-      {items.length ? <GroupedList items={items} /> : <Empty icon={CalendarCheck} title="Nothing coming up" />}
-    </div>
-  );
-}
-
-// ---------- Trimester overview ----------
 
 export function TrimesterView() {
   const data = useData();

@@ -38,12 +38,10 @@ test('a new assessment takes the class time on its date, and warns about conflic
 
 test('a makeup-day class shows "Online" instead of the room', async ({ page }) => {
   await importSample(page);
-  await page.goto('/#/day');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/#/week');
   // Thu 5 Nov runs Saturday's classes online.
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByRole('heading', { name: 'Thu, 5 Nov 2026', level: 1 })).toBeVisible();
-  const row = page.getByRole('button', { name: /Class: CSE 1111.*makeup for Sat/ }).first();
-  await expect(row).toContainText('Online');
-  await expect(row).not.toContainText('Room 301');
+  const cell = page.getByRole('region', { name: 'Routine sheet' }).getByRole('button', { name: /^CSE 1111.*Online \(makeup\).*Thu, 5 Nov/ });
+  await expect(cell).toContainText('Online (makeup)');
+  await expect(cell).not.toContainText('301');
 });

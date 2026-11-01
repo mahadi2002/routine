@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, CalendarPlus, ClipboardPen, Download, House, ListChecks, Lock, type LucideIcon, Menu, Plus, Search, Settings } from 'lucide-react';
+import { BookOpen, CalendarDays, CalendarPlus, ClipboardPen, House, ListChecks, Lock, type LucideIcon, Menu, Plus, Search, Settings } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AgendaItem } from '../engine/agenda';
@@ -17,7 +17,7 @@ import { go, isCalendarView, useLayout, useRoute, type Route } from './hooks';
 import { Icon } from './icons';
 import { ThemeToggle } from './themeToggle';
 import { CalendarShell } from './calendarShell';
-import { AgendaView, DaySheetBody, DayView, MonthView, TrimesterView, WeekView } from './views/calendarViews';
+import { DaySheetBody, MonthView, TrimesterView, WeekView } from './views/calendarViews';
 import { TodayView } from './views/TodayView';
 import { CoursePage } from './views/CoursePage';
 import { PasswordPrompts, PrivacyView, SyncStatus } from './views/accountViews';
@@ -31,13 +31,12 @@ const AssessmentForm = lazy(() => import('./forms').then((m) => ({ default: m.As
 const EventForm = lazy(() => import('./forms').then((m) => ({ default: m.EventForm })));
 const TaskForm = lazy(() => import('./forms').then((m) => ({ default: m.TaskForm })));
 
-type NavKey = 'today' | 'calendar' | 'courses' | 'tasks' | 'export' | 'settings';
+type NavKey = 'today' | 'calendar' | 'courses' | 'tasks' | 'settings';
 const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
   { key: 'today', label: 'Today', icon: House },
   { key: 'calendar', label: 'Calendar', icon: CalendarDays },
   { key: 'courses', label: 'Courses', icon: BookOpen },
   { key: 'tasks', label: 'Tasks', icon: ListChecks },
-  { key: 'export', label: 'Export', icon: Download },
   { key: 'settings', label: 'Settings', icon: Settings },
 ];
 const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'tasks'];
@@ -110,10 +109,8 @@ export function App() {
 
   const view: Record<Route, ReactNode> = {
     today: <TodayView />,
-    day: <DayView />,
     week: <WeekView />,
     month: <MonthView />,
-    agenda: <AgendaView />,
     trimester: <TrimesterView />,
     courses: <CoursesView />,
     course: <CoursePage />,
