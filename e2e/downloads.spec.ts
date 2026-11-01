@@ -51,3 +51,20 @@ test('export: pick a format, only its options show; CSV, list PDF, routine PDF, 
   expect(png.body.subarray(1, 4).toString()).toBe('PNG');
   await import('node:fs/promises').then((fs) => fs.mkdir('e2e-screenshots', { recursive: true }).then(() => fs.writeFile('e2e-screenshots/wallpaper.png', png.body)));
 });
+
+test('reminder choices in Settings go into the .ics download', async ({ page }) => {
+  await importSample(page);
+  await page.goto('/#/settings');
+  const reminders = page.getByRole('region', { name: 'Reminders' });
+  const classes = reminders.getByRole('group', { name: /Classes/ });
+  await classes.getByRole('button', { name: '15 min before' }).click();
+  await classes.getByRole('button', { name: '30 min before' }).click();
+  await expect(classes.getByRole('button', { name: '30 min before' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(classes.getByRole('button', { name: '15 min before' })).toHaveAttribute('aria-pressed', 'false');
+  await page.goto('/#/export');
+  await page.getByRole('button', { name: /Calendar file/ }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download .ics' }).click()]);
+  const ics = (await (await download.createReadStream()).toArray()).join('');
+  expect(ics).toContain('TRIGGER:-PT30M');
+  expect(ics).not.toContain('TRIGGER:-PT15M');
+});

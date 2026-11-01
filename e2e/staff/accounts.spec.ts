@@ -177,3 +177,28 @@ test('profile photo: resized on the device, uploaded to the private folder, show
   await expect(page.getByText('Photo removed')).toBeVisible();
   await expect(profile.getByRole('img', { name: 'Your profile photo' })).toHaveCount(0);
 });
+
+test('calendar link: made on request, copyable, opens as webcal, and can be replaced', async ({ page }) => {
+  await mockAuth(page);
+  const tokens = ['a'.repeat(64), 'b'.repeat(64)];
+  const feedCalls: string[] = [];
+  await page.route('**/rest/v1/calendar_feeds**', async (r) => {
+    const m = r.request().method();
+    feedCalls.push(m);
+    if (m === 'GET') return r.fulfill({ json: [] });
+    if (m === 'DELETE') return r.fulfill({ status: 204 });
+    return r.fulfill({ json: { token: tokens.shift() } });
+  });
+  await signedIn(page, { has_password: true });
+  page.on('dialog', (d) => void d.accept());
+  await page.goto('/#/settings');
+  const reminders = page.getByRole('region', { name: 'Reminders' });
+  await reminders.getByRole('button', { name: 'Get a calendar link' }).click();
+  const link = reminders.getByRole('textbox', { name: 'Calendar link' });
+  await expect(link).toHaveValue(/\/functions\/v1\/calendar-feed\?token=a{64}$/);
+  await expect(reminders.getByRole('link', { name: 'Open in calendar app' })).toHaveAttribute('href', /^webcal:\/\/.*token=a{64}$/);
+  await reminders.getByRole('button', { name: 'Replace link' }).click();
+  await expect(link).toHaveValue(/token=b{64}$/);
+  await expect(page.getByRole('status')).toContainText('The old one has stopped working');
+  expect(feedCalls).toEqual(['GET', 'POST', 'DELETE', 'POST']);
+});
