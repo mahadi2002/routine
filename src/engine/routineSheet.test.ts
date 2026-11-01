@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { routineSheet } from './routineSheet';
+import { routineSheet, weekSheet } from './routineSheet';
 import type { Course, Session } from './types';
 
 const course = (id: string, code: string, sessions: Omit<Session, 'id'>[], extra: Partial<Course> = {}) => ({
@@ -39,5 +39,19 @@ describe('routine sheet', () => {
     expect(s.days).not.toContain('FRI');
     expect(s.slots).toEqual([]);
     expect(routineSheet([course('c1', 'X', [{ days: ['FRI'], start: '08:30', end: '09:50', room: '' }])]).days).toContain('FRI');
+  });
+});
+
+describe('a dated week', () => {
+  const courses = new Map([['c1', { code: 'CSE 1111', section: 'A' }]]);
+  const occ = (date: string, extra: object = {}) => ({ key: `c1|${date}`, courseId: 'c1', date, baseDate: date, start: '08:30', end: '09:50', track: 'SAT', classNo: 1, trackNo: 1, isMakeup: false, ...extra }) as never;
+  test('only the classes that happen that week, on their dates; Friday only when used', () => {
+    const dates = ['2026-10-31', '2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06'];
+    const s = weekSheet(dates, [occ('2026-10-31'), occ('2026-11-03', { room: '330' }), occ('2026-12-01')], courses);
+    expect(s.columns).toEqual(dates.slice(0, 6));
+    expect(s.cells[0]![0]).toMatchObject({ code: 'CSE 1111' });
+    expect(s.cells[3]![0]).toMatchObject({ room: '330' });
+    expect(s.cells[1]![0]).toBeNull();
+    expect(weekSheet(dates, [occ('2026-11-06', { isMakeup: true })], courses).columns).toContain('2026-11-06');
   });
 });
