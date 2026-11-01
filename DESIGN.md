@@ -204,7 +204,7 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Small ruled tabs for quick choices: UIU's day pairs (Sat + Tue, Sun + Wed, Mon + Thu) and the usual slots.
   - Theory classes use 80 minutes from 8:30; labs take two slots back to back.
   - The chosen chip is inked: accent-soft fill with an accent edge and text.
-  - Chips are 36px tall on mouse screens and 44px on touch. The day buttons and time fields stay for anything else.
+  - Chips are at least 44 × 44px, like every tap target. The day buttons and time fields stay for anything else.
 - **Curriculum search.** A search field over the student's curriculum, matching code (with or without the space) or title words. It shows up to six results as ruled lines (code, title, theory/lab and credits) and announces the count.
 - **Dialog (`dialog.sheet`).** On paper it rises 0.75rem and fades in over 220ms. On phones it slides up from the bottom.
 - **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–220ms, for state changes only. Reduced motion turns all of it off.

@@ -532,7 +532,8 @@ dialog.sheet::backdrop {
 
 /* Quick choices (day pairs, UIU time slots): small ruled tabs; the chosen one is inked blue. */
 .chip {
-  min-height: 2.25rem;
+  min-height: var(--tap);
+  min-width: var(--tap);
   padding: 0 0.7rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -553,11 +554,6 @@ dialog.sheet::backdrop {
   background: var(--accent-soft);
   border-color: var(--accent);
   color: var(--accent);
-}
-@media (pointer: coarse) {
-  .chip {
-    min-height: var(--tap);
-  }
 }
 
 /* Disclosure rows: a drawn chevron that turns when open, not the browser's triangle. */
