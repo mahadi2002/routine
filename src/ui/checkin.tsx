@@ -67,7 +67,7 @@ export function TermCheckinCard() {
         <h2 id="checkin-h" className="h2">
           How did {data.trimesterName} go?
         </h2>
-        <p className="small muted">Finals are over. Tell রুটিন how it went, for your term summary and your CGPA.</p>
+        <p className="small muted">Finals are over. Tell রুটিন how it went, for your term summary.</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn btn-primary" onClick={() => done({ passedAll: true, at: new Date().toISOString() })}>
@@ -92,6 +92,8 @@ function GradesDialog({ onClose, onSave }: { onClose: () => void; onSave: (c: Te
   );
   const filled = rows.filter((r): r is typeof r & { letter: Letter } => r.letter !== '');
   const term = gpa(filled);
+  // "Nothing failed" only when every course has a grade; a partly filled term can't promise that.
+  const complete = filled.length === rows.length;
   return (
     <Dialog
       title="Your grades"
@@ -101,16 +103,24 @@ function GradesDialog({ onClose, onSave }: { onClose: () => void; onSave: (c: Te
           type="button"
           className="btn btn-primary"
           disabled={!filled.length}
-          onClick={() => onSave({ passedAll: passedAll(filled), grades: filled.map(({ courseId, credits, letter }) => ({ courseId, credits, letter })), at: new Date().toISOString() })}
+          onClick={() => onSave({ passedAll: complete && passedAll(filled), grades: filled.map(({ courseId, credits, letter }) => ({ courseId, credits, letter })), at: new Date().toISOString() })}
         >
           Save
         </button>
       }
     >
+      <div aria-hidden="true" className="small grid grid-cols-[1fr_5rem_6rem] gap-2 font-semibold text-[var(--muted)]">
+        <span>Course</span>
+        <span>Credits</span>
+        <span>Grade</span>
+      </div>
       <ul className="flex flex-col">
         {rows.map((r, i) => (
-          <li key={r.courseId} className="grid min-w-0 grid-cols-[1fr_5rem_6rem] items-center gap-2 border-t border-[var(--rule)] py-2 first:border-t-0">
-            <span className="num font-semibold">{r.code}</span>
+          <li key={r.courseId} className="grid min-w-0 grid-cols-[1fr_5rem_6rem] items-center gap-2 border-t border-[var(--rule)] py-2">
+            <span className="min-w-0">
+              <span className="num block font-semibold">{r.code}</span>
+              <span className="small muted block truncate-safe">{data.courseById.get(r.courseId)?.title}</span>
+            </span>
             <label className="small muted">
               <span className="sr-only">Credits for {r.code}</span>
               <input
@@ -139,7 +149,9 @@ function GradesDialog({ onClose, onSave }: { onClose: () => void; onSave: (c: Te
         ))}
       </ul>
       <p className="small muted" aria-live="polite">
-        {term !== undefined ? `Term GPA so far: ${term.toFixed(2)} from ${filled.reduce((n, r) => n + r.credits, 0)} credits.` : 'Pick a grade for each course you have one for.'}
+        {term !== undefined
+          ? `Term GPA${complete ? '' : ' so far'}: ${term.toFixed(2)} from ${filled.reduce((n, r) => n + r.credits, 0)} graded credits.`
+          : 'Pick a grade for each course you have one for.'}
       </p>
     </Dialog>
   );
@@ -156,10 +168,21 @@ function TermSummary({ checkin, onClose }: { checkin: TermCheckin; onClose: () =
   const onTime = finished.filter((c) => timingOf(c.due, c.doneOn) !== 'late').length;
   const term = checkin.grades ? gpa(checkin.grades) : undefined;
   return (
-    <Dialog title={`${data.trimesterName} in review`} onClose={onClose}>
+    <Dialog
+      title={`${data.trimesterName} in review`}
+      onClose={onClose}
+      footer={
+        <button type="button" className="btn btn-primary" onClick={onClose}>
+          Done
+        </button>
+      }
+    >
       {checkin.passedAll && (
         <div className="flex items-start gap-3">
-          <Icon icon={PartyPopper} size={28} className="text-[var(--accent)]" />
+          {/* The one drawn moment of the term: a tick in ink beside "nothing failed". */}
+          <svg className="ink-tick congrats-tick mt-1 shrink-0" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12.5l5 5L20 6.5" />
+          </svg>
           <p className="h2 wrap-safe">
             Congratulations{name ? `, ${name}` : ''}! You finished {data.trimesterName} with nothing failed. Take a breath; you earned it.
           </p>
@@ -172,7 +195,7 @@ function TermSummary({ checkin, onClose }: { checkin: TermCheckin; onClose: () =
           <>
             <dt>Term GPA</dt>
             <dd className="num">
-              {term.toFixed(2)} · {earnedCredits(checkin.grades!)} credits earned
+              {term.toFixed(2)} · {earnedCredits(checkin.grades!)} graded credits passed
             </dd>
           </>
         )}

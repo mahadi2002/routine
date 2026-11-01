@@ -566,7 +566,11 @@ dialog.sheet::backdrop {
 details[open] > .disclosure .disclosure-icon {
   transform: rotate(90deg);
 }
-
+
+/* On paper the congratulations tick is ink-blue (the toast's tick is pale, for its dark slip). */
+.congrats-tick path {
+  stroke: var(--accent);
+}
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }

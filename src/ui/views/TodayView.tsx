@@ -1,11 +1,13 @@
-import { BookOpen, Clock, FileUp, MapPin, Moon, Plus, TriangleAlert, UserRound } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { BookOpen, Check, Clock, FileUp, MapPin, Moon, Plus, TriangleAlert, UserRound, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { CATALOG } from '../../db/repo';
+import { CATALOG, setSetting } from '../../db/repo';
 import { codeKey, findDepartment, termPlan, type CatalogCourse } from '../../engine/catalog';
 import { addDays, formatDate, formatTime, nowHMInDhaka } from '../../engine/dates';
 import { greeting, ordinal, termWeek } from '../../engine/encourage';
 import { isMissedItem } from '../../engine/taskTiming';
 import { TermCheckinCard } from '../checkin';
+import { useToggleDone } from '../rewards';
 import { greetName } from '../../engine/profile';
 import { OlderIntakeNote } from '../profile';
 import { removalOn } from '../../engine/schedule';
@@ -41,8 +43,9 @@ export function TodayView() {
   const todays = useItems(today, today, true);
   const soonItems = useItems(today, addDays(today, 14));
   const pastItems = useItems(data.calendar.classesStart, addDays(today, -1));
-  // Tasks and hand-ins whose time has passed without a tick, oldest last.
-  const missed = [...pastItems, ...todays].filter((i) => isMissedItem(i, today, now)).sort((a, b) => b.date.localeCompare(a.date));
+  // Tasks and hand-ins whose time has passed without a tick, newest first; ones the student let go stay gone.
+  const letGo = useLiveQuery(async () => new Set(((await data.db.settings.get(LET_GO))?.value as string[] | undefined) ?? []), [data.db]) ?? new Set<string>();
+  const missed = [...pastItems, ...todays].filter((i) => isMissedItem(i, today, now) && !letGo.has(i.id)).sort((a, b) => b.date.localeCompare(a.date));
   const hidden = new Set(data.layers.hiddenCourseIds);
   const next = nextClass(
     data.schedule.occurrences.filter((o) => !hidden.has(o.courseId)),
@@ -171,8 +174,14 @@ export function TodayView() {
               <h2 id="missed-h" className="h2">
                 Missed ({missed.length})
               </h2>
-              <p className="small muted mb-2">These slipped past. If you did them, tick them off; otherwise, it's fine to move on.</p>
-              <DayList items={missed} />
+              <p className="small muted mb-2">These slipped past. If you did them, tick them off; if not, let them go and move on.</p>
+              <ul className="flex min-w-0 flex-col">
+                {missed.map((it) => (
+                  <li key={it.id} className="min-w-0">
+                    <MissedRow item={it} letGo={letGo} />
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
         </div>
@@ -297,6 +306,41 @@ function TermPlan({ plan }: { plan: ReturnType<typeof useTermPlan> }) {
         <Icon icon={FileUp} /> Import registration slip
       </button>
     </section>
+  );
+}
+
+const LET_GO = 'missedLetGo';
+
+/** A missed task or hand-in, with a tick for "I did it" and a cross for "let it go". */
+function MissedRow({ item, letGo }: { item: AgendaItem; letGo: ReadonlySet<string> }) {
+  const data = useData();
+  const actions = useActions();
+  const toggleDone = useToggleDone();
+  const title = styleOf(item, data).title;
+  const markDone = () => {
+    const task = item.kind === 'task' ? data.tasks.find((t) => t.id === item.refId) : undefined;
+    const assessment = item.kind === 'assessment' ? data.assessments.find((a) => a.id === item.refId) : undefined;
+    if (task) void toggleDone({ task });
+    else if (assessment) void toggleDone({ assessment });
+  };
+  return (
+    <div className="flex min-w-0 items-center gap-1">
+      <div className="min-w-0 flex-1">
+        <ItemRow item={item} data={data} onOpen={actions.open} />
+      </div>
+      <button type="button" className="btn btn-ghost px-2 text-[var(--accent)]" aria-label={`Mark done: ${title}`} title="I did it" onClick={markDone}>
+        <Icon icon={Check} size={20} />
+      </button>
+      <button
+        type="button"
+        className="btn btn-ghost px-2 text-[var(--muted)]"
+        aria-label={`Let it go: ${title}`}
+        title="Let it go"
+        onClick={() => void setSetting(data.db, LET_GO, [...letGo, item.id])}
+      >
+        <Icon icon={X} size={20} />
+      </button>
+    </div>
   );
 }
 
