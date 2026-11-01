@@ -71,6 +71,8 @@ export async function reportTemplate(client: SupabaseClient, templateId: string,
 }
 
 export async function verifyTemplate(client: SupabaseClient, templateId: string, verified: boolean): Promise<void> {
-  const { error } = await client.from('section_templates').update({ verified }).eq('id', templateId);
+  const { data, error } = await client.from('section_templates').update({ verified }).eq('id', templateId).select('id');
   if (error) throw new Error(error.message);
+  // Row-level security hides rows outside the staff member's subjects, which reads as zero rows changed.
+  if (!data?.length) throw new Error("You can't change this template.");
 }

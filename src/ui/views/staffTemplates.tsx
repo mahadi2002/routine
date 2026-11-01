@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { BadgeCheck, Flag, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { formatTime, WEEKDAY_SHORT } from '../../engine/dates';
-import { type StaffInfo } from '../../engine/staff';
+import { subjectOf, type StaffInfo } from '../../engine/staff';
 import { verifyTemplate, type SectionTemplate } from '../../sync/templates';
 import { useToast } from '../components';
 import { Icon } from '../icons';
@@ -15,16 +15,22 @@ async function listTemplates(client: SupabaseClient, staff: StaffInfo): Promise<
   if (staff.role !== 'super_admin') {
     const prefixes = staff.scopes.filter((s) => s.kind === 'subject').map((s) => s.scope);
     if (!prefixes.length) return [];
+    // Scopes are 2–6 capital letters (a database check), so they are safe inside the filter.
     q = q.or(prefixes.map((p) => `course_code.ilike.${p}*`).join(','));
   }
   const { data, error } = await q;
   if (error) throw new Error(error.message);
-  return data as SectionTemplate[];
+  const rows = data as SectionTemplate[];
+  // The prefix match also catches longer subjects (EE finds EEE); keep only the staff member's own.
+  if (staff.role === 'super_admin') return rows;
+  const subjects = new Set(staff.scopes.filter((s) => s.kind === 'subject').map((s) => s.scope));
+  return rows.filter((t) => subjects.has(subjectOf(t.course_code)));
 }
 
 async function deleteTemplate(client: SupabaseClient, id: string): Promise<void> {
-  const { error } = await client.from('section_templates').delete().eq('id', id);
+  const { data, error } = await client.from('section_templates').delete().eq('id', id).select('id');
   if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("You can't delete this template.");
 }
 
 /** Staff console: check the section templates students share, mark them verified, or remove wrong ones. */
@@ -32,18 +38,33 @@ export function TemplatesPanel({ client, staff }: { client: SupabaseClient; staf
   const toast = useToast();
   const [rows, setRows] = useState<SectionTemplate[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const reload = useCallback(() => {
-    listTemplates(client, staff).then(setRows, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+    let live = true;
+    listTemplates(client, staff).then(
+      (r) => {
+        if (!live) return;
+        setError(null);
+        setRows(r);
+      },
+      (e: unknown) => live && setError(e instanceof Error ? e.message : String(e)),
+    );
+    return () => {
+      live = false;
+    };
   }, [client, staff]);
   useEffect(reload, [reload]);
 
   const act = async (what: () => Promise<void>, done: string) => {
+    setBusy(true);
     try {
       await what();
       toast(done);
       reload();
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -80,12 +101,18 @@ export function TemplatesPanel({ client, staff }: { client: SupabaseClient; staf
                 )}
               </p>
             </div>
-            <button type="button" className={`btn ${t.verified ? '' : 'btn-primary'}`} onClick={() => void act(() => verifyTemplate(client, t.id, !t.verified), t.verified ? 'Verification removed' : 'Marked verified')}>
+            <button
+              type="button"
+              className={`btn ${t.verified ? '' : 'btn-primary'}`}
+              disabled={busy}
+              aria-label={`${t.verified ? 'Unverify' : 'Verify'} template ${t.course_code} section ${t.section}`}
+              onClick={() => void act(() => verifyTemplate(client, t.id, !t.verified), t.verified ? 'Verification removed' : 'Marked verified')}>
               {t.verified ? 'Unverify' : 'Verify'}
             </button>
             <button
               type="button"
               className="btn btn-danger min-w-[var(--tap)] px-2"
+              disabled={busy}
               aria-label={`Delete template ${t.course_code} section ${t.section}`}
               onClick={() => {
                 if (confirm(`Delete the ${t.course_code} section ${t.section} template? Students who already used it keep their copy.`)) void act(() => deleteTemplate(client, t.id), 'Template deleted');

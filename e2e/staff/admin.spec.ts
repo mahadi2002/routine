@@ -93,6 +93,8 @@ function mockSupabase(page: Page, staff: Staff | null = OWNER, shared?: Row[]) {
   const appointed: object[] = [];
   const templates = [
     { id: 't1', trimester_id: 'uiu-263', course_code: 'CSE 3421', section: 'A', kind: 'theory', title: 'Software Engineering', teacher: 'Dr. X', sessions: [{ days: ['SAT', 'TUE'], start: '08:30', end: '09:50', room: '330' }], verified: false, report_count: 2, author_name: null, updated_at: NOW.toISOString() },
+    // Matches the CSE prefix but is another subject; a CSE rep must not see it.
+    { id: 't2', trimester_id: 'uiu-263', course_code: 'CSEB 101', section: 'A', kind: 'theory', title: 'Other subject', teacher: null, sessions: [], verified: false, report_count: 0, author_name: null, updated_at: NOW.toISOString() },
   ];
   const templateEdits: object[] = [];
   const reply = (route: Route, body: unknown, single: boolean) =>
@@ -154,8 +156,9 @@ function mockSupabase(page: Page, staff: Staff | null = OWNER, shared?: Row[]) {
       if (req.method() === 'PATCH') {
         const b = req.postDataJSON();
         templateEdits.push(b);
-        Object.assign(templates.find((t) => t.id === url.searchParams.get('id')!.replace('eq.', ''))!, b);
-        return route.fulfill({ status: 204 });
+        const t = templates.find((t) => t.id === url.searchParams.get('id')!.replace('eq.', ''))!;
+        Object.assign(t, b);
+        return reply(route, [{ id: t.id }], false);
       }
       return reply(route, url.searchParams.get('select')?.includes('report_count') && !url.searchParams.get('trimester_id') ? templates : [], single);
     }
@@ -335,8 +338,9 @@ test('subject staff verify shared section templates in the staff console', async
   const row = page.getByRole('listitem').filter({ hasText: 'CSE 3421' });
   await expect(row).toContainText('Reported 2×');
   await expect(row).toContainText('Sat+Tue 8:30 AM–9:50 AM · 330');
-  await row.getByRole('button', { name: 'Verify' }).click();
+  await expect(page.getByText('CSEB 101')).toHaveCount(0);
+  await row.getByRole('button', { name: 'Verify template CSE 3421 section A' }).click();
   await expect(page.getByRole('status')).toContainText('Marked verified');
   expect(templateEdits).toEqual([{ verified: true }]);
-  await expect(row.getByRole('button', { name: 'Unverify' })).toBeVisible();
+  await expect(row.getByRole('button', { name: 'Unverify template CSE 3421 section A' })).toBeVisible();
 });
