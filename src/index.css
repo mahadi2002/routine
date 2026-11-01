@@ -453,7 +453,10 @@ dialog.sheet::backdrop {
 }
 /* A ruled ledger: a hairline above every row, like lines in the book. */
 .glance.ruled {
-  row-gap: 0;
+  gap: 0;
+}
+.glance.ruled > dt {
+  padding-right: 1.25rem;
 }
 .glance.ruled > dt,
 .glance.ruled > dd {
