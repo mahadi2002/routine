@@ -454,6 +454,8 @@ dialog.sheet::backdrop {
 /* A ruled ledger: a hairline above every row, like lines in the book. */
 .glance.ruled {
   gap: 0;
+  /* Cells stretch to the row, so the label's and value's hairlines meet as one line. */
+  align-items: stretch;
 }
 .glance.ruled > dt {
   padding-right: 1.25rem;
