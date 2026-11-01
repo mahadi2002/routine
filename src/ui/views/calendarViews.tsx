@@ -135,7 +135,6 @@ function RoutineSheet({ dates, items }: { dates: ISODate[]; items: AgendaItem[] 
                       type="button"
                       className="sheet-class"
                       onClick={() => item && actions.open(item)}
-                      aria-label={`${cell.code}${cell.section ? ` section ${cell.section}` : ''}, ${formatDate(d, { weekday: true })}, ${formatTime(cell.start)} to ${formatTime(cell.end)}${place === 'Online' ? ', online (makeup day)' : place ? `, room ${place}` : ''}`}
                     >
                       <span className="flex items-center gap-1.5 font-semibold">
                         <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: course ? courseColor(course, data) : undefined }} />
@@ -143,6 +142,10 @@ function RoutineSheet({ dates, items }: { dates: ISODate[]; items: AgendaItem[] 
                       </span>
                       <span className="small muted block">
                         {[cell.section && `Sec ${cell.section}`, place === 'Online' ? 'Online (makeup)' : place].filter(Boolean).join(' · ')}
+                      </span>
+                      {/* The visible text names the class; screen readers also hear when. */}
+                      <span className="sr-only">
+                        , {formatDate(d, { weekday: true })}, {formatTime(cell.start)} to {formatTime(cell.end)}
                       </span>
                     </button>
                   </td>

@@ -41,7 +41,7 @@ test('a makeup-day class shows "Online" instead of the room', async ({ page }) =
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/#/week');
   // Thu 5 Nov runs Saturday's classes online.
-  const cell = page.getByRole('region', { name: 'Routine sheet' }).getByRole('button', { name: /^CSE 1111 section A, Thu, 5 Nov.*online \(makeup day\)/ });
+  const cell = page.getByRole('region', { name: 'Routine sheet' }).getByRole('button', { name: /^CSE 1111.*Online \(makeup\).*Thu, 5 Nov/ });
   await expect(cell).toContainText('Online (makeup)');
   await expect(cell).not.toContainText('301');
 });
