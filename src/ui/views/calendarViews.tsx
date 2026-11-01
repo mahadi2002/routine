@@ -1,6 +1,6 @@
 import { CalendarCheck, ChevronLeft, ChevronRight, Moon, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, startOfMonth, startOfWeek, MONTH_SHORT, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
+import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, formatTime, startOfMonth, startOfWeek, MONTH_SHORT, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
 import { groupByDate } from '../../engine/agenda';
 import { calendarEnd, removalOn } from '../../engine/schedule';
 import { useActions } from '../actions';
@@ -8,8 +8,10 @@ import { Empty } from '../components';
 import { Icon } from '../icons';
 import { useData } from '../data';
 import { useLayout, useMedia } from '../hooks';
-import { styleOf, tileStyle } from '../items';
-import { DayList, Dot, GroupedList, TimeGrid, useItems, ViewHeader } from './shared';
+import { courseColor, styleOf, tileStyle } from '../items';
+import { DayList, Dot, GroupedList, useItems, ViewHeader } from './shared';
+import type { AgendaItem } from '../../engine/agenda';
+import { weekSheet } from '../../engine/routineSheet';
 import type { ISODate } from '../../engine/types';
 
 // ---------- Day ----------
@@ -77,10 +79,98 @@ export function WeekView() {
   );
 
   if (layout === 'phone') return <PhoneWeek anchor={anchor} setAnchor={setAnchor} />;
+  const others = items.filter((i) => i.kind !== 'class');
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title="Week">{pager}</ViewHeader>
-      <TimeGrid days={days} items={items} data={data} />
+      <RoutineSheet dates={allDays.filter((d) => span === 7 || days.includes(d))} items={items} />
+      {others.length > 0 && (
+        <section aria-labelledby="week-also-h" className="card pad min-w-0">
+          <h2 id="week-also-h" className="h2 mb-2">
+            Also this week
+          </h2>
+          <GroupedList items={others} />
+        </section>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The week laid out like a UIU routine sheet: dates across, the usual slots down, each class in its slot
+ * in its course colour. A day with no classes by the calendar (holiday, exams) is marked down the column.
+ */
+function RoutineSheet({ dates, items }: { dates: ISODate[]; items: AgendaItem[] }) {
+  const data = useData();
+  const actions = useActions();
+  const sheet = useMemo(() => weekSheet(dates, data.schedule.occurrences, data.courseById), [dates, data.schedule.occurrences, data.courseById]);
+  if (!sheet.slots.length) {
+    return <Empty icon={CalendarCheck} title="No classes this week">Holidays, exams or no courses yet. Anything else on this week is listed below.</Empty>;
+  }
+  // Cells covered by a two-slot class above them are skipped (the class spans down with rowSpan).
+  const covered = new Set<string>();
+  return (
+    <div className="card print-full max-w-full overflow-x-auto" role="region" aria-label="Routine sheet" tabIndex={0}>
+      <table className="routine-sheet w-full min-w-[40rem] border-collapse">
+        <thead>
+          <tr>
+            <th scope="col" className="w-24">
+              <span className="sr-only">Time</span>
+            </th>
+            {sheet.columns.map((d) => (
+              <th key={d} scope="col" aria-current={d === data.today ? 'date' : undefined}>
+                <span className="block">{WEEKDAY_SHORT[weekdayOf(d)]}</span>
+                <span className="small num font-normal">{formatDate(d)}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {sheet.slots.map((slot, si) => (
+            <tr key={slot.start}>
+              <th scope="row" className="small num font-semibold">
+                {formatTime(slot.start)}
+                <span className="block font-normal text-[var(--muted)]">{formatTime(slot.end)}</span>
+              </th>
+              {sheet.columns.map((d, ci) => {
+                if (covered.has(`${ci}:${si}`)) return null;
+                const off = removalOn(data.calendar, d);
+                if (off && si === 0) {
+                  return (
+                    <td key={d} rowSpan={sheet.slots.length} className="is-off">
+                      <span className="small">{off.title}</span>
+                    </td>
+                  );
+                }
+                if (off) return null;
+                const cell = sheet.cells[ci]![si];
+                if (!cell) return <td key={d} />;
+                for (let k = 1; k < cell.rows; k++) covered.add(`${ci}:${si + k}`);
+                const course = data.courseById.get(cell.courseId);
+                const item = items.find((i) => i.kind === 'class' && i.occurrence?.key === cell.occurrence?.key && i.start === cell.start);
+                return (
+                  <td key={d} rowSpan={cell.rows}>
+                    <button
+                      type="button"
+                      className="sheet-class"
+                      onClick={() => item && actions.open(item)}
+                      aria-label={`${cell.code}${cell.section ? ` section ${cell.section}` : ''}, ${formatTime(cell.start)} to ${formatTime(cell.end)}${cell.room ? `, room ${cell.room}` : ''}`}
+                    >
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: course ? courseColor(course, data) : undefined }} />
+                        <span className="num">{cell.code}</span>
+                      </span>
+                      <span className="small muted block">
+                        {[cell.section && `Sec ${cell.section}`, cell.room, cell.occurrence?.isMakeup && 'makeup'].filter(Boolean).join(' · ')}
+                      </span>
+                    </button>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
