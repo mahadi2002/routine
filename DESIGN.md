@@ -130,7 +130,7 @@ Restrained: neutrals plus one accent, with one reserved signal colour.
   - blue chalk `#9db2ff` is the accent, with dark text `#0e1530` on it;
   - red chalk `#ff8a95` is for exams;
   - the blackboard margin rule is `#4f639f`.
-- **Course and category colours** are chosen by the user (`src/engine/colors.ts`). They appear as a 10px square beside the course name and as the item's icon tile. Each mark carries an inset `line-strong` edge (`.swatch-edge`), so a dark colour still shows on the blackboard. The 8 muted Khata course tints replace the current palette in the routine-setup step.
+- **Course and category colours** are chosen by the user (`src/engine/colors.ts`). They appear as a 10px square beside the course name and as the item's icon tile. Each mark carries an inset `line-strong` edge (`.swatch-edge`), so a dark colour still shows on the blackboard. New courses take the **eight Khata course tints** first: Ink blue `#4a5f93`, Moss `#55703f`, Ochre `#8a6a1f`, Brick `#8f4a3d`, Plum `#76497c`, Sea `#2f6f73`, Rose `#9a4d68` and Bark `#6b5a3c`. They are muted inks with readable chip text (5:1 or better, including the lighter shade a linked lab uses). The brighter palette stays under "More colours".
 
 ## Typography
 
@@ -200,6 +200,12 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - It leaves with a 160ms fade, and on phones it sits above the tab bar and the round add button.
   - On the blackboard it uses a `line-strong` hairline instead of a shadow.
   - **Reward** toasts lead with an ink tick drawn in 420ms, in semibold, and say how early the work was finished, plus the on-time streak from three onwards. The voice is a warm senior, with no emoji.
+- **Chips (`.chip`).**
+  - Small ruled tabs for quick choices: UIU's day pairs (Sat + Tue, Sun + Wed, Mon + Thu) and the usual slots.
+  - Theory classes use 80 minutes from 8:30; labs take two slots back to back.
+  - The chosen chip is inked: accent-soft fill with an accent edge and text.
+  - Chips are 36px tall on mouse screens and 44px on touch. The day buttons and time fields stay for anything else.
+- **Curriculum search.** A search field over the student's curriculum, matching code (with or without the space) or title words. It shows up to six results as ruled lines (code, title, theory/lab and credits) and announces the count.
 - **Dialog (`dialog.sheet`).** On paper it rises 0.75rem and fades in over 220ms. On phones it slides up from the bottom.
 - **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–220ms, for state changes only. Reduced motion turns all of it off.
 

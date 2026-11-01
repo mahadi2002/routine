@@ -142,7 +142,7 @@ export function ImportSlipDialog({ onClose }: { onClose: () => void }) {
         ) : undefined
       }
     >
-      <p className="small rounded-lg bg-[var(--surface-2)] p-2">
+      <p className="small rounded-[var(--radius)] bg-[var(--surface-2)] p-2">
         <Icon icon={Lock} size={16} className="mr-1 inline align-[-3px]" />
         The PDF is read on this device and never uploaded. Names, student IDs, phone numbers and emails are removed before anything is read, and nothing from the
         file is stored except the courses you choose.
@@ -213,7 +213,7 @@ export function ImportSlipDialog({ onClose }: { onClose: () => void }) {
                 <input className="input" value={r.title} onChange={(e) => patch(r.key, { title: e.target.value })} />
               </label>
               {r.template && (
-                <div className="flex flex-col gap-1 rounded-lg bg-[var(--accent-soft)] p-2">
+                <div className="flex flex-col gap-1 rounded-[var(--radius)] bg-[var(--accent-soft)] p-2">
                   <label className="flex min-h-[var(--tap)] items-center gap-2">
                     <input type="checkbox" className="h-5 w-5" checked={r.useTemplate} onChange={(e) => patch(r.key, { useTemplate: e.target.checked })} />
                     <span>Use the section template's class times</span>

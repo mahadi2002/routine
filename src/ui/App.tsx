@@ -24,6 +24,7 @@ import { PasswordPrompts, PrivacyView, SyncStatus } from './views/accountViews';
 import { CoursesView, SearchView, SettingsView, TasksView } from './views/otherViews';
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
+const ImportSlipDialog = lazy(() => import('./importSlip').then((m) => ({ default: m.ImportSlipDialog })));
 // Forms load when first opened; the service worker precaches them, so this works offline.
 const CourseForm = lazy(() => import('./forms').then((m) => ({ default: m.CourseForm })));
 const AssessmentForm = lazy(() => import('./forms').then((m) => ({ default: m.AssessmentForm })));
@@ -347,6 +348,8 @@ function ModalView({ modal, onClose }: { modal: Modal; onClose: () => void }) {
       return <EventForm event={modal.event} occurrenceDate={modal.occurrenceDate} preset={modal.preset} onClose={onClose} />;
     case 'task':
       return <TaskForm task={modal.task} preset={modal.preset} onClose={onClose} />;
+    case 'importSlip':
+      return <ImportSlipDialog onClose={onClose} />;
     case 'day':
       return (
         <Dialog title={formatDate(modal.date, { weekday: true, year: true })} onClose={onClose}>

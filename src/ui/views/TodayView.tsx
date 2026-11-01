@@ -1,4 +1,4 @@
-import { BookOpen, Clock, MapPin, Moon, Plus, TriangleAlert, UserRound } from 'lucide-react';
+import { BookOpen, Clock, FileUp, MapPin, Moon, Plus, TriangleAlert, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CATALOG } from '../../db/repo';
 import { codeKey, findDepartment, termPlan, type CatalogCourse } from '../../engine/catalog';
@@ -288,6 +288,9 @@ function TermPlan({ plan }: { plan: ReturnType<typeof useTermPlan> }) {
           </li>
         ))}
       </ul>
+      <button type="button" className="btn self-start" onClick={() => actions.show({ kind: 'importSlip' })}>
+        <Icon icon={FileUp} /> Import registration slip
+      </button>
     </section>
   );
 }

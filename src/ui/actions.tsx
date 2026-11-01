@@ -9,6 +9,7 @@ export type Modal =
   | { kind: 'event'; event?: CustomEvent; occurrenceDate?: ISODate; preset?: { date?: ISODate; courseId?: string } }
   | { kind: 'task'; task?: Task; preset?: { due?: ISODate; courseId?: string } }
   | { kind: 'new'; date?: ISODate }
+  | { kind: 'importSlip' }
   | { kind: 'day'; date: ISODate };
 
 export interface Actions {

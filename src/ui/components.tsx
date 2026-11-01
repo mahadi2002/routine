@@ -1,4 +1,4 @@
-import { Check, type LucideIcon, X } from 'lucide-react';
+import { Check, ChevronRight, Dot, type LucideIcon, X } from 'lucide-react';
 import {
   createContext,
   use,
@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Icon } from './icons';
-import { PALETTE, colorName, colorOwner, normalizeHex, textOn, type ColorOwner } from '../engine/colors';
+import { COURSE_TINTS, PALETTE, colorName, colorOwner, normalizeHex, textOn, type ColorOwner } from '../engine/colors';
 import type { EditScope } from '../engine/edits';
 
 // ---------- Dialog ----------
@@ -264,29 +264,43 @@ export function ColorPicker({
   legend?: string;
 }) {
   const [pending, setPending] = useState<{ color: string; owner: ColorOwner } | null>(null);
+  // Opens on the brighter colours when the current one is among them; the student can toggle it after.
+  const [moreOpen] = useState(() => !COURSE_TINTS.some((t) => t.hex === normalizeHex(value)));
+  // Swatches are tap-sized marks of colour on a fixed track, not blocks that stretch with the dialog.
+  const swatches = (colors: readonly { hex: string; name: string }[], grid = 'grid-cols-[repeat(auto-fill,var(--tap))]') => (
+    <div className={`grid ${grid} gap-1.5`}>
+      {colors.map((p) => {
+        const owner = colorOwner(p.hex, owners, selfId);
+        const selected = normalizeHex(value) === p.hex;
+        return (
+          <button
+            key={p.hex}
+            type="button"
+            aria-pressed={selected}
+            aria-label={`${p.name}${owner ? `, used by ${owner.label}` : ''}${selected ? ', selected' : ''}`}
+            title={owner ? `${p.name} · used by ${owner.label}` : p.name}
+            onClick={() => (owner ? setPending({ color: p.hex, owner }) : onPick(p.hex))}
+            className="relative grid h-[var(--tap)] w-[var(--tap)] place-items-center rounded-[var(--radius)] border-2 text-sm font-bold"
+            style={{ background: p.hex, color: textOn(p.hex), borderColor: selected ? 'var(--text)' : 'transparent' }}
+          >
+            {selected ? <Icon icon={Check} size={18} /> : owner ? <Icon icon={Dot} size={22} /> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
   return (
     <fieldset className="min-w-0">
       <legend className="label">{legend}</legend>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5">
-        {PALETTE.map((p) => {
-          const owner = colorOwner(p.hex, owners, selfId);
-          const selected = normalizeHex(value) === p.hex;
-          return (
-            <button
-              key={p.hex}
-              type="button"
-              aria-pressed={selected}
-              aria-label={`${p.name}${owner ? `, used by ${owner.label}` : ''}${selected ? ', selected' : ''}`}
-              title={owner ? `${p.name} · used by ${owner.label}` : p.name}
-              onClick={() => (owner ? setPending({ color: p.hex, owner }) : onPick(p.hex))}
-              className="relative grid aspect-square min-h-[var(--tap)] place-items-center rounded-lg border-2 text-sm font-bold"
-              style={{ background: p.hex, color: textOn(p.hex), borderColor: selected ? 'var(--text)' : 'transparent' }}
-            >
-              {selected ? <Icon icon={Check} size={18} /> : owner ? <span aria-hidden="true">•</span> : null}
-            </button>
-          );
-        })}
-      </div>
+      {swatches(COURSE_TINTS, 'grid-cols-[repeat(4,var(--tap))] sm:grid-cols-[repeat(8,var(--tap))]')}
+      {/* The brighter colours stay one tap away. */}
+      <details className="mt-2" open={moreOpen || undefined}>
+        <summary className="disclosure small inline-flex min-h-[var(--tap)] cursor-pointer list-none items-center gap-1 font-semibold text-[var(--muted)]">
+          <Icon icon={ChevronRight} size={16} className="disclosure-icon" />
+          More colours
+        </summary>
+        {swatches(PALETTE.filter((p) => !COURSE_TINTS.includes(p)))}
+      </details>
       <p className="small muted mt-1">Selected: {colorName(value)}. A dot means the colour is taken.</p>
       {pending && (
         <div role="alertdialog" aria-live="assertive" className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">

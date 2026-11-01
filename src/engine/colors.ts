@@ -1,5 +1,21 @@
-/** Curated palette: distinct hues at two strengths. Every colour works as a chip background with automatic text contrast. */
+/**
+ * The Khata course tints: eight muted inks that sit quietly on paper and on the blackboard. New courses
+ * take these first; the brighter colours below stay available.
+ */
+export const COURSE_TINTS: readonly { hex: string; name: string }[] = [
+  { hex: '#4a5f93', name: 'Ink blue' },
+  { hex: '#55703f', name: 'Moss' },
+  { hex: '#8a6a1f', name: 'Ochre' },
+  { hex: '#8f4a3d', name: 'Brick' },
+  { hex: '#76497c', name: 'Plum' },
+  { hex: '#2f6f73', name: 'Sea' },
+  { hex: '#9a4d68', name: 'Rose' },
+  { hex: '#6b5a3c', name: 'Bark' },
+];
+
+/** Curated palette: the course tints, then distinct hues at two strengths. Every colour works as a chip background with automatic text contrast. */
 export const PALETTE: readonly { hex: string; name: string }[] = [
+  ...COURSE_TINTS,
   { hex: '#dc2626', name: 'Red' },
   { hex: '#ea580c', name: 'Orange' },
   { hex: '#d97706', name: 'Amber' },
@@ -34,7 +50,7 @@ export const PALETTE: readonly { hex: string; name: string }[] = [
   { hex: '#7f1d1d', name: 'Maroon' },
   { hex: '#14532d', name: 'Forest' },
   { hex: '#1e3a8a', name: 'Navy' },
-  { hex: '#581c87', name: 'Plum' },
+  { hex: '#581c87', name: 'Grape' },
   { hex: '#713f12', name: 'Brown' },
 ];
 
