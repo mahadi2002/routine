@@ -4,15 +4,16 @@
  * the evening before (8 PM) for a reminder of a day or more, otherwise the morning of the day (8 AM).
  */
 
-export type ReminderKind = 'class' | 'assessment' | 'task' | 'official';
+export type ReminderKind = 'class' | 'assessment' | 'task' | 'event' | 'official';
 export type ReminderPrefs = Record<ReminderKind, number[]>;
 
-export const DEFAULT_REMINDERS: ReminderPrefs = { class: [15], assessment: [1440, 60], task: [60], official: [] };
+export const DEFAULT_REMINDERS: ReminderPrefs = { class: [15], assessment: [1440, 60], task: [60], event: [60], official: [] };
 
 export const REMINDER_CHOICES: Record<ReminderKind, readonly number[]> = {
   class: [10, 15, 30, 60],
   assessment: [1440, 180, 60],
   task: [1440, 60, 0],
+  event: [1440, 60, 15, 0],
   official: [1440, 0],
 };
 
@@ -20,6 +21,7 @@ export const REMINDER_KIND_LABEL: Record<ReminderKind, string> = {
   class: 'Classes',
   assessment: 'CTs, exams and hand-ins',
   task: 'Tasks',
+  event: 'Your events',
   official: 'University dates',
 };
 

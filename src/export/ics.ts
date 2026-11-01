@@ -158,7 +158,7 @@ export function buildIcs(input: IcsInput): string {
     const when = it.start
       ? [`DTSTART;TZID=${TZID}:${local(it.date, it.start)}`, `DTEND;TZID=${TZID}:${local(it.date, it.end ?? addMinutes(it.start, it.kind === 'task' ? 15 : 60))}`]
       : [`DTSTART;VALUE=DATE:${d8(it.date)}`, `DTEND;VALUE=DATE:${d8(addDays(it.endDate ?? it.date, 1))}`];
-    const kind: ReminderKind | undefined = it.kind === 'official' ? 'official' : it.kind === 'assessment' ? 'assessment' : it.kind === 'task' ? 'task' : undefined;
+    const kind: ReminderKind = it.kind === 'official' ? 'official' : it.kind === 'assessment' ? 'assessment' : it.kind === 'task' ? 'task' : 'event';
     ev(
       [
         `UID:${it.id.replace(/[^A-Za-z0-9-]/g, '-')}@routine`,
@@ -167,7 +167,7 @@ export function buildIcs(input: IcsInput): string {
         ...location(it.room),
         `CATEGORIES:${it.kind === 'official' ? 'Official' : it.kind === 'assessment' ? 'Assessment' : it.kind === 'task' ? 'Task' : 'Event'}`,
       ],
-      kind && !it.done ? alarms(kind, !it.start, title) : [],
+      it.done ? [] : alarms(kind, !it.start, title),
     );
   }
   lines.push('END:VCALENDAR');
