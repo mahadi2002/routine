@@ -71,6 +71,15 @@ export function parseBackup(json: unknown): Backup {
     check(str(c.id) && str(c.code) && str(c.title) && str(c.color) && (c.kind === 'theory' || c.kind === 'lab'), `course ${i}`);
     check(Array.isArray(c.sessions) && (c.sessions as unknown[]).every((s) => isObj(s) && str(s.id) && days(s.days) && isHM(s.start) && isHM(s.end) && optDate(s.from) && optDate(s.until)), `course ${i} sessions`);
     check(Array.isArray(c.exceptions) && (c.exceptions as unknown[]).every((e) => isObj(e) && str(e.id) && isISODate(e.date)), `course ${i} changes`);
+    const m = c.marks as Record<string, unknown> | undefined;
+    check(
+      m === undefined ||
+        (isObj(m) &&
+          Array.isArray(m.entries) &&
+          (m.entries as unknown[]).every((e) => isObj(e) && str(e.componentId) && typeof e.got === 'number' && typeof e.outOf === 'number') &&
+          (m.components === undefined || (Array.isArray(m.components) && (m.components as unknown[]).every((k) => isObj(k) && str(k.id) && str(k.label) && typeof k.weight === 'number')))),
+      `course ${i} marks`,
+    );
     c.link = safeUrl(c.link);
   });
   const assessments = list<Assessment>(d, 'assessments', (a, i) => {

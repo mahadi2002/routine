@@ -1,4 +1,4 @@
-import { BookOpen, Check, ChevronRight, CircleAlert, Coffee, Download, FileUp, ListChecks, Plus, Smartphone, Upload } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, CircleAlert, Coffee, Download, FileUp, ListChecks, Plus, Upload } from 'lucide-react';
 import { useToggleDone } from '../rewards';
 import { ProgressSection } from '../progress';
 import { THEME_ICON, THEME_LABEL } from '../themeToggle';
@@ -26,6 +26,7 @@ import { termWord } from '../catalogHooks';
 import { ordinal } from '../../engine/encourage';
 import { AvatarControls } from '../avatar';
 import { RemindersSection } from '../reminders';
+import { InstallSection } from '../installSection';
 import { GroupedList, useItems, ViewHeader } from './shared';
 
 const ImportSlipDialog = lazy(() => import('../importSlip').then((m) => ({ default: m.ImportSlipDialog })));
@@ -209,6 +210,13 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
         </span>
         <Icon icon={ChevronRight} className="text-[var(--muted)]" />
       </a>
+      <a href="#/calculator" className="card pad flex min-w-0 items-center gap-3 hover:bg-[var(--surface-2)]">
+        <span className="min-w-0 flex-1">
+          <span className="h2 block">Calculator</span>
+          <span className="small muted block">CGPA and GPA, the GPA a target needs, and this term's tuition fees.</span>
+        </span>
+        <Icon icon={ChevronRight} className="text-[var(--muted)]" />
+      </a>
       <AccountSection />
 
       <section className="card pad flex flex-col gap-2" aria-labelledby="s-theme">
@@ -283,6 +291,8 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
         </button>
       </section>
 
+      <InstallSection installPrompt={installPrompt} />
+
       <section className="card pad flex flex-col gap-2" aria-labelledby="s-data">
         <h2 id="s-data" className="h2">
           Your data
@@ -323,11 +333,6 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
               }
             }}
           />
-          {installPrompt && (
-            <button type="button" className="btn btn-primary" onClick={installPrompt}>
-              <Icon icon={Smartphone} /> Install app
-            </button>
-          )}
         </div>
       </section>
 

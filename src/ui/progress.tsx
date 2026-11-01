@@ -10,8 +10,8 @@ import { useData } from './data';
 
 const PRIOR = 'priorRecord';
 
-/** CGPA so far and progress towards the degree, from the term check-ins and what came before রুটিন. */
-export function ProgressSection() {
+/** The student's standing from the term check-ins and their record from before রুটিন, plus the credits graded so far. */
+export function useStanding() {
   const data = useData();
   const dept = data.profile ? findDepartment(CATALOG, data.profile.departmentId) : undefined;
   const prior = useLiveQuery(async () => (await data.db.settings.get(PRIOR))?.value as PriorRecord | undefined, [data.db]);
@@ -24,6 +24,13 @@ export function ProgressSection() {
     .filter((c) => c.grades?.length)
     .map((c) => ({ credits: c.grades!.reduce((n, g) => n + g.credits, 0), gpa: gpa(c.grades!) ?? 0, earned: earnedCredits(c.grades!) }));
   const s = standing(prior, terms, dept?.degreeCredits);
+  const graded = (prior?.credits ?? 0) + terms.reduce((n, t) => n + t.credits, 0);
+  return { s, dept, prior, graded, termCount: terms.length, editing, setEditing };
+}
+
+/** CGPA so far and progress towards the degree, from the term check-ins and what came before রুটিন. */
+export function ProgressSection() {
+  const { s, dept, prior, termCount, editing, setEditing } = useStanding();
 
   return (
     <section className="card pad flex min-w-0 flex-col gap-3" aria-labelledby="s-progress">
@@ -61,7 +68,7 @@ export function ProgressSection() {
         </div>
       )}
       {!dept?.degreeCredits && <p className="small muted">Your programme doesn't publish its total credits, so progress can't be shown yet.</p>}
-      {terms.length > 0 && (
+      {termCount > 0 && (
         <p className="small muted">A course you retake counts once for each attempt here, so check your official result sheet for the final figure.</p>
       )}
       {editing ? (

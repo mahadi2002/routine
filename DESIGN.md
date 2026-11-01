@@ -236,6 +236,14 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Subject staff (and the super admin) see the section templates students share in their subjects, as ruled rows: code, section, title, the sessions in muted small text, and a Verified (ink-blue badge) or Reported n× (danger flag) line.
   - Reported templates come first, then unverified ones. Each row has Verify (primary) or Unverify, and a delete icon button that confirms first.
   - Verification lives only here; the student app shows the badge but has no verify control.
+- **Calculator (`#/calculator`).**
+  - Two tabs (CGPA / GPA, Tuition fees) using the shared `useTabs` pattern. It is linked from the sidebar footer, the phone's More sheet, and Settings.
+  - CGPA / GPA: "Your record so far" (prefilled from Profile), course rows (name · credits · grade · remove, with a Retake tick that asks for the earlier grade), a ruled ledger with the term GPA, the new CGPA and the credits counted, and "Aiming for a CGPA".
+  - Tuition fees: programme, credits, retake credits, waiver chips (None, 20, 25, 50, 100%, Other), and a first-term toggle. Below sit a ruled ledger of lines and the total, then "When to pay". UIU's published figures, with a link to the source and a note that fees can change.
+- **Marks so far (course page).**
+  - The department's published split where one exists (CE, BGE, EDS, Pharmacy, English), linked to its page; otherwise the student copies the split from the course outline.
+  - Each part reads "got out of N", scaled to its weight. A ruled ledger shows the total so far, then the final-exam marks each grade needs by UIU's bands. Secured and out-of-reach grades are named in words.
+- **Install the app (Settings).** A one-tap button when the browser offers it, Share › Add to Home Screen steps on iPhone and iPad, browser-menu steps elsewhere, and "Installed" when it already is.
 - **Dialog (`dialog.sheet`).** Centred on larger screens (`margin: auto`, since the CSS reset zeroes it). On paper it rises 0.75rem and fades in over 220ms. On phones it slides up from the bottom.
 - **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–220ms, for state changes only. Reduced motion turns all of it off.
 
