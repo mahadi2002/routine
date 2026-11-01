@@ -213,7 +213,7 @@ function LabPanel({ lab, data }: { lab: Course; data: AppData }) {
     <section aria-label={`Lab: ${lab.code}`} className="card flex min-w-0 overflow-hidden">
       <span aria-hidden="true" className="w-2 shrink-0" style={{ background: courseColor(lab, data) }} />
       <div className="flex min-w-0 flex-1 flex-col gap-1 p-4">
-        <p className="small font-bold uppercase tracking-wide text-[var(--muted)]">Lab</p>
+        <p className="font-semibold text-[var(--muted)]">Lab</p>
         <p className="font-semibold wrap-safe">
           {lab.code} {lab.title}
           {lab.section && <span className="muted font-normal"> · Sec {lab.section}</span>}
