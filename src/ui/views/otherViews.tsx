@@ -1,5 +1,6 @@
-import { BookOpen, Check, CircleAlert, Download, FileUp, ListChecks, Plus, Smartphone, Upload } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, CircleAlert, Coffee, Download, FileUp, ListChecks, Plus, Smartphone, Upload } from 'lucide-react';
 import { useToggleDone } from '../rewards';
+import { ProgressSection } from '../progress';
 import { THEME_ICON, THEME_LABEL } from '../themeToggle';
 import { useTheme } from '../theme';
 import { Icon } from '../icons';
@@ -200,7 +201,13 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title="Settings" />
-      <ProfileSection />
+      <a href="#/profile" className="card pad flex min-w-0 items-center gap-3 hover:bg-[var(--surface-2)]">
+        <span className="min-w-0 flex-1">
+          <span className="h2 block">Profile</span>
+          <span className="small muted block">Your name, programme, trimester and student ID, your CGPA and degree progress.</span>
+        </span>
+        <Icon icon={ChevronRight} className="text-[var(--muted)]" />
+      </a>
       <AccountSection />
 
       <section className="card pad flex flex-col gap-2" aria-labelledby="s-theme">
@@ -335,6 +342,9 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
             Privacy
           </a>
         </p>
+        <a href="#/developer" className="btn self-start">
+          <Icon icon={Coffee} /> Made by Mahadi · buy him a coffee
+        </a>
       </section>
 
       {editType && <TypeEditor type={editType} onClose={() => setEditType(null)} />}
@@ -450,6 +460,17 @@ export function LayerToggles() {
       ))}
       <Toggle checked={data.layers.showTasks} onChange={(v) => void setSetting(data.db, 'showTasks', v)} label="Tasks" />
       <Toggle checked={data.layers.showOfficial} onChange={(v) => void setSetting(data.db, 'showOfficial', v)} label="Official calendar" />
+    </div>
+  );
+}
+
+/** Your profile, photo and degree standing: the page Settings links to. */
+export function ProfileView() {
+  return (
+    <div className="flex min-w-0 flex-col gap-[var(--space)]">
+      <ViewHeader title="Profile" />
+      <ProfileSection />
+      <ProgressSection />
     </div>
   );
 }
