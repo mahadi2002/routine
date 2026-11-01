@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react';
 import { saveCourse } from '../db/repo';
 import { formatTime, WEEKDAY_SHORT } from '../engine/dates';
 import type { Course } from '../engine/types';
-import { findTemplate, publishTemplate, reportTemplate, verifyTemplate, type SectionTemplate } from '../sync/templates';
-import { subjectOf } from '../engine/staff';
+import { findTemplate, publishTemplate, reportTemplate, type SectionTemplate } from '../sync/templates';
 import { getClient, useAccount } from './account';
 import { Dialog, Field, useToast } from './components';
 import { useData } from './data';
@@ -142,21 +141,6 @@ export function TemplateActions({ course }: { course: Course }) {
       <button type="button" className="btn" disabled={busy} onClick={() => setReporting(true)}>
         Report wrong
       </button>
-      {account.can('subject', subjectOf(t.course_code)) && (
-        <button
-          type="button"
-          className="btn"
-          disabled={busy}
-          onClick={() =>
-            void act(async () => {
-              await verifyTemplate(await getClient(), t.id, !t.verified);
-              setT({ ...t, verified: !t.verified });
-            })
-          }
-        >
-          {t.verified ? 'Remove verification' : 'Mark verified'}
-        </button>
-      )}
       {reporting && (
         <Dialog
           title={`Report ${t.course_code} section ${t.section}`}

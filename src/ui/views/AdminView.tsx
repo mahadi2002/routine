@@ -14,6 +14,7 @@ import { getClient, useAccount } from '../account';
 import { TwoFactorGate } from '../twoFactor';
 import { Dialog, Field, useToast } from '../components';
 import { ViewHeader } from './shared';
+import { TemplatesPanel } from './staffTemplates';
 
 type Content = CalendarRow['content'];
 
@@ -50,6 +51,7 @@ export default function AdminView() {
   const subjects = staff.scopes.filter((s) => s.kind === 'subject').map((s) => s.scope);
   const tabs = [
     ...(series.length ? [{ id: 'calendars', label: 'Calendars' }] : []),
+    ...(subjects.length || staff.role === 'super_admin' ? [{ id: 'templates', label: 'Templates' }] : []),
     ...(staff.role !== 'rep' ? [{ id: 'team', label: 'Team' }] : []),
     { id: 'audit', label: 'Audit log' },
   ] as const;
@@ -71,11 +73,7 @@ export default function AdminView() {
               </button>
             ))}
           </div>
-          {subjects.length > 0 && (
-            <p className="small muted">
-              You verify section templates for {subjects.join(', ')} courses. Open a course in Courses to verify or fix its section.
-            </p>
-          )}
+          {subjects.length > 0 && tab === 'templates' && <p className="small muted">You look after section templates for {subjects.join(', ')} courses.</p>}
           {tab === 'calendars' && client && (
             <>
               {series.length > 1 && (
@@ -95,6 +93,7 @@ export default function AdminView() {
               />
             </>
           )}
+          {tab === 'templates' && client && <TemplatesPanel client={client} staff={staff} />}
           {tab === 'team' && client && <TeamPanel client={client} />}
           {tab === 'audit' && client && <AuditLog client={client} />}
         </>
