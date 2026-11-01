@@ -68,7 +68,7 @@ test('first run: three steps, each checked; the term at a glance; the greeting a
   // The Profile page shows the whole profile.
   await page.reload();
   await page.goto('/#/profile');
-  const profile = page.getByRole('region', { name: 'Profile' });
+  const profile = page.getByRole('region', { name: 'Your details' });
   await expect(profile.getByText('Computer Science and Engineering')).toBeVisible();
   await expect(profile.getByText('3rd trimester')).toBeVisible();
   await expect(profile.getByText('011201234')).toBeVisible();

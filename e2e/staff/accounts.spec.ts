@@ -156,7 +156,7 @@ test('profile photo: resized on the device, uploaded to the private folder, show
   const calls = await mockAuth(page);
   await signedIn(page, { has_password: true });
   await page.goto('/#/profile');
-  const profile = page.getByRole('region', { name: 'Profile' });
+  const profile = page.getByRole('region', { name: 'Your details' });
   // A 600×400 PNG made in the page.
   const png = await page.evaluate(async () => {
     const c = document.createElement('canvas');

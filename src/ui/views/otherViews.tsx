@@ -483,7 +483,7 @@ function ProfileSection() {
   return (
     <section className="card pad flex flex-col gap-2" aria-labelledby="s-profile">
       <h2 id="s-profile" className="h2">
-        Profile
+        Your details
       </h2>
       <AvatarControls />
       {p && (

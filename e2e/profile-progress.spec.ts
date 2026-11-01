@@ -5,7 +5,7 @@ test('Profile has its own page with your degree; a record before রুটিন
   await start(page, 'settings');
   await page.getByRole('link', { name: /^Profile/ }).click();
   await expect(page).toHaveURL(/#\/profile$/);
-  await expect(page.getByRole('region', { name: 'Profile' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Your details' })).toBeVisible();
   const degree = page.getByRole('region', { name: 'Your degree' });
   await expect(degree).toContainText('0 of 141');
   await expect(degree).toContainText('CGPA 2.00 or more');
