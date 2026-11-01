@@ -38,7 +38,8 @@ export function CalendarShell({ view, children }: { view: CalendarView; children
           <span className="max-sm:sr-only">Filter</span>
           {hidden > 0 && (
             <span aria-hidden="true" className="small rounded-full bg-[var(--accent-soft)] px-1.5">
-              {hidden} hidden
+              {hidden}
+              <span className="max-sm:hidden"> hidden</span>
             </span>
           )}
         </button>

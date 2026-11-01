@@ -612,6 +612,11 @@ details[open] > .disclosure .disclosure-icon {
 }
 .sheet-class .num {
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.routine-sheet td {
+  overflow: hidden;
 }
 .sheet-class {
   display: block;
