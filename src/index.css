@@ -619,6 +619,8 @@ details[open] > .disclosure .disclosure-icon {
   overflow: hidden;
 }
 .sheet-class {
+  /* Positioned, so its screen-reader-only text stays inside the scrolling sheet. */
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
