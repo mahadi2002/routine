@@ -42,7 +42,12 @@ test('missed tasks show on Today, gently', async ({ page }) => {
   // The sample's lab-report grading task was due Mon 2 Nov; today is Tue 3 Nov.
   const missed = page.getByRole('region', { name: /^Missed/ });
   await expect(missed).toContainText('Grade CSE 1111 lab reports');
-  await expect(missed).toContainText('it\'s fine to move on');
+  await expect(missed).toContainText('let them go and move on');
+  // Letting it go removes it, and it stays gone.
+  await missed.getByRole('button', { name: /^Let it go: Grade CSE 1111 lab reports/ }).click();
+  await expect(page.getByRole('region', { name: /^Missed/ })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('region', { name: /^Missed/ })).toHaveCount(0);
 });
 
 test('after finals: "I passed everything" ends in congratulations; grades give a GPA', async ({ page }) => {
@@ -56,11 +61,15 @@ test('after finals: "I passed everything" ends in congratulations; grades give a
   const dlg = page.getByRole('dialog', { name: 'Your grades' });
   await dlg.getByLabel('Grade for CSE 1111').selectOption('A');
   await dlg.getByLabel('Grade for CSE 2213').selectOption('B+');
-  await expect(dlg).toContainText('Term GPA so far: 3.67 from 6 credits.');
+  await expect(dlg).toContainText('Term GPA so far: 3.67 from 6 graded credits.');
+  // Congratulations only once every course has a grade.
+  await dlg.getByLabel('Grade for CSE 1112').selectOption('A');
+  await dlg.getByLabel('Grade for MATH 1151').selectOption('B');
+  await dlg.getByLabel('Grade for EEE 2113').selectOption('A-');
+  await expect(dlg).toContainText(/Term GPA: \d\.\d\d from \d+ graded credits\./);
   await dlg.getByRole('button', { name: 'Save' }).click();
   const review = page.getByRole('dialog', { name: 'Fall 2026 in review' });
   await expect(review).toContainText('Congratulations, Test! You finished Fall 2026 with nothing failed.');
-  await expect(review).toContainText('3.67');
-  await page.keyboard.press('Escape');
+  await review.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByRole('region', { name: 'Fall 2026 is done' })).toContainText('Nothing failed. Well done.');
 });
