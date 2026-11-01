@@ -8,10 +8,10 @@ test('export: pick a format, only its options show; CSV, list PDF, routine PDF, 
 
   const formats = page.getByRole('group', { name: 'What do you want to export?' });
   const pick = (name: RegExp) => formats.getByRole('button', { name }).click();
-  // Weekly routine is first and selected; its options don't include a date range or types.
+  // The routine sheet is first and selected; its options don't include a date range or types.
   await expect(formats.getByRole('button', { name: /Routine sheet/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('group', { name: 'Date range' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Weekly routine (PDF)', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Routine sheet (PDF)', level: 2 })).toBeVisible();
 
   const save = async (name: string) => {
     const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name, exact: true }).click()]);
