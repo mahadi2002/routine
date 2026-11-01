@@ -13,16 +13,28 @@ create table public.calendar_feeds (
 alter table public.calendar_feeds enable row level security;
 
 revoke all on public.calendar_feeds from anon, authenticated;
-grant select, insert, delete on public.calendar_feeds to authenticated;
+-- No insert or update: the token always comes from the database, through renew_calendar_feed().
+grant select, delete on public.calendar_feeds to authenticated;
 
 create policy "calendar feeds: read own" on public.calendar_feeds
   for select to authenticated
   using ((select auth.uid()) = user_id);
 
-create policy "calendar feeds: create own" on public.calendar_feeds
-  for insert to authenticated
-  with check ((select auth.uid()) = user_id);
-
 create policy "calendar feeds: delete own" on public.calendar_feeds
   for delete to authenticated
   using ((select auth.uid()) = user_id);
+
+/* Creates the caller's link, or replaces it in one step (the old token stops working at once). */
+create function public.renew_calendar_feed()
+returns text
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.calendar_feeds (user_id) values ((select auth.uid()))
+  on conflict (user_id) do update set token = excluded.token, created_at = now()
+  returning token;
+$$;
+
+revoke all on function public.renew_calendar_feed() from public, anon;
+grant execute on function public.renew_calendar_feed() to authenticated;

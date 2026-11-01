@@ -233,7 +233,7 @@ export function useTabs<T extends string>(ids: readonly T[], selected: T, select
   const base = useId();
   const onKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
     const i = ids.indexOf(selected);
-    const next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: ids.length - 1 }[e.key];
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ids.length - 1 }[e.key];
     if (next === undefined) return;
     e.preventDefault();
     const id = ids[(next + ids.length) % ids.length]!;

@@ -93,6 +93,7 @@ describe('.ics export', () => {
 
   test('text escaping and line folding', () => {
     expect(escapeText('a,b;c\\d\ne')).toBe('a\\,b\\;c\\\\d\\ne');
+    expect(escapeText('a\rb\r\nc')).toBe('a\\nb\\nc');
     const long = 'SUMMARY:' + 'রুটিন '.repeat(20);
     const folded = fold(long);
     for (const line of folded.split('\r\n')) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);

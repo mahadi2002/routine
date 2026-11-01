@@ -3728,7 +3728,7 @@ const BYDAY = {
 };
 const TZID = "Asia/Dhaka";
 function escapeText(s) {
-	return s.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
+	return s.replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/([,;])/g, "\\$1");
 }
 /** Folds lines longer than 75 octets (RFC 5545 §3.1). */
 function fold(line) {

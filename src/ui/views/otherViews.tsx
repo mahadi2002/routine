@@ -140,14 +140,14 @@ export function TasksView() {
                         </span>
                       </button>
                       <button type="button" className="min-h-[var(--tap)] min-w-0 flex-1 py-1 text-left" onClick={() => actions.show({ kind: 'task', task: t })}>
-                        <span className={`block truncate-safe font-semibold ${t.done ? 'opacity-60' : ''}`} title={t.title}>
+                        <span className={`flex min-w-0 items-center font-semibold ${t.done ? 'opacity-60' : ''}`} title={t.title}>
                           {t.priority === 'high' && (
-                            <span className="mr-1 inline-flex align-[-3px] text-[var(--danger)]" title="High priority">
+                            <span className="mr-1 inline-flex shrink-0 text-[var(--danger)]" title="High priority">
                               <Icon icon={CircleAlert} size={16} />
                               <span className="sr-only">High priority: </span>
                             </span>
                           )}
-                          <span className={`strike ${t.done ? 'done' : ''}`}>{t.title}</span>
+                          <span className={`strike truncate-safe ${t.done ? 'done' : ''}`}>{t.title}</span>
                         </span>
                         <span className="small muted flex min-w-0 items-center gap-1.5">
                           <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: c?.color ?? data.typeById.get('task')?.color }} />

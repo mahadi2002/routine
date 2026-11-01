@@ -182,12 +182,13 @@ test('calendar link: made on request, copyable, opens as webcal, and can be repl
   await mockAuth(page);
   const tokens = ['a'.repeat(64), 'b'.repeat(64)];
   const feedCalls: string[] = [];
-  await page.route('**/rest/v1/calendar_feeds**', async (r) => {
-    const m = r.request().method();
-    feedCalls.push(m);
-    if (m === 'GET') return r.fulfill({ json: [] });
-    if (m === 'DELETE') return r.fulfill({ status: 204 });
-    return r.fulfill({ json: { token: tokens.shift() } });
+  await page.route('**/rest/v1/calendar_feeds**', (r) => {
+    feedCalls.push(r.request().method());
+    return r.fulfill({ json: [] });
+  });
+  await page.route('**/rest/v1/rpc/renew_calendar_feed', (r) => {
+    feedCalls.push('renew');
+    return r.fulfill({ json: tokens.shift() });
   });
   await signedIn(page, { has_password: true });
   page.on('dialog', (d) => void d.accept());
@@ -200,5 +201,5 @@ test('calendar link: made on request, copyable, opens as webcal, and can be repl
   await reminders.getByRole('button', { name: 'Replace link' }).click();
   await expect(link).toHaveValue(/token=b{64}$/);
   await expect(page.getByRole('status')).toContainText('The old one has stopped working');
-  expect(feedCalls).toEqual(['GET', 'POST', 'DELETE', 'POST']);
+  expect(feedCalls).toEqual(['GET', 'renew', 'renew']);
 });

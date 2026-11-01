@@ -30,8 +30,8 @@ export function RemindersSection({ children }: { children?: ReactNode }) {
         Reminders
       </h2>
       <p className="small muted">
-        Alerts for your calendar app, in the .ics download and the calendar link. Apple Calendar and Outlook show them; Google Calendar uses its own
-        reminder settings.
+        Alerts for your calendar app, in the .ics download and the calendar link. Items without a time alert at 8 PM the evening before (for a day or
+        more) or 8 AM on the day. Apple Calendar and Outlook show them; Google Calendar uses its own reminder settings.
       </p>
       {(Object.keys(REMINDER_CHOICES) as ReminderKind[]).map((kind) => (
         <div key={kind} role="group" aria-labelledby={`rem-${kind}`} className="flex min-w-0 flex-col gap-1.5 border-t border-[var(--rule)] pt-2">
@@ -95,14 +95,9 @@ function FeedLink() {
   const make = async (replace: boolean) => {
     setBusy(true);
     try {
-      const c = await getClient();
-      if (replace) {
-        const { error } = await c.from('calendar_feeds').delete().eq('user_id', userId);
-        if (error) throw new Error(error.message);
-      }
-      const { data, error } = await c.from('calendar_feeds').insert({}).select('token').single();
+      const { data, error } = await (await getClient()).rpc('renew_calendar_feed');
       if (error) throw new Error(error.message);
-      setToken(data.token as string);
+      setToken(data as string);
       toast(replace ? 'New link ready. The old one has stopped working.' : 'Calendar link ready');
     } catch (e) {
       toast(`Couldn't make the link: ${e instanceof Error ? e.message : String(e)}`);

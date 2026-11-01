@@ -212,9 +212,18 @@ export function App() {
               tabIndex={-1}
             >
               <CalendarNotice />
-              <div key={route} className="page-in min-w-0">
-                {isCalendarView(route) ? <CalendarShell view={route}>{view[route]}</CalendarShell> : view[route]}
-              </div>
+              {/* The page fades in on a route change; the calendar shell stays mounted so its view switcher keeps focus. */}
+              {isCalendarView(route) ? (
+                <CalendarShell view={route}>
+                  <div key={route} className="page-in min-w-0">
+                    {view[route]}
+                  </div>
+                </CalendarShell>
+              ) : (
+                <div key={route} className="page-in min-w-0">
+                  {view[route]}
+                </div>
+              )}
             </main>
             {/* The details panel opens only when something is selected; an empty panel just took space. */}
             {layout === 'desktop' && detail && (
