@@ -216,6 +216,14 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - The grades dialog has a Course · Credits · Grade header, the course title muted under each code, and a live term GPA ("so far" while partial).
   - The review dialog has the congratulations line with a drawn ink-blue tick (only when every course is graded and none is F), and a two-column ledger that shows only non-zero counts. It ends with a primary "Done".
   - Afterwards a "<term> is done" line stays on Today.
+- **Calendar.**
+  - Three views (Week, Month, Term), with Filter and Export beside the switcher. Old Day and Agenda links open Week.
+  - Export is a sheet over the Calendar page; there is no Export item in the main menu.
+- **Routine sheet (Week on tablet and desktop).**
+  - A ruled table like the printed UIU routine: the week's dates across (Friday only when something is on it), the usual slots down with start and end times, and each class inked into its slot.
+  - Each class shows its course-colour mark, code, section and room ("Online (makeup)" on makeup days); a lab spans two rows.
+  - Today's column header is ink-blue with an underline rule. A day without classes by the calendar is a grey column naming the holiday or exam window.
+  - The week's other items follow in "Also this week". The PDF export draws the same sheet.
 - **Dialog (`dialog.sheet`).** Centred on larger screens (`margin: auto`, since the CSS reset zeroes it). On paper it rises 0.75rem and fades in over 220ms. On phones it slides up from the bottom.
 - **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–220ms, for state changes only. Reduced motion turns all of it off.
 
