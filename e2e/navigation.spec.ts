@@ -39,7 +39,9 @@ test('Calendar: one nav item, a view switcher, deep links and the last view reme
 test('Filter hides a course from the calendar without deleting it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await importSample(page);
-  await page.goto('/#/today');
+  // The CT is on Tue 10 Nov: next week's sheet lists it.
+  await page.goto('/#/week');
+  await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByRole('main').getByText(/Loops and arrays/).first()).toBeVisible();
   await page.getByRole('button', { name: 'Filter' }).click();
   const dlg = page.getByRole('dialog', { name: 'Show on the calendar' });
@@ -63,11 +65,11 @@ test('phone: bottom tabs are Today, Calendar, Courses, Tasks and More', async ({
 
 // Sat–Thu fits without sideways scrolling on laptop widths (Friday shows only when something is on it).
 for (const width of [1024, 1280, 1366]) {
-  test(`week grid needs no sideways scroll at ${width}px`, async ({ page }) => {
+  test(`the routine sheet needs no sideways scroll at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await importSample(page);
     await page.goto('/#/week');
-    const grid = page.getByRole('region', { name: 'Week grid' });
+    const grid = page.getByRole('region', { name: 'Routine sheet' });
     await grid.waitFor();
     const { scroll, client } = await grid.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
     expect(scroll, `${scroll} > ${client}`).toBeLessThanOrEqual(client + 1);
