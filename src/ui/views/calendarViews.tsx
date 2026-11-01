@@ -88,7 +88,7 @@ function RoutineSheet({ dates, items }: { dates: ISODate[]; items: AgendaItem[] 
   const covered = new Set<string>();
   return (
     <div className="card print-full max-w-full overflow-x-auto" role="region" aria-label="Routine sheet" tabIndex={0}>
-      <table className="routine-sheet w-full min-w-[40rem] border-collapse">
+      <table className="routine-sheet w-full min-w-[46rem] border-collapse">
         <thead>
           <tr>
             <th scope="col" className="w-24">

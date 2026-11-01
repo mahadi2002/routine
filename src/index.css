@@ -610,6 +610,9 @@ details[open] > .disclosure .disclosure-icon {
   vertical-align: middle;
   text-align: center;
 }
+.sheet-class .num {
+  white-space: nowrap;
+}
 .sheet-class {
   display: block;
   width: 100%;
