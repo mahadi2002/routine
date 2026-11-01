@@ -263,11 +263,16 @@ export interface Subtask {
   done: boolean;
 }
 
+/** How a task is timed; `due` is always its last day. See `taskTiming.ts`. */
+export type TaskTiming = { mode: 'deadline' } | { mode: 'period'; start: HM; end: HM } | { mode: 'span'; from: ISODate };
+
 export interface Task {
   id: string;
   title: string;
   due?: ISODate;
   dueTime?: HM;
+  /** How the task is timed: a deadline (the default), a time period on `due`, or a span ending on `due`. */
+  timing?: TaskTiming;
   done: boolean;
   /** When it was marked done (ISO timestamp); used for on-time streaks. */
   doneAt?: string;

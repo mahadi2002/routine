@@ -204,9 +204,19 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Small ruled tabs for quick choices: UIU's day pairs (Sat + Tue, Sun + Wed, Mon + Thu) and the usual slots.
   - Theory classes use 80 minutes from 8:30; labs take two slots back to back.
   - The chosen chip is inked: accent-soft fill with an accent edge and text.
-  - Chips are 36px tall on mouse screens and 44px on touch. The day buttons and time fields stay for anything else.
+  - Chips are at least 44 × 44px, like every tap target. The day buttons and time fields stay for anything else.
 - **Curriculum search.** A search field over the student's curriculum, matching code (with or without the space) or title words. It shows up to six results as ruled lines (code, title, theory/lab and credits) and announces the count.
-- **Dialog (`dialog.sheet`).** On paper it rises 0.75rem and fades in over 220ms. On phones it slides up from the bottom.
+- **Task timing ("When").** A chip group (Deadline / Time period / From – to). Its fields change with the choice: due date and an optional "by" time; a day with from and to times; or a first and last day. Period tasks sit in the agenda at their time.
+- **Missed.** Tasks and hand-ins (assignments, presentations, project updates, lab reports, not CTs or exams) whose time has passed undone.
+  - On Today they sit under "Missed (n)", with gentle copy.
+  - Each row has a ghost ink-blue tick ("Mark done") and a muted cross ("Let it go"). A let-go item stays gone.
+  - The Tasks view groups Missed / To do / Done with counts, as ruled lines with a colour mark. High priority is a lucide alert mark in danger red.
+- **End-of-term check-in.**
+  - After the final exam window, a ruled section asks "How did <term> go?". It offers "I passed everything" or "Enter my grades".
+  - The grades dialog has a Course · Credits · Grade header, the course title muted under each code, and a live term GPA ("so far" while partial).
+  - The review dialog has the congratulations line with a drawn ink-blue tick (only when every course is graded and none is F), and a two-column ledger that shows only non-zero counts. It ends with a primary "Done".
+  - Afterwards a "<term> is done" line stays on Today.
+- **Dialog (`dialog.sheet`).** Centred on larger screens (`margin: auto`, since the CSS reset zeroes it). On paper it rises 0.75rem and fades in over 220ms. On phones it slides up from the bottom.
 - **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–220ms, for state changes only. Reduced motion turns all of it off.
 
 ## Do's and Don'ts

@@ -112,11 +112,14 @@ export function buildAgenda(input: AgendaInput, from: ISODate, to: ISODate): Age
   }
   for (const t of input.tasks) {
     if (!t.due || !inRange(t.due, from, to)) continue;
+    // A time period sits in the day like an event; a deadline shows at its time; a span ends on `due`.
+    const period = t.timing?.mode === 'period' ? t.timing : undefined;
     items.push({
       id: `task:${t.id}`,
       kind: 'task',
       date: t.due,
-      start: t.dueTime,
+      start: period ? period.start : t.dueTime,
+      end: period?.end,
       title: t.title,
       typeId: 'task',
       courseId: t.courseId,

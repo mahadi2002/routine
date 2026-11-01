@@ -532,7 +532,8 @@ dialog.sheet::backdrop {
 
 /* Quick choices (day pairs, UIU time slots): small ruled tabs; the chosen one is inked blue. */
 .chip {
-  min-height: 2.25rem;
+  min-height: var(--tap);
+  min-width: var(--tap);
   padding: 0 0.7rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -554,11 +555,6 @@ dialog.sheet::backdrop {
   border-color: var(--accent);
   color: var(--accent);
 }
-@media (pointer: coarse) {
-  .chip {
-    min-height: var(--tap);
-  }
-}
 
 /* Disclosure rows: a drawn chevron that turns when open, not the browser's triangle. */
 .disclosure::-webkit-details-marker {
@@ -570,7 +566,15 @@ dialog.sheet::backdrop {
 details[open] > .disclosure .disclosure-icon {
   transform: rotate(90deg);
 }
-
+
+/* On paper the congratulations tick is ink-blue (the toast's tick is pale, for its dark slip). */
+.congrats-tick path {
+  stroke: var(--accent);
+}
+/* A missed row carries its own rule under the action buttons too. */
+.missed-row .item-row::before {
+  display: none;
+}
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }
