@@ -8,7 +8,7 @@ import { useActions } from '../actions';
 import { Empty } from '../components';
 import { Icon } from '../icons';
 import { useData } from '../data';
-import { useLayout, useMedia } from '../hooks';
+import { useLayout } from '../hooks';
 import { courseColor, styleOf, tileStyle } from '../items';
 import { DayList, Dot, GroupedList, useItems, ViewHeader } from './shared';
 import type { AgendaItem } from '../../engine/agenda';
@@ -39,20 +39,18 @@ function Pager({ label, onPrev, onNext, onToday }: { label: string; onPrev: () =
 export function WeekView() {
   const data = useData();
   const layout = useLayout();
-  const wideTablet = useMedia('(min-width: 800px)');
   const [anchor, setAnchor] = useState<ISODate>(data.today);
-  const span = layout === 'desktop' ? 7 : layout === 'tablet' ? (wideTablet ? 5 : 3) : 7;
-  const start = span === 7 ? startOfWeek(anchor) : anchor;
-  const allDays = eachDay(start, addDays(start, span - 1));
+  // "Week" is always the routine week, Saturday first, as on the printed UIU routine.
+  const start = startOfWeek(anchor);
+  const allDays = eachDay(start, addDays(start, 6));
   const items = useItems(allDays[0]!, allDays.at(-1)!, true);
-  // Friday is the weekend in Bangladesh: show it only when something is on.
-  const days = span === 7 ? allDays.filter((d) => weekdayOf(d) !== 'FRI' || items.some((i) => i.date === d)) : allDays;
-  const label = `${formatDate(days[0]!)} – ${formatDate(days.at(-1)!, { year: true })}`;
+  const days = shownDays(allDays, items);
+  const label = weekLabel(days);
   const pager = (
     <Pager
       label={label}
-      onPrev={() => setAnchor(addDays(anchor, -span))}
-      onNext={() => setAnchor(addDays(anchor, span))}
+      onPrev={() => setAnchor(addDays(anchor, -7))}
+      onNext={() => setAnchor(addDays(anchor, 7))}
       onToday={() => setAnchor(data.today)}
     />
   );
@@ -62,7 +60,7 @@ export function WeekView() {
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title="Week">{pager}</ViewHeader>
-      <RoutineSheet dates={allDays.filter((d) => span === 7 || days.includes(d))} items={items} />
+      <RoutineSheet dates={allDays} items={items} />
       {others.length > 0 && (
         <section aria-labelledby="week-also-h" className="card pad min-w-0">
           <h2 id="week-also-h" className="h2 mb-2">
@@ -159,6 +157,12 @@ function RoutineSheet({ dates, items }: { dates: ISODate[]; items: AgendaItem[] 
   );
 }
 
+/** Friday is the weekend in Bangladesh: shown only when something is on it. */
+function shownDays(week: ISODate[], items: readonly AgendaItem[]): ISODate[] {
+  return week.filter((d) => weekdayOf(d) !== 'FRI' || items.some((i) => i.date === d));
+}
+const weekLabel = (days: ISODate[]) => `${formatDate(days[0]!)} – ${formatDate(days.at(-1)!, { year: true })}`;
+
 /** Phone: a day strip (swipe or tap) plus the selected day's list. */
 function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISODate) => void }) {
   const data = useData();
@@ -178,7 +182,7 @@ function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISOD
         setTouchX(null);
       }}
     >
-      <ViewHeader title="Week" sub={`${formatDate(days[0]!)} – ${formatDate(days[6]!, { year: true })}`}>
+      <ViewHeader title="Week" sub={weekLabel(shownDays(days, items))}>
         <button type="button" className="btn" aria-label="Previous week" onClick={() => setAnchor(addDays(anchor, -7))}>
           <Icon icon={ChevronLeft} />
         </button>

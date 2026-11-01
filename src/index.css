@@ -576,6 +576,14 @@ details[open] > .disclosure .disclosure-icon {
   display: none;
 }
 /* The routine sheet: ruled like the printed UIU routine; classes are inked into their slots. */
+.routine-sheet {
+  table-layout: fixed;
+}
+.routine-sheet th:first-child {
+  width: 6rem;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset -3px 0 var(--surface), inset -4px 0 var(--rule);
+}
 .routine-sheet th,
 .routine-sheet td {
   border: 1px solid var(--rule);

@@ -176,8 +176,8 @@ export default function DownloadsView({ asSheet = false }: { asSheet?: boolean }
         </div>
       </section>
 
-      <section className="card pad flex min-w-0 flex-col gap-3" aria-labelledby="opt-h">
-        <h2 id="opt-h" className="h2">
+      <section className="card flex min-w-0 flex-col gap-3 pt-[var(--space)]" aria-labelledby="opt-h">
+        <h2 id="opt-h" className="sr-only">
           {current.title}
         </h2>
         {format === 'wallpaper' && (
@@ -209,7 +209,7 @@ export default function DownloadsView({ asSheet = false }: { asSheet?: boolean }
             </div>
             <button
               type="button"
-              className="btn"
+              className="btn btn-primary w-full sm:w-auto"
               disabled={busy || (wallScope === 'routine' && !courses.length)}
               onClick={() =>
                 run('wallpaper', async () => {
@@ -284,7 +284,7 @@ export default function DownloadsView({ asSheet = false }: { asSheet?: boolean }
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                className="btn"
+                className="btn btn-primary w-full sm:w-auto"
                 disabled={busy}
                 onClick={() =>
                   run('CSV', async () => {
@@ -297,7 +297,7 @@ export default function DownloadsView({ asSheet = false }: { asSheet?: boolean }
               </button>
               <button
                 type="button"
-                className="btn"
+                className="btn btn-primary w-full sm:w-auto"
                 disabled={busy}
                 onClick={() =>
                   run('agenda PDF', async () => {
@@ -319,7 +319,7 @@ export default function DownloadsView({ asSheet = false }: { asSheet?: boolean }
         {format === 'routine' && (
             <button
               type="button"
-              className="btn"
+              className="btn btn-primary w-full sm:w-auto"
               disabled={busy || !courses.length}
               onClick={() =>
                 run('routine PDF', async () => {
@@ -332,6 +332,9 @@ export default function DownloadsView({ asSheet = false }: { asSheet?: boolean }
                     subtitle: `${data.trimesterName} · ${data.profile?.name ?? ''}`.replace(/ · $/, ''),
                     sheet: routineSheet(courses),
                     colors: new Map(courses.map((x) => [x.id, courseColor(x, data)])),
+                    teachers: new Map(courses.map((x) => [x.id, x.teacher])),
+                    showRoom: f.showRoom,
+                    showTeacher: f.showTeacher,
                     footer: FOOTER,
                   });
                   await savePdf([c], 'landscape', `routine-weekly-${data.calendar.trimesterId}.pdf`);

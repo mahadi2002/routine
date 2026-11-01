@@ -376,6 +376,10 @@ export interface SheetOptions {
   sheet: Sheet<Weekday>;
   /** Course colour by course id. */
   colors: ReadonlyMap<string, string>;
+  /** Teacher by course id, printed when `showTeacher` is on. */
+  teachers?: ReadonlyMap<string, string>;
+  showRoom: boolean;
+  showTeacher: boolean;
   footer: string;
 }
 
@@ -424,6 +428,23 @@ export function drawSheet(canvas: HTMLCanvasElement, o: SheetOptions) {
     ctx.fillText(formatTime(s.end), pad + u, top + r * rowH + 3.4 * u);
   });
 
+  // Ruling first, like the printed sheet, so a lab spanning two rows isn't crossed by a line.
+  ctx.strokeStyle = o.theme.line;
+  ctx.lineWidth = line;
+  for (let r = 0; r <= slots.length; r++) {
+    ctx.beginPath();
+    ctx.moveTo(pad, top + r * rowH);
+    ctx.lineTo(o.width - pad, top + r * rowH);
+    ctx.stroke();
+  }
+  for (let c = 0; c <= columns.length; c++) {
+    const x = pad + timeW + c * colW;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, top + slots.length * rowH);
+    ctx.stroke();
+  }
+
   // Classes, each in its slot (a lab spans two rows).
   columns.forEach((_, ci) => {
     slots.forEach((_, si) => {
@@ -441,26 +462,14 @@ export function drawSheet(canvas: HTMLCanvasElement, o: SheetOptions) {
       ctx.font = font(Math.min(2.3 * u, w / 6), 700);
       ctx.fillText(fit(ctx, cell.code, w - 1.2 * u), x + 0.6 * u, yy + 0.7 * u);
       ctx.font = font(Math.min(1.8 * u, w / 7), 500);
-      ctx.fillText(fit(ctx, [cell.section && `Sec ${cell.section}`, cell.room].filter(Boolean).join(' · '), w - 1.2 * u), x + 0.6 * u, yy + 3.3 * u);
+      ctx.fillText(fit(ctx, [cell.section && `Sec ${cell.section}`, o.showRoom && cell.room].filter(Boolean).join(' · '), w - 1.2 * u), x + 0.6 * u, yy + 3.3 * u);
+      const teacher = o.showTeacher ? o.teachers?.get(cell.courseId) : undefined;
+      if (teacher && h > 7.5 * u) ctx.fillText(fit(ctx, teacher, w - 1.2 * u), x + 0.6 * u, yy + 5.6 * u);
     });
   });
 
-  // Ruling, like the printed sheet.
-  ctx.strokeStyle = o.theme.line;
-  ctx.lineWidth = line;
-  for (let r = 0; r <= slots.length; r++) {
-    ctx.beginPath();
-    ctx.moveTo(pad, top + r * rowH);
-    ctx.lineTo(o.width - pad, top + r * rowH);
-    ctx.stroke();
-  }
-  for (let c = 0; c <= columns.length; c++) {
-    const x = pad + timeW + c * colW;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x, top + slots.length * rowH);
-    ctx.stroke();
-  }
+  // A heavier outer frame than the inner ruling.
+  ctx.lineWidth = line * 2;
   ctx.strokeRect(pad, y, o.width - 2 * pad, headH + rowH * slots.length);
 
   ctx.font = font(1.8 * u);
