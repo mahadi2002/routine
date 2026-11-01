@@ -325,7 +325,7 @@ function MissedRow({ item, letGo }: { item: AgendaItem; letGo: ReadonlySet<strin
   };
   return (
     // Same pair of square buttons as attendance on today's classes; the rule runs under both.
-    <div className="missed-row flex min-w-0 items-center gap-1 border-t border-[var(--rule)]">
+    <div className="missed-row flex min-w-0 items-center gap-2 border-t border-[var(--rule)]">
       <div className="min-w-0 flex-1">
         <ItemRow item={item} data={data} onOpen={actions.open} />
       </div>
