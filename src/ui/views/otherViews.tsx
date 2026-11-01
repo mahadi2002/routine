@@ -25,6 +25,7 @@ import { ProfileForm } from '../profile';
 import { termWord } from '../catalogHooks';
 import { ordinal } from '../../engine/encourage';
 import { AvatarControls } from '../avatar';
+import { RemindersSection } from '../reminders';
 import { GroupedList, useItems, ViewHeader } from './shared';
 
 const ImportSlipDialog = lazy(() => import('../importSlip').then((m) => ({ default: m.ImportSlipDialog })));
@@ -237,6 +238,8 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
         <p className="small muted">Choose which courses and categories appear on your calendar.</p>
         <LayerToggles />
       </section>
+
+      <RemindersSection />
 
       <section className="card pad flex flex-col gap-2" aria-labelledby="s-types">
         <h2 id="s-types" className="h2">

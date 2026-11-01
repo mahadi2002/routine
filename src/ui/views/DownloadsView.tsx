@@ -16,6 +16,7 @@ import { useData, type AppData } from '../data';
 import { downloadBlob } from '../download';
 import { courseColor, styleOf } from '../items';
 import { ViewHeader } from './shared';
+import { useReminders } from '../reminders';
 import { routineSheet } from '../../engine/routineSheet';
 
 type RangePreset = 'week' | 'month' | 'trimester' | 'custom';
@@ -52,6 +53,7 @@ const FOOTER = 'রুটিন · unofficial planner · not affiliated with any
 /** The Export page; `asSheet` runs it inside the Calendar's Export sheet, without the page heading. */
 export default function DownloadsView({ asSheet = false }: { asSheet?: boolean }) {
   const data = useData();
+  const reminders = useReminders();
   const toast = useToast();
   const [f, setF] = useState<ExportFilter>(() => defaultFilter(data));
   const [range, setRange] = useState<RangePreset>('trimester');
@@ -272,7 +274,7 @@ export default function DownloadsView({ asSheet = false }: { asSheet?: boolean }
               disabled={busy}
               onClick={() =>
                 run('.ics file', async () => {
-                  const ics = buildIcs({ calendar: data.calendar, courses: data.courses, types: data.types, items, showRoom: f.showRoom, showTeacher: f.showTeacher, calName: `রুটিন ${data.trimesterName}` });
+                  const ics = buildIcs({ calendar: data.calendar, courses: data.courses, types: data.types, items, showRoom: f.showRoom, showTeacher: f.showTeacher, calName: `রুটিন ${data.trimesterName}`, reminders });
                   downloadBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), `routine-${data.calendar.trimesterId}.ics`);
                 })
               }

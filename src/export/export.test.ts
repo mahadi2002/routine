@@ -73,6 +73,24 @@ describe('.ics export', () => {
     expect(ics).toContain('DTSTART;TZID=Asia/Dhaka:20261104T140000');
   });
 
+  test('reminders add alarms to class series and dated items, but not to done items', () => {
+    const c = course({ id: 'cse', days: ['SAT', 'TUE'] });
+    const occurrences = generateCourse(c, CAL).occurrences;
+    const tasks = [
+      { id: 'tk1', title: 'Lab report', due: '2026-11-10', dueTime: '23:00', done: false, updatedAt: '' },
+      { id: 'tk2', title: 'Old essay', due: '2026-11-11', done: true, updatedAt: '' },
+    ];
+    const items = buildAgenda({ calendar: CAL, courses: [c], occurrences, assessments: [], events: [], tasks: tasks as never }, CAL.classesStart, CAL.classesEnd);
+    const ics = buildIcs({ calendar: CAL, courses: [c], types: DEFAULT_EVENT_TYPES, items, showRoom: false, showTeacher: false, reminders: { class: [15], assessment: [], task: [1440, 60], official: [] } });
+    const evs = vevents(ics);
+    const series = evs.find((e) => e.includes('CATEGORIES:Class'))!;
+    expect(series.filter((l) => l.startsWith('TRIGGER'))).toEqual(['TRIGGER:-PT15M']);
+    const task = evs.find((e) => e.some((l) => l.includes('Lab report')))!;
+    expect(task.filter((l) => l.startsWith('TRIGGER'))).toEqual(['TRIGGER:-P1D', 'TRIGGER:-PT1H']);
+    expect(evs.find((e) => e.some((l) => l.includes('Old essay')))!.some((l) => l.startsWith('TRIGGER'))).toBe(false);
+    expect(buildIcs({ calendar: CAL, courses: [c], types: DEFAULT_EVENT_TYPES, items, showRoom: false, showTeacher: false })).not.toContain('VALARM');
+  });
+
   test('text escaping and line folding', () => {
     expect(escapeText('a,b;c\\d\ne')).toBe('a\\,b\\;c\\\\d\\ne');
     const long = 'SUMMARY:' + 'রুটিন '.repeat(20);
