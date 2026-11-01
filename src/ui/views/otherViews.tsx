@@ -487,32 +487,32 @@ function ProfileSection() {
       </h2>
       <AvatarControls />
       {p && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          <dt className="muted">Name</dt>
+        <dl className="glance">
+          <dt>Name</dt>
           <dd className="wrap-safe">{p.name}</dd>
-          <dt className="muted">Programme</dt>
+          <dt>Programme</dt>
           <dd className="wrap-safe">
             {dept ? `${dept.name}${dept.program ? ` (${dept.program})` : ''}` : p.departmentId}
           </dd>
           {p.curriculumId && dept && dept.curricula.length > 1 && (
             <>
-              <dt className="muted">Curriculum</dt>
+              <dt>Curriculum</dt>
               <dd className="wrap-safe">{dept.curricula.find((c) => c.id === p.curriculumId)?.name ?? p.curriculumId}</dd>
             </>
           )}
           {p.termNumber && (
             <>
-              <dt className="muted">Now in</dt>
+              <dt>Now in</dt>
               <dd>
                 {ordinal(p.termNumber)} {termWord(dept)}
               </dd>
             </>
           )}
-          <dt className="muted">Student ID</dt>
+          <dt>Student ID</dt>
           <dd>
             {p.studentId} <span className="small muted">(private)</span>
           </dd>
-          <dt className="muted">Calendar</dt>
+          <dt>Calendar</dt>
           <dd className="wrap-safe">{data.trimesterName}</dd>
         </dl>
       )}

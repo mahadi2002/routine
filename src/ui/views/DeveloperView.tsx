@@ -1,4 +1,4 @@
-import { Coffee, Copy, Globe, Mail, ShieldCheck } from 'lucide-react';
+import { Copy, Globe, Mail, ShieldCheck } from 'lucide-react';
 import { useToast } from '../components';
 import { Icon } from '../icons';
 import { ViewHeader } from './shared';
@@ -95,11 +95,11 @@ export function DeveloperView() {
       </section>
 
       <section aria-labelledby="coffee-h" className="card pad flex min-w-0 flex-col gap-3">
-        <h2 id="coffee-h" className="h2 flex items-center gap-2">
-          <Icon icon={Coffee} className="text-[var(--accent)]" /> Buy me a coffee
+        <h2 id="coffee-h" className="h2">
+          Buy me a coffee
         </h2>
         <p className="wrap-safe">রুটিন is free and always will be. If you'd like to say thanks, any amount helps keep it running.</p>
-        <p className="small flex items-start gap-2 rounded-[var(--radius)] bg-[var(--surface-2)] p-3">
+        <p className="small flex items-start gap-2 border-y border-[var(--rule)] py-2">
           <Icon icon={ShieldCheck} size={18} className="mt-0.5 shrink-0 text-[var(--accent)]" />
           <span className="wrap-safe">
             Support is always voluntary. Nobody from রুটিন will ever call, text or message you asking for money or an OTP. Send only to the details on this page.
@@ -107,18 +107,20 @@ export function DeveloperView() {
         </p>
 
         <h3 className="mt-2 font-semibold">Mobile banking</h3>
-        <div className="flex min-w-0 items-center gap-2 border-t border-[var(--rule)] py-1">
-          <span className="min-w-0 flex-1">
-            <span className="num block text-lg font-bold">{d.mobile.number}</span>
-            <span className="small muted">{d.mobile.services} (Send Money)</span>
-          </span>
-          <CopyButton value={d.mobile.number} label="Mobile number" />
-        </div>
+        <dl className="glance ruled">
+          <dt>Number</dt>
+          <dd className="gap-1">
+            <span className="num text-lg font-bold">{d.mobile.number}</span>
+            <CopyButton value={d.mobile.number} label="Mobile number" />
+          </dd>
+          <dt>Send Money via</dt>
+          <dd>{d.mobile.services}</dd>
+        </dl>
 
         {d.banks.map((b) => (
           <div key={b.account} className="flex min-w-0 flex-col">
             <h3 className="mt-2 font-semibold">{b.bank}</h3>
-            <dl className="glance border-t border-[var(--rule)] pt-2">
+            <dl className="glance ruled">
               <dt>Account name</dt>
               <dd className="wrap-safe">{b.name}</dd>
               <dt>Account no.</dt>

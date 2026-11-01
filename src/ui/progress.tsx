@@ -1,5 +1,4 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { GraduationCap } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { CATALOG, setSetting } from '../db/repo';
 import { findDepartment } from '../engine/catalog';
@@ -8,7 +7,6 @@ import { priorError, standing, type PriorRecord, type TermResult } from '../engi
 import type { TermCheckin } from './checkin';
 import { Field } from './components';
 import { useData } from './data';
-import { Icon } from './icons';
 
 const PRIOR = 'priorRecord';
 
@@ -29,8 +27,8 @@ export function ProgressSection() {
 
   return (
     <section className="card pad flex min-w-0 flex-col gap-3" aria-labelledby="s-progress">
-      <h2 id="s-progress" className="h2 flex items-center gap-2">
-        <Icon icon={GraduationCap} className="text-[var(--accent)]" /> Your degree
+      <h2 id="s-progress" className="h2">
+        Your degree
       </h2>
       <dl className="glance">
         <dt>CGPA</dt>
@@ -63,6 +61,7 @@ export function ProgressSection() {
         </div>
       )}
       {!dept?.degreeCredits && <p className="small muted">Your programme doesn't publish its total credits, so progress can't be shown yet.</p>}
+      <p className="small muted">A course you retake counts once for each attempt here, so check your official result sheet for the final figure.</p>
       {editing ? (
         <PriorForm prior={prior} onDone={() => setEditing(false)} />
       ) : (
