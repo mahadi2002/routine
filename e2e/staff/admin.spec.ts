@@ -91,6 +91,10 @@ function mockSupabase(page: Page, staff: Staff | null = OWNER, shared?: Row[]) {
     { user_id: 'rep-1', email: 'rep@example.com', role: 'rep', scopes: [{ kind: 'calendar', scope: 'undergraduate' }], expires_at: null, created_at: NOW.toISOString(), is_you: false },
   ];
   const appointed: object[] = [];
+  const templates = [
+    { id: 't1', trimester_id: 'uiu-263', course_code: 'CSE 3421', section: 'A', kind: 'theory', title: 'Software Engineering', teacher: 'Dr. X', sessions: [{ days: ['SAT', 'TUE'], start: '08:30', end: '09:50', room: '330' }], verified: false, report_count: 2, author_name: null, updated_at: NOW.toISOString() },
+  ];
+  const templateEdits: object[] = [];
   const reply = (route: Route, body: unknown, single: boolean) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(single && Array.isArray(body) ? body[0] : body) });
 
@@ -146,10 +150,18 @@ function mockSupabase(page: Page, staff: Staff | null = OWNER, shared?: Row[]) {
     }
     if (path.endsWith('/rest/v1/records')) return reply(route, [], single);
     if (path.endsWith('/rpc/push_records')) return reply(route, (req.postDataJSON()?.changes ?? []).map((c: object, i: number) => ({ ...c, rev: i + 1 })), false);
-    if (path.endsWith('/rest/v1/section_templates')) return reply(route, [], single);
+    if (path.endsWith('/rest/v1/section_templates')) {
+      if (req.method() === 'PATCH') {
+        const b = req.postDataJSON();
+        templateEdits.push(b);
+        Object.assign(templates.find((t) => t.id === url.searchParams.get('id')!.replace('eq.', ''))!, b);
+        return route.fulfill({ status: 204 });
+      }
+      return reply(route, url.searchParams.get('select')?.includes('report_count') && !url.searchParams.get('trimester_id') ? templates : [], single);
+    }
     return route.fulfill({ status: 404, body: '{}' });
   });
-  return { rows, appointed };
+  return { rows, appointed, templateEdits };
 }
 
 test('a draft is revised, approved by the super admin, and the app picks up the new version', async ({ page, browser }) => {
@@ -312,4 +324,19 @@ test('the staff screen has no overflow, clipping or overlap from 320px to 1440px
     await page.screenshot({ path: `e2e-screenshots/admin-${w}.png`, fullPage: true });
   }
   expect(problems, problems.join('\n')).toEqual([]);
+});
+
+test('subject staff verify shared section templates in the staff console', async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+  await signInAs(page, 'rep@example.com');
+  const { templateEdits } = mockSupabase(page, { role: 'rep', scopes: [{ kind: 'subject', scope: 'CSE' }], mfa_ok: true });
+  await page.goto('/#/admin');
+  await page.getByRole('tab', { name: 'Templates' }).click();
+  const row = page.getByRole('listitem').filter({ hasText: 'CSE 3421' });
+  await expect(row).toContainText('Reported 2×');
+  await expect(row).toContainText('Sat+Tue 8:30 AM–9:50 AM · 330');
+  await row.getByRole('button', { name: 'Verify' }).click();
+  await expect(page.getByRole('status')).toContainText('Marked verified');
+  expect(templateEdits).toEqual([{ verified: true }]);
+  await expect(row.getByRole('button', { name: 'Unverify' })).toBeVisible();
 });

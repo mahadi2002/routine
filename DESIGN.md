@@ -232,6 +232,10 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - "Made by Mahadi": portfolio and email links, social links as chips, and "Buy me a coffee".
   - The mobile-banking number and both bank accounts are shown as ledgers, with copy buttons on numbers.
   - An anti-scam note says support is voluntary. It is linked from the sidebar footer, the phone's More sheet and Settings › About.
+- **Staff console Templates tab.**
+  - Subject staff (and the super admin) see the section templates students share in their subjects, as ruled rows: code, section, title, the sessions in muted small text, and a Verified (ink-blue badge) or Reported n× (danger flag) line.
+  - Reported templates come first, then unverified ones. Each row has Verify (primary) or Unverify, and a delete icon button that confirms first.
+  - Verification lives only here; the student app shows the badge but has no verify control.
 - **Dialog (`dialog.sheet`).** Centred on larger screens (`margin: auto`, since the CSS reset zeroes it). On paper it rises 0.75rem and fades in over 220ms. On phones it slides up from the bottom.
 - **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–220ms, for state changes only. Reduced motion turns all of it off.
 
