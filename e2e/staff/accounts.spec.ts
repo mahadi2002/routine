@@ -155,8 +155,8 @@ test('change email from Settings sends a confirmation', async ({ page }) => {
 test('profile photo: resized on the device, uploaded to the private folder, shown, and removable', async ({ page }) => {
   const calls = await mockAuth(page);
   await signedIn(page, { has_password: true });
-  await page.goto('/#/settings');
-  const profile = page.getByRole('region', { name: 'Profile' });
+  await page.goto('/#/profile');
+  const profile = page.getByRole('region', { name: 'Your details' });
   // A 600×400 PNG made in the page.
   const png = await page.evaluate(async () => {
     const c = document.createElement('canvas');

@@ -157,7 +157,26 @@ def import_plans(path):
     return plans
 
 
-def write_catalog(per, plans):
+def degree_rules(path):
+    """Credits needed for the degree (and the minimum CGPA, when stated) from the Programs sheet's rule text."""
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    out = {}
+    for r in list(wb['Programs'].iter_rows(values_only=True))[1:]:
+        prog, rule = r[1], str(r[7] or '')
+        m = (re.search(r'Degree:\s*([\d.]+)\s*credit', rule) or re.search(r'Minimum\s+([\d.]+)\s*credit', rule, re.I)
+             or re.search(r'([\d.]+)\s*credits\b', rule) or re.search(r'=\s*([\d.]+)\b', rule))
+        cg = re.search(r'minimum CGPA\s*([\d.]+)|min GPA\s*([\d.]+)', rule, re.I)
+        info = {}
+        if m:
+            v = float(m.group(1).rstrip('.'))
+            info['degreeCredits'] = int(v) if v == int(v) else v
+        if cg:
+            info['minCgpa'] = float((cg.group(1) or cg.group(2)).rstrip('.'))
+        out[prog] = info
+    return out
+
+
+def write_catalog(per, plans, rules):
     out_dir = ROOT / 'data' / 'uiu' / 'courses'
     out_dir.mkdir(parents=True, exist_ok=True)
     schools = []
@@ -168,7 +187,7 @@ def write_catalog(per, plans):
                 continue
             curricula = per.get(prog, {})
             entries = [{'id': slug(b) or 'current', 'name': b} for b in curricula]
-            depts.append({'id': pid, 'name': name, 'program': short, 'level': level, 'calendar': series, 'curricula': entries})
+            depts.append({'id': pid, 'name': name, 'program': short, 'level': level, 'calendar': series, **rules.get(prog, {}), 'curricula': entries})
             data = {'programme': pid, 'curricula': []}
             for b, cs in curricula.items():
                 cu = {'id': slug(b) or 'current', 'name': b, 'courses': list(cs.values())}
@@ -281,7 +300,7 @@ if __name__ == '__main__':
     ap.add_argument('--term', default='Fall 2026')
     ap.add_argument('--code', default='263')
     a = ap.parse_args()
-    write_catalog(import_curricula(a.curricula), import_plans(a.curricula))
+    write_catalog(import_curricula(a.curricula), import_plans(a.curricula), degree_rules(a.curricula))
     import_calendars(a.calendars, a.term, a.code)
     for f in fixes:
         print('fixed:', f, file=sys.stderr)

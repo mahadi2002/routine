@@ -41,6 +41,21 @@ export function earnedCredits(courses: readonly GradedCourse[]): number {
   return courses.filter((c) => c.letter !== 'F').reduce((n, c) => n + c.credits, 0);
 }
 
+/**
+ * CGPA over every graded course so far. A course taken again counts only its latest grade, as UIU's
+ * improvement policy replaces the earlier one. Pass the terms oldest first.
+ */
+export function cgpa(terms: readonly (readonly (GradedCourse & { code: string })[])[]): number | undefined {
+  const latest = new Map<string, GradedCourse>();
+  for (const term of terms) for (const c of term) latest.set(c.code.replace(/\s+/g, '').toUpperCase(), c);
+  return gpa([...latest.values()]);
+}
+
+/** Share of the degree's credits earned, 0 to 1. */
+export function degreeProgress(earned: number, required: number | undefined): number | undefined {
+  return required ? Math.min(1, earned / required) : undefined;
+}
+
 /** Whether the term ended with nothing failed. */
 export function passedAll(courses: readonly Pick<GradedCourse, 'letter'>[]): boolean {
   return courses.every((c) => c.letter !== 'F');

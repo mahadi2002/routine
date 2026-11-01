@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { EventTypeId } from './types';
-import { earnedCredits, gpa, gradePoints, GRADES, passedAll } from './grades';
+import { cgpa, degreeProgress, earnedCredits, gpa, gradePoints, GRADES, passedAll } from './grades';
 import { isAssessmentMissed, isMissed, isMissedItem, spanProgress, timingError, timingOfTask } from './taskTiming';
 
 describe('task timing', () => {
@@ -43,6 +43,18 @@ describe('task timing', () => {
     expect(timingError('2026-11-05', { mode: 'period', start: '11:00', end: '10:00' })).toBe('The end time must be after the start time.');
     expect(timingError('2026-11-05', { mode: 'span', from: '2026-11-06' })).toBe('The first day must be on or before the last day.');
     expect(timingError('2026-11-05', { mode: 'span', from: '2026-11-01' })).toBeNull();
+  });
+});
+
+describe('CGPA and degree progress', () => {
+  test('a retaken course counts only its latest grade', () => {
+    expect(cgpa([[{ code: 'CSE 1111', credits: 3, letter: 'C' }, { code: 'MAT 1101', credits: 3, letter: 'A' }], [{ code: 'CSE1111', credits: 3, letter: 'A' }]])).toBe(4);
+    expect(cgpa([])).toBeUndefined();
+  });
+  test('progress towards the degree', () => {
+    expect(degreeProgress(70.5, 141)).toBe(0.5);
+    expect(degreeProgress(200, 141)).toBe(1);
+    expect(degreeProgress(10, undefined)).toBeUndefined();
   });
 });
 

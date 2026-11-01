@@ -1,5 +1,6 @@
-import { BookOpen, Check, CircleAlert, Download, FileUp, ListChecks, Plus, Smartphone, Upload } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, CircleAlert, Coffee, Download, FileUp, ListChecks, Plus, Smartphone, Upload } from 'lucide-react';
 import { useToggleDone } from '../rewards';
+import { ProgressSection } from '../progress';
 import { THEME_ICON, THEME_LABEL } from '../themeToggle';
 import { useTheme } from '../theme';
 import { Icon } from '../icons';
@@ -200,7 +201,13 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title="Settings" />
-      <ProfileSection />
+      <a href="#/profile" className="card pad flex min-w-0 items-center gap-3 hover:bg-[var(--surface-2)]">
+        <span className="min-w-0 flex-1">
+          <span className="h2 block">Profile</span>
+          <span className="small muted block">Your name, programme, trimester and student ID, your CGPA and degree progress.</span>
+        </span>
+        <Icon icon={ChevronRight} className="text-[var(--muted)]" />
+      </a>
       <AccountSection />
 
       <section className="card pad flex flex-col gap-2" aria-labelledby="s-theme">
@@ -335,6 +342,9 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
             Privacy
           </a>
         </p>
+        <a href="#/developer" className="btn self-start">
+          <Icon icon={Coffee} /> Made by Mahadi · buy him a coffee
+        </a>
       </section>
 
       {editType && <TypeEditor type={editType} onClose={() => setEditType(null)} />}
@@ -454,6 +464,17 @@ export function LayerToggles() {
   );
 }
 
+/** Your profile, photo and degree standing: the page Settings links to. */
+export function ProfileView() {
+  return (
+    <div className="flex min-w-0 flex-col gap-[var(--space)]">
+      <ViewHeader title="Profile" />
+      <ProfileSection />
+      <ProgressSection />
+    </div>
+  );
+}
+
 function ProfileSection() {
   const data = useData();
   const [editing, setEditing] = useState(false);
@@ -462,36 +483,36 @@ function ProfileSection() {
   return (
     <section className="card pad flex flex-col gap-2" aria-labelledby="s-profile">
       <h2 id="s-profile" className="h2">
-        Profile
+        Your details
       </h2>
       <AvatarControls />
       {p && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          <dt className="muted">Name</dt>
+        <dl className="glance">
+          <dt>Name</dt>
           <dd className="wrap-safe">{p.name}</dd>
-          <dt className="muted">Programme</dt>
+          <dt>Programme</dt>
           <dd className="wrap-safe">
             {dept ? `${dept.name}${dept.program ? ` (${dept.program})` : ''}` : p.departmentId}
           </dd>
           {p.curriculumId && dept && dept.curricula.length > 1 && (
             <>
-              <dt className="muted">Curriculum</dt>
+              <dt>Curriculum</dt>
               <dd className="wrap-safe">{dept.curricula.find((c) => c.id === p.curriculumId)?.name ?? p.curriculumId}</dd>
             </>
           )}
           {p.termNumber && (
             <>
-              <dt className="muted">Now in</dt>
+              <dt>Now in</dt>
               <dd>
                 {ordinal(p.termNumber)} {termWord(dept)}
               </dd>
             </>
           )}
-          <dt className="muted">Student ID</dt>
+          <dt>Student ID</dt>
           <dd>
             {p.studentId} <span className="small muted">(private)</span>
           </dd>
-          <dt className="muted">Calendar</dt>
+          <dt>Calendar</dt>
           <dd className="wrap-safe">{data.trimesterName}</dd>
         </dl>
       )}
