@@ -170,8 +170,8 @@ def degree_rules(path):
         if m:
             v = float(m.group(1).rstrip('.'))
             info['degreeCredits'] = int(v) if v == int(v) else v
-        if cg:
-            info['minCgpa'] = float((cg.group(1) or cg.group(2)).rstrip('.'))
+        # UIU's grading policy sets CGPA 2.00 for every degree; a programme's own rule can only state the same or more.
+        info['minCgpa'] = float((cg.group(1) or cg.group(2)).rstrip('.')) if cg else 2.0
         out[prog] = info
     return out
 

@@ -47,7 +47,7 @@ export interface Department {
   calendar: string;
   /** Credits needed for the degree, from the programme's published rule (absent where none is published). */
   degreeCredits?: number;
-  /** Minimum CGPA to graduate, where the rule states one. */
+  /** Minimum CGPA to graduate: 2.00 by UIU policy unless the programme states more. */
   minCgpa?: number;
   curricula: CurriculumRef[];
 }

@@ -13,6 +13,7 @@
           "level": "undergraduate",
           "calendar": "undergraduate",
           "degreeCredits": 123,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "spring-2023-onwards",
@@ -38,6 +39,7 @@
           "program": "BBA in AIS",
           "level": "undergraduate",
           "calendar": "undergraduate",
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "spring-2023-onwards",
@@ -64,6 +66,7 @@
           "level": "undergraduate",
           "calendar": "undergraduate",
           "degreeCredits": 122,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "fall-2026-onwards",
@@ -102,6 +105,7 @@
           "level": "graduate",
           "calendar": "graduate",
           "degreeCredits": 60,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "spring-2021-current",
@@ -124,6 +128,7 @@
           "level": "graduate",
           "calendar": "graduate",
           "degreeCredits": 45,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "spring-2021-current",
@@ -146,6 +151,7 @@
           "level": "graduate",
           "calendar": "graduate",
           "degreeCredits": 30,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "current",
@@ -160,6 +166,7 @@
           "level": "graduate",
           "calendar": "graduate",
           "degreeCredits": 42,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "spring-2021-and-onward",
@@ -249,6 +256,7 @@
           "level": "undergraduate",
           "calendar": "undergraduate",
           "degreeCredits": 151.5,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "current-course-sequence",
@@ -316,6 +324,7 @@
           "level": "undergraduate",
           "calendar": "undergraduate",
           "degreeCredits": 123,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "current-curriculum",
@@ -330,6 +339,7 @@
           "level": "undergraduate",
           "calendar": "undergraduate",
           "degreeCredits": 123,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "current-course-details",
@@ -344,6 +354,7 @@
           "level": "undergraduate",
           "calendar": "undergraduate",
           "degreeCredits": 130,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "current-curriculum",
@@ -357,6 +368,7 @@
           "program": "MDS",
           "level": "graduate",
           "calendar": "graduate",
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "current-course-details",
@@ -377,6 +389,7 @@
           "level": "undergraduate",
           "calendar": "pharmacy",
           "degreeCredits": 160,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "current-curriculum",
@@ -391,6 +404,7 @@
           "level": "undergraduate",
           "calendar": "undergraduate",
           "degreeCredits": 140,
+          "minCgpa": 2.0,
           "curricula": [
             {
               "id": "current-course-plan",
