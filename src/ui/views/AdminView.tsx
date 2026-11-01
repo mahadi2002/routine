@@ -12,7 +12,7 @@ import { assignableScopes, CALENDAR_SERIES, ROLE_LABEL, scopeLabel, type StaffSc
 import type { CalendarRow } from '../../sync/calendars';
 import { getClient, useAccount } from '../account';
 import { TwoFactorGate } from '../twoFactor';
-import { Dialog, Field, useToast } from '../components';
+import { Dialog, Field, useTabs, useToast } from '../components';
 import { ViewHeader } from './shared';
 import { TemplatesPanel } from './staffTemplates';
 
@@ -57,6 +57,7 @@ export default function AdminView() {
   ] as const;
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>(tabs[0].id);
   const [seriesId, setSeriesId] = useState<string>(series[0]?.id ?? 'undergraduate');
+  const tabProps = useTabs(tabs.map((t) => t.id), tab, setTab);
 
   const areas = staff.role === 'super_admin' ? 'every area' : staff.scopes.map(scopeLabel).join(', ') || 'no areas yet';
   return (
@@ -66,13 +67,14 @@ export default function AdminView() {
         client && <TwoFactorGate client={client} onVerified={account.refreshStaff} reason="staff" />
       ) : (
         <>
-          <div role="tablist" aria-label="Staff sections" className="flex flex-wrap gap-1.5">
+          <div {...tabProps.list} aria-label="Staff sections" className="flex flex-wrap gap-1.5">
             {tabs.map((t) => (
-              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`btn ${tab === t.id ? 'btn-primary' : ''}`} onClick={() => setTab(t.id)}>
+              <button key={t.id} type="button" {...tabProps.tab(t.id)} className={`btn ${tab === t.id ? 'btn-primary' : ''}`} onClick={() => setTab(t.id)}>
                 {t.label}
               </button>
             ))}
           </div>
+          <div {...tabProps.panel} className="flex min-w-0 flex-col gap-[var(--space)] outline-none">
           {subjects.length > 0 && tab === 'templates' && <p className="small muted">You look after section templates for {subjects.join(', ')} courses.</p>}
           {tab === 'calendars' && client && (
             <>
@@ -96,6 +98,7 @@ export default function AdminView() {
           {tab === 'templates' && client && <TemplatesPanel client={client} staff={staff} />}
           {tab === 'team' && client && <TeamPanel client={client} />}
           {tab === 'audit' && client && <AuditLog client={client} />}
+          </div>
         </>
       )}
     </div>

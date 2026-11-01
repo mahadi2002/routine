@@ -193,3 +193,27 @@ describe('section templates', () => {
     expect(t.rows[0]!.created_by).toBeNull();
   });
 });
+
+describe('calendar feed links', () => {
+  test('each student sees and replaces only their own secret link; anonymous callers see none', async () => {
+    // Fresh users: earlier tests delete accounts.
+    const [ALICE, BOB] = ['00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-0000000000f2'];
+    await db.exec(`insert into auth.users (id) values ('${ALICE}'), ('${BOB}')`);
+    const renew = (u: string) => as(u, (q) => q<{ token: string }>(`select public.renew_calendar_feed() as token`)).then((r) => r.rows[0]!.token);
+    const a = await renew(ALICE);
+    expect(a).toMatch(/^[0-9a-f]{64}$/);
+    // Replacing gives a new token in the same row.
+    const a2 = await renew(ALICE);
+    expect(a2).not.toBe(a);
+    expect((await as(ALICE, (q) => q<{ token: string }>(`select token from public.calendar_feeds`))).rows).toEqual([{ token: a2 }]);
+    await renew(BOB);
+    expect((await as(BOB, (q) => q(`select * from public.calendar_feeds`))).rows).toHaveLength(1);
+    expect((await as(BOB, (q) => q(`delete from public.calendar_feeds where user_id = '${ALICE}'`))).affectedRows).toBe(0);
+    // Nobody picks their own token, or writes another student's row.
+    await expect(as(BOB, (q) => q(`insert into public.calendar_feeds (user_id, token) values ('${BOB}', '${'0'.repeat(64)}')`))).rejects.toThrow(/permission denied/);
+    await expect(as(BOB, (q) => q(`update public.calendar_feeds set token = '${'0'.repeat(64)}'`))).rejects.toThrow(/permission denied/);
+    await expect(as(null, (q) => q(`select public.renew_calendar_feed()`))).rejects.toThrow(/permission denied/);
+    await expect(as(null, (q) => q(`select * from public.calendar_feeds`))).rejects.toThrow(/permission denied/);
+    expect((await as(ALICE, (q) => q(`delete from public.calendar_feeds`))).affectedRows).toBe(1);
+  });
+});

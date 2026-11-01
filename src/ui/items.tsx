@@ -134,9 +134,9 @@ export function ItemRow({ item, data, onOpen, compact, wrap }: { item: AgendaIte
           {s.icon}
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`block font-semibold ${wrap ? 'wrap-safe' : 'truncate-safe'} ${done ? 'line-through' : ''}`} title={s.title}>
+          <span className={`block font-semibold ${wrap ? 'wrap-safe' : 'truncate-safe'}`} title={s.title}>
             <span className="sr-only">{s.typeLabel}: </span>
-            {s.title}
+            <span className={`strike ${done ? 'done' : ''}`}>{s.title}</span>
           </span>
           <span className="small muted flex min-w-0 items-center gap-1.5" title={s.subtitle}>
             {/* The course's (or category's) colour, as a small mark beside its name. */}

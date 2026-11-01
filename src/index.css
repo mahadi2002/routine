@@ -655,10 +655,52 @@ details[open] > .disclosure .disclosure-icon {
 }
 /* Degree progress: an ink line filling a hairline track, like a ruled margin being filled in. */
 .degree-bar {
+  position: relative;
   height: 3px;
-  background:
-    linear-gradient(var(--accent), var(--accent)) 0 0 / var(--p, 0%) 100% no-repeat,
-    linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 1px no-repeat;
+  background: linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 1px no-repeat;
+}
+/* The ink fill draws in from the left once, like a ruled line being inked. */
+.degree-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p, 0%);
+  background: var(--accent);
+  transform-origin: left;
+  animation: ink-rule 600ms var(--ease-out) both;
+}
+@keyframes ink-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* A finished item is struck through with a drawn line rather than a sudden one. */
+.strike {
+  background: linear-gradient(currentColor, currentColor) 0 55% / 0 1.5px no-repeat;
+  transition: background-size 280ms var(--ease-out);
+}
+.strike.done {
+  background-size: 100% 1.5px;
+}
+/* On a one-line title the struck text does the truncating, so it never measures wider than its line. */
+.truncate-safe > .strike {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+
+/* A new page settles in with a short fade, so a route change reads as a turn, not a flash. Opacity only: a transform
+   here would re-anchor fixed children such as the phone's add button while it runs. */
+.page-in {
+  animation: page-in 180ms var(--ease-out);
+}
+@keyframes page-in {
+  from {
+    opacity: 0.55;
+  }
 }
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);

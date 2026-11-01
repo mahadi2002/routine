@@ -5,7 +5,7 @@ import { groupByDate } from '../../engine/agenda';
 import { calendarEnd, removalOn } from '../../engine/schedule';
 import { classPlace } from '../../engine/today';
 import { useActions } from '../actions';
-import { Empty } from '../components';
+import { Empty, useTabs } from '../components';
 import { Icon } from '../icons';
 import { useData } from '../data';
 import { useLayout } from '../hooks';
@@ -171,6 +171,7 @@ function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISOD
   const items = useItems(start, addDays(start, 6), true);
   const byDay = groupByDate(items);
   const [touchX, setTouchX] = useState<number | null>(null);
+  const dayTabs = useTabs(days, anchor, setAnchor);
   return (
     <div
       className="flex min-w-0 flex-col gap-3"
@@ -190,7 +191,7 @@ function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISOD
           <Icon icon={ChevronRight} />
         </button>
       </ViewHeader>
-      <div role="tablist" aria-label="Days of the week" className="grid grid-cols-7 gap-0.5">
+      <div {...dayTabs.list} aria-label="Days of the week" className="grid grid-cols-7 gap-0.5">
         {days.map((d) => {
           const sel = d === anchor;
           const count = (byDay.get(d) ?? []).filter((i) => i.kind !== 'official').length;
@@ -198,9 +199,8 @@ function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISOD
           return (
             <button
               key={d}
-              role="tab"
               type="button"
-              aria-selected={sel}
+              {...dayTabs.tab(d)}
               onClick={() => setAnchor(d)}
               className={`relative flex min-h-14 min-w-0 flex-col items-center justify-center overflow-hidden rounded-lg ${sel ? 'bg-[var(--accent)] text-[var(--accent-text)]' : d === data.today ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--surface-2)]'}`}
             >
@@ -216,8 +216,10 @@ function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISOD
           );
         })}
       </div>
-      <h2 className="h2">{formatDate(anchor, { weekday: true })}</h2>
-      <DayList items={byDay.get(anchor) ?? []} />
+      <section {...dayTabs.panel} className="flex min-w-0 flex-col gap-[var(--space)] outline-none">
+        <h2 className="h2">{formatDate(anchor, { weekday: true })}</h2>
+        <DayList items={byDay.get(anchor) ?? []} />
+      </section>
     </div>
   );
 }

@@ -334,7 +334,13 @@ test('subject staff verify shared section templates in the staff console', async
   await signInAs(page, 'rep@example.com');
   const { templateEdits } = mockSupabase(page, { role: 'rep', scopes: [{ kind: 'subject', scope: 'CSE' }], mfa_ok: true });
   await page.goto('/#/admin');
+  // Tabs follow the ARIA pattern: arrow keys move and select, and the panel is labelled by its tab.
   await page.getByRole('tab', { name: 'Templates' }).click();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Audit log' })).toBeFocused();
+  await expect(page.getByRole('tabpanel', { name: 'Audit log' })).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('tab', { name: 'Templates', selected: true })).toBeFocused();
   const row = page.getByRole('listitem').filter({ hasText: 'CSE 3421' });
   await expect(row).toContainText('Reported 2×');
   await expect(row).toContainText('Sat+Tue 8:30 AM–9:50 AM · 330');

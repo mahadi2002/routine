@@ -4,14 +4,18 @@ import { expect, test } from './test';
 import { importSample } from './helpers';
 
 /** Automated WCAG 2.2 AA checks (axe-core) on every view and every dialog, light and dark. */
-const VIEWS = ['today', 'week', 'month', 'agenda', 'trimester', 'courses', 'tasks', 'export', 'day', 'settings', 'search', 'privacy', 'courses/c1', 'courses/c2'];
+const VIEWS = ['today', 'week', 'month', 'trimester', 'courses', 'tasks', 'export', 'settings', 'profile', 'developer', 'search', 'privacy', 'courses/c1', 'courses/c2'];
 const DIALOGS: { view: string; open: string; name: RegExp }[] = [
   { view: 'courses', open: 'Add course', name: /course/i },
   { view: 'courses', open: 'Import slip', name: /registration slip/i },
   { view: 'tasks', open: 'Add task', name: /task/i },
+  { view: 'week', open: 'Export', name: /export/i },
+  { view: 'week', open: 'Filter', name: /show on the calendar/i },
 ];
 
 async function scan(page: Page, where: string, include?: string) {
+  // Let entrance motion (the page fade, dialog rise) settle so contrast is measured on the final frame.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
   let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
   if (include) builder = builder.include(include);
   const { violations } = await builder.analyze();

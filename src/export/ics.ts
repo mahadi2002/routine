@@ -1,6 +1,7 @@
 import type { AgendaItem } from '../engine/agenda';
 import { addDays } from '../engine/dates';
 import { assessmentLabel } from '../engine/eventTypes';
+import { triggers, type ReminderKind, type ReminderPrefs } from '../engine/reminders';
 import { expandWeekly, sessionBounds } from '../engine/schedule';
 import type { CalendarVersion, ClassOccurrence, Course, EventTypeStyle, ISODate, Weekday } from '../engine/types';
 
@@ -10,7 +11,7 @@ const BYDAY: Record<Weekday, string> = { SAT: 'SA', SUN: 'SU', MON: 'MO', TUE: '
 const TZID = 'Asia/Dhaka';
 
 export function escapeText(s: string): string {
-  return s.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  return s.replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/([,;])/g, '\\$1');
 }
 
 /** Folds lines longer than 75 octets (RFC 5545 §3.1). */
@@ -55,6 +56,8 @@ export interface IcsInput {
   showTeacher: boolean;
   calName?: string;
   now?: Date;
+  /** Alerts per kind of item; none when absent. Done items never get one. */
+  reminders?: ReminderPrefs;
 }
 
 export function buildIcs(input: IcsInput): string {
@@ -78,7 +81,9 @@ export function buildIcs(input: IcsInput): string {
     'END:STANDARD',
     'END:VTIMEZONE',
   ];
-  const ev = (props: string[]) => lines.push('BEGIN:VEVENT', `DTSTAMP:${stamp}`, ...props, 'END:VEVENT');
+  const alarms = (kind: ReminderKind, allDay: boolean, summary: string) =>
+    triggers(input.reminders?.[kind] ?? [], allDay).flatMap((tr) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapeText(summary)}`, `TRIGGER:${tr}`, 'END:VALARM']);
+  const ev = (props: string[], alarm: string[] = []) => lines.push('BEGIN:VEVENT', `DTSTAMP:${stamp}`, ...props, ...alarm, 'END:VEVENT');
   const location = (room?: string) => (input.showRoom && room ? [`LOCATION:${escapeText(room)}`] : []);
   const classDesc = (c?: Course) => (input.showTeacher && c?.teacher ? [`DESCRIPTION:${escapeText(`Teacher: ${c.teacher}`)}`] : []);
 
@@ -92,7 +97,9 @@ export function buildIcs(input: IcsInput): string {
   for (const [k, occs] of bySession) {
     const course = courses.get(occs[0]!.courseId);
     const session = course?.sessions.find((s) => s.id === occs[0]!.sessionId);
-    const summary = `SUMMARY:${escapeText(course ? `${course.code} ${course.title}` : 'Class')}`;
+    const name = course ? `${course.code} ${course.title}` : 'Class';
+    const summary = `SUMMARY:${escapeText(name)}`;
+    const classAlarm = alarms('class', false, name);
     const single = (o: ClassOccurrence) =>
       ev([
         `UID:${o.courseId}-${o.extraId ?? o.sessionId}-${d8(o.baseDate)}@routine`,
@@ -102,7 +109,7 @@ export function buildIcs(input: IcsInput): string {
         ...location(o.room),
         ...classDesc(course),
         'CATEGORIES:Class',
-      ]);
+      ], classAlarm);
     if (!session) {
       occs.forEach(single);
       continue;
@@ -138,7 +145,7 @@ export function buildIcs(input: IcsInput): string {
       // No weekly date left in range (e.g. only makeups): first date is DTSTART, the rest RDATE.
       props.push(`RDATE;TZID=${TZID}:${rdates.slice(1).map((d) => local(d, session.start)).join(',')}`);
     }
-    ev(props);
+    ev(props, classAlarm);
   }
 
   for (const it of input.items) {
@@ -151,13 +158,17 @@ export function buildIcs(input: IcsInput): string {
     const when = it.start
       ? [`DTSTART;TZID=${TZID}:${local(it.date, it.start)}`, `DTEND;TZID=${TZID}:${local(it.date, it.end ?? addMinutes(it.start, it.kind === 'task' ? 15 : 60))}`]
       : [`DTSTART;VALUE=DATE:${d8(it.date)}`, `DTEND;VALUE=DATE:${d8(addDays(it.endDate ?? it.date, 1))}`];
-    ev([
-      `UID:${it.id.replace(/[^A-Za-z0-9-]/g, '-')}@routine`,
-      ...when,
-      `SUMMARY:${escapeText(it.done ? `✓ ${title}` : title)}`,
-      ...location(it.room),
-      `CATEGORIES:${it.kind === 'official' ? 'Official' : it.kind === 'assessment' ? 'Assessment' : it.kind === 'task' ? 'Task' : 'Event'}`,
-    ]);
+    const kind: ReminderKind | undefined = it.kind === 'official' ? 'official' : it.kind === 'assessment' ? 'assessment' : it.kind === 'task' ? 'task' : undefined;
+    ev(
+      [
+        `UID:${it.id.replace(/[^A-Za-z0-9-]/g, '-')}@routine`,
+        ...when,
+        `SUMMARY:${escapeText(it.done ? `✓ ${title}` : title)}`,
+        ...location(it.room),
+        `CATEGORIES:${it.kind === 'official' ? 'Official' : it.kind === 'assessment' ? 'Assessment' : it.kind === 'task' ? 'Task' : 'Event'}`,
+      ],
+      kind && !it.done ? alarms(kind, !it.start, title) : [],
+    );
   }
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n') + '\r\n';

@@ -429,3 +429,7 @@ enabled = true
 # Authorization is checked in code by @supabase/server (works with publishable/secret keys).
 [functions.delete-account]
 verify_jwt = false
+
+# Calendar apps can't sign in: the link's secret token is the credential.
+[functions.calendar-feed]
+verify_jwt = false
