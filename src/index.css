@@ -683,6 +683,14 @@ details[open] > .disclosure .disclosure-icon {
 .strike.done {
   background-size: 100% 1.5px;
 }
+/* On a one-line title the struck text does the truncating, so it never measures wider than its line. */
+.truncate-safe > .strike {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
 
 /* A new page settles in with a short fade, so a route change reads as a turn, not a flash. Opacity only: a transform
    here would re-anchor fixed children such as the phone's add button while it runs. */
