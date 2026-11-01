@@ -88,7 +88,7 @@ function RoutineSheet({ dates, items }: { dates: ISODate[]; items: AgendaItem[] 
   const covered = new Set<string>();
   return (
     <div className="card print-full max-w-full overflow-x-auto" role="region" aria-label="Routine sheet" tabIndex={0}>
-      <table className="routine-sheet w-full min-w-[52rem] border-collapse">
+      <table className="routine-sheet w-full min-w-[40rem] border-collapse">
         <thead>
           <tr>
             <th scope="col" className="w-24">
@@ -134,7 +134,7 @@ function RoutineSheet({ dates, items }: { dates: ISODate[]; items: AgendaItem[] 
                       className="sheet-class"
                       onClick={() => item && actions.open(item)}
                     >
-                      <span className="flex items-center gap-1.5 font-semibold">
+                      <span className="flex min-w-0 items-center gap-1 font-semibold">
                         <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: course ? courseColor(course, data) : undefined }} />
                         <span className="num">{cell.code}</span>
                       </span>

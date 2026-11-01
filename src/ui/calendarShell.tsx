@@ -35,7 +35,7 @@ export function CalendarShell({ view, children }: { view: CalendarView; children
         </nav>
         <button type="button" className="btn" onClick={() => setFiltering(true)} aria-haspopup="dialog" aria-label={hidden ? `Filter, ${hidden} hidden` : 'Filter'}>
           <Icon icon={SlidersHorizontal} />
-          <span className="max-sm:sr-only">Filter</span>
+          <span className="sr-only sm:not-sr-only">Filter</span>
           {hidden > 0 && (
             <span aria-hidden="true" className="small rounded-full bg-[var(--accent-soft)] px-1.5">
               {hidden}
@@ -46,7 +46,7 @@ export function CalendarShell({ view, children }: { view: CalendarView; children
         {/* Export lives with the calendar it exports: a sheet over this page, not a page of its own. */}
         <button type="button" className="btn" onClick={() => setExporting(true)} aria-haspopup="dialog">
           <Icon icon={Download} />
-          <span className="max-sm:sr-only">Export</span>
+          <span className="sr-only sm:not-sr-only">Export</span>
         </button>
       </div>
       {children}
