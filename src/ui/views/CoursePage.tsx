@@ -16,6 +16,7 @@ import { AttendanceMeter } from '../details';
 import { courseHref, useCourseId } from '../hooks';
 import { Icon } from '../icons';
 import { courseColor, ItemRow } from '../items';
+import { MarksSection } from '../marks';
 import { ViewHeader } from './shared';
 
 const STATUS_TEXT = { none: 'No attendance marked yet', ok: 'On track', close: 'Getting close to the minimum', below: 'Below the minimum' } as const;
@@ -135,6 +136,8 @@ function CourseDetail({ course, data }: { course: Course; data: AppData }) {
       </section>
 
       <AttendanceSummary course={course} data={data} />
+
+      <MarksSection course={course} />
 
       {labs.map((lab) => (
         <LabPanel key={lab.id} lab={lab} data={data} />

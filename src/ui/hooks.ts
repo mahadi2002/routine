@@ -30,12 +30,13 @@ export type Route =
   | 'tasks'
   | 'profile'
   | 'developer'
+  | 'calculator'
   | 'export'
   | 'settings'
   | 'search'
   | 'privacy'
   | 'admin';
-const ROUTES: readonly Route[] = ['today', 'week', 'month', 'trimester', 'courses', 'tasks', 'profile', 'developer', 'export', 'settings', 'search', 'privacy', 'admin'];
+const ROUTES: readonly Route[] = ['today', 'week', 'month', 'trimester', 'courses', 'tasks', 'profile', 'developer', 'calculator', 'export', 'settings', 'search', 'privacy', 'admin'];
 
 /** The views behind the single "Calendar" nav item. */
 export const CALENDAR_VIEWS = ['week', 'month', 'trimester'] as const;

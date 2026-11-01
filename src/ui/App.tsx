@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, CalendarPlus, ClipboardPen, Coffee, House, ListChecks, Lock, type LucideIcon, Menu, Plus, Search, Settings } from 'lucide-react';
+import { BookOpen, Calculator, CalendarDays, CalendarPlus, ClipboardPen, Coffee, House, ListChecks, Lock, type LucideIcon, Menu, Plus, Search, Settings } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AgendaItem } from '../engine/agenda';
@@ -23,6 +23,7 @@ import { CoursePage } from './views/CoursePage';
 import { PasswordPrompts, PrivacyView, SyncStatus } from './views/accountViews';
 import { CoursesView, ProfileView, SearchView, SettingsView, TasksView } from './views/otherViews';
 import { DeveloperView } from './views/DeveloperView';
+import { CalculatorView } from './views/CalculatorView';
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
 const ImportSlipDialog = lazy(() => import('./importSlip').then((m) => ({ default: m.ImportSlipDialog })));
@@ -42,7 +43,7 @@ const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
 ];
 const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'tasks'];
 /** The nav item a route belongs to: every calendar view lights up "Calendar". */
-const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null);
+const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' || r === 'calculator' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null);
 
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
@@ -126,6 +127,7 @@ export function App() {
     privacy: <PrivacyView />,
     profile: <ProfileView />,
     developer: <DeveloperView />,
+    calculator: <CalculatorView />,
     admin: <p>This page is for staff. Sign in with your staff account.</p>,
   };
   const nav = NAV;
@@ -192,6 +194,9 @@ export function App() {
             {layout === 'desktop' && (
               <div className="mt-auto border-t border-[var(--rule)] pt-3">
                 <SyncStatus />
+                <a href="#/calculator" aria-current={route === 'calculator' ? 'page' : undefined} className="small flex min-h-[var(--tap)] items-center px-3 underline">
+                  Calculator
+                </a>
                 <a href="#/privacy" className="small flex min-h-[var(--tap)] items-center px-3 underline">
                   Privacy
                 </a>
@@ -287,6 +292,9 @@ export function App() {
             ))}
           </div>
           <SyncStatus />
+          <a href="#/calculator" className="btn justify-start" onClick={() => setMoreOpen(false)}>
+            <Icon icon={Calculator} /> Calculator
+          </a>
           <a href="#/privacy" className="btn justify-start" onClick={() => setMoreOpen(false)}>
             <Icon icon={Lock} /> Privacy
           </a>

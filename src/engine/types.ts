@@ -125,6 +125,12 @@ export type ClassException =
     }
   | { id: string; kind: 'extra'; date: ISODate; start: HM; end: HM; room?: string };
 
+/** See `markSchemes.ts`: `components` is absent while the department's published split applies. */
+export interface CourseMarks {
+  components?: import('./markSchemes').MarkComponent[];
+  entries: import('./markCalc').MarkEntry[];
+}
+
 export interface Course {
   id: string;
   trimesterId: string;
@@ -146,6 +152,8 @@ export interface Course {
   hidden?: boolean;
   /** Section template this course was adopted from or published as. */
   templateId?: string;
+  /** Marks before the final, and the split when the student set it from their course outline. */
+  marks?: CourseMarks;
   createdAt: string;
   updatedAt: string;
 }
