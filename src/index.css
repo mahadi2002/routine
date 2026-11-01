@@ -293,6 +293,8 @@ time,
 
 /* Native modal dialogs: centred on larger screens, bottom sheets on phones. */
 dialog.sheet {
+  /* Tailwind's reset zeroes every margin; auto restores the browser's centring of modal dialogs. */
+  margin: auto;
   border: 0;
   background: var(--bg);
   color: var(--text);
