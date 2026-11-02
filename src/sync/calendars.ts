@@ -5,6 +5,8 @@ import type { CalendarRule, CalendarVersion, OfficialEvent } from '../engine/typ
 /** A row of `public.calendar_versions`. */
 export interface CalendarRow {
   id: string;
+  /** Who drafted it; read only by the staff screens (see STAFF_COLUMNS). */
+  created_by?: string | null;
   trimester_id: string;
   status: 'draft' | 'submitted' | 'published' | 'rejected';
   version: number | null;
