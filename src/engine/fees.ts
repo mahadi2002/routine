@@ -7,6 +7,31 @@
  */
 
 export const FEES_SOURCE = 'https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/tuition-fees-waiver/';
+export const WAIVER_POLICY_SOURCE = 'https://www.uiu.ac.bd/admission/tuition-fees-payment-policies/scholarship-tuition-fee-and-other-fees-waiver-policy/';
+export const ACADEMIC_POLICY_SOURCE = 'https://www.uiu.ac.bd/academics/academic-information-policies/';
+
+/**
+ * Courses no waiver or scholarship covers, by UIU's waiver policy: thesis, project (FYDP), internship. Retakes and
+ * repeats aren't covered either; they're entered separately.
+ */
+export const NO_WAIVER_COURSE = /thesis|project|internship|capstone|fydp/i;
+
+/**
+ * Retake and repeat fees differ between UIU's own pages: the Tuition Fees & Waivers page gives retakes 50% off the
+ * first time; the Academic Information Policies page says retakes and repeats pay 100%. The student picks.
+ */
+export type RetakeRate = 0.5 | 1;
+
+/** Waiver and scholarship rules from UIU's waiver policy, shown as checks next to the fee. */
+export const WAIVER_RULES = {
+  /** Minimum previous-term GPA to keep most waivers, and the academic (merit) scholarships. */
+  keepWaiverGpa: 3.0,
+  keepScholarshipGpa: 3.5,
+  /** Fewest credits a term for a scholarship or waiver; B.Pharm needs more. */
+  minCredits: 9,
+  minCreditsPharmacy: 14,
+  minCreditsGraduate: 6,
+};
 export const ADMISSION_FEE = 20_000;
 /** Refundable ID card caution money, paid at admission. */
 export const CAUTION_MONEY = 2_000;
@@ -39,10 +64,13 @@ export function feeSchedule(programmeId: string | undefined): FeeSchedule {
 
 export interface FeeInput {
   schedule: FeeSchedule;
-  /** Credits taken for the first time this term (waiver applies). */
+  /** Credits taken for the first time this term that a waiver covers. */
   credits: number;
-  /** Retake/repeat credits: half the per-credit fee, first retake only, and no waiver or scholarship. */
+  /** Thesis, project (FYDP) or internship credits: full fee, no waiver or scholarship. */
+  noWaiverCredits?: number;
+  /** Retake/repeat credits: no waiver or scholarship, at the chosen share of the fee. */
   retakeCredits: number;
+  retakeRate?: RetakeRate;
   /** Tuition waiver or scholarship, 0–100. UIU applies only the best one, to tuition only. */
   waiverPercent: number;
   /** First term: adds the admission fee and caution money. */
@@ -67,9 +95,13 @@ export function trimesterFees(input: FeeInput): FeeBreakdown {
   const s = input.schedule;
   const waiver = Math.min(100, Math.max(0, input.waiverPercent)) / 100;
   const tuition = input.credits * s.perCredit;
-  const lines: FeeLine[] = [{ label: `Tuition (${input.credits} credits × ${s.perCredit.toLocaleString('en-IN')})`, amount: tuition }];
-  if (waiver) lines.push({ label: `Waiver ${Math.round(waiver * 100)}% on tuition`, amount: -round(tuition * waiver) });
-  if (input.retakeCredits) lines.push({ label: `Retake (${input.retakeCredits} credits at half fee)`, amount: round((input.retakeCredits * s.perCredit) / 2) });
+  const per = s.perCredit.toLocaleString('en-IN');
+  const lines: FeeLine[] = [{ label: `Tuition: ${input.credits} credits × ${per}`, amount: tuition }];
+  if (waiver && tuition) lines.push({ label: `Waiver or scholarship, ${Math.round(waiver * 100)}%`, amount: -round(tuition * waiver) });
+  if (input.noWaiverCredits) lines.push({ label: `Thesis, project or internship: ${input.noWaiverCredits} credits × ${per}`, amount: input.noWaiverCredits * s.perCredit });
+  const rate = input.retakeRate ?? 0.5;
+  if (input.retakeCredits)
+    lines.push({ label: `Retake: ${input.retakeCredits} credits at ${rate === 1 ? 'full' : 'half'} fee`, amount: round(input.retakeCredits * s.perCredit * rate) });
   lines.push({ label: s === FEE_SCHEDULES.pharmacy ? 'Semester fee' : 'Trimester fee', amount: s.termFee });
   if (s.labFee) lines.push({ label: 'Lab fee', amount: s.labFee });
   if (input.firstTerm) {

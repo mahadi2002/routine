@@ -1157,6 +1157,26 @@
      ]
     }
    ]
+  },
+  {
+   "id": "spring-2023-to-spring-2026",
+   "name": "Spring 2023 to Spring 2026",
+   "courses": []
+  },
+  {
+   "id": "spring-2021-to-fall-2022",
+   "name": "Spring 2021 to Fall 2022",
+   "courses": []
+  },
+  {
+   "id": "fall-2018-to-fall-2020",
+   "name": "Fall 2018 to Fall 2020",
+   "courses": []
+  },
+  {
+   "id": "spring-2016-to-summer-2018",
+   "name": "Spring 2016 to Summer 2018",
+   "courses": []
   }
  ]
 }

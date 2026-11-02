@@ -199,7 +199,38 @@
           "curricula": [
             {
               "id": "summer-2026-onwards",
-              "name": "Summer 2026 onwards"
+              "name": "Summer 2026 onwards",
+              "degreeCredits": 141,
+              "minCgpa": 2.0,
+              "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/04/BSCSE_Curriculum__UIU_2026.pdf"
+            },
+            {
+              "id": "spring-2023-to-spring-2026",
+              "name": "Spring 2023 to Spring 2026",
+              "degreeCredits": 138,
+              "minCgpa": 2.0,
+              "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2025/08/BSCSE-Curriculum-UIU-1.pdf"
+            },
+            {
+              "id": "spring-2021-to-fall-2022",
+              "name": "Spring 2021 to Fall 2022",
+              "degreeCredits": 137,
+              "minCgpa": 2.0,
+              "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/09/BSCSE_Curriculum-211.pdf"
+            },
+            {
+              "id": "fall-2018-to-fall-2020",
+              "name": "Fall 2018 to Fall 2020",
+              "degreeCredits": 137,
+              "minCgpa": 2.0,
+              "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2025/08/BSCSE-20.9.18-from-183.pdf"
+            },
+            {
+              "id": "spring-2016-to-summer-2018",
+              "name": "Spring 2016 to Summer 2018",
+              "degreeCredits": 138,
+              "minCgpa": 2.0,
+              "source": "http://cse.webarchive.uiu.ac.bd/ug-program/course-plan-old/"
             }
           ]
         },

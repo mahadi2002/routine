@@ -72,8 +72,14 @@ export function parseBackup(json: unknown): Backup {
     check(Array.isArray(c.sessions) && (c.sessions as unknown[]).every((s) => isObj(s) && str(s.id) && days(s.days) && isHM(s.start) && isHM(s.end) && optDate(s.from) && optDate(s.until)), `course ${i} sessions`);
     check(Array.isArray(c.exceptions) && (c.exceptions as unknown[]).every((e) => isObj(e) && str(e.id) && isISODate(e.date)), `course ${i} changes`);
     const m = c.marks as Record<string, unknown> | undefined;
+    const score = (x: unknown) => isObj(x) && str(x.id) && typeof x.got === 'number' && typeof x.outOf === 'number';
     check(
       m === undefined ||
+        (isObj(m) &&
+          Array.isArray(m.parts) &&
+          (m.parts as unknown[]).every(
+            (p) => isObj(p) && str(p.id) && typeof p.label === 'string' && typeof p.weight === 'number' && ['best', 'exam', 'attendance'].includes(p.kind as string) && Array.isArray(p.scores) && (p.scores as unknown[]).every(score),
+          )) ||
         (isObj(m) &&
           Array.isArray(m.entries) &&
           (m.entries as unknown[]).every((e) => isObj(e) && str(e.componentId) && typeof e.got === 'number' && typeof e.outOf === 'number') &&

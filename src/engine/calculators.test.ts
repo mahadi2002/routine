@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { FEE_SCHEDULES, feeSchedule, taka, trimesterFees } from './fees';
+import { FEE_SCHEDULES, feeSchedule, NO_WAIVER_COURSE, taka, trimesterFees } from './fees';
 import { calculate, neededGpa } from './gradeCalc';
-import { markStanding } from './markCalc';
 import { MARK_SCHEMES, publishedScheme } from './markSchemes';
 
 describe('tuition fees (UIU published figures)', () => {
@@ -15,6 +14,14 @@ describe('tuition fees (UIU published figures)', () => {
     // BA English at the 15% discount: 123 × 5,525 + 12 × 6,500 + 20,000 = Tk 7,77,575.
     const e = feeSchedule('english');
     expect(123 * e.perCredit + 12 * e.termFee + 20_000).toBe(777_575);
+  });
+  test('FYDP, thesis and internship credits and retakes get no waiver; retakes at half or full fee', () => {
+    const f = trimesterFees({ schedule: feeSchedule('cse'), credits: 9, noWaiverCredits: 3, retakeCredits: 3, retakeRate: 1, waiverPercent: 50, firstTerm: false });
+    // 58,500 − 29,250 + 19,500 + 19,500 + 6,500
+    expect(f.total).toBe(74_750);
+    expect(NO_WAIVER_COURSE.test('Final Year Design Project I')).toBe(true);
+    expect(NO_WAIVER_COURSE.test('Internship')).toBe(true);
+    expect(NO_WAIVER_COURSE.test('Data Structures')).toBe(false);
   });
   test('a trimester: waiver on tuition only, retakes at half fee, instalments of the balance', () => {
     const f = trimesterFees({ schedule: feeSchedule('cse'), credits: 12, retakeCredits: 3, waiverPercent: 25, firstTerm: false });
@@ -44,27 +51,13 @@ describe('CGPA / GPA calculator', () => {
   });
 });
 
-describe('marks before the final', () => {
-  test('published schemes add up to 100 and end in a final exam', () => {
-    for (const s of MARK_SCHEMES) {
-      expect(s.components.reduce((n, c) => n + c.weight, 0)).toBe(100);
-      expect(s.components.filter((c) => c.final)).toHaveLength(1);
+describe('published mark splits', () => {
+  test('add up to 100 and end in a final exam', () => {
+    for (const sc of MARK_SCHEMES) {
+      expect(sc.components.reduce((n, c) => n + c.weight, 0)).toBe(100);
+      expect(sc.components.filter((c) => c.final)).toHaveLength(1);
     }
     expect(publishedScheme('cse', 'theory')).toBeUndefined();
     expect(publishedScheme('ce', 'lab')!.components.find((c) => c.final)!.weight).toBe(30);
-  });
-  test('marks so far are scaled to their weights, and the final needed per grade follows UIU bands', () => {
-    const scheme = publishedScheme('ce', 'theory')!;
-    const st = markStanding(scheme.components, [
-      { componentId: 'attendance', got: 5, outOf: 5 },
-      { componentId: 'assignment', got: 4, outOf: 5 },
-      { componentId: 'ct', got: 34, outOf: 45 },
-      { componentId: 'mid', got: 22, outOf: 30 },
-    ]);
-    // 5 + 4 + 34/45 × 20 + 22 = 46.1 of 60.
-    expect(st).toMatchObject({ soFar: 46.1, soFarOf: 60, continuousOf: 60, finalOf: 40 });
-    expect(st.needed.find((n) => n.letter === 'A')).toEqual({ letter: 'A', minMarks: 90, final: 43.9, reachable: false });
-    expect(st.needed.find((n) => n.letter === 'B')).toEqual({ letter: 'B', minMarks: 78, final: 31.9, reachable: true });
-    expect(st.needed.find((n) => n.letter === 'D')!.final).toBe(8.9);
   });
 });

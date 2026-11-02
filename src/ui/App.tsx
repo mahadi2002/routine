@@ -1,5 +1,5 @@
-import { BookOpen, Calculator, CalendarDays, CalendarPlus, ClipboardPen, Coffee, House, ListChecks, Lock, type LucideIcon, Menu, Plus, Search, Settings } from 'lucide-react';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { BookOpen, Calculator, CalendarDays, Gauge, CalendarPlus, ClipboardPen, Coffee, House, ListChecks, Lock, type LucideIcon, Menu, Plus, Search, Settings } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AgendaItem } from '../engine/agenda';
 import { formatDate } from '../engine/dates';
@@ -24,6 +24,7 @@ import { PasswordPrompts, PrivacyView, SyncStatus } from './views/accountViews';
 import { CoursesView, ProfileView, SearchView, SettingsView, TasksView } from './views/otherViews';
 import { DeveloperView } from './views/DeveloperView';
 import { CalculatorView } from './views/CalculatorView';
+import { MarksView } from './views/MarksView';
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
 const ImportSlipDialog = lazy(() => import('./importSlip').then((m) => ({ default: m.ImportSlipDialog })));
@@ -33,17 +34,21 @@ const AssessmentForm = lazy(() => import('./forms').then((m) => ({ default: m.As
 const EventForm = lazy(() => import('./forms').then((m) => ({ default: m.EventForm })));
 const TaskForm = lazy(() => import('./forms').then((m) => ({ default: m.TaskForm })));
 
-type NavKey = 'today' | 'calendar' | 'courses' | 'tasks' | 'settings';
+type NavKey = 'today' | 'calendar' | 'courses' | 'tasks' | 'marks' | 'calculator' | 'settings';
 const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
   { key: 'today', label: 'Today', icon: House },
   { key: 'calendar', label: 'Calendar', icon: CalendarDays },
   { key: 'courses', label: 'Courses', icon: BookOpen },
   { key: 'tasks', label: 'Tasks', icon: ListChecks },
+  { key: 'marks', label: 'Marks', icon: Gauge },
+  { key: 'calculator', label: 'Calculator', icon: Calculator },
   { key: 'settings', label: 'Settings', icon: Settings },
 ];
 const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'tasks'];
 /** The nav item a route belongs to: every calendar view lights up "Calendar". */
-const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' || r === 'calculator' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null);
+const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null);
+
+const UPDATED_KEY = 'routine-updated';
 
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
@@ -67,13 +72,47 @@ export function App() {
     needRefresh: [needRefresh],
     offlineReady: [offlineReady],
     updateServiceWorker,
-  } = useRegisterSW();
+  } = useRegisterSW({
+    // An installed app can stay open for days: look for a new version every hour.
+    onRegisteredSW: (_url, reg) => reg && setInterval(() => void reg.update(), 60 * 60 * 1000),
+  });
   useEffect(() => {
     if (offlineReady) toast('Ready to work offline');
   }, [offlineReady, toast]);
+  // New versions install themselves at a moment that can't interrupt anything: right after opening, on the next page
+  // change, or when the student leaves the app. The reload keeps the current page.
+  const openedAt = useRef(Date.now());
+  const applyUpdate = useCallback(() => {
+    try {
+      sessionStorage.setItem(UPDATED_KEY, '1');
+    } catch {
+      // No note after the reload; the update still applies.
+    }
+    void updateServiceWorker(true);
+  }, [updateServiceWorker]);
   useEffect(() => {
-    if (needRefresh) toast('A new version is available', { label: 'Update', run: () => void updateServiceWorker(true) });
-  }, [needRefresh, toast, updateServiceWorker]);
+    if (!needRefresh) return;
+    if (Date.now() - openedAt.current < 10_000) return applyUpdate();
+    const onHide = () => document.visibilityState === 'hidden' && applyUpdate();
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, [needRefresh, applyUpdate]);
+  const routeAtUpdate = useRef<string | null>(null);
+  useEffect(() => {
+    if (!needRefresh) return void (routeAtUpdate.current = null);
+    if (routeAtUpdate.current === null) routeAtUpdate.current = route;
+    else if (routeAtUpdate.current !== route) applyUpdate();
+  }, [needRefresh, route, applyUpdate]);
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(UPDATED_KEY)) {
+        sessionStorage.removeItem(UPDATED_KEY);
+        toast('Updated to the latest version');
+      }
+    } catch {
+      // Storage blocked: no note.
+    }
+  }, [toast]);
   useEffect(() => {
     const h = (e: Event) => {
       e.preventDefault();
@@ -128,6 +167,7 @@ export function App() {
     profile: <ProfileView />,
     developer: <DeveloperView />,
     calculator: <CalculatorView />,
+    marks: <MarksView />,
     admin: <p>This page is for staff. Sign in with your staff account.</p>,
   };
   const nav = NAV;
@@ -194,9 +234,6 @@ export function App() {
             {layout === 'desktop' && (
               <div className="mt-auto border-t border-[var(--rule)] pt-3">
                 <SyncStatus />
-                <a href="#/calculator" aria-current={route === 'calculator' ? 'page' : undefined} className="small flex min-h-[var(--tap)] items-center px-3 underline">
-                  Calculator
-                </a>
                 <a href="#/privacy" className="small flex min-h-[var(--tap)] items-center px-3 underline">
                   Privacy
                 </a>
@@ -292,9 +329,6 @@ export function App() {
             ))}
           </div>
           <SyncStatus />
-          <a href="#/calculator" className="btn justify-start" onClick={() => setMoreOpen(false)}>
-            <Icon icon={Calculator} /> Calculator
-          </a>
           <a href="#/privacy" className="btn justify-start" onClick={() => setMoreOpen(false)}>
             <Icon icon={Lock} /> Privacy
           </a>

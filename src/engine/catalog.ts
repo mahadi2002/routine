@@ -19,6 +19,26 @@ export interface CatalogCourse {
 export interface CurriculumRef {
   id: string;
   name: string;
+  /** Credits this batch's curriculum requires, where its own document states it. */
+  degreeCredits?: number;
+  minCgpa?: number;
+  /** The curriculum document the figures come from. */
+  source?: string;
+}
+
+export interface DegreeRequirement {
+  credits?: number;
+  minCgpa?: number;
+  /** True when the figures are this batch's own; false when they're the programme's current ones. */
+  forBatch: boolean;
+  source?: string;
+}
+
+/** What a student's batch needs to graduate: its own curriculum's figures, else the programme's current ones. */
+export function degreeRequirement(dept: Department | undefined, curriculumId: string | undefined): DegreeRequirement {
+  const batch = dept?.curricula.find((c) => c.id === curriculumId) ?? dept?.curricula[0];
+  if (batch?.degreeCredits) return { credits: batch.degreeCredits, minCgpa: batch.minCgpa ?? dept?.minCgpa, forBatch: true, source: batch.source };
+  return { credits: dept?.degreeCredits, minCgpa: dept?.minCgpa, forBatch: false };
 }
 
 /** One programme's course lists (data/uiu/courses/<programme>.json), loaded only when needed. */

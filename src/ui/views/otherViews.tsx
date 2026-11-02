@@ -210,13 +210,6 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
         </span>
         <Icon icon={ChevronRight} className="text-[var(--muted)]" />
       </a>
-      <a href="#/calculator" className="card pad flex min-w-0 items-center gap-3 hover:bg-[var(--surface-2)]">
-        <span className="min-w-0 flex-1">
-          <span className="h2 block">Calculator</span>
-          <span className="small muted block">CGPA and GPA, the GPA a target needs, and this term's tuition fees.</span>
-        </span>
-        <Icon icon={ChevronRight} className="text-[var(--muted)]" />
-      </a>
       <AccountSection />
 
       <section className="card pad flex flex-col gap-2" aria-labelledby="s-theme">
