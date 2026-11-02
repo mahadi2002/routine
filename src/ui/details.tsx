@@ -2,17 +2,18 @@ import { Check, CircleCheck, CircleX, ExternalLink, Minus, Plus, TriangleAlert, 
 import { useToggleDone } from './rewards';
 import { Icon } from './icons';
 import { useState } from 'react';
-import { newId, nowIso, postponeAssessment, saveAssessment, saveCourse, setAttendance, setClassNote } from '../db/repo';
+import { applyTaskEdit, newId, nowIso, postponeAssessment, saveAssessment, saveCourse, setAttendance, setClassNote } from '../db/repo';
 import type { AgendaItem } from '../engine/agenda';
 import { attendanceStats } from '../engine/attendance';
 import { formatDate, formatRange, formatTime, isISODate, WEEKDAY_SHORT } from '../engine/dates';
 import { deleteClass, editClass, editEvent, type EditScope } from '../engine/edits';
 import { ASSESSMENT_TYPES, assessmentLabel } from '../engine/eventTypes';
 import { movedFromLabel } from '../engine/carryOver';
+import { editTask, isDoneOn, repeatLabel } from '../engine/taskRepeat';
 import type { Course } from '../engine/types';
 import { safeUrl } from '../lib/safeUrl';
 import { useActions } from './actions';
-import { Field, ScopeDialog, useToast } from './components';
+import { Field, EVENT_NOUN, ScopeDialog, TASK_NOUN, useToast } from './components';
 import { useData, type AppData } from './data';
 import { courseHref } from './hooks';
 import { Glyph } from './glyph';
@@ -39,7 +40,7 @@ export function ItemDetail({ item }: { item: AgendaItem }) {
       {item.kind === 'class' && <ClassDetail item={item} data={data} />}
       {item.kind === 'assessment' && <AssessmentDetail id={item.refId} data={data} />}
       {item.kind === 'event' && <EventDetail id={item.refId} date={item.date} data={data} />}
-      {item.kind === 'task' && <TaskDetail id={item.refId} data={data} />}
+      {item.kind === 'task' && <TaskDetail id={item.refId} date={item.date} data={data} />}
       {item.kind === 'official' && <OfficialDetail item={item} data={data} />}
     </div>
   );
@@ -285,24 +286,38 @@ function EventDetail({ id, date, data }: { id: string; date: string; data: AppDa
           Delete
         </button>
       </div>
-      {askScope && <ScopeDialog action="Delete event" onClose={() => setAskScope(false)} onPick={(s) => void del(s)} />}
+      {askScope && <ScopeDialog action="Delete event" noun={EVENT_NOUN} onClose={() => setAskScope(false)} onPick={(s) => void del(s)} />}
     </>
   );
 }
 
-function TaskDetail({ id, data }: { id: string; data: AppData }) {
+function TaskDetail({ id, date, data }: { id: string; date: string; data: AppData }) {
   const actions = useActions();
   const toast = useToast();
   const toggleDone = useToggleDone();
+  const [askScope, setAskScope] = useState(false);
   const t = data.tasks.find((x) => x.id === id);
   if (!t) return <p className="muted">This item was deleted.</p>;
+  // For a repeating task, everything here is about the day that was opened.
+  const done = isDoneOn(t, date, data.taskLogs);
+  const del = async (scope: EditScope) => {
+    const removed = await applyTaskEdit(data.db, editTask(t, date, 'delete', scope, nowIso(), newId));
+    setAskScope(false);
+    actions.close();
+    const undo = async () => {
+      await data.db.tasks.put({ ...t, updatedAt: nowIso() });
+      await data.db.taskLogs.bulkPut(removed);
+    };
+    toast('Task deleted', { label: 'Undo', run: () => void undo() });
+  };
   return (
     <>
-      <button type="button" className={`btn self-start ${t.done ? '' : 'btn-primary'}`} aria-pressed={t.done} onClick={() => void toggleDone({ task: t })}>
-        <Icon icon={t.done ? Undo2 : Check} /> {t.done ? 'Mark not done' : 'Mark done'}
+      <button type="button" className={`btn self-start ${done ? '' : 'btn-primary'}`} aria-pressed={done} onClick={() => void toggleDone({ task: t, date })}>
+        <Icon icon={done ? Undo2 : Check} /> {done ? 'Mark not done' : t.repeat ? 'Mark done for this day' : 'Mark done'}
       </button>
+      {t.repeat && <p className="small muted">{repeatLabel(t.repeat)}</p>}
       <p className="small muted">Priority: {t.priority}</p>
-      {!t.done && !!t.moves?.length && (
+      {!t.repeat && !t.done && !!t.moves?.length && (
         <p className="small muted">
           Moved from {movedFromLabel(t.moves.at(-1)!.from, data.today)}
           {t.moves.length > 1 && `, first due ${formatDate(t.moves[0]!.from, { weekday: true })}`}
@@ -327,21 +342,14 @@ function TaskDetail({ id, data }: { id: string; data: AppData }) {
       )}
       {t.notes && <p className="wrap-safe whitespace-pre-wrap">{t.notes}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn" onClick={() => actions.show({ kind: 'task', task: t })}>
+        <button type="button" className="btn" onClick={() => actions.show({ kind: 'task', task: t, occurrenceDate: t.repeat ? date : undefined })}>
           Edit
         </button>
-        <button
-          type="button"
-          className="btn btn-danger"
-          onClick={async () => {
-            await data.db.tasks.delete(t.id);
-            actions.close();
-            toast('Task deleted', { label: 'Undo', run: () => void data.db.tasks.put({ ...t, updatedAt: nowIso() }) });
-          }}
-        >
+        <button type="button" className="btn btn-danger" onClick={() => (t.repeat ? setAskScope(true) : void del('all'))}>
           Delete
         </button>
       </div>
+      {askScope && <ScopeDialog action="Delete task" noun={TASK_NOUN} onClose={() => setAskScope(false)} onPick={(s) => void del(s)} />}
     </>
   );
 }

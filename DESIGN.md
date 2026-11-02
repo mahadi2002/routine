@@ -208,6 +208,12 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Chips are at least 44 × 44px, like every tap target. The day buttons and time fields stay for anything else.
 - **Curriculum search.** A search field over the student's curriculum, matching code (with or without the space) or title words. It shows up to six results as ruled lines (code, title, theory/lab and credits) and announces the count.
 - **Task timing ("When").** A chip group (Deadline / Time period / From – to). Its fields change with the choice: due date and an optional "by" time; a day with from and to times; or a first and last day. Period tasks sit in the agenda at their time.
+- **Repeats (tasks).** A "Repeats" select inside "When", under the timing fields: Doesn’t repeat / Every day / Every week, on chosen days / Every weekday (Sun–Thu, Bangladesh's working week, said in the label so nobody guesses).
+  - Hidden for From – to tasks, which already cover many days.
+  - Choosing a repeat renames the date field "First day". "Every week" adds the seven-day button row ("Repeat on", the same control as event repeats), starting on the first day's weekday.
+  - "Until" defaults to the end of the trimester from the official calendar, with a muted "The end of the trimester." under it while it's unchanged.
+  - Each day is its own item: Today, Calendar and Missed show one row per day, and ticking marks that day only. The Tasks view shows every missed day, the last week's ticked days and the next open day, never the whole trimester; each row's meta line adds "Every day" (or the days), and the tick's accessible name includes the date.
+  - The details panel's button reads "Mark done for this day" and shows "Every day until 31 Jan" under it. Edit and Delete on a repeating task ask "This task only / This and following tasks / All tasks in this series", the same dialog classes and events use.
 - **Missed.** Tasks and hand-ins (assignments, presentations, project updates, lab reports, not CTs or exams) whose time has passed undone.
   - On Today they sit under "Missed (n)", with gentle copy.
   - Each row has a ghost ink-blue tick ("Mark done") and a muted cross ("Let it go"). A let-go item stays gone.
@@ -215,7 +221,7 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
 - **Carry-over ("Move unfinished tasks to the next day").** A switch in its own Settings fold, "Unfinished tasks" (summary "Moved to the next day." or "Shown in Missed."), right after Reminders. Off by default; synced like other settings.
   - When on, a task whose day passed without a tick moves to today instead of Missed. It runs when the app opens and when the date changes (midnight with the app open), offline, in `src/engine/carryOver.ts`.
   - Deadlines keep their "by" time, periods keep their hours, spans keep their length (the first day shifts with the last). Weekends aren't skipped: a student's own work isn't tied to class days, so Thursday's task lands on the Friday weekend if that's when the app opens.
-  - Only the student's own tasks move. CTs, exams, hand-ins and official dates never do, and a task let go from Missed stays let go. Nothing moves after the trimester's last day (the end of finals).
+  - Only the student's own one-off tasks move. Repeating tasks (each day is ticked on its own), CTs, exams, hand-ins and official dates never do, and the task form hides the per-task choice for a repeating task. A task let go from Missed stays let go. Nothing moves after the trimester's last day (the end of finals).
   - Turning it on moves yesterday's leftovers straight away; anything older stays in Missed to tick or let go.
   - Each task can override it under "If it's not done by then" in the task form (your setting / move it / show it in Missed).
   - Each move is kept on the task (the last ten), and its `updatedAt` changes so sync carries it. Task details say "Moved from yesterday", "Moved from Tue" or "Moved from 20 Oct", plus the first due date after several moves.

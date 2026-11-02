@@ -1,9 +1,9 @@
 /**
  * Carry-over: unfinished tasks move to today instead of going to Missed. Pure: no UI or storage imports.
  *
- * Off by default. Only the student's own tasks move (assessments and official dates are never touched). A task
- * moves once its last day has passed without a tick; deadlines keep their time, periods keep their hours and spans
- * keep their length. Every move is kept on the task (`moves`), so it can say "moved from Tue".
+ * Off by default. Only the student's own one-off tasks move (repeating tasks, assessments and official dates never
+ * do). A task moves once its last day has passed without a tick; deadlines keep their time, periods keep their hours
+ * and spans keep their length. Every move is kept on the task (`moves`), so it can say "moved from Tue".
  */
 import { addDays, diffDays, formatDate, maxDate, WEEKDAY_SHORT, weekdayOf } from './dates';
 import type { CalendarVersion, ISODate, PostponeEntry, Task } from './types';
@@ -62,7 +62,8 @@ export function carryOver({ tasks, today, at, prefs, lastDay, letGo }: CarryOver
   if (today > lastDay) return [];
   return tasks
     .filter((t) => {
-      if (t.done || !t.due || t.due >= today || !carries(t, prefs)) return false;
+      // A repeating task's `due` is its first day and each day is ticked on its own, so it never moves.
+      if (t.repeat || t.done || !t.due || t.due >= today || !carries(t, prefs)) return false;
       if (letGo?.has(`task:${t.id}`)) return false;
       // Turning the setting on doesn't sweep up everything already overdue; a task set to move itself always does.
       return t.carryOver === true || !prefs.since || t.due >= prefs.since;

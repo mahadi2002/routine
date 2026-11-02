@@ -34,6 +34,12 @@ describe('carry-over', () => {
     expect(run([task()], { letGo: new Set(['task:t1']) })).toEqual([]);
   });
 
+  test('repeating tasks never move, even when set to', () => {
+    const daily = task({ due: '2026-11-02', repeat: { days: ['SAT', 'SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI'], until: '2026-11-30' } });
+    expect(run([daily])).toEqual([]);
+    expect(run([{ ...daily, carryOver: true }])).toEqual([]);
+  });
+
   test('running twice on the same day changes nothing more', () => {
     const once = run([task()]);
     expect(run(once)).toEqual([]);

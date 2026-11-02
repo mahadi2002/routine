@@ -7,7 +7,7 @@ export type Modal =
   | { kind: 'course'; course?: Course; preset?: CoursePreset }
   | { kind: 'assessment'; assessment?: Assessment; preset?: AssessmentPreset }
   | { kind: 'event'; event?: CustomEvent; occurrenceDate?: ISODate; preset?: { date?: ISODate; courseId?: string } }
-  | { kind: 'task'; task?: Task; preset?: { due?: ISODate; courseId?: string } }
+  | { kind: 'task'; task?: Task; occurrenceDate?: ISODate; preset?: { due?: ISODate; courseId?: string } }
   | { kind: 'new'; date?: ISODate }
   | { kind: 'importSlip' }
   | { kind: 'day'; date: ISODate };

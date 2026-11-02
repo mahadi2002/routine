@@ -164,6 +164,7 @@ function TermSummary({ checkin, onClose }: { checkin: TermCheckin; onClose: () =
   const finished = [
     ...data.tasks.filter((t) => t.done && t.doneAt).map((t) => ({ due: t.due, doneOn: todayInDhaka(new Date(t.doneAt!)) })),
     ...data.assessments.filter((a) => a.done && a.doneAt).map((a) => ({ due: a.date, doneOn: todayInDhaka(new Date(a.doneAt!)) })),
+    ...[...data.taskLogs.values()].filter((l) => l.done && l.doneAt).map((l) => ({ due: l.date, doneOn: todayInDhaka(new Date(l.doneAt!)) })),
   ];
   const onTime = finished.filter((c) => timingOf(c.due, c.doneOn) !== 'late').length;
   const term = checkin.grades ? gpa(checkin.grades) : undefined;

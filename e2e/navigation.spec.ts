@@ -64,6 +64,24 @@ test('phone: bottom tabs are Today, Calendar, Courses, Marks and More', async ({
   for (const label of ['Tasks', 'Calculator', 'Settings']) await expect(more.getByRole('link', { name: label, exact: true })).toBeVisible();
 });
 
+// A link in the More sheet closes the sheet and opens its page in one tap; closing used to step back over the page change.
+test('phone: links in the More sheet open their page', async ({ page }) => {
+  await importSample(page);
+  const tabs = page.getByRole('navigation', { name: 'Main' });
+  for (const [label, route] of [['Calculator', '#/calculator'], ['Settings', '#/settings']]) {
+    await tabs.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('dialog', { name: 'More' }).getByRole('link', { name: label, exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'More' })).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`${route}$`));
+    await page.waitForTimeout(300);
+    await expect(page).toHaveURL(new RegExp(`${route}$`));
+  }
+  // Back from there goes to the page before, not to the sheet.
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/calculator$/);
+  await expect(page.getByRole('dialog', { name: 'More' })).toHaveCount(0);
+});
+
 // Sat–Thu fits without sideways scrolling on laptop widths (Friday shows only when something is on it).
 for (const width of [1024, 1280, 1366]) {
   test(`the routine sheet needs no sideways scroll at ${width}px`, async ({ page }) => {

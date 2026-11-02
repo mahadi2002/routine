@@ -7,6 +7,7 @@ import type { Profile } from '../engine/profile';
 import { carryOver, carryOverPrefs } from '../engine/carryOver';
 import { colorOwner, type ColorOwner } from '../engine/colors';
 import { DEFAULT_EVENT_TYPES } from '../engine/eventTypes';
+import { taskLogKey, type TaskEditResult } from '../engine/taskRepeat';
 import type {
   Assessment,
   CalendarFile,
@@ -17,6 +18,7 @@ import type {
   EventTypeStyle,
   ISODate,
   Task,
+  TaskLog,
 } from '../engine/types';
 import type { RoutineDB } from './db';
 
@@ -194,6 +196,37 @@ export async function carryOverDue(db: RoutineDB, today: ISODate, lastDay: ISODa
     const moved = carryOver({ tasks, today, at: nowIso(), prefs, lastDay, letGo: new Set(letGo) });
     if (moved.length) await db.tasks.bulkPut(moved);
     return moved.length;
+  });
+}
+
+/** Ticks or unticks one day of a task: that day's log for a repeating task, the task itself otherwise. */
+export async function toggleTaskDay(db: RoutineDB, t: Task, date: ISODate | undefined) {
+  if (!t.repeat || !date) return toggleTask(db, t);
+  const key = taskLogKey(t.id, date);
+  const prev = await db.taskLogs.get(key);
+  const now = nowIso();
+  const done = !prev?.done;
+  await db.taskLogs.put({ key, taskId: t.id, date, done, doneAt: done ? now : undefined, updatedAt: now });
+}
+
+/**
+ * Writes the result of `editTask`: changed tasks, deleted tasks with their day ticks, and ticks that move to the new
+ * half of a split series. Returns the ticks it deleted, so an undo can put them back.
+ */
+export async function applyTaskEdit(db: RoutineDB, r: TaskEditResult): Promise<TaskLog[]> {
+  const now = nowIso();
+  return db.transaction('rw', [db.tasks, db.taskLogs], async () => {
+    await db.tasks.bulkPut(r.put);
+    await db.tasks.bulkDelete(r.remove);
+    const removed = r.remove.length ? await db.taskLogs.where('taskId').anyOf(r.remove).toArray() : [];
+    await db.taskLogs.bulkDelete(removed.map((l) => l.key));
+    const m = r.moveLogs;
+    if (m) {
+      const moving = await db.taskLogs.where('taskId').equals(m.from).filter((l) => l.date >= m.since).toArray();
+      await db.taskLogs.bulkDelete(moving.map((l) => l.key));
+      await db.taskLogs.bulkPut(moving.map((l) => ({ ...l, key: taskLogKey(m.to, l.date), taskId: m.to, updatedAt: now })));
+    }
+    return removed;
   });
 }
 

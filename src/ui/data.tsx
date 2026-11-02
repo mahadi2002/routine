@@ -20,6 +20,7 @@ import type {
   EventTypeId,
   EventTypeStyle,
   Task,
+  TaskLog,
 } from '../engine/types';
 
 export interface AppData {
@@ -31,6 +32,8 @@ export interface AppData {
   assessments: Assessment[];
   events: CustomEvent[];
   tasks: Task[];
+  /** Ticks for the days of repeating tasks, by `taskLogKey`. */
+  taskLogs: Map<string, TaskLog>;
   categories: Category[];
   categoryById: Map<string, Category>;
   logs: Map<string, ClassLog>;
@@ -80,20 +83,21 @@ export function DataProvider({ db, children }: { db: RoutineDB; children: ReactN
   const snapshot = useLiveQuery(async () => {
     if (!ready) return undefined;
     const active = ((await db.settings.get('activeTrimester'))?.value as string | undefined) ?? DEFAULT_TRIMESTER_ID;
-    const [calendar, trimester, courses, assessments, events, tasks, categories, logs, types, layerSettings] = await Promise.all([
+    const [calendar, trimester, courses, assessments, events, tasks, taskLogs, categories, logs, types, layerSettings] = await Promise.all([
       latestCalendar(db, active),
       db.trimesters.get(active),
       db.courses.where('trimesterId').equals(active).toArray(),
       db.assessments.toArray(),
       db.events.toArray(),
       db.tasks.toArray(),
+      db.taskLogs.toArray(),
       db.categories.toArray(),
       db.classLogs.toArray(),
       eventTypes(db),
       db.settings.bulkGet(['showOfficial', 'showTasks', seenKey(active), 'profile']),
     ]);
     const history = await db.calendarVersions.where('trimesterId').equals(active).toArray();
-    return { calendar, trimester, courses, assessments, events, tasks, categories, logs, types, layerSettings, history };
+    return { calendar, trimester, courses, assessments, events, tasks, taskLogs, categories, logs, types, layerSettings, history };
   }, [db, ready]);
 
   const value = useMemo((): AppData | null => {
@@ -111,6 +115,7 @@ export function DataProvider({ db, children }: { db: RoutineDB; children: ReactN
       assessments,
       events: snapshot.events,
       tasks: snapshot.tasks,
+      taskLogs: new Map(snapshot.taskLogs.map((l) => [l.key, l])),
       categories,
       categoryById: new Map(categories.map((c) => [c.id, c])),
       logs: new Map(snapshot.logs.map((l) => [l.key, l])),

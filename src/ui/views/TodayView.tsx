@@ -357,7 +357,7 @@ function MissedRow({ item, letGo }: { item: AgendaItem; letGo: ReadonlySet<strin
   const markDone = () => {
     const task = item.kind === 'task' ? data.tasks.find((t) => t.id === item.refId) : undefined;
     const assessment = item.kind === 'assessment' ? data.assessments.find((a) => a.id === item.refId) : undefined;
-    if (task) void toggleDone({ task });
+    if (task) void toggleDone({ task, date: item.date });
     else if (assessment) void toggleDone({ assessment });
   };
   return (

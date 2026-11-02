@@ -275,6 +275,13 @@ export interface Task {
   dueTime?: HM;
   /** How the task is timed: a deadline (the default), a time period on `due`, or a span ending on `due`. */
   timing?: TaskTiming;
+  /**
+   * Repeats on these weekdays from `due` until `repeat.until`. Each day's tick lives in a `TaskLog`, not in `done`.
+   * See `taskRepeat.ts`. Only deadline and time-period tasks repeat.
+   */
+  repeat?: Repeat;
+  /** Days removed from the repeat ("this one" edits and deletes). */
+  exdates?: ISODate[];
   done: boolean;
   /** When it was marked done (ISO timestamp); used for on-time streaks. */
   doneAt?: string;
@@ -298,6 +305,18 @@ export interface Category {
   color: string;
   hidden?: boolean;
   updatedAt?: string;
+}
+
+/** Done state of one day of a repeating task, keyed by (taskId, date). */
+export interface TaskLog {
+  /** `${taskId}|${date}` */
+  key: string;
+  taskId: string;
+  date: ISODate;
+  done: boolean;
+  /** When it was marked done (ISO timestamp); used for on-time streaks. */
+  doneAt?: string;
+  updatedAt: string;
 }
 
 /** Attendance tick and note for one class, keyed by (courseId, date). */

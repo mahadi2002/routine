@@ -3,7 +3,8 @@ import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { RoutineDB, type UserTable } from '../../src/db/db';
-import { saveAssessment, saveCourse, seed, setAttendance } from '../../src/db/repo';
+import { saveAssessment, saveCourse, seed, setAttendance, toggleTaskDay } from '../../src/db/repo';
+import { WEEK } from '../../src/engine/dates';
 import { course } from '../../src/engine/test-helpers';
 import { syncOnce, type PushRow, type RemoteRow, type SyncBackend } from '../../src/sync/sync';
 
@@ -81,6 +82,16 @@ test('an edit made offline on a phone appears on a laptop after reconnecting (re
   expect((await laptop.courses.get('c1'))?.teacher).toBe('Edited offline');
   expect((await laptop.assessments.get('ct1'))?.type).toBe('ct');
   expect((await laptop.classLogs.get('c1|2026-11-03'))?.status).toBe('present');
+
+  // One day of a repeating task, ticked on the laptop, reaches the phone; the next day stays open.
+  const daily = { id: 't1', title: 'Study', due: '2026-11-02', repeat: { days: [...WEEK], until: '2026-11-30' }, done: false, priority: 'medium' as const, subtasks: [], createdAt: '2026-11-02T00:00:00.000Z', updatedAt: '2026-11-02T00:00:00.000Z' };
+  await laptop.tasks.put(daily);
+  await toggleTaskDay(laptop, daily, '2026-11-02');
+  await syncOnce(laptop, laptopApi, USER);
+  await syncOnce(phone, phoneApi, USER);
+  expect((await phone.tasks.get('t1'))?.repeat?.until).toBe('2026-11-30');
+  expect((await phone.taskLogs.get('t1|2026-11-02'))?.done).toBe(true);
+  expect(await phone.taskLogs.get('t1|2026-11-03')).toBeUndefined();
 
   // Delete on the laptop reaches the phone as a tombstone.
   await laptop.assessments.delete('ct1');
