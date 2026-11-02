@@ -74,3 +74,35 @@ test('after finals: "I passed everything" ends in congratulations; grades give a
   await review.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByRole('region', { name: 'Fall 2026 is done' })).toContainText('Nothing failed. Well done.');
 });
+
+test('an "every day" task is ticked one day at a time', async ({ page }) => {
+  await importSample(page);
+  await page.goto('/#/tasks');
+  await page.getByRole('button', { name: 'Add task' }).first().click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByLabel('Task').fill('Study 1 hour');
+  await dlg.getByLabel('Due date').fill('2026-11-03');
+  await dlg.getByLabel('Repeats').selectOption('Every day');
+  // Runs to the end of the trimester unless changed.
+  await expect(dlg.getByText('The end of the trimester.')).toBeVisible();
+  await dlg.getByLabel('First day').fill('2026-11-03');
+  await dlg.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  // Today (Tue 3 Nov) is on the list; ticking it marks that day only.
+  const main = page.getByRole('main');
+  await main.getByRole('checkbox', { name: /^Done: Study 1 hour, Tue.*3 Nov/ }).click();
+  await expect(main.getByRole('region', { name: 'Done' }).getByRole('checkbox', { name: /Study 1 hour, Tue.*3 Nov/ })).toHaveAttribute('aria-checked', 'true');
+  const tomorrow = main.getByRole('region', { name: 'To do' }).getByRole('checkbox', { name: /^Done: Study 1 hour, Wed.*4 Nov/ });
+  await expect(tomorrow).toHaveAttribute('aria-checked', 'false');
+  await expect(main.getByText('Every day').first()).toBeVisible();
+
+  // The calendar shows tomorrow's still open; a day later, the unticked Wednesday is missed.
+  await page.clock.setFixedTime(new Date('2026-11-05T04:00:00Z'));
+  await page.reload();
+  await page.goto('/#/today');
+  const missed = page.getByRole('region', { name: /^Missed/ });
+  await expect(missed.getByRole('button', { name: /^Mark done: Study 1 hour/ })).toHaveCount(1);
+  await page.goto('/#/tasks');
+  await expect(main.getByRole('region', { name: 'Missed' }).getByRole('checkbox', { name: /Study 1 hour, Wed.*4 Nov/ })).toHaveAttribute('aria-checked', 'false');
+});

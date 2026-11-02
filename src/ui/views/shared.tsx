@@ -19,6 +19,7 @@ export function useItems(from: ISODate, to: ISODate, spread = false): AgendaItem
           assessments: data.assessments,
           events: data.events,
           tasks: data.tasks,
+          taskLogs: data.taskLogs,
         },
         from,
         to,

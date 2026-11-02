@@ -4,7 +4,10 @@ import { course } from '../engine/test-helpers';
 import { safeUrl } from '../lib/safeUrl';
 import { BackupError, exportBackup, importBackup, parseBackup } from './backup';
 import { RoutineDB } from './db';
-import { assignColor, deleteCourse, eventTypes, latestCalendar, postponeAssessment, seed, setAttendance } from './repo';
+import { WEEK } from '../engine/dates';
+import { editTask } from '../engine/taskRepeat';
+import type { Task } from '../engine/types';
+import { applyTaskEdit, assignColor, deleteCourse, eventTypes, latestCalendar, postponeAssessment, seed, setAttendance, toggleTaskDay } from './repo';
 
 let db: RoutineDB;
 beforeEach(async () => {
@@ -52,7 +55,50 @@ describe('records', () => {
   });
 });
 
+const daily: Task = { id: 't', title: 'Study', due: '2026-11-02', repeat: { days: [...WEEK], until: '2026-11-30' }, done: false, priority: 'medium', subtasks: [], createdAt: '', updatedAt: '' };
+
+describe('repeating tasks', () => {
+  test('ticking one day writes that day only, and ticking again clears it', async () => {
+    await db.tasks.put(daily);
+    await toggleTaskDay(db, daily, '2026-11-02');
+    expect((await db.taskLogs.get('t|2026-11-02'))?.done).toBe(true);
+    expect(await db.taskLogs.get('t|2026-11-03')).toBeUndefined();
+    expect((await db.tasks.get('t'))?.done).toBe(false);
+    await toggleTaskDay(db, daily, '2026-11-02');
+    expect((await db.taskLogs.get('t|2026-11-02'))?.done).toBe(false);
+  });
+
+  test('a split moves later ticks to the new series; deleting removes the ticks', async () => {
+    await db.tasks.put(daily);
+    await toggleTaskDay(db, daily, '2026-11-02');
+    await toggleTaskDay(db, daily, '2026-11-05');
+    const r = editTask(daily, '2026-11-04', { title: 'Revise', due: '2026-11-04', repeat: daily.repeat }, 'following', '2026-11-04T00:00:00.000Z', () => 'u');
+    await applyTaskEdit(db, r);
+    expect((await db.taskLogs.where('taskId').equals('t').toArray()).map((l) => l.date)).toEqual(['2026-11-02']);
+    expect((await db.taskLogs.get('u|2026-11-05'))?.done).toBe(true);
+    const removed = await applyTaskEdit(db, editTask((await db.tasks.get('u'))!, '2026-11-04', 'delete', 'all', ''));
+    expect(removed.map((l) => l.key)).toEqual(['u|2026-11-05']);
+    expect(await db.taskLogs.where('taskId').equals('u').count()).toBe(0);
+  });
+});
+
 describe('backup', () => {
+  test('carries repeating tasks and their day ticks; older files without them still restore', async () => {
+    await db.tasks.put(daily);
+    await toggleTaskDay(db, daily, '2026-11-02');
+    const json = JSON.parse(JSON.stringify(await exportBackup(db)));
+    const other = new RoutineDB(`test-${Math.random()}`);
+    await importBackup(other, parseBackup(json));
+    expect((await other.tasks.get('t'))?.repeat?.until).toBe('2026-11-30');
+    expect((await other.taskLogs.get('t|2026-11-02'))?.done).toBe(true);
+    delete json.data.taskLogs;
+    json.version = 1;
+    expect(parseBackup(json).data.taskLogs).toEqual([]);
+    json.data.tasks[0].repeat.days = ['XYZ'];
+    expect(() => parseBackup(json)).toThrow(/task 0 repeat/);
+    await other.delete();
+  });
+
   test('round-trips through JSON', async () => {
     await db.courses.put(course({ id: 'c1', days: ['SAT'] }));
     await setAttendance(db, 'c1', '2026-10-31', 'absent');

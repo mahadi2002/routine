@@ -2,20 +2,21 @@ import { Plus, Search, TriangleAlert, X } from 'lucide-react';
 import { Icon } from './icons';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useProgrammeCourses } from './catalogHooks';
-import { assignColor, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
+import { applyTaskEdit, assignColor, newId, nowIso, ownersOf, saveAssessment, saveCourse } from '../db/repo';
 import { curriculumCourses, findCatalogCourse, type CatalogCourse } from '../engine/catalog';
 import { nextFreeColor, type ColorOwner } from '../engine/colors';
-import { formatDate, formatTime, isHM, isISODate, WEEK, WEEKDAY_SHORT, hmToMinutes } from '../engine/dates';
+import { formatDate, formatTime, isHM, isISODate, WEEK, WEEKDAY_SHORT, hmToMinutes, weekdayOf } from '../engine/dates';
 import { editEvent, type EditScope } from '../engine/edits';
 import { ASSESSMENT_TYPES, assessmentLabel } from '../engine/eventTypes';
 import { suggestTheoryLink } from '../engine/linking';
 import { DAY_PAIRS, LAB_SLOTS, sameDays, sameSlot, THEORY_SLOTS } from '../engine/slots';
 import { timingError, timingOfTask } from '../engine/taskTiming';
-import { classTimeOn, nextClass } from '../engine/schedule';
+import { editTask, repeatChoice, repeatDays, repeatError, taskLogKey, type RepeatChoice, type TaskPatch } from '../engine/taskRepeat';
+import { calendarEnd, classTimeOn, nextClass } from '../engine/schedule';
 import { detectConflicts } from '../engine/conflicts';
 import type { Assessment, Course, CourseKind, CustomEvent, EventTypeId, Priority, Session, Task, TaskTiming, Weekday } from '../engine/types';
 import { safeUrl } from '../lib/safeUrl';
-import { ColorPicker, Dialog, Field, ScopeDialog, useToast } from './components';
+import { ColorPicker, Dialog, Field, EVENT_NOUN, ScopeDialog, TASK_NOUN, useToast } from './components';
 import { useData } from './data';
 import { courseColor } from './items';
 import { TemplateSuggestion } from './templates';
@@ -783,34 +784,75 @@ export function EventForm({ event, occurrenceDate, preset, onClose }: { event?: 
           )}
         </form>
       </Dialog>
-      {askScope && <ScopeDialog action="Change event" onClose={() => setAskScope(false)} onPick={(s) => void save(s)} />}
+      {askScope && <ScopeDialog action="Change event" noun={EVENT_NOUN} onClose={() => setAskScope(false)} onPick={(s) => void save(s)} />}
     </>
   );
 }
 
 // ---------- Task ----------
 
-export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { due?: string; courseId?: string }; onClose: () => void }) {
+export function TaskForm({
+  task,
+  occurrenceDate,
+  preset,
+  onClose,
+}: {
+  task?: Task;
+  /** The day of a repeating task that was opened; saving asks whether the change is for that day, it and later days, or all. */
+  occurrenceDate?: string;
+  preset?: { due?: string; courseId?: string };
+  onClose: () => void;
+}) {
   const data = useData();
   const toast = useToast();
   const [newTaskId] = useState(newId);
   const saving = useRef(false);
   const [title, setTitle] = useState(task?.title ?? '');
-  const [due, setDue] = useState(task?.due ?? preset?.due ?? '');
+  const [due, setDue] = useState(occurrenceDate ?? task?.due ?? preset?.due ?? '');
   const [dueTime, setDueTime] = useState(task?.dueTime ?? '');
   const initial = timingOfTask(task ?? {});
   const [mode, setMode] = useState<TaskTiming['mode']>(initial.mode);
   const [periodStart, setPeriodStart] = useState(initial.mode === 'period' ? initial.start : '16:00');
   const [periodEnd, setPeriodEnd] = useState(initial.mode === 'period' ? initial.end : '18:00');
   const [spanFrom, setSpanFrom] = useState(initial.mode === 'span' ? initial.from : '');
+  const [repeat, setRepeat] = useState<RepeatChoice>(repeatChoice(task?.repeat));
+  const [repeatOn, setRepeatOn] = useState<Weekday[]>(task?.repeat?.days ?? []);
+  // A repeat runs to the end of the trimester unless the student says otherwise.
+  const trimesterEnd = calendarEnd(data.calendar);
+  const [until, setUntil] = useState(task?.repeat?.until ?? trimesterEnd);
   const [priority, setPriority] = useState<Priority>(task?.priority ?? 'medium');
   const [categoryId, setCategoryId] = useState(task?.categoryId ?? '');
   const [courseId, setCourseId] = useState(task?.courseId ?? preset?.courseId ?? '');
   const [subtasks, setSubtasks] = useState(task?.subtasks ?? []);
   const [notes, setNotes] = useState(task?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState<TaskPatch | null>(null);
+  // A from – to task already covers many days, so only deadlines and time periods repeat.
+  const repeats = mode !== 'span' && repeat !== 'none';
 
-  async function submit(e: FormEvent) {
+  function pickRepeat(choice: RepeatChoice) {
+    setRepeat(choice);
+    // "Every week" starts on the first day's weekday; the student can add more.
+    if (choice === 'weekly' && !repeatOn.length && isISODate(due)) setRepeatOn([weekdayOf(due)]);
+  }
+
+  async function save(patch: TaskPatch, scope: EditScope) {
+    // Saved once per click burst: a double click (or Enter twice) must not add a second copy.
+    if (saving.current) return;
+    saving.current = true;
+    setTimeout(() => (saving.current = false), 1000);
+    const now = nowIso();
+    if (task) {
+      const date = occurrenceDate ?? task.due ?? '';
+      await applyTaskEdit(data.db, editTask(task, date, patch, scope, now, newId, data.taskLogs.get(taskLogKey(task.id, date))));
+    } else {
+      await data.db.tasks.put({ ...patch, id: newTaskId, title: title.trim(), done: false, priority, subtasks: patch.subtasks ?? [], createdAt: now, updatedAt: now });
+    }
+    toast(task ? 'Task saved' : 'Task added');
+    onClose();
+  }
+
+  function submit(e: FormEvent) {
     e.preventDefault();
     if (!title.trim()) return setError('Give the task a title.');
     if (due && !isISODate(due)) return setError('Pick a valid due date.');
@@ -819,31 +861,28 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
     if (mode === 'span' && !isISODate(spanFrom)) return setError('Pick the first day.');
     const wrong = timingError(due || undefined, timing);
     if (wrong) return setError(wrong);
-    // Saved once per click burst: a double click (or Enter twice) must not add a second copy.
-    if (saving.current) return;
-    saving.current = true;
-    setTimeout(() => (saving.current = false), 1000);
-    const now = nowIso();
-    await data.db.tasks.put({
-      id: task?.id ?? newTaskId,
+    const rule = repeats ? { days: repeatDays(repeat, repeatOn), until } : undefined;
+    const badRepeat = repeatError(due || undefined, timing, rule);
+    if (badRepeat) return setError(badRepeat);
+    setError(null);
+    const patch: TaskPatch = {
       title: title.trim(),
       due: due || undefined,
       dueTime: mode === 'deadline' && due && dueTime ? dueTime : undefined,
       timing: mode === 'deadline' ? undefined : timing,
-      done: task?.done ?? false,
+      repeat: rule,
       priority,
       subtasks: subtasks.filter((s) => s.title.trim()),
       categoryId: categoryId || undefined,
       courseId: courseId || undefined,
       notes: notes.trim() || undefined,
-      createdAt: task?.createdAt ?? now,
-      updatedAt: now,
-    });
-    toast(task ? 'Task saved' : 'Task added');
-    onClose();
+    };
+    if (task?.repeat) setPending(patch);
+    else void save(patch, 'all');
   }
 
   return (
+    <>
     <Dialog guard
       title={task ? 'Edit task' : 'Add task'}
       onClose={onClose}
@@ -872,14 +911,14 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
           </div>
           {mode === 'deadline' && (
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Due date">{(id) => <input id={id} type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
+              <Field label={repeats ? 'First day' : 'Due date'}>{(id) => <input id={id} type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
               <Field label="By (optional)">{(id) => <input id={id} type="time" className="input" value={dueTime} disabled={!due} onChange={(e) => setDueTime(e.target.value)} />}</Field>
             </div>
           )}
           {mode === 'period' && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <div className="col-span-2 sm:col-span-1">
-                <Field label="Day">{(id) => <input id={id} type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
+                <Field label={repeats ? 'First day' : 'Day'}>{(id) => <input id={id} type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
               </div>
               <Field label="From">{(id) => <input id={id} type="time" className="input" value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} />}</Field>
               <Field label="To">{(id) => <input id={id} type="time" className="input" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} />}</Field>
@@ -890,6 +929,24 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
               <Field label="First day">{(id) => <input id={id} type="date" className="input" value={spanFrom} onChange={(e) => setSpanFrom(e.target.value)} />}</Field>
               <Field label="Last day">{(id) => <input id={id} type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
             </div>
+          )}
+          {mode !== 'span' && (
+            <Field label="Repeats">
+              {(id) => (
+                <select id={id} className="input" value={repeat} onChange={(e) => pickRepeat(e.target.value as RepeatChoice)}>
+                  <option value="none">Doesn’t repeat</option>
+                  <option value="daily">Every day</option>
+                  <option value="weekly">Every week, on chosen days</option>
+                  <option value="weekdays">Every weekday (Sun–Thu)</option>
+                </select>
+              )}
+            </Field>
+          )}
+          {repeats && repeat === 'weekly' && <DayPicker days={repeatOn} onChange={setRepeatOn} legend="Repeat on" />}
+          {repeats && (
+            <Field label="Until" hint={until === trimesterEnd ? 'The end of the trimester.' : undefined}>
+              {(id) => <input id={id} type="date" className="input" value={until} onChange={(e) => setUntil(e.target.value)} />}
+            </Field>
           )}
         </fieldset>
         <fieldset className="min-w-0">
@@ -955,5 +1012,7 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
         )}
       </form>
     </Dialog>
+    {pending && <ScopeDialog action="Change task" noun={TASK_NOUN} onClose={() => setPending(null)} onPick={(scope) => void save(pending, scope)} />}
+    </>
   );
 }

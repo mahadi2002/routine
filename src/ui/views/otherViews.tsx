@@ -12,7 +12,8 @@ import { groupCourses } from '../../engine/linking';
 import { nextFreeColor } from '../../engine/colors';
 import { search } from '../../engine/agenda';
 import { formatDate, formatRange, formatTime, nowHMInDhaka } from '../../engine/dates';
-import { isMissed, timingOfTask } from '../../engine/taskTiming';
+import { timingOfTask } from '../../engine/taskTiming';
+import { repeatLabel, taskRows, type TaskRow } from '../../engine/taskRepeat';
 import type { Category, EventTypeStyle, Task } from '../../engine/types';
 import { useActions } from '../actions';
 import { ColorPicker, Dialog, Empty, Field, ICON_CHOICES, IconPicker, Toggle, useToast } from '../components';
@@ -72,13 +73,13 @@ export function CoursesView() {
 
 const justDone = (at?: string) => !!at && Date.now() - Date.parse(at) < 2000;
 
-/** "Due Thu 5 Nov 9:00 PM", "Sat 7 Nov, 6:00 PM – 8:00 PM" or "20 Nov – 1 Dec". */
-function whenLabel(t: Task): string | undefined {
-  if (!t.due) return undefined;
+/** "Due Thu 5 Nov 9:00 PM", "Sat 7 Nov, 6:00 PM – 8:00 PM" or "20 Nov – 1 Dec"; `date` is the day of a repeating task. */
+function whenLabel(t: Task, date = t.due): string | undefined {
+  if (!date) return undefined;
   const timing = timingOfTask(t);
-  if (timing.mode === 'period') return `${formatDate(t.due, { weekday: true })}, ${formatTime(timing.start)} – ${formatTime(timing.end)}`;
-  if (timing.mode === 'span') return formatRange(timing.from, t.due);
-  return `Due ${formatDate(t.due, { weekday: true })}${t.dueTime ? ` ${formatTime(t.dueTime)}` : ''}`;
+  if (timing.mode === 'period') return `${formatDate(date, { weekday: true })}, ${formatTime(timing.start)} – ${formatTime(timing.end)}`;
+  if (timing.mode === 'span') return formatRange(timing.from, date);
+  return `Due ${formatDate(date, { weekday: true })}${t.dueTime ? ` ${formatTime(t.dueTime)}` : ''}`;
 }
 
 export function TasksView() {
@@ -88,13 +89,14 @@ export function TasksView() {
   const [cat, setCat] = useState('');
   const tasks = data.tasks.filter((t) => !cat || t.categoryId === cat);
   const prio = { high: 0, medium: 1, low: 2 };
-  const sort = (a: Task, b: Task) => (a.due ?? '9999').localeCompare(b.due ?? '9999') || prio[a.priority] - prio[b.priority];
+  const sort = (a: TaskRow, b: TaskRow) => (a.date ?? '9999').localeCompare(b.date ?? '9999') || prio[a.task.priority] - prio[b.task.priority];
   const now = nowHMInDhaka();
-  const missed = (t: Task) => isMissed(t, data.today, now);
-  const groups: [string, Task[]][] = [
-    ['Missed', tasks.filter((t) => missed(t)).sort(sort)],
-    ['To do', tasks.filter((t) => !t.done && !missed(t)).sort(sort)],
-    ['Done', tasks.filter((t) => t.done).sort(sort)],
+  // A repeating task shows one line per day: each missed day, the past week's ticks and the next open day.
+  const rows = tasks.flatMap((t) => taskRows(t, data.taskLogs, data.today, now));
+  const groups: [string, TaskRow[]][] = [
+    ['Missed', rows.filter((r) => r.missed).sort(sort)],
+    ['To do', rows.filter((r) => !r.done && !r.missed).sort(sort)],
+    ['Done', rows.filter((r) => r.done).sort(sort)],
   ];
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -122,38 +124,42 @@ export function TasksView() {
                 {label} ({list.length})
               </h2>
               <ul className="flex flex-col">
-                {list.map((t) => {
+                {list.map(({ task: t, date, done, doneAt }) => {
                   const c = t.categoryId ? data.categoryById.get(t.categoryId) : undefined;
                   const subDone = t.subtasks.filter((s) => s.done).length;
                   return (
-                    <li key={t.id} className="flex min-w-0 items-center gap-1 border-t border-[var(--rule)] pr-2">
+                    <li key={`${t.id}:${date ?? ''}`} className="flex min-w-0 items-center gap-1 border-t border-[var(--rule)] pr-2">
                       <button
                         type="button"
                         role="checkbox"
-                        aria-checked={t.done}
-                        aria-label={`Done: ${t.title}`}
-                        onClick={() => void toggleDone({ task: t })}
+                        aria-checked={done}
+                        aria-label={t.repeat && date ? `Done: ${t.title}, ${formatDate(date, { weekday: true })}` : `Done: ${t.title}`}
+                        onClick={() => void toggleDone({ task: t, date })}
                         className="grid min-h-[var(--tap)] min-w-[var(--tap)] place-items-center"
                       >
-                        <span className={`grid h-6 w-6 place-items-center rounded-md border-2 ${t.done ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--muted)]'}`}>
+                        <span className={`grid h-6 w-6 place-items-center rounded-md border-2 ${done ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--muted)]'}`}>
                           {/* Drawn in ink only the moment it is ticked; earlier ticks sit still. */}
-                          {t.done && <Icon icon={Check} size={16} className={justDone(t.doneAt) ? 'draw-in' : ''} />}
+                          {done && <Icon icon={Check} size={16} className={justDone(doneAt) ? 'draw-in' : ''} />}
                         </span>
                       </button>
-                      <button type="button" className="min-h-[var(--tap)] min-w-0 flex-1 py-1 text-left" onClick={() => actions.show({ kind: 'task', task: t })}>
-                        <span className={`flex min-w-0 items-center font-semibold ${t.done ? 'opacity-60' : ''}`} title={t.title}>
+                      <button
+                        type="button"
+                        className="min-h-[var(--tap)] min-w-0 flex-1 py-1 text-left"
+                        onClick={() => actions.show({ kind: 'task', task: t, occurrenceDate: t.repeat ? date : undefined })}
+                      >
+                        <span className={`flex min-w-0 items-center font-semibold ${done ? 'opacity-60' : ''}`} title={t.title}>
                           {t.priority === 'high' && (
                             <span className="mr-1 inline-flex shrink-0 text-[var(--danger)]" title="High priority">
                               <Icon icon={CircleAlert} size={16} />
                               <span className="sr-only">High priority: </span>
                             </span>
                           )}
-                          <span className={`strike truncate-safe ${t.done ? 'done' : ''}`}>{t.title}</span>
+                          <span className={`strike truncate-safe ${done ? 'done' : ''}`}>{t.title}</span>
                         </span>
                         <span className="small muted flex min-w-0 items-center gap-1.5">
                           <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: c?.color ?? data.typeById.get('task')?.color }} />
                           <span className="truncate-safe">
-                            {[c && `${c.icon} ${c.name}`, whenLabel(t), t.subtasks.length && `${subDone}/${t.subtasks.length} subtasks`].filter(Boolean).join(' · ') || 'No due date'}
+                            {[c && `${c.icon} ${c.name}`, whenLabel(t, date), t.repeat && repeatLabel(t.repeat, false), t.subtasks.length && `${subDone}/${t.subtasks.length} subtasks`].filter(Boolean).join(' · ') || 'No due date'}
                           </span>
                         </span>
                       </button>

@@ -66,7 +66,7 @@ export default function DownloadsView({ asSheet = false }: { asSheet?: boolean }
   const presets = usePresets(data);
 
   const all = buildAgenda(
-    { calendar: data.calendar, courses: data.courses, occurrences: data.schedule.occurrences, assessments: data.assessments, events: data.events, tasks: data.tasks },
+    { calendar: data.calendar, courses: data.courses, occurrences: data.schedule.occurrences, assessments: data.assessments, events: data.events, tasks: data.tasks, taskLogs: data.taskLogs },
     f.from,
     f.to,
   );
@@ -122,7 +122,7 @@ export default function DownloadsView({ asSheet = false }: { asSheet?: boolean }
   const weekBlocks = () => {
     const s = startOfWeek(data.today);
     const week = applyFilter(
-      buildAgenda({ calendar: data.calendar, courses: data.courses, occurrences: data.schedule.occurrences, assessments: data.assessments, events: data.events, tasks: data.tasks }, s, addDays(s, 6)),
+      buildAgenda({ calendar: data.calendar, courses: data.courses, occurrences: data.schedule.occurrences, assessments: data.assessments, events: data.events, tasks: data.tasks, taskLogs: data.taskLogs }, s, addDays(s, 6)),
       { ...f, from: s, to: addDays(s, 6) },
       data.courses,
     );

@@ -5,7 +5,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { BUNDLED, buildFeed, CALENDAR_COLUMNS, feedTrimester, rowToCalendar } from './feed.bundle.js';
 
 const TOKEN = /^[0-9a-f]{64}$/;
-const TABLES = ['courses', 'assessments', 'events', 'tasks', 'categories', 'settings'];
+const TABLES = ['courses', 'assessments', 'events', 'tasks', 'taskLogs', 'categories', 'settings'];
 const DEFAULT_TRIMESTER = BUNDLED[0].trimester.id;
 const NAMES = new Map(BUNDLED.map((f) => [f.trimester.id, f.trimester.name]));
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });

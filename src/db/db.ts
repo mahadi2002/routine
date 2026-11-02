@@ -9,6 +9,7 @@ import type {
   CustomEvent,
   Institution,
   Task,
+  TaskLog,
   Trimester,
 } from '../engine/types';
 
@@ -37,6 +38,7 @@ export class RoutineDB extends Dexie {
   tasks!: EntityTable<Task, 'id'>;
   categories!: EntityTable<Category, 'id'>;
   classLogs!: EntityTable<ClassLog, 'key'>;
+  taskLogs!: EntityTable<TaskLog, 'key'>;
   settings!: EntityTable<Setting, 'key'>;
   presets!: EntityTable<ExportPreset, 'id'>;
   syncShadow!: EntityTable<SyncShadow, 'key'>;
@@ -58,6 +60,7 @@ export class RoutineDB extends Dexie {
       presets: 'id',
     });
     this.version(2).stores({ syncShadow: 'key', syncMeta: 'key' });
+    this.version(3).stores({ taskLogs: 'key, taskId, date' });
   }
 }
 
@@ -78,5 +81,5 @@ export interface SyncMeta {
   lastSyncedAt?: string;
 }
 
-export const USER_TABLES = ['courses', 'assessments', 'events', 'tasks', 'categories', 'classLogs', 'settings', 'presets'] as const;
+export const USER_TABLES = ['courses', 'assessments', 'events', 'tasks', 'categories', 'classLogs', 'taskLogs', 'settings', 'presets'] as const;
 export type UserTable = (typeof USER_TABLES)[number];

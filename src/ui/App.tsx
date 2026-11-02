@@ -463,7 +463,7 @@ function ModalView({ modal, onClose }: { modal: Modal; onClose: () => void }) {
     case 'event':
       return <EventForm event={modal.event} occurrenceDate={modal.occurrenceDate} preset={modal.preset} onClose={onClose} />;
     case 'task':
-      return <TaskForm task={modal.task} preset={modal.preset} onClose={onClose} />;
+      return <TaskForm task={modal.task} occurrenceDate={modal.occurrenceDate} preset={modal.preset} onClose={onClose} />;
     case 'importSlip':
       return <ImportSlipDialog onClose={onClose} />;
     case 'day':

@@ -314,18 +314,33 @@ export function useTabs<T extends string>(ids: readonly T[], selected: T, select
 
 // ---------- Edit scope ----------
 
-export function ScopeDialog({ action, onPick, onClose }: { action: string; onPick: (s: EditScope) => void; onClose: () => void }) {
+export const EVENT_NOUN = ['event', 'events'] as const;
+export const TASK_NOUN = ['task', 'tasks'] as const;
+
+/** "This one / this and following / all" for a repeating class, event or task. `noun` is singular and plural. */
+export function ScopeDialog({
+  action,
+  noun = ['class', 'classes'],
+  onPick,
+  onClose,
+}: {
+  action: string;
+  noun?: readonly [string, string];
+  onPick: (s: EditScope) => void;
+  onClose: () => void;
+}) {
+  const [one, many] = noun;
   return (
-    <Dialog title={`${action}: which classes?`} onClose={onClose}>
+    <Dialog title={`${action}: which ${many}?`} onClose={onClose}>
       <div className="flex flex-col gap-2">
         <button type="button" className="btn justify-start" onClick={() => onPick('one')}>
-          This class only
+          This {one} only
         </button>
         <button type="button" className="btn justify-start" onClick={() => onPick('following')}>
-          This and following classes
+          This and following {many}
         </button>
         <button type="button" className="btn justify-start" onClick={() => onPick('all')}>
-          All classes in this series
+          All {many} in this series
         </button>
       </div>
     </Dialog>
