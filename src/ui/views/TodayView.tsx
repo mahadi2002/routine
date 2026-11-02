@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, Check, Clock, FileUp, MapPin, Moon, Plus, TriangleAlert, UserRound, X } from 'lucide-react';
+import { BookOpen, Check, Clock, CornerDownRight, FileUp, MapPin, Moon, Plus, TriangleAlert, UserRound, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { CATALOG, setSetting } from '../../db/repo';
+import { CATALOG, LET_GO, setSetting } from '../../db/repo';
 import { codeKey, findDepartment, termPlan, type CatalogCourse } from '../../engine/catalog';
 import { addDays, formatDate, formatTime, nowHMInDhaka } from '../../engine/dates';
 import { greeting, ordinal, termWeek } from '../../engine/encourage';
 import { isMissedItem } from '../../engine/taskTiming';
+import { carriedNote } from '../../engine/carryOver';
 import { TermCheckinCard } from '../checkin';
 import { useToggleDone } from '../rewards';
 import { greetName } from '../../engine/profile';
@@ -52,6 +53,7 @@ export function TodayView() {
     today,
     now,
   );
+  const carried = carriedNote(data.tasks, today);
   const classes = todays.filter((i) => i.kind === 'class');
   const others = todays.filter((i) => i.kind !== 'class');
   const due = dueSoon(soonItems, today);
@@ -121,6 +123,12 @@ export function TodayView() {
             {others.length > 0 && (
               <>
                 <h3 className="mt-4 mb-1.5 font-semibold text-[var(--muted)]">Also today</h3>
+                {carried && (
+                  <p className="small muted mb-1.5">
+                    <Icon icon={CornerDownRight} size={14} className="mr-1 inline align-[-2px]" />
+                    {carried}
+                  </p>
+                )}
                 <DayList items={others} />
               </>
             )}
@@ -339,8 +347,6 @@ function TermPlan({ plan, hideable = false }: { plan: ReturnType<typeof useTermP
     </section>
   );
 }
-
-const LET_GO = 'missedLetGo';
 
 /** A missed task or hand-in, with a tick for "I did it" and a cross for "let it go". */
 function MissedRow({ item, letGo }: { item: AgendaItem; letGo: ReadonlySet<string> }) {

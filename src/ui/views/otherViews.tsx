@@ -28,6 +28,7 @@ import { termWord } from '../catalogHooks';
 import { ordinal } from '../../engine/encourage';
 import { AvatarControls } from '../avatar';
 import { RemindersSection } from '../reminders';
+import { CarryOverSection } from '../carryOver';
 import { InstallSection } from '../installSection';
 import { GroupedList, useItems, ViewHeader } from './shared';
 
@@ -252,6 +253,8 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
       </Fold>
 
       <RemindersSection />
+
+      <CarryOverSection />
 
       <Fold id="s-types" title="Event types" summary="The colour and icon of CTs, assignments, mids and the rest.">
         <p className="small muted">Each type has its own colour and icon. No two items can share a colour.</p>

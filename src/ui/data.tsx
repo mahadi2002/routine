@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { RoutineDB } from '../db/db';
-import { DEFAULT_TRIMESTER_ID, eventTypes, latestCalendar, seed } from '../db/repo';
+import { carryOverDue, DEFAULT_TRIMESTER_ID, eventTypes, latestCalendar, seed } from '../db/repo';
+import { termLastDay } from '../engine/carryOver';
 import type { Profile } from '../engine/profile';
 import type { Layers } from '../engine/agenda';
 import { detectConflicts, type Conflict } from '../engine/conflicts';
@@ -134,6 +135,12 @@ export function DataProvider({ db, children }: { db: RoutineDB; children: ReactN
       profile: profile?.value as Profile | undefined,
     };
   }, [snapshot, db, today]);
+
+  // Unfinished tasks move onto today if the student turned that on: when the app opens and when the date changes.
+  const lastDay = snapshot?.calendar ? termLastDay(snapshot.calendar) : undefined;
+  useEffect(() => {
+    if (lastDay) carryOverDue(db, today, lastDay).catch((e: unknown) => console.error('Carry-over failed', e));
+  }, [db, today, lastDay]);
 
   if (error) {
     return (

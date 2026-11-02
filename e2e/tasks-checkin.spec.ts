@@ -51,6 +51,26 @@ test('missed tasks show on Today, gently', async ({ page }) => {
   await expect(page.getByRole('region', { name: /^Missed/ })).toHaveCount(0);
 });
 
+test("with carry-over on, yesterday's unticked task moves to Today instead of Missed", async ({ page }) => {
+  await importSample(page);
+  // Today is Tue 3 Nov; the lab-report grading task was due Mon 2 Nov.
+  await page.getByRole('button', { name: /^Unfinished tasks/ }).click();
+  const toggle = page.getByRole('switch', { name: /Move unfinished tasks to the next day/ });
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await page.goto('/#/today');
+  const main = page.getByRole('main');
+  await expect(main.getByText('1 task moved from yesterday')).toBeVisible();
+  await expect(main.getByRole('button', { name: /Grade CSE 1111 lab reports/ }).first()).toBeVisible();
+  // It was the sample's only missed item, so Missed is gone.
+  await expect(page.getByRole('region', { name: /^Missed/ })).toHaveCount(0);
+  // It stays moved after a reload, and its details say where it came from.
+  await page.reload();
+  await main.getByRole('button', { name: /Grade CSE 1111 lab reports/ }).first().click();
+  await expect(page.getByRole('dialog')).toContainText('Moved from yesterday');
+});
+
 test('after finals: "I passed everything" ends in congratulations; grades give a GPA', async ({ page }) => {
   await importSample(page);
   // Fall 2026 finals end 1 Feb 2027.

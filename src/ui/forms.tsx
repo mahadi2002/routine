@@ -19,6 +19,7 @@ import type { Assessment, Course, CourseKind, CustomEvent, EventTypeId, Priority
 import { safeUrl } from '../lib/safeUrl';
 import { ColorPicker, Dialog, Field, EVENT_NOUN, ScopeDialog, TASK_NOUN, useToast } from './components';
 import { useData } from './data';
+import { useCarryOver } from './carryOver';
 import { courseColor } from './items';
 import { TemplateSuggestion } from './templates';
 
@@ -826,6 +827,8 @@ export function TaskForm({
   const [courseId, setCourseId] = useState(task?.courseId ?? preset?.courseId ?? '');
   const [subtasks, setSubtasks] = useState(task?.subtasks ?? []);
   const [notes, setNotes] = useState(task?.notes ?? '');
+  const [carry, setCarry] = useState<'' | 'yes' | 'no'>(task?.carryOver === undefined ? '' : task.carryOver ? 'yes' : 'no');
+  const carryDefault = useCarryOver().on;
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<TaskPatch | null>(null);
   // A from – to task already covers many days, so only deadlines and time periods repeat.
@@ -877,6 +880,9 @@ export function TaskForm({
       categoryId: categoryId || undefined,
       courseId: courseId || undefined,
       notes: notes.trim() || undefined,
+      carryOver: repeats || !carry ? undefined : carry === 'yes',
+      // A new date set by hand starts the history afresh; repeating tasks never carry over.
+      moves: task?.moves && !repeats && task.due === (due || undefined) ? task.moves : undefined,
     };
     if (task?.repeat) setPending(patch);
     else void save(patch, 'all');
@@ -1005,6 +1011,17 @@ export function TaskForm({
             <Icon icon={Plus} /> Subtask
           </button>
         </fieldset>
+        {!repeats && (
+          <Field label="If it's not done by then">
+            {(id) => (
+              <select id={id} className="input" value={carry} onChange={(e) => setCarry(e.target.value as typeof carry)}>
+                <option value="">{carryDefault ? 'Move it to the next day (your setting)' : 'Show it in Missed (your setting)'}</option>
+                <option value="yes">Move it to the next day</option>
+                <option value="no">Show it in Missed</option>
+              </select>
+            )}
+          </Field>
+        )}
         <Field label="Notes">{(id) => <textarea id={id} className="input min-h-20" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} />}</Field>
         {error && (
           <p role="alert" className="font-semibold text-[var(--danger)]">
