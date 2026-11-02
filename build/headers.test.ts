@@ -9,6 +9,12 @@ describe('Cloudflare _headers', () => {
     expect(inlineScriptHashes(html)).toEqual([`'sha256-${want}'`]);
   });
 
+  it('hashes scripts the way browsers read them, with line endings as LF', () => {
+    const want = createHash('sha256').update('\n  a();\n  b();\n').digest('base64');
+    expect(inlineScriptHashes('<script>\r\n  a();\r\n  b();\r\n</script>')).toEqual([`'sha256-${want}'`]);
+    expect(inlineScriptHashes('<script>\r  a();\r  b();\r</script>')).toEqual([`'sha256-${want}'`]);
+  });
+
   it('allows only the configured Supabase project', () => {
     expect(supabaseOrigins('https://abc.supabase.co/')).toEqual(['https://abc.supabase.co', 'wss://abc.supabase.co']);
     expect(supabaseOrigins('http://127.0.0.1:54321')).toEqual(['http://127.0.0.1:54321', 'ws://127.0.0.1:54321']);
