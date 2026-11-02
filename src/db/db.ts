@@ -70,7 +70,8 @@ export interface SyncShadow {
 }
 
 export interface SyncMeta {
-  key: 'state';
+  /** `state`: the signed-in account's sync position. `owner`: whose data stays on this device after signing out. */
+  key: 'state' | 'owner';
   userId: string;
   /** Highest server rev applied on this device. */
   cursor: number;

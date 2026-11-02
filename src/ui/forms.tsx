@@ -166,6 +166,9 @@ export interface CoursePreset {
 export function CourseForm({ course, preset, onClose }: { course?: Course; preset?: CoursePreset; onClose: () => void }) {
   const data = useData();
   const toast = useToast();
+  // A new course's id is fixed when the form opens, so saving twice updates the same course.
+  const [newCourseId] = useState(newId);
+  const saving = useRef(false);
   const owners = ownersOf(data.courses, data.types, data.categories);
   const [code, setCode] = useState(course?.code ?? preset?.code ?? '');
   const [title, setTitle] = useState(course?.title ?? preset?.title ?? '');
@@ -208,10 +211,17 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
     }
     if (link.trim() && !safeUrl(link)) return setError('The link must start with http:// or https://');
     if (!(minPct >= 0 && minPct <= 100)) return setError('Minimum attendance must be 0–100%.');
+    const key = (c: { code: string; section?: string }) => `${c.code.trim().replace(/\s+/g, ' ').toUpperCase()}|${(c.section ?? '').trim().toUpperCase()}`;
+    const twin = data.courses.find((c) => c.id !== course?.id && key(c) === key({ code, section }));
+    if (twin) return setError(`You already have ${twin.code}${twin.section ? ` · Sec ${twin.section}` : ''}. Edit that course instead.`);
+    // Saved once per click burst: a double click (or Enter twice) must not add a second copy.
+    if (saving.current) return;
+    saving.current = true;
+    setTimeout(() => (saving.current = false), 1000);
     const now = nowIso();
     const keepColor = swapWith ? (course?.color ?? nextFreeColor(owners)) : color;
     const next: Course = {
-      id: course?.id ?? newId(),
+      id: course?.id ?? newCourseId,
       trimesterId: course?.trimesterId ?? data.calendar.trimesterId,
       code: code.trim().replace(/\s+/g, ' ').toUpperCase(),
       title: title.trim(),
@@ -237,7 +247,7 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
   }
 
   return (
-    <Dialog
+    <Dialog guard
       title={course ? `Edit ${course.code}` : 'Add course'}
       onClose={onClose}
       footer={
@@ -280,6 +290,7 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
                 <input
                   id={id}
                   className="input"
+                  maxLength={20}
                   value={code}
                   onChange={(e) => {
                     setCode(e.target.value);
@@ -317,10 +328,10 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
           />
         )}
         <Field label="Title">
-          {(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Structured Programming Language" required />}
+          {(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Structured Programming Language" maxLength={150} required />}
         </Field>
         <Field label="Teacher">
-          {(id) => <input id={id} className="input" value={teacher} onChange={(e) => setTeacher(e.target.value)} autoComplete="off" />}
+          {(id) => <input id={id} className="input" value={teacher} onChange={(e) => setTeacher(e.target.value)} maxLength={80} autoComplete="off" />}
         </Field>
 
         {kind === 'lab' && (
@@ -360,7 +371,7 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
               <Field label="Starts">{(id) => <input id={id} type="time" className="input" value={s.start} onChange={(e) => patchSession(i, { start: e.target.value })} />}</Field>
               <Field label="Ends">{(id) => <input id={id} type="time" className="input" value={s.end} onChange={(e) => patchSession(i, { end: e.target.value })} />}</Field>
               <div className="col-span-2 sm:col-span-1">
-                <Field label="Room">{(id) => <input id={id} className="input" value={s.room ?? ''} onChange={(e) => patchSession(i, { room: e.target.value })} />}</Field>
+                <Field label="Room">{(id) => <input id={id} className="input" value={s.room ?? ''} onChange={(e) => patchSession(i, { room: e.target.value })} maxLength={60} />}</Field>
               </div>
             </div>
             {sessions.length > 1 && (
@@ -422,6 +433,8 @@ export interface AssessmentPreset {
 export function AssessmentForm({ assessment, preset, onClose }: { assessment?: Assessment; preset?: AssessmentPreset; onClose: () => void }) {
   const data = useData();
   const toast = useToast();
+  const [newAssessmentId] = useState(newId);
+  const saving = useRef(false);
   const firstCourse = assessment?.courseId ?? preset?.courseId ?? data.courses[0]?.id ?? '';
   const [courseId, setCourseId] = useState(firstCourse);
   const course = data.courseById.get(courseId);
@@ -475,11 +488,15 @@ export function AssessmentForm({ assessment, preset, onClose }: { assessment?: A
     if (!isISODate(date)) return setError('Pick a date.');
     const t = timeError(start || undefined, end || undefined);
     if (t && !(start && !end)) return setError(t);
+    // Saved once per click burst: a double click (or Enter twice) must not add a second copy.
+    if (saving.current) return;
+    saving.current = true;
+    setTimeout(() => (saving.current = false), 1000);
     const now = nowIso();
     const history = [...(assessment?.history ?? [])];
     if (assessment && assessment.date !== date) history.push({ from: assessment.date, fromStart: assessment.start, to: date, at: now });
     const next: Assessment = {
-      id: assessment?.id ?? newId(),
+      id: assessment?.id ?? newAssessmentId,
       courseId,
       type,
       title: title.trim() || undefined,
@@ -499,7 +516,7 @@ export function AssessmentForm({ assessment, preset, onClose }: { assessment?: A
   }
 
   return (
-    <Dialog
+    <Dialog guard
       title={assessment ? 'Edit assessment' : 'Add assessment'}
       onClose={onClose}
       footer={
@@ -599,8 +616,8 @@ export function AssessmentForm({ assessment, preset, onClose }: { assessment?: A
                 )}
               </Field>
             </div>
-            <Field label="Title (optional)">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Chapters 1–3" />}</Field>
-            <Field label="Notes">{(id) => <textarea id={id} className="input min-h-24" value={notes} onChange={(e) => setNotes(e.target.value)} />}</Field>
+            <Field label="Title (optional)">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Chapters 1–3" maxLength={150} />}</Field>
+            <Field label="Notes">{(id) => <textarea id={id} className="input min-h-24" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} />}</Field>
           </>
         )}
         {warnings.map((w) => (
@@ -623,6 +640,8 @@ export function AssessmentForm({ assessment, preset, onClose }: { assessment?: A
 export function EventForm({ event, occurrenceDate, preset, onClose }: { event?: CustomEvent; occurrenceDate?: string; preset?: { date?: string; courseId?: string }; onClose: () => void }) {
   const data = useData();
   const toast = useToast();
+  const [newEventId] = useState(newId);
+  const saving = useRef(false);
   const [title, setTitle] = useState(event?.title ?? '');
   const [date, setDate] = useState(occurrenceDate ?? event?.date ?? preset?.date ?? data.today);
   const [allDay, setAllDay] = useState(event?.allDay ?? false);
@@ -671,9 +690,13 @@ export function EventForm({ event, occurrenceDate, preset, onClose }: { event?: 
   }
 
   async function save(scope: EditScope) {
+    // Saved once per click burst: a double click (or Enter twice) must not add a second copy.
+    if (saving.current) return;
+    saving.current = true;
+    setTimeout(() => (saving.current = false), 1000);
     const now = nowIso();
     if (!event) {
-      await data.db.events.put({ ...build(), id: newId(), createdAt: now, updatedAt: now });
+      await data.db.events.put({ ...build(), id: newEventId, createdAt: now, updatedAt: now });
     } else {
       const r = editEvent(event, occurrenceDate ?? event.date, build(), scope, now, newId);
       await data.db.transaction('rw', data.db.events, async () => {
@@ -694,7 +717,7 @@ export function EventForm({ event, occurrenceDate, preset, onClose }: { event?: 
 
   return (
     <>
-      <Dialog
+      <Dialog guard
         title={event ? 'Edit event' : 'Add event'}
         onClose={onClose}
         footer={
@@ -704,7 +727,7 @@ export function EventForm({ event, occurrenceDate, preset, onClose }: { event?: 
         }
       >
         <form id="event-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
-          <Field label="Title">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Robotics club meeting" />}</Field>
+          <Field label="Title">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Robotics club meeting" maxLength={150} />}</Field>
           <Field label="Date">{(id) => <input id={id} type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} />}</Field>
           <label className="flex min-h-[var(--tap)] items-center gap-2">
             <input type="checkbox" className="h-5 w-5" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} /> All day
@@ -750,9 +773,9 @@ export function EventForm({ event, occurrenceDate, preset, onClose }: { event?: 
               <Field label="Until">{(id) => <input id={id} type="date" className="input" value={until} onChange={(e) => setUntil(e.target.value)} />}</Field>
             </>
           )}
-          <Field label="Place">{(id) => <input id={id} className="input" value={location} onChange={(e) => setLocation(e.target.value)} />}</Field>
+          <Field label="Place">{(id) => <input id={id} className="input" value={location} onChange={(e) => setLocation(e.target.value)} maxLength={100} />}</Field>
           <Field label="Link (optional)">{(id) => <input id={id} type="url" className="input" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" />}</Field>
-          <Field label="Notes">{(id) => <textarea id={id} className="input min-h-20" value={notes} onChange={(e) => setNotes(e.target.value)} />}</Field>
+          <Field label="Notes">{(id) => <textarea id={id} className="input min-h-20" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} />}</Field>
           {error && (
             <p role="alert" className="font-semibold text-[var(--danger)]">
               {error}
@@ -770,6 +793,8 @@ export function EventForm({ event, occurrenceDate, preset, onClose }: { event?: 
 export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { due?: string; courseId?: string }; onClose: () => void }) {
   const data = useData();
   const toast = useToast();
+  const [newTaskId] = useState(newId);
+  const saving = useRef(false);
   const [title, setTitle] = useState(task?.title ?? '');
   const [due, setDue] = useState(task?.due ?? preset?.due ?? '');
   const [dueTime, setDueTime] = useState(task?.dueTime ?? '');
@@ -794,9 +819,13 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
     if (mode === 'span' && !isISODate(spanFrom)) return setError('Pick the first day.');
     const wrong = timingError(due || undefined, timing);
     if (wrong) return setError(wrong);
+    // Saved once per click burst: a double click (or Enter twice) must not add a second copy.
+    if (saving.current) return;
+    saving.current = true;
+    setTimeout(() => (saving.current = false), 1000);
     const now = nowIso();
     await data.db.tasks.put({
-      id: task?.id ?? newId(),
+      id: task?.id ?? newTaskId,
       title: title.trim(),
       due: due || undefined,
       dueTime: mode === 'deadline' && due && dueTime ? dueTime : undefined,
@@ -815,7 +844,7 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
   }
 
   return (
-    <Dialog
+    <Dialog guard
       title={task ? 'Edit task' : 'Add task'}
       onClose={onClose}
       footer={
@@ -825,7 +854,7 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
       }
     >
       <form id="task-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <Field label="Task">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Grade lab reports" />}</Field>
+        <Field label="Task">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Grade lab reports" maxLength={200} />}</Field>
         <fieldset className="flex min-w-0 flex-col gap-3">
           <legend className="label">When</legend>
           <div role="group" aria-label="How it's timed" className="grid grid-cols-3 gap-1.5">
@@ -918,7 +947,7 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
             <Icon icon={Plus} /> Subtask
           </button>
         </fieldset>
-        <Field label="Notes">{(id) => <textarea id={id} className="input min-h-20" value={notes} onChange={(e) => setNotes(e.target.value)} />}</Field>
+        <Field label="Notes">{(id) => <textarea id={id} className="input min-h-20" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} />}</Field>
         {error && (
           <p role="alert" className="font-semibold text-[var(--danger)]">
             {error}

@@ -60,7 +60,8 @@ test('Courses groups each lab inside its theory card; the course page has detail
 
 test('an unknown course id shows "Course not found" with a way back', async ({ page }) => {
   await page.goto('/#/courses/nope');
-  await expect(page.getByText('Course not found')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Course not found', level: 1 })).toBeAttached();
+  await expect(page.getByText('It may have been deleted.')).toBeVisible();
   await page.getByRole('link', { name: 'All courses' }).click();
   await expect(page.getByRole('heading', { name: 'Courses', level: 1 })).toBeVisible();
 });

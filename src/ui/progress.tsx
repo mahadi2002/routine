@@ -78,8 +78,8 @@ export function ProgressSection() {
                 .{' '}
               </>
             : req.credits
-              ? `${req.credits} credits is the programme's current curriculum; your batch may need a different number. `
-              : ''}
+              ? `${req.credits} credits, from the programme’s current curriculum. Your batch may need a different number. `
+              : 'UIU hasn’t published the total credits for this programme. '}
         <button type="button" className="inline-flex min-h-[var(--tap)] items-center align-middle text-[var(--accent)] underline" onClick={() => setSettingCredits((v) => !v)}>
           {own ? 'Change' : 'Set your batch’s credits'}
         </button>

@@ -46,8 +46,9 @@ function CourseMarksRow({ course }: { course: Course }) {
       <a href={`${courseHref(course.id)}`} className="flex min-w-0 items-center gap-3 p-3 hover:bg-[var(--surface-2)]">
         <span aria-hidden="true" className="swatch-edge h-9 w-1.5 shrink-0 rounded-full" style={{ background: courseColor(course, data) }} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="min-w-0">
-            <span className="num font-semibold">{course.code}</span> <span className="muted truncate-safe">{course.title}</span>
+          <span className="flex min-w-0 items-baseline gap-1.5">
+            <span className="num shrink-0 font-semibold">{course.code}</span>
+            <span className="muted truncate-safe">{course.title}</span>
           </span>
           {marks.parts.length ? (
             <>

@@ -30,6 +30,7 @@ export function CoursePage() {
     return (
       <div className="flex min-w-0 flex-col gap-3">
         <BackLink />
+        <h1 className="sr-only">Course not found</h1>
         <Empty icon={BookOpen} title="Course not found">
           It may have been deleted.
         </Empty>

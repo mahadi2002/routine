@@ -4,7 +4,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, 
 import { USER_TABLES, type RoutineDB } from '../db/db';
 import { staffCan, type StaffInfo, type StaffRole, type StaffScope } from '../engine/staff';
 import { supabaseBackend } from '../sync/supabaseBackend';
-import { pendingCount, resetSync, syncOnce } from '../sync/sync';
+import { OtherAccountDataError, pendingCount, resetSync, syncOnce } from '../sync/sync';
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
@@ -38,7 +38,7 @@ export function hasStoredSession(): boolean {
 /** A sign-in link is being completed (PKCE code in the URL). */
 export const signingInFromLink = () => new URLSearchParams(location.search).has('code');
 
-export type SyncState = 'idle' | 'syncing' | 'offline' | 'error';
+export type SyncState = 'idle' | 'syncing' | 'offline' | 'error' | 'otherAccount';
 
 export interface Account {
   configured: boolean;
@@ -70,11 +70,17 @@ export interface Account {
   changeEmail: (email: string) => Promise<void>;
   /** True after a reset link was opened, until a new password is set. */
   recovering: boolean;
+  /** The saved sign-in ran out (not a sign-out): the student should sign in again to keep syncing. */
+  sessionEnded: boolean;
+  /** A sign-in or reset link was opened but didn't work (expired, already used, or from another browser). */
+  linkFailed: boolean;
   endRecovery: () => void;
   /** Signed in (Google or email link) and no password set yet. */
   needsPassword: boolean;
   signInWithGoogle: () => Promise<void>;
   signOut: (removeLocalData: boolean) => Promise<void>;
+  /** Another account's data is on this device: remove it, then load this account's. */
+  replaceDeviceData: () => Promise<void>;
   syncNow: () => void;
   deleteAccount: () => Promise<void>;
 }
@@ -99,20 +105,36 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   const [staffOf, setStaffOf] = useState<{ uid: string; failed: boolean } | null>(null);
   const [staffTick, setStaffTick] = useState(0);
   const [sync, setSync] = useState<Account['sync']>({ state: 'idle', pending: 0 });
+  const [sessionEnded, setSessionEnded] = useState(false);
+  const [linkFailed, setLinkFailed] = useState(false);
+  const signingOut = useRef(false);
   const running = useRef(false);
   const again = useRef(false);
+  /** A local edit landed while a sync was running; it gets its own sync once that one ends. */
+  const dirty = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Session
   useEffect(() => {
     if (!accountsConfigured) return;
     let unsub: (() => void) | undefined;
+    const hadSession = hasStoredSession();
+    const fromLink = signingInFromLink();
     void getClient().then(async (client) => {
       const { data } = await client.auth.getSession();
       setUser(data.session?.user ?? null);
+      if (fromLink && !data.session) {
+        setLinkFailed(true);
+        // Drop the dead code from the address, so a reload doesn't try it again.
+        history.replaceState(history.state, '', location.pathname + location.hash);
+      }
+      // A saved sign-in that couldn't be renewed (offline keeps it, so this is a real expiry).
+      if (hadSession && !data.session && navigator.onLine) setSessionEnded(true);
       setReady(true);
       const { data: sub } = client.auth.onAuthStateChange((event, session) => {
         setUser(session?.user ?? null);
+        if (event === 'SIGNED_OUT' && !signingOut.current) setSessionEnded(true);
+        if (event === 'SIGNED_IN') setSessionEnded(false);
         if (event === 'PASSWORD_RECOVERY') setRecovering(true);
         // A second factor or refreshed token can change what the staff record allows.
         if (event === 'MFA_CHALLENGE_VERIFIED' || event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN') setStaffTick((t) => t + 1);
@@ -173,12 +195,17 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       setSync({ state: 'idle', lastSyncedAt: meta?.lastSyncedAt, pending: await pendingCount(db) });
     } catch (e) {
       const offline = !navigator.onLine;
-      setSync({ state: offline ? 'offline' : 'error', error: offline ? undefined : e instanceof Error ? e.message : String(e), pending: await pendingCount(db) });
+      if (e instanceof OtherAccountDataError) setSync({ state: 'otherAccount', pending: 0 });
+      else setSync({ state: offline ? 'offline' : 'error', error: offline ? undefined : e instanceof Error ? e.message : String(e), pending: await pendingCount(db) });
     } finally {
       running.current = false;
       if (again.current) {
         again.current = false;
         void run();
+      } else if (dirty.current) {
+        dirty.current = false;
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => void run(), DEBOUNCE);
       }
     }
   }, [db, user]);
@@ -194,7 +221,11 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     const onVisible = () => document.visibilityState === 'visible' && void run();
     const onOffline = () => setSync((s) => ({ ...s, state: 'offline' }));
     const onMutated = (parts: Record<string, unknown>) => {
-      if (running.current) return; // our own writes while applying server changes
+      // During a sync this may be the sync's own writes or the student's edit; sync again afterwards to be sure.
+      if (running.current) {
+        dirty.current = true;
+        return;
+      }
       if (Object.keys(parts).some((k) => SYNCED.has(k.split('/')[3] ?? ''))) kick();
     };
     addEventListener('online', run);
@@ -256,6 +287,8 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         if (error) throw new Error(error.message);
       },
       recovering,
+      sessionEnded,
+      linkFailed,
       endRecovery: () => setRecovering(false),
       needsPassword: !!user && !(user.user_metadata as { has_password?: boolean } | undefined)?.has_password,
       async signInWithGoogle() {
@@ -264,11 +297,21 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         if (error) throw new Error(error.message);
       },
       async signOut(removeLocalData) {
-        if (user && student) await run(); // push what is still pending first
-        const client = await getClient();
-        await client.auth.signOut();
-        await resetSync(db, removeLocalData);
+        signingOut.current = true;
+        try {
+          if (user && student) await run(); // push what is still pending first
+          const client = await getClient();
+          await client.auth.signOut();
+          await resetSync(db, removeLocalData);
+          setSync({ state: 'idle', pending: 0 });
+        } finally {
+          signingOut.current = false;
+        }
+      },
+      async replaceDeviceData() {
+        await resetSync(db, true);
         setSync({ state: 'idle', pending: 0 });
+        await run();
       },
       syncNow: () => {
         if (student) void run();
@@ -277,12 +320,13 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         const client = await getClient();
         const { error } = await client.functions.invoke('delete-account', { method: 'POST' });
         if (error) throw new Error(error.message);
-        await client.auth.signOut({ scope: 'local' });
+        signingOut.current = true;
+        await client.auth.signOut({ scope: 'local' }).finally(() => (signingOut.current = false));
         await resetSync(db, true);
         setSync({ state: 'idle', pending: 0 });
       },
     };
-  }, [ready, user, sync, run, db, recovering, staff, student, roleKnown]);
+  }, [ready, user, sync, run, db, recovering, sessionEnded, linkFailed, staff, student, roleKnown]);
 
   return <Ctx value={value}>{children}</Ctx>;
 }

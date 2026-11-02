@@ -521,7 +521,7 @@ function ProfileSection() {
         Edit profile
       </button>
       {editing && (
-        <Dialog title="Edit profile" onClose={() => setEditing(false)}>
+        <Dialog guard title="Edit profile" onClose={() => setEditing(false)}>
           <ProfileForm submitLabel="Save profile" onSaved={() => setEditing(false)} />
         </Dialog>
       )}

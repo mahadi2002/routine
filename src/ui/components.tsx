@@ -19,31 +19,89 @@ import type { EditScope } from '../engine/edits';
 /**
  * Native modal <dialog>: focus stays inside (the rest of the page is inert), Escape closes,
  * and focus returns to the opener. A bottom sheet on phones (see index.css).
+ *
+ * Back (the browser's or the phone's) closes it instead of leaving the page. With `guard` (add and edit forms), once
+ * something has been typed, Escape, a tap outside, the close button and Back ask before discarding it, and a reload
+ * warns first. A form's own Cancel and Save call `onClose` directly and never ask.
  */
+/** Set while a closed dialog's history entry is being stepped back over; a dialog opening meanwhile waits for it. */
+let stepping: Promise<void> | null = null;
+const dialogOf = () => (history.state as { dialog?: string } | null)?.dialog;
+
 export function Dialog({
   title,
   onClose,
   children,
   footer,
   labelledBy,
+  guard = false,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
   labelledBy?: string;
+  /** Ask before discarding typed input. */
+  guard?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
+  const dirty = useRef(false);
+  const close = useRef(onClose);
+  close.current = onClose;
+  const requestClose = useCallback(() => {
+    if (dirty.current && !confirm('Discard what you typed?')) return false;
+    close.current();
+    return true;
+  }, []);
   useEffect(() => {
     const d = ref.current;
     const opener = document.activeElement as HTMLElement | null;
     d?.showModal();
+    // A history entry of its own, so Back closes the dialog rather than the page under it. Any history step (Back,
+    // or a link to another page) that leaves this entry closes the dialog.
+    let live = true;
+    let armed = false;
+    let closedByStep = false;
+    const onPop = () => {
+      // Back on this dialog's own entry means a dialog opened over it closed: stay open.
+      if (dialogOf() === id) return;
+      if (requestClose()) closedByStep = true;
+      else history.pushState({ ...(history.state as object), dialog: id }, '');
+    };
+    const arm = () => {
+      if (!live) return;
+      history.pushState({ ...(history.state as object), dialog: id }, '');
+      addEventListener('popstate', onPop);
+      armed = true;
+    };
+    // One dialog leading straight to the next: wait until the closed one's entry is gone.
+    if (stepping) void stepping.then(arm);
+    else arm();
+    const onUnload = (e: BeforeUnloadEvent) => {
+      if (dirty.current) e.preventDefault();
+    };
+    addEventListener('beforeunload', onUnload);
     return () => {
+      live = false;
+      removeEventListener('popstate', onPop);
+      removeEventListener('beforeunload', onUnload);
+      // Closed some other way (Save, Cancel, a choice): step back over its entry, now, while it is still on top.
+      if (armed && !closedByStep && dialogOf() === id) {
+        stepping = new Promise((done) => {
+          const after = () => {
+            removeEventListener('popstate', after);
+            stepping = null;
+            done();
+          };
+          addEventListener('popstate', after);
+        });
+        history.back();
+      }
       d?.close();
       opener?.focus?.();
     };
-  }, []);
+  }, [id, requestClose]);
   return (
     <dialog
       ref={ref}
@@ -51,17 +109,18 @@ export function Dialog({
       aria-labelledby={labelledBy ?? id}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        requestClose();
       }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose();
+        if (e.target === ref.current) requestClose();
       }}
+      onInput={() => (dirty.current = guard)}
     >
       <div className="flex shrink-0 items-center gap-2 border-b border-[var(--border)] px-4 py-2">
         <h2 id={id} className="h2 wrap-safe flex-1">
           {title}
         </h2>
-        <button type="button" className="btn btn-ghost" onClick={onClose} aria-label="Close">
+        <button type="button" className="btn btn-ghost" onClick={requestClose} aria-label="Close">
           <Icon icon={X} size={20} />
         </button>
       </div>

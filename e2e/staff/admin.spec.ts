@@ -304,7 +304,7 @@ test('students do not get the staff console', async ({ page }) => {
   mockSupabase(page, null);
   await page.goto('/#/admin');
   await page.getByRole('button', { name: 'Continue without an account' }).click();
-  await expect(page.getByText('This page is for staff.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Staff only', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: /Staff/ })).toHaveCount(0);
 });
 
