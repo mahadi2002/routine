@@ -91,17 +91,23 @@ export function Dialog({
       live = false;
       removeEventListener('popstate', onPop);
       removeEventListener('beforeunload', onUnload);
-      // Closed some other way (Save, Cancel, a choice): step back over its entry, now, while it is still on top.
+      // Closed some other way (Save, Cancel, a choice): step back over its entry. Not straight away: a link inside the
+      // dialog (an item in the phone's More sheet, "Open CSE 1112") closes it and then navigates in the same tap, and a
+      // step back would undo that page change. So look once the tap is over: still on this entry means no page change.
       if (armed && !closedByStep && dialogOf() === id) {
-        stepping = new Promise((done) => {
-          const after = () => {
-            removeEventListener('popstate', after);
-            stepping = null;
+        const step: Promise<void> = new Promise((done) => {
+          const finish = () => {
+            removeEventListener('popstate', finish);
+            if (stepping === step) stepping = null;
             done();
           };
-          addEventListener('popstate', after);
+          setTimeout(() => {
+            if (dialogOf() !== id) return finish();
+            addEventListener('popstate', finish);
+            history.back();
+          });
         });
-        history.back();
+        stepping = step;
       }
       d?.close();
       opener?.focus?.();
