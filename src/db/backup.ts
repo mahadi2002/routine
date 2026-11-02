@@ -78,7 +78,7 @@ export function parseBackup(json: unknown): Backup {
         (isObj(m) &&
           Array.isArray(m.parts) &&
           (m.parts as unknown[]).every(
-            (p) => isObj(p) && str(p.id) && typeof p.label === 'string' && typeof p.weight === 'number' && ['best', 'exam', 'attendance'].includes(p.kind as string) && Array.isArray(p.scores) && (p.scores as unknown[]).every(score),
+            (p) => isObj(p) && str(p.id) && typeof p.label === 'string' && typeof p.weight === 'number' && ['best', 'exam', 'attendance'].includes(p.kind as string) && Array.isArray(p.scores) && (p.scores as unknown[]).every(score) && (p.attendance === undefined || (isObj(p.attendance) && (p.attendance.bands === undefined || Array.isArray(p.attendance.bands)))),
           )) ||
         (isObj(m) &&
           Array.isArray(m.entries) &&

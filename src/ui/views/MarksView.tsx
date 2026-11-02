@@ -56,12 +56,9 @@ function CourseMarksRow({ course }: { course: Course }) {
                 {st.projected && ` · heading for ${st.projected.letter}`}
                 {target && (target.secured ? ` · ${target.letter} secured` : target.reachable ? ` · ${target.letter} needs ${fmt(target.marks)} of ${fmt(left)}` : ` · ${target.letter} out of reach`)}
               </span>
+              {/* The line above says it in words; the bar is for the eye, and keeps the link's name short. */}
               <span
-                role="progressbar"
-                aria-label={`${course.code}: share of marks given so far`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(share * 100)}
+                aria-hidden="true"
                 className="degree-bar block"
                 style={{ ['--p' as string]: `${share * 100}%` }}
               />

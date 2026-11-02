@@ -237,7 +237,7 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Reported templates come first, then unverified ones. Each row has Verify (primary) or Unverify, and a delete icon button that confirms first.
   - Verification lives only here; the student app shows the badge but has no verify control.
 - **Navigation.** Today, Calendar, Courses, Tasks, Marks, Calculator, Settings. On phones the bottom bar keeps the first four and More; More holds Marks, Calculator and Settings.
-- **Updates.** A new version installs itself at a safe moment: right after opening, on the next page change, or when the student leaves the app. Then a short "Updated to the latest version" note shows. Installed apps check every hour.
+- **Updates.** A new version installs itself at a safe moment: right after opening, on the next page change, or when the student leaves the app, but never while a form is open, a field is being typed in, or the calculator is showing. Then a short "Updated to the latest version" note shows. Installed apps check every hour.
 - **Calculator (`#/calculator`).**
   - Three tabs: GPA (one term), CGPA (overall), and Tuition fees. GPA and CGPA share this term's course rows, and each tab states its rule.
   - CGPA: the record so far (from Profile), retake ticks with the earlier grade, the new CGPA, and the GPA a target needs. Retake handling isn't published by UIU, and the tab says so.

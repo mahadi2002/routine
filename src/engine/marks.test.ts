@@ -24,23 +24,32 @@ describe('marks with the student’s own rules', () => {
     expect(as.secured).toBeCloseTo(2.5);
     expect(as.graded).toBeCloseTo(2.5);
   });
+  test('when every score counts, the ones still to come count as zero instead of the part looking finished', () => {
+    const all = marksStanding({ parts: [{ id: 'q', label: 'Quizzes', weight: 20, kind: 'best', expected: 4, scores: [s('q1', 10, 10)] }] });
+    expect(all.parts[0]).toMatchObject({ secured: 5, graded: 5 });
+    const unknown = marksStanding({ parts: [{ id: 'q', label: 'Quizzes', weight: 20, kind: 'best', expected: 1, scores: [s('q1', 10, 10), s('q2', 0, 10)] }] });
+    expect(unknown.parts[0]).toMatchObject({ secured: 10, graded: 20 });
+  });
   test('attendance by bands from the app’s attendance, proportional, or entered by hand', () => {
     expect(attendanceMarksShare({ mode: 'bands', source: 'app', bands: [{ minPercent: 90, marksPercent: 100 }, { minPercent: 80, marksPercent: 60 }] }, 85)).toBe(0.6);
     expect(attendanceMarksShare({ mode: 'bands', source: 'app', bands: [{ minPercent: 80, marksPercent: 60 }] }, 70)).toBe(0);
     expect(attendanceMarksShare({ mode: 'proportional', source: 'app' }, 85)).toBe(0.85);
     const manual = marksStanding({ parts: [{ id: 'a', label: 'Attendance', weight: 10, kind: 'attendance', scores: [], attendance: { mode: 'proportional', source: 'manual', manualPercent: 50 } }] });
-    expect(manual.secured).toBe(5);
+    // Attendance can still fall, so it's an estimate, never "secured".
+    expect(manual.secured).toBe(0);
+    expect(manual.parts[0]!.estimate).toBe(5);
   });
   test('totals, the grade at the current pace, and what each grade needs from what’s left', () => {
     const st = marksStanding(course, 85);
-    // 16.5 + 2.5 + 3 + 21 = 43 secured of 57.5 marked.
-    expect(st.secured).toBe(43);
-    expect(st.graded).toBe(57.5);
-    expect(st.projected!.marks).toBeCloseTo(74.8, 1);
+    // 16.5 + 2.5 + 21 = 40 secured of 52.5 marked; attendance (3 of 5 at 85%) is an estimate.
+    expect(st.secured).toBe(40);
+    expect(st.graded).toBe(52.5);
+    // 40 + 3 + (40 / 52.5) × 42.5 ≈ 75.4.
+    expect(st.projected!.marks).toBeCloseTo(75.4, 1);
     expect(st.projected!.letter).toBe('B-');
     const b = st.needed.find((n) => n.letter === 'B')!;
-    expect(b).toMatchObject({ marks: 35, reachable: true, secured: false });
-    expect(b.average).toBeCloseTo(35 / 42.5);
+    expect(b).toMatchObject({ marks: 38, reachable: true, secured: false });
+    expect(b.average).toBeCloseTo(38 / 47.5);
     expect(st.needed.find((n) => n.letter === 'A')!.reachable).toBe(false);
     expect(letterFor(54.9)).toBe('F');
     expect(letterFor(90)).toBe('A');
@@ -50,5 +59,12 @@ describe('marks with the student’s own rules', () => {
     expect(m.parts[0]).toMatchObject({ kind: 'exam', scores: [{ got: 20, outOf: 30 }] });
     expect(m.parts[1]).toMatchObject({ final: true, scores: [] });
     expect(normalizeMarks(undefined)).toBeUndefined();
+  });
+  test('first-version entries with no split of their own use the department’s published split', () => {
+    const published = [{ id: 'ct', label: 'Class tests', weight: 20 }, { id: 'mid', label: 'Mid-term', weight: 30 }];
+    const m = normalizeMarks({ entries: [{ componentId: 'mid', got: 24, outOf: 30 }] }, published)!;
+    expect(m.parts.map((p) => p.label)).toEqual(['Class tests', 'Mid-term']);
+    expect(m.parts[1]!.scores[0]).toMatchObject({ got: 24, outOf: 30 });
+    expect(normalizeMarks({ entries: [] }, published)).toBeUndefined();
   });
 });

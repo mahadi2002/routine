@@ -1,17 +1,18 @@
 import { Check, Pencil, Plus, Trash2, X } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { saveCourse } from '../db/repo';
 import { attendanceStats } from '../engine/attendance';
 import { GRADES, type Letter } from '../engine/grades';
 import { marksStanding, normalizeMarks, type CourseMarks, type MarkPart, type MarksStanding, type PartKind, type PartResult, type Score } from '../engine/marks';
 import { POLICY_SOURCE, publishedScheme } from '../engine/markSchemes';
 import type { Course } from '../engine/types';
-import { Toggle } from './components';
+import { Toggle, useToast } from './components';
 import { useData, type AppData } from './data';
 import { Icon } from './icons';
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 const fmt = (n: number) => String(Math.round(n * 10) / 10);
+const clampPct = (v: string) => Math.min(100, Math.max(0, Number(v) || 0));
 
 /** The parts a UIU course outline usually lists; any of them can be renamed, and "Something else" adds anything. */
 const PRESETS: { label: string; kind: PartKind; final?: boolean; item: string }[] = [
@@ -36,14 +37,21 @@ export function attendancePercent(course: Course, data: AppData): number | undef
 
 export function useCourseMarks(course: Course) {
   const data = useData();
-  const marks = normalizeMarks(course.marks) ?? { parts: [] };
+  const toast = useToast();
+  // Marks from the first version without a split of their own were against the department's published one.
+  const legacy = publishedScheme(data.profile?.departmentId, course.kind)?.components;
+  const marks = normalizeMarks(course.marks, legacy) ?? { parts: [] };
   const att = attendancePercent(course, data);
-  // Each change applies to the course as stored now, so quick edits in a row never overwrite one another.
+  // Each change applies to the course as stored now, so quick edits in a row never overwrite one another;
+  // a failed save is reported and doesn't stop the ones after it.
   const update = (f: (m: CourseMarks) => CourseMarks) =>
-    (queue = queue.then(async () => {
-      const latest = (await data.db.courses.get(course.id)) ?? course;
-      await saveCourse(data.db, { ...latest, marks: f(normalizeMarks(latest.marks) ?? { parts: [] }) });
-    }));
+    (queue = queue
+      .then(async () => {
+        const latest = await data.db.courses.get(course.id);
+        if (!latest) return;
+        await saveCourse(data.db, { ...latest, marks: f(normalizeMarks(latest.marks, legacy) ?? { parts: [] }) });
+      })
+      .catch((e: unknown) => toast(`Couldn’t save that change: ${e instanceof Error ? e.message : String(e)}`)));
   return { marks, att, standing: marksStanding(marks, att), update };
 }
 
@@ -52,10 +60,25 @@ type PartUpdate = (f: (p: MarkPart) => MarkPart) => void;
 /** Marks changes run one after another, each on what the one before saved. */
 let queue: Promise<void> = Promise.resolve();
 
-/** A text field that keeps what's typed and saves when the student leaves it. */
+/** A text field that keeps what's typed, saves when the student leaves it, and follows changes saved elsewhere. */
 function DraftInput({ value, onCommit, ...rest }: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> & { value: string; onCommit: (v: string) => void }) {
   const [v, setV] = useState(value);
-  return <input {...rest} value={v} onChange={(e) => setV(e.target.value)} onBlur={() => v !== value && onCommit(v)} />;
+  const focused = useRef(false);
+  useEffect(() => {
+    if (!focused.current) setV(value);
+  }, [value]);
+  return (
+    <input
+      {...rest}
+      value={v}
+      onChange={(e) => setV(e.target.value)}
+      onFocus={() => (focused.current = true)}
+      onBlur={() => {
+        focused.current = false;
+        if (v !== value) onCommit(v);
+      }}
+    />
+  );
 }
 
 /** Course page › Marks: the student's own marking rules, their marks, and what the grade they want needs. */
@@ -100,7 +123,7 @@ export function MarksSection({ course }: { course: Course }) {
           Marks
         </h2>
         {marks.parts.length > 0 && (
-          <button type="button" className="btn btn-ghost" aria-pressed={editing} onClick={() => setEditing((v) => !v)}>
+          <button type="button" className="btn btn-ghost" onClick={() => setEditing((v) => !v)}>
             <Icon icon={editing ? Check : Pencil} size={18} /> {editing ? 'Done' : 'Edit marking rules'}
           </button>
         )}
@@ -131,6 +154,7 @@ export function MarksSection({ course }: { course: Course }) {
               part={p}
               result={standing.parts.find((r) => r.id === p.id)!}
               att={att}
+              attendanceMin={course.attendanceMin}
               editing={editing}
               onChange={updatePart(p.id)}
               onRemove={() => confirm(`Remove ${p.label || 'this part'} and its marks?`) && void update((m) => ({ ...m, parts: m.parts.filter((x) => x.id !== p.id) }))}
@@ -168,6 +192,7 @@ function PartRow({
   part: p,
   result,
   att,
+  attendanceMin,
   editing,
   onChange,
   onRemove,
@@ -175,20 +200,33 @@ function PartRow({
   part: MarkPart;
   result: PartResult;
   att?: number;
+  attendanceMin: number;
   editing: boolean;
   onChange: PartUpdate;
   onRemove: () => void;
 }) {
   const id = useId();
   // Rows added but not filled in yet stay here, so an empty one never counts as a zero.
-  const [drafts, setDrafts] = useState<string[]>([]);
+  // A filled-in draft keeps its id as a saved score, so its row stays put (and keeps focus) once the save lands.
+  const [allDrafts, setDrafts] = useState<string[]>([]);
+  const drafts = allDrafts.filter((d) => !p.scores.some((s) => s.id === d));
   const setScore = (s: Score | null, sid: string) => {
-    setDrafts((d) => d.filter((x) => x !== sid));
+    if (!s) setDrafts((d) => d.filter((x) => x !== sid));
     onChange((q) => ({ ...q, scores: s ? (q.scores.some((x) => x.id === sid) ? q.scores.map((x) => (x.id === sid ? s : x)) : [...q.scores, s]) : q.scores.filter((x) => x.id !== sid) }));
   };
   // An exam is out of its marks; a group's next item copies the last one's scale, or the student enters it.
   const defaultOutOf = p.kind === 'exam' ? p.weight || 0 : (p.scores.at(-1)?.outOf ?? 0);
-  const rule = p.kind === 'best' ? (p.countBest ? `best ${p.countBest} of ${Math.max(p.scores.length, p.countBest)} count` : 'all count') : p.final ? 'results after the term' : '';
+  const rule =
+    p.kind === 'best'
+      ? p.countBest
+        ? `best ${p.countBest} of ${Math.max(p.scores.length, p.expected ?? 0, p.countBest)} count`
+        : p.expected
+          ? `all ${p.expected} count`
+          : 'all count'
+      : p.final
+        ? 'results after the term'
+        : '';
+  const needsCount = p.kind === 'best' && !p.countBest && !p.expected;
 
   return (
     <li className="flex min-w-0 flex-col gap-2 border-t border-[var(--rule)] py-2.5">
@@ -208,15 +246,27 @@ function PartRow({
       </div>
 
       {editing && (
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.5rem] items-end gap-2 sm:grid-cols-[minmax(0,1fr)_5.5rem_8rem]">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.5rem] items-end gap-2 sm:grid-cols-[minmax(0,1fr)_5.5rem_7rem_7rem]">
           <label className="min-w-0">
             <span className="small muted">Name</span>
             <DraftInput className="input" value={p.label} placeholder="e.g. Quizzes" onCommit={(v) => onChange((q) => ({ ...q, label: v }))} />
           </label>
           <label>
             <span className="small muted">Marks</span>
-            <DraftInput className="input num" inputMode="decimal" value={p.weight ? String(p.weight) : ''} placeholder="0" onCommit={(v) => onChange((q) => ({ ...q, weight: Number(v) || 0 }))} />
+            <DraftInput className="input num" inputMode="decimal" value={p.weight ? String(p.weight) : ''} placeholder="0" onCommit={(v) => onChange((q) => ({ ...q, weight: Math.max(0, Number(v) || 0) }))} />
           </label>
+          {p.kind === 'best' && (
+            <label>
+              <span className="small muted">How many in all</span>
+              <DraftInput
+                className="input num"
+                inputMode="numeric"
+                value={p.expected ? String(p.expected) : ''}
+                placeholder="?"
+                onCommit={(v) => onChange((q) => ({ ...q, expected: Number(v) > 0 ? Math.floor(Number(v)) : undefined }))}
+              />
+            </label>
+          )}
           {p.kind === 'best' && (
             <label>
               <span className="small muted">Best how many</span>
@@ -237,8 +287,10 @@ function PartRow({
         </div>
       )}
 
+      {needsCount && <p className="small muted wrap-safe">Add how many there will be in all, so the ones still to come count as zero in “secured”.</p>}
+
       {p.kind === 'attendance' ? (
-        <AttendanceEditor part={p} att={att} editing={editing} onChange={onChange} />
+        <AttendanceEditor part={p} att={att} min={attendanceMin} editing={editing} onChange={onChange} />
       ) : (
         <ul className="flex min-w-0 flex-col gap-1">
           {(p.kind === 'exam'
@@ -251,7 +303,7 @@ function PartRow({
               score={s}
               counted={p.kind === 'best' && result.counted.includes(s.id)}
               removable={p.kind === 'best'}
-              onChange={(x) => (x === null && drafts.includes(s.id) ? setDrafts((d) => d.filter((y) => y !== s.id)) : setScore(x, s.id))}
+              onChange={(x) => (x === null && !p.scores.some((y) => y.id === s.id) ? setDrafts((d) => d.filter((y) => y !== s.id)) : setScore(x, s.id))}
               id={`${id}-${i}`}
             />
           ))}
@@ -269,22 +321,42 @@ function PartRow({
 }
 
 function ScoreRow({ name, score, counted, removable, onChange, id }: { name: string; score: Score; counted: boolean; removable: boolean; onChange: (s: Score | null) => void; id: string }) {
-  const [got, setGot] = useState(Number.isFinite(score.got) ? String(score.got) : '');
+  const saved = Number.isFinite(score.got);
+  const [got, setGot] = useState(saved ? String(score.got) : '');
   const [outOf, setOutOf] = useState(String(score.outOf || ''));
+  const row = useRef<HTMLLIElement>(null);
+  // Follow marks saved elsewhere (another device, another tab) unless the student is typing in this row.
+  useEffect(() => {
+    if (row.current?.contains(document.activeElement)) return;
+    setGot(Number.isFinite(score.got) ? String(score.got) : '');
+    setOutOf(String(score.outOf || ''));
+  }, [score.got, score.outOf]);
   const o = Number(outOf) || score.outOf;
   const missingScale = got.trim() !== '' && !(o > 0);
   const commit = () => {
     const g = Number(got);
-    if (got.trim() === '') return removable ? undefined : onChange(null);
-    if (Number.isFinite(g) && o > 0 && g >= 0) onChange({ ...score, got: Math.min(g, o), outOf: o });
+    if (got.trim() === '') return saved ? onChange(null) : undefined;
+    if (!Number.isFinite(g) || !(o > 0) || g < 0) return;
+    const next = Math.min(g, o);
+    if (next !== g) setGot(String(next));
+    if (!saved || next !== score.got || o !== score.outOf) onChange({ ...score, got: next, outOf: o });
   };
   return (
-    <li className="grid min-w-0 grid-cols-[minmax(0,1fr)_4rem_auto_4rem_var(--tap)] items-center gap-x-1.5">
+    <li ref={row} className="grid min-w-0 grid-cols-[minmax(0,1fr)_4rem_auto_4rem_var(--tap)] items-center gap-x-1.5">
       <label htmlFor={`${id}-got`} className="min-w-0">
         <span className="truncate-safe block">{name}</span>
         {counted && <span className="small block text-[var(--accent)]">counts</span>}
       </label>
-      <input id={`${id}-got`} className="input num" inputMode="decimal" placeholder="—" value={got} onChange={(e) => setGot(e.target.value)} onBlur={commit} />
+      <input
+        id={`${id}-got`}
+        className="input num"
+        inputMode="decimal"
+        placeholder="—"
+        aria-describedby={missingScale ? `${id}-err` : undefined}
+        value={got}
+        onChange={(e) => setGot(e.target.value)}
+        onBlur={commit}
+      />
       <label htmlFor={`${id}-of`} className="small muted">
         of
       </label>
@@ -295,6 +367,7 @@ function ScoreRow({ name, score, counted, removable, onChange, id }: { name: str
         placeholder={score.outOf ? String(score.outOf) : '?'}
         aria-invalid={missingScale || undefined}
         aria-label={`${name} out of`}
+        aria-describedby={missingScale ? `${id}-err` : undefined}
         value={outOf}
         onChange={(e) => setOutOf(e.target.value)}
         onBlur={commit}
@@ -306,14 +379,17 @@ function ScoreRow({ name, score, counted, removable, onChange, id }: { name: str
       ) : (
         <span />
       )}
-      {missingScale && <p className="small col-span-full text-[var(--danger)]">Enter what it’s out of, e.g. 10 or 20.</p>}
+      {missingScale && <p id={`${id}-err`} className="small col-span-full text-[var(--danger)]">Enter what it’s out of, e.g. 10 or 20.</p>}
     </li>
   );
 }
 
-function AttendanceEditor({ part: p, att, editing, onChange }: { part: MarkPart; att?: number; editing: boolean; onChange: PartUpdate }) {
+function AttendanceEditor({ part: p, att, min, editing, onChange }: { part: MarkPart; att?: number; min: number; editing: boolean; onChange: PartUpdate }) {
   const rule = p.attendance ?? { mode: 'proportional' as const, source: 'app' as const };
   const set = (r: Partial<typeof rule>) => onChange((q) => ({ ...q, attendance: { ...(q.attendance ?? rule), ...r } }));
+  // Band edits apply to the bands as saved, not as last rendered, so quick edits don't undo each other.
+  type Bands = NonNullable<typeof rule.bands>;
+  const setBands = (f: (b: Bands) => Bands) => onChange((q) => ({ ...q, attendance: { ...(q.attendance ?? rule), bands: f(q.attendance?.bands ?? []) } }));
   const bands = rule.bands ?? [];
   const percent = rule.source === 'manual' ? rule.manualPercent : att;
   return (
@@ -323,7 +399,7 @@ function AttendanceEditor({ part: p, att, editing, onChange }: { part: MarkPart;
           ? rule.source === 'app'
             ? 'No classes marked yet. Mark attendance on Today, or enter your percentage.'
             : 'Enter your attendance percentage.'
-          : `Attendance ${fmt(percent)}%${rule.source === 'app' ? ', from the classes you marked in রুটিন' : ''}. Below 80% you can’t sit the final (UIU rule).`}
+          : `Attendance ${fmt(percent)}%${rule.source === 'app' ? ', from the classes you marked in রুটিন' : ''}; this course’s minimum is ${min}%. It can still change, so it counts toward “at this pace”, not “secured”.`}
       </p>
       <div role="group" aria-label="Attendance from" className="flex flex-wrap gap-1.5">
         <button type="button" className={`chip ${rule.source === 'app' ? 'is-on' : ''}`} aria-pressed={rule.source === 'app'} onClick={() => set({ source: 'app' })}>
@@ -336,11 +412,11 @@ function AttendanceEditor({ part: p, att, editing, onChange }: { part: MarkPart;
       {rule.source === 'manual' && (
         <label className="flex items-center gap-2">
           <span className="small">Attendance</span>
-          <input
+          <DraftInput
             className="input num w-24"
             inputMode="decimal"
-            defaultValue={rule.manualPercent ?? ''}
-            onBlur={(e) => set({ manualPercent: e.target.value.trim() === '' ? undefined : Math.min(100, Math.max(0, Number(e.target.value) || 0)) })}
+            value={rule.manualPercent === undefined ? '' : String(rule.manualPercent)}
+            onCommit={(v) => set({ manualPercent: v.trim() === '' ? undefined : clampPct(v) })}
           />
           <span aria-hidden="true">%</span>
         </label>
@@ -360,29 +436,29 @@ function AttendanceEditor({ part: p, att, editing, onChange }: { part: MarkPart;
               {bands.map((b, i) => (
                 <li key={i} className="flex flex-wrap items-center gap-2">
                   <span className="small">From</span>
-                  <input
+                  <DraftInput
                     className="input num w-20"
                     inputMode="decimal"
                     aria-label={`Band ${i + 1}: from attendance percent`}
-                    defaultValue={b.minPercent}
-                    onBlur={(e) => set({ bands: bands.map((x, j) => (j === i ? { ...x, minPercent: Number(e.target.value) || 0 } : x)) })}
+                    value={String(b.minPercent)}
+                    onCommit={(v) => setBands((bs) => bs.map((x, j) => (j === i ? { ...x, minPercent: clampPct(v) } : x)))}
                   />
                   <span className="small">% attendance, get</span>
-                  <input
+                  <DraftInput
                     className="input num w-20"
                     inputMode="decimal"
                     aria-label={`Band ${i + 1}: share of the marks, percent`}
-                    defaultValue={b.marksPercent}
-                    onBlur={(e) => set({ bands: bands.map((x, j) => (j === i ? { ...x, marksPercent: Number(e.target.value) || 0 } : x)) })}
+                    value={String(b.marksPercent)}
+                    onCommit={(v) => setBands((bs) => bs.map((x, j) => (j === i ? { ...x, marksPercent: clampPct(v) } : x)))}
                   />
                   <span className="small">% of the marks</span>
-                  <button type="button" className="btn btn-ghost min-w-[var(--tap)] px-2" aria-label={`Remove band ${i + 1}`} onClick={() => set({ bands: bands.filter((_, j) => j !== i) })}>
+                  <button type="button" className="btn btn-ghost min-w-[var(--tap)] px-2" aria-label={`Remove band ${i + 1}`} onClick={() => setBands((bs) => bs.filter((_, j) => j !== i))}>
                     <Icon icon={X} size={16} />
                   </button>
                 </li>
               ))}
               <li>
-                <button type="button" className="btn btn-ghost" onClick={() => set({ bands: [...bands, { minPercent: 0, marksPercent: 0 }] })}>
+                <button type="button" className="btn btn-ghost" onClick={() => setBands((bs) => [...bs, { minPercent: 0, marksPercent: 0 }])}>
                   <Icon icon={Plus} size={16} /> Add a band
                 </button>
               </li>
@@ -402,7 +478,7 @@ function MarksSummary({ marks, standing: st, onTarget }: { marks: CourseMarks; s
   return (
     <div className="flex min-w-0 flex-col gap-2 border-t border-[var(--rule)] pt-3">
       {Math.abs(st.total - 100) > 0.01 && <p className="small text-[var(--danger)]">The parts add up to {fmt(st.total)} marks, not 100. Check them against your course outline.</p>}
-      <dl className="glance ruled" aria-live="polite">
+      <dl className="glance ruled">
         <dt>Secured so far</dt>
         <dd className="num items-baseline gap-1 text-lg font-bold">
           {fmt(st.secured)}
@@ -431,17 +507,16 @@ function MarksSummary({ marks, standing: st, onTarget }: { marks: CourseMarks; s
           </option>
         ))}
       </select>
-      {target && (
-        <p className="wrap-safe" aria-live="polite">
-          {target.secured
+      <p className="wrap-safe empty:hidden" aria-live="polite">
+        {target &&
+          (target.secured
             ? `${target.letter} is secured already, whatever comes next.`
             : !target.reachable
               ? `${target.letter} is out of reach now: it needs ${fmt(target.marks)} more marks and only ${fmt(left)} are left.`
               : left === finalLeft && finalLeft > 0
                 ? `For ${target.letter}, you need ${fmt(target.marks)} of ${fmt(finalLeft)} in the final.`
-                : `For ${target.letter}, you need ${fmt(target.marks)} more marks from the ${fmt(left)} still to come: ${Math.ceil(target.average * 100)}% on average.`}
-        </p>
-      )}
+                : `For ${target.letter}, you need ${fmt(target.marks)} more marks from the ${fmt(left)} still to come: ${Math.ceil(target.average * 100)}% on average.`)}
+      </p>
       <details className="small">
         <summary className="min-h-[var(--tap)] cursor-pointer content-center text-[var(--accent)]">What every grade needs</summary>
         <dl className="glance ruled mt-1">
@@ -454,7 +529,7 @@ function MarksSummary({ marks, standing: st, onTarget }: { marks: CourseMarks; s
             </div>
           ))}
         </dl>
-        <p className="muted mt-1">Grades by UIU’s bands. Marks not entered yet count as zero in “secured”; “at this pace” assumes the rest goes like what’s marked so far.</p>
+        <p className="muted mt-1">Grades by UIU’s bands. Marks not entered yet count as zero in “secured”, and attendance stays out of it because it can still change; “at this pace” assumes the rest goes like what’s marked so far.</p>
       </details>
     </div>
   );

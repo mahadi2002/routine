@@ -74,21 +74,30 @@ export function App() {
     updateServiceWorker,
   } = useRegisterSW({
     // An installed app can stay open for days: look for a new version every hour.
-    onRegisteredSW: (_url, reg) => reg && setInterval(() => void reg.update(), 60 * 60 * 1000),
+    onRegisteredSW: (_url, reg) => reg && setInterval(() => void reg.update().catch(() => {}), 60 * 60 * 1000),
   });
   useEffect(() => {
     if (offlineReady) toast('Ready to work offline');
   }, [offlineReady, toast]);
   // New versions install themselves at a moment that can't interrupt anything: right after opening, on the next page
-  // change, or when the student leaves the app. The reload keeps the current page.
+  // change, or when the student leaves the app, but never while a form is open, a field is being typed in, or the
+  // calculator is showing (its figures aren't saved). The reload keeps the current page.
   const openedAt = useRef(Date.now());
+  const routeNow = useRef(route);
+  routeNow.current = route;
   const applyUpdate = useCallback(() => {
-    try {
-      sessionStorage.setItem(UPDATED_KEY, '1');
-    } catch {
-      // No note after the reload; the update still applies.
-    }
-    void updateServiceWorker(true);
+    // A moment's wait lets a field's save on leaving it land first.
+    setTimeout(() => {
+      const el = document.activeElement;
+      const typing = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || (el instanceof HTMLElement && el.isContentEditable);
+      if (typing || document.querySelector('dialog[open]') || routeNow.current === 'calculator') return;
+      try {
+        sessionStorage.setItem(UPDATED_KEY, String(Date.now()));
+      } catch {
+        // No note after the reload; the update still applies.
+      }
+      void updateServiceWorker(true);
+    }, 600);
   }, [updateServiceWorker]);
   useEffect(() => {
     if (!needRefresh) return;
@@ -105,10 +114,10 @@ export function App() {
   }, [needRefresh, route, applyUpdate]);
   useEffect(() => {
     try {
-      if (sessionStorage.getItem(UPDATED_KEY)) {
-        sessionStorage.removeItem(UPDATED_KEY);
-        toast('Updated to the latest version');
-      }
+      // Only straight after the update's own reload, not a later one if the new version never took over.
+      const at = Number(sessionStorage.getItem(UPDATED_KEY));
+      sessionStorage.removeItem(UPDATED_KEY);
+      if (at && Date.now() - at < 30_000) toast('Updated to the latest version');
     } catch {
       // Storage blocked: no note.
     }

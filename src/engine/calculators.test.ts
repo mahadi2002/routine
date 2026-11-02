@@ -61,3 +61,15 @@ describe('published mark splits', () => {
     expect(publishedScheme('ce', 'lab')!.components.find((c) => c.final)!.weight).toBe(30);
   });
 });
+
+test('only thesis, project, internship and capstone courses are kept out of waivers, not courses about projects', () => {
+  for (const title of ['Final Year Design Project – I', 'Project and Thesis', 'Capstone Project II', 'Internship / Project', 'Thesis I', 'Research Project'])
+    expect(NO_WAIVER_COURSE.test(title), title).toBe(true);
+  for (const title of ['Project Management', 'IT Project Management', 'Project Analysis and Evaluation', 'Project Appraisals and Management', 'Project Planning and Construction Management', 'Program and Project Analysis and Design', 'Data Structures'])
+    expect(NO_WAIVER_COURSE.test(title), title).toBe(false);
+});
+
+test('a pharmacy fee with a changed rate still calls it the semester fee', () => {
+  const s = { ...FEE_SCHEDULES.pharmacy!, perCredit: 6_000 };
+  expect(trimesterFees({ schedule: s, credits: 14, retakeCredits: 0, waiverPercent: 0, firstTerm: false }).lines.some((l) => l.label === 'Semester fee')).toBe(true);
+});

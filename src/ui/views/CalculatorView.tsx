@@ -1,5 +1,5 @@
 import { Plus, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CATALOG } from '../../db/repo';
 import { findDepartment } from '../../engine/catalog';
 import {
@@ -53,10 +53,21 @@ export function CalculatorView() {
     tab,
     setTab,
   );
-  // This term's courses, shared by the GPA and CGPA tabs.
-  const [rows, setRows] = useState<Row[]>(() =>
-    data.courses.map((c, i) => ({ key: i, name: c.code, credits: String(credits.get(c.id) ?? 3), letter: '', retake: false, previous: '' })),
-  );
+  // This term's courses, shared by the GPA and CGPA tabs. Credits come from the curriculum, which loads after the
+  // page opens, so the rows follow it until the student changes one.
+  const courses = data.courses.filter((c) => !c.hidden);
+  const termRows = (): Row[] => courses.map((c, i) => ({ key: i, name: c.code, credits: String(credits.get(c.id) ?? 3), letter: '', retake: false, previous: '' }));
+  const [rows, setRowsNow] = useState<Row[]>(termRows);
+  const edited = useRef(false);
+  const setRows = (f: (r: Row[]) => Row[]) => {
+    edited.current = true;
+    setRowsNow(f);
+  };
+  const loaded = courses.map((c) => `${c.id}:${credits.get(c.id)}`).join();
+  useEffect(() => {
+    if (!edited.current) setRowsNow(termRows());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `loaded` stands for the courses and their credits.
+  }, [loaded]);
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title="Calculator" sub="Your GPA for a term, your CGPA overall, and what a term costs." />
@@ -253,7 +264,7 @@ function FeeCalculator() {
   const credits = useCourseCredits();
   const [programme, setProgramme] = useState(data.profile?.departmentId ?? CATALOG.schools[0]!.departments[0]!.id);
   const published = feeSchedule(programme);
-  const split = data.courses.reduce(
+  const split = data.courses.filter((c) => !c.hidden).reduce(
     (acc, c) => {
       const cr = credits.get(c.id) ?? 0;
       return NO_WAIVER_COURSE.test(c.title) ? { ...acc, noWaiver: acc.noWaiver + cr } : { ...acc, regular: acc.regular + cr };
@@ -271,6 +282,11 @@ function FeeCalculator() {
     perCredit: '',
     termFee: '',
   }));
+  // The credits follow the curriculum as it loads, until the student changes them.
+  const creditsEdited = useRef(false);
+  useEffect(() => {
+    if (!creditsEdited.current) setForm((v) => ({ ...v, credits: split.regular ? String(split.regular) : '', noWaiver: split.noWaiver ? String(split.noWaiver) : '' }));
+  }, [split.regular, split.noWaiver]);
   const dept = findDepartment(CATALOG, programme);
   const term = termWord(dept);
   const schedule = { ...published, perCredit: Number(form.perCredit) || published.perCredit, termFee: Number(form.termFee) || published.termFee };
@@ -305,10 +321,10 @@ function FeeCalculator() {
         </Field>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Course credits" hint="Taken for the first time.">
-            {(id) => <input id={id} className="input num" type="number" inputMode="decimal" min={0} step={0.5} value={form.credits} onChange={(e) => setForm({ ...form, credits: e.target.value })} />}
+            {(id) => <input id={id} className="input num" type="number" inputMode="decimal" min={0} step={0.5} value={form.credits} onChange={(e) => ((creditsEdited.current = true), setForm({ ...form, credits: e.target.value }))} />}
           </Field>
           <Field label="Thesis, project, internship" hint="FYDP and the like: no waiver.">
-            {(id) => <input id={id} className="input num" type="number" inputMode="decimal" min={0} step={0.5} placeholder="0" value={form.noWaiver} onChange={(e) => setForm({ ...form, noWaiver: e.target.value })} />}
+            {(id) => <input id={id} className="input num" type="number" inputMode="decimal" min={0} step={0.5} placeholder="0" value={form.noWaiver} onChange={(e) => ((creditsEdited.current = true), setForm({ ...form, noWaiver: e.target.value }))} />}
           </Field>
           <Field label="Retake or repeat credits" hint="No waiver.">
             {(id) => <input id={id} className="input num" type="number" inputMode="decimal" min={0} step={0.5} placeholder="0" value={form.retake} onChange={(e) => setForm({ ...form, retake: e.target.value })} />}

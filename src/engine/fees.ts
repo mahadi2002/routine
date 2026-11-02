@@ -11,10 +11,11 @@ export const WAIVER_POLICY_SOURCE = 'https://www.uiu.ac.bd/admission/tuition-fee
 export const ACADEMIC_POLICY_SOURCE = 'https://www.uiu.ac.bd/academics/academic-information-policies/';
 
 /**
- * Courses no waiver or scholarship covers, by UIU's waiver policy: thesis, project (FYDP), internship. Retakes and
- * repeats aren't covered either; they're entered separately.
+ * Courses no waiver or scholarship covers, by UIU's waiver policy: thesis, project (FYDP and the capstone or research
+ * projects like it), internship. Taught courses about projects ("Project Management", "Project Analysis and
+ * Evaluation") are ordinary courses. Retakes and repeats aren't covered either; they're entered separately.
  */
-export const NO_WAIVER_COURSE = /thesis|project|internship|capstone|fydp/i;
+export const NO_WAIVER_COURSE = /\b(thesis|internship|capstone|practicum)\b|^(?!.*\b(management|analysis|appraisals?|planning)\b).*\bproject\b/i;
 
 /**
  * Retake and repeat fees differ between UIU's own pages: the Tuition Fees & Waivers page gives retakes 50% off the
@@ -42,6 +43,8 @@ export interface FeeSchedule {
   perCredit: number;
   /** Trimester (or semester) fee, charged every term. */
   termFee: number;
+  /** What the term fee is called on the fee pages. */
+  termLabel?: string;
   /** Lab fee per term, where the programme charges one. */
   labFee: number;
   /** Instalment shares of the balance after the partial payment. */
@@ -55,7 +58,7 @@ export const FEE_SCHEDULES: Record<string, FeeSchedule> = {
   english: { ...TRIMESTER, perCredit: 5_525 },
   msj: { ...TRIMESTER, perCredit: 5_525 },
   bge: { ...TRIMESTER, labFee: 2_000 },
-  pharmacy: { perCredit: 6_500, termFee: 9_750, labFee: 5_000, instalments: [0.25, 0.25, 0.25, 0.25] },
+  pharmacy: { perCredit: 6_500, termFee: 9_750, termLabel: 'Semester fee', labFee: 5_000, instalments: [0.25, 0.25, 0.25, 0.25] },
 };
 
 export function feeSchedule(programmeId: string | undefined): FeeSchedule {
@@ -102,7 +105,7 @@ export function trimesterFees(input: FeeInput): FeeBreakdown {
   const rate = input.retakeRate ?? 0.5;
   if (input.retakeCredits)
     lines.push({ label: `Retake: ${input.retakeCredits} credits at ${rate === 1 ? 'full' : 'half'} fee`, amount: round(input.retakeCredits * s.perCredit * rate) });
-  lines.push({ label: s === FEE_SCHEDULES.pharmacy ? 'Semester fee' : 'Trimester fee', amount: s.termFee });
+  lines.push({ label: s.termLabel ?? 'Trimester fee', amount: s.termFee });
   if (s.labFee) lines.push({ label: 'Lab fee', amount: s.labFee });
   if (input.firstTerm) {
     lines.push({ label: 'Admission fee (one time)', amount: ADMISSION_FEE });

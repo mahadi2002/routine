@@ -33,6 +33,8 @@ export interface MarkPart {
   final?: boolean;
   /** Best-of groups: how many of the scores count (all when absent). */
   countBest?: number;
+  /** Groups where every score counts: how many there will be, so missing ones count as zero until marked. */
+  expected?: number;
   scores: Score[];
   attendance?: AttendanceRule;
 }
@@ -49,6 +51,8 @@ export interface PartResult {
   secured: number;
   /** How much of the part's weight has been marked so far. */
   graded: number;
+  /** Marks likely at the end if things carry on as now (attendance), kept out of "secured" because they can still fall. */
+  estimate?: number;
   /** Which scores count, for best-of groups. */
   counted: string[];
 }
@@ -86,13 +90,14 @@ export function partResult(p: MarkPart, attendancePercent?: number): PartResult 
   if (p.kind === 'attendance') {
     const percent = p.attendance?.source === 'manual' ? p.attendance.manualPercent : attendancePercent;
     if (percent === undefined || !p.attendance) return { id: p.id, secured: 0, graded: 0, counted: [] };
-    return { id: p.id, secured: attendanceMarksShare(p.attendance, percent) * p.weight, graded: p.weight, counted: [] };
+    return { id: p.id, secured: 0, graded: 0, estimate: attendanceMarksShare(p.attendance, percent) * p.weight, counted: [] };
   }
   if (p.kind === 'exam') {
     const s = p.scores[0];
     return s ? { id: p.id, secured: pct(s) * p.weight, graded: p.weight, counted: [s.id] } : { id: p.id, secured: 0, graded: 0, counted: [] };
   }
-  const need = p.countBest && p.countBest > 0 ? p.countBest : p.scores.length;
+  // Best-of scores only ever add, so what's in is secured. When every score counts, the ones still to come count as zero.
+  const need = p.countBest && p.countBest > 0 ? p.countBest : Math.max(p.expected ?? 0, p.scores.length);
   if (!need) return { id: p.id, secured: 0, graded: 0, counted: [] };
   const best = [...p.scores].sort((a, b) => pct(b) - pct(a)).slice(0, need);
   return {
@@ -110,7 +115,10 @@ export function marksStanding(marks: CourseMarks, attendancePercent?: number): M
   const graded = parts.reduce((n, p) => n + p.graded, 0);
   const left = Math.max(0, total - graded);
   const pace = graded > 0 ? secured / graded : undefined;
-  const projected = pace !== undefined ? { marks: r1(secured + pace * left), letter: letterFor(secured + pace * left) } : undefined;
+  const estimate = parts.reduce((n, p) => n + (p.estimate ?? 0), 0);
+  const estimatedWeight = marks.parts.reduce((n, p, i) => n + (parts[i]?.estimate !== undefined ? p.weight : 0), 0);
+  const atPace = pace !== undefined ? secured + estimate + pace * Math.max(0, left - estimatedWeight) : undefined;
+  const projected = atPace !== undefined ? { marks: r1(atPace), letter: letterFor(atPace) } : undefined;
   const needed = GRADE_FLOORS.map(({ letter, floor }) => {
     const marksNeeded = Math.max(0, floor - secured);
     return {
@@ -125,14 +133,20 @@ export function marksStanding(marks: CourseMarks, attendancePercent?: number): M
   return { parts, total, secured: r1(secured), graded: r1(graded), pace, projected, needed };
 }
 
-/** Reads what's stored on a course, including the first version (a fixed split plus entries per part). */
-export function normalizeMarks(raw: unknown): CourseMarks | undefined {
+type LegacyComponent = { id: string; label: string; weight: number; final?: boolean };
+
+/**
+ * Reads what's stored on a course, including the first version: a split plus entries per part, where a missing split
+ * meant the department's published one (`fallback`).
+ */
+export function normalizeMarks(raw: unknown, fallback?: readonly LegacyComponent[]): CourseMarks | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
-  const m = raw as { parts?: unknown; target?: Letter; components?: { id: string; label: string; weight: number; final?: boolean }[]; entries?: { componentId: string; got: number; outOf: number }[] };
-  if (Array.isArray(m.parts)) return { parts: m.parts as MarkPart[], target: m.target };
-  if (!Array.isArray(m.components)) return undefined;
+  const m = raw as { parts?: unknown; target?: Letter; components?: LegacyComponent[]; entries?: { componentId: string; got: number; outOf: number }[] };
+  if (Array.isArray(m.parts)) return { parts: m.parts as MarkPart[], ...(GRADE_FLOORS.some((g) => g.letter === m.target) ? { target: m.target } : {}) };
+  const components = Array.isArray(m.components) ? m.components : Array.isArray(m.entries) && m.entries.length ? fallback : undefined;
+  if (!components) return undefined;
   return {
-    parts: m.components.map((c) => {
+    parts: components.map((c) => {
       const e = m.entries?.find((x) => x.componentId === c.id);
       return { id: c.id, label: c.label, weight: c.weight, kind: 'exam', ...(c.final ? { final: true } : {}), scores: e ? [{ id: `${c.id}-1`, got: e.got, outOf: e.outOf }] : [] };
     }),
