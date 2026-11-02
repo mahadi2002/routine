@@ -236,6 +236,17 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Subject staff (and the super admin) see the section templates students share in their subjects, as ruled rows: code, section, title, the sessions in muted small text, and a Verified (ink-blue badge) or Reported n× (danger flag) line.
   - Reported templates come first, then unverified ones. Each row has Verify (primary) or Unverify, and a delete icon button that confirms first.
   - Verification lives only here; the student app shows the badge but has no verify control.
+- **Feedback and bug reports.**
+  - A Feedback button in the top bar on every page (icon only on phones). A red dot means the team replied; a one-time note says so on the next open.
+  - The form: Something's wrong or An idea or comment; the message (10 to 2,000 characters, with a counter); an optional screenshot (PNG, JPEG or WebP, up to 2 MB, redrawn on the device); and "What we'll send with it", open, listing every detail before Send. Signed out, it asks to sign in.
+  - My reports (`#/reports`, from Settings and More): status chip, type, date, "New reply" until opened; the message, screenshot, details sent, and the team's replies.
+  - Staff console › Reports (admins and the super admin): filters for type, status, programme and batch; status chips New, In progress, Resolved, Closed; reply box. The report being worked on stays in view when its status changes.
+  - All text is shown as plain text. The database enforces who sees and changes what, lengths, 5 reports an hour and 20 a day, and screenshot type and size.
+- **Staff console Calendars tab.**
+  - A draft is editable by its author and by the calendar's admins; anyone else sees it read-only with "Another staff member's draft. Only they or an admin of this calendar can change it."
+  - Unsaved draft edits ask before switching to another version, and a reload warns first.
+  - The version list and the Team list refresh when the tab comes back into view, so other staff members' drafts and decisions show up.
+  - Errors are in plain words ("You don't have permission to do that…", "Something went wrong on the server. Nothing was lost on this screen…"); the workflow's own messages are kept. A delete the rules refuse is reported as refused, never as done.
 - **Navigation.** Today, Calendar, Courses, Tasks, Marks, Calculator, Settings. On phones the bottom bar keeps the first four and More; More holds Marks, Calculator and Settings.
 - **Updates.** A new version installs itself at a safe moment: right after opening, on the next page change, or when the student leaves the app, but never while a form is open, a field is being typed in, or the calculator is showing. Then a short "Updated to the latest version" note shows. Installed apps check every hour.
 - **Calculator (`#/calculator`).**
@@ -250,6 +261,10 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
 - **Degree requirements by batch.** Profile's degree section uses the batch's own curriculum figures where published (BSCSE: 141, 138, 137, 137, 138 by period, with a source link). Otherwise it labels the programme's current figure as possibly different, and the student can set their own.
 - **Install the app (Settings).** A one-tap button when the browser offers it, Share › Add to Home Screen steps on iPhone and iPad, browser-menu steps elsewhere, and "Installed" when it already is.
 - **Dialog (`dialog.sheet`).** Centred on larger screens (`margin: auto`, since the CSS reset zeroes it). On paper it rises 0.75rem and fades in over 220ms. On phones it slides up from the bottom.
+  - Back (browser or phone) closes the dialog, not the page under it. In add and edit forms, once something is typed, Escape, a tap outside, the close button and Back ask "Discard what you typed?", and a reload warns first. A form's own Cancel and Save never ask.
+  - Saving is idempotent: a new item's id is fixed when the form opens, and a double click saves once.
+- **Shared devices.** The data on a device belongs to the account that last synced it, and keeps that owner after "Sign out, keep data". A different account signing in there is never synced into: it sees "This device has another student's data" with "Remove their data and load mine" or "Sign out and leave it as it is". Data made before ever signing in joins the first account.
+- **Signed out with a routine on the device.** The app opens straight to it (no sign-in wall). If the sign-in ran out rather than being signed out, a toast and a note in Settings say so.
 - **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–220ms, for state changes only. Reduced motion turns all of it off.
 
 ## Do's and Don'ts

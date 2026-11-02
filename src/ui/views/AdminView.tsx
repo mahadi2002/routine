@@ -15,6 +15,7 @@ import { TwoFactorGate } from '../twoFactor';
 import { Dialog, Field, useTabs, useToast } from '../components';
 import { ViewHeader } from './shared';
 import { TemplatesPanel } from './staffTemplates';
+import { ReportsPanel } from './staffReports';
 
 type Content = CalendarRow['content'];
 
@@ -52,6 +53,7 @@ export default function AdminView() {
   const tabs = [
     ...(series.length ? [{ id: 'calendars', label: 'Calendars' }] : []),
     ...(subjects.length || staff.role === 'super_admin' ? [{ id: 'templates', label: 'Templates' }] : []),
+    ...(staff.role !== 'rep' ? [{ id: 'reports', label: 'Reports' }] : []),
     ...(staff.role !== 'rep' ? [{ id: 'team', label: 'Team' }] : []),
     { id: 'audit', label: 'Audit log' },
   ] as const;
@@ -96,6 +98,7 @@ export default function AdminView() {
             </>
           )}
           {tab === 'templates' && client && <TemplatesPanel client={client} staff={staff} />}
+          {tab === 'reports' && client && <ReportsPanel client={client} />}
           {tab === 'team' && client && <TeamPanel client={client} />}
           {tab === 'audit' && client && <AuditLog client={client} />}
           </div>
@@ -109,8 +112,14 @@ export default function AdminView() {
 function CalendarPanel({ client, trimesterId, canPublish }: { client: SupabaseClient; trimesterId: string; canPublish: boolean }) {
   const toast = useToast();
   const [rows, setRows] = useState<CalendarRow[] | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelectedNow] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [unsaved, setUnsaved] = useState(false);
+  const setSelected = (id: string | null) => {
+    if (unsaved && id !== selected && !confirm('This draft has unsaved changes. Leave without saving them?')) return;
+    setUnsaved(false);
+    setSelectedNow(id);
+  };
 
   const reload = useCallback(async () => {
     try {
@@ -121,6 +130,16 @@ function CalendarPanel({ client, trimesterId, canPublish }: { client: SupabaseCl
     }
   }, [client, trimesterId]);
   useEffect(() => void reload(), [reload]);
+  // Other staff work on the same calendar: show their drafts and decisions when the tab comes back into view.
+  useEffect(() => {
+    const again = () => document.visibilityState === 'visible' && void reload();
+    document.addEventListener('visibilitychange', again);
+    addEventListener('focus', again);
+    return () => {
+      document.removeEventListener('visibilitychange', again);
+      removeEventListener('focus', again);
+    };
+  }, [reload]);
 
   const latestPublished = rows?.filter((r) => r.status === 'published').sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
   const current = rows?.find((r) => r.id === selected) ?? null;
@@ -189,7 +208,7 @@ function CalendarPanel({ client, trimesterId, canPublish }: { client: SupabaseCl
       </section>
 
       {current && latestPublished && (
-        <VersionEditor key={current.id} row={current} published={latestPublished} client={client} isAdmin={canPublish} onChanged={reload} onDeleted={() => setSelected(null)} />
+        <VersionEditor key={current.id} row={current} published={latestPublished} client={client} isAdmin={canPublish} onChanged={reload} onDeleted={() => setSelected(null)} onDirty={setUnsaved} />
       )}
     </>
   );
@@ -202,6 +221,7 @@ function VersionEditor({
   isAdmin,
   onChanged,
   onDeleted,
+  onDirty,
 }: {
   row: CalendarRow;
   published: CalendarRow;
@@ -209,16 +229,28 @@ function VersionEditor({
   isAdmin: boolean;
   onChanged: () => Promise<void>;
   onDeleted: () => void;
+  /** Tells the version list whether there are unsaved edits, so switching asks first. */
+  onDirty: (dirty: boolean) => void;
 }) {
   const toast = useToast();
-  const readOnly = row.status === 'published';
+  const me = useAccount().user?.id;
+  // Same as the database: the series admin changes any unpublished version, a rep only their own.
+  const notMine = row.status !== 'published' && !isAdmin && !!row.created_by && row.created_by !== me;
+  const readOnly = row.status === 'published' || notMine;
   const [content, setContent] = useState<Content>(row.content);
   const [note, setNote] = useState(row.note ?? '');
   const [reviewNote, setReviewNote] = useState(row.review_note ?? '');
   const [editing, setEditing] = useState<{ kind: 'rule'; rule?: CalendarRule; type: CalendarRule['type'] } | { kind: 'event'; event?: OfficialEvent } | null>(null);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const dirty = JSON.stringify(content) !== JSON.stringify(row.content) || note !== (row.note ?? '');
+  const dirty = !readOnly && (JSON.stringify(content) !== JSON.stringify(row.content) || note !== (row.note ?? ''));
+  useEffect(() => {
+    onDirty(dirty);
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener('beforeunload', warn);
+    return () => removeEventListener('beforeunload', warn);
+  }, [dirty, onDirty]);
 
   const problems = validateVersion(content);
   const preview = asVersion(content, (published.version ?? 0) + 1, row.trimester_id);
@@ -240,6 +272,7 @@ function VersionEditor({
   };
   const save = () => updateVersion(client, row.id, { content, note: note || null });
   const rules = [...content.rules].sort((a, b) => ruleDate(a).localeCompare(ruleDate(b)));
+  const readOnlyNote = notMine ? 'Another staff member’s draft. Only they or an admin of this calendar can change it.' : null;
 
   return (
     <section aria-labelledby="adm-edit" className="card pad flex min-w-0 flex-col gap-4">
@@ -251,6 +284,7 @@ function VersionEditor({
           <StatusLabel status={row.status} />
         </span>
       </div>
+      {readOnlyNote && <p className="small muted wrap-safe">{readOnlyNote}</p>}
       {row.review_note && row.status === 'rejected' && <p className="rounded-lg bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">Admin: {row.review_note}</p>}
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -543,7 +577,7 @@ function RuleForm({ rule, type, onSave, onClose }: { rule?: CalendarRule; type: 
       <form id="rule-form" onSubmit={submit} className="flex flex-col gap-3" noValidate>
         {type !== 'MAKEUP_DAY' && type !== 'MOVE_COURSE' && (
           <>
-            <Field label="Title">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={type === 'HOLIDAY' ? 'Victory Day' : 'Mid-term exams'} />}</Field>
+            <Field label="Title">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={type === 'HOLIDAY' ? 'Victory Day' : 'Mid-term exams'} maxLength={120} />}</Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="From">{(id) => <input id={id} type="date" className="input" value={start} onChange={(e) => setStart(e.target.value)} />}</Field>
               <Field label="To (optional)">{(id) => <input id={id} type="date" className="input" value={end} onChange={(e) => setEnd(e.target.value)} />}</Field>
@@ -636,7 +670,7 @@ function EventForm({ event, onSave, onClose }: { event?: OfficialEvent; onSave: 
             </select>
           )}
         </Field>
-        <Field label="Title">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
+        <Field label="Title">{(id) => <input id={id} className="input" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />}</Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Date">{(id) => <input id={id} type="date" className="input" value={start} onChange={(e) => setStart(e.target.value)} />}</Field>
           <Field label="Until (optional)">{(id) => <input id={id} type="date" className="input" value={end} onChange={(e) => setEnd(e.target.value)} />}</Field>
@@ -699,9 +733,15 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
   const [subjects, setSubjects] = useState('');
   const [until, setUntil] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const load = useCallback(() => void listTeam(client).then(setTeam, (e: unknown) => setError(e instanceof Error ? e.message : String(e))), [client]);
   useEffect(load, [load]);
+  useEffect(() => {
+    const again = () => document.visibilityState === 'visible' && load();
+    document.addEventListener('visibilitychange', again);
+    return () => document.removeEventListener('visibilitychange', again);
+  }, [load]);
 
   const calendarChoices = CALENDAR_SERIES.filter((c) => own === 'any' || own.some((s) => s.kind === 'calendar' && s.scope === c.id));
   const subjectChoices = own === 'any' ? null : own.filter((s) => s.kind === 'subject').map((s) => s.scope);
@@ -723,6 +763,10 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
     if (bad) return setError(`"${bad}" is not a course-code prefix like CSE or PHY.`);
     const scopes: StaffScope[] = [...calendars.map((scope) => ({ kind: 'calendar' as const, scope })), ...subjectList.map((scope) => ({ kind: 'subject' as const, scope }))];
     if (!scopes.length) return setError('Choose at least one area.');
+    const today = new Date(Date.now() + 6 * 3_600_000).toISOString().slice(0, 10);
+    if (until && until < today) return setError('That end date has passed, so they would have no access at all. Pick today or later, or leave it empty.');
+    if (saving) return;
+    setSaving(true);
     try {
       // The end date covers the whole day in Dhaka.
       await setStaff(client, email.trim(), isOwner ? role : 'rep', scopes, until ? `${until}T23:59:59+06:00` : null);
@@ -735,6 +779,8 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
       load();
     } catch (e2) {
       setError(e2 instanceof Error ? e2.message : String(e2));
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -854,7 +900,7 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
               {error}
             </p>
           )}
-          <button type="submit" className="btn btn-primary self-start">
+          <button type="submit" className="btn btn-primary self-start" disabled={saving}>
             Save
           </button>
         </form>

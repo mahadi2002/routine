@@ -1,0 +1,18 @@
+{
+  "_note": "TEST DATA ONLY. Phase 4 admin-side test accounts, one per staff role and area. They exist only against the mocked Supabase at http://127.0.0.1:54321 used by e2e tests; none are on the live project. Emails use the reserved .test domain.",
+  "accounts": [
+    { "id": "owner", "email": "test+staff-owner@routine.test", "password": "test only staff owner river", "role": "super_admin", "scopes": [], "mfa": true },
+    { "id": "admin-ug", "email": "test+staff-admin-ug@routine.test", "password": "test only staff admin ug river", "role": "admin", "scopes": [{ "kind": "calendar", "scope": "undergraduate" }], "mfa": true },
+    { "id": "admin-grad", "email": "test+staff-admin-grad@routine.test", "password": "test only staff admin grad river", "role": "admin", "scopes": [{ "kind": "calendar", "scope": "graduate" }], "mfa": true },
+    { "id": "admin-pharm", "email": "test+staff-admin-pharm@routine.test", "password": "test only staff admin pharm river", "role": "admin", "scopes": [{ "kind": "calendar", "scope": "pharmacy" }], "mfa": true },
+    { "id": "rep-ug", "email": "test+staff-rep-ug@routine.test", "password": "test only staff rep ug river", "role": "rep", "scopes": [{ "kind": "calendar", "scope": "undergraduate" }], "mfa": true },
+    { "id": "rep-grad", "email": "test+staff-rep-grad@routine.test", "password": "test only staff rep grad river", "role": "rep", "scopes": [{ "kind": "calendar", "scope": "graduate" }], "mfa": true },
+    { "id": "rep-pharm", "email": "test+staff-rep-pharm@routine.test", "password": "test only staff rep pharm river", "role": "rep", "scopes": [{ "kind": "calendar", "scope": "pharmacy" }], "mfa": true },
+    { "id": "admin-cse", "email": "test+staff-admin-cse@routine.test", "password": "test only staff admin cse river", "role": "admin", "scopes": [{ "kind": "subject", "scope": "CSE" }], "mfa": true },
+    { "id": "rep-cse", "email": "test+staff-rep-cse@routine.test", "password": "test only staff rep cse river", "role": "rep", "scopes": [{ "kind": "subject", "scope": "CSE" }], "mfa": true },
+    { "id": "rep-eee", "email": "test+staff-rep-eee@routine.test", "password": "test only staff rep eee river", "role": "rep", "scopes": [{ "kind": "subject", "scope": "EEE" }], "mfa": true },
+    { "id": "rep-nomfa", "email": "test+staff-rep-nomfa@routine.test", "password": "test only staff rep nomfa river", "role": "rep", "scopes": [{ "kind": "calendar", "scope": "undergraduate" }], "mfa": false },
+    { "id": "rep-expired", "email": "test+staff-rep-expired@routine.test", "password": "test only staff rep expired river", "role": "rep", "scopes": [{ "kind": "calendar", "scope": "undergraduate" }], "mfa": true, "expired": true },
+    { "id": "former", "email": "test+staff-former@routine.test", "password": "test only staff former river", "role": null, "scopes": [], "mfa": true }
+  ]
+}

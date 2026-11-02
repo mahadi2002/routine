@@ -4,7 +4,7 @@ import { RoutineDB } from '../db/db';
 import { saveAssessment, saveCourse, seed, setAttendance, setSetting } from '../db/repo';
 import { course } from '../engine/test-helpers';
 import { MemoryServer } from './memoryBackend';
-import { collectChanges, hashRecord, resetSync, stableStringify, syncOnce } from './sync';
+import { collectChanges, hashRecord, OtherAccountDataError, resetSync, stableStringify, syncOnce } from './sync';
 
 const U = 'user-1';
 let n = 0;
@@ -153,6 +153,41 @@ describe('two devices, one account', () => {
     expect(server.rowsOf('bob').some((r) => r.id === 'mine')).toBe(false);
     // Bob's defaults were pushed to Bob, not Alice.
     expect(server.rowsOf('alice').filter((r) => r.tbl === 'courses')).toHaveLength(1);
+  });
+
+  test('one student’s data kept on a shared device is never synced into another student’s account', async () => {
+    const server = new MemoryServer();
+    const db = await device();
+    await setSetting(db, 'profile', { name: 'Alice', departmentId: 'cse', studentId: '011201234', updatedAt: '' });
+    await saveCourse(db, course({ id: 'alice-course', days: ['SAT'] }));
+    await syncOnce(db, server.backendFor('alice'), 'alice');
+
+    // Alice signs out and keeps her data here; Bob signs in on the same device.
+    await resetSync(db, false);
+    await expect(syncOnce(db, server.backendFor('bob'), 'bob')).rejects.toBeInstanceOf(OtherAccountDataError);
+    expect(server.rowsOf('bob')).toEqual([]);
+    // Alice coming back is fine.
+    await expect(syncOnce(db, server.backendFor('alice'), 'alice')).resolves.toBeDefined();
+  });
+
+  test('a session that ended without signing out still guards the data from the next account', async () => {
+    const server = new MemoryServer();
+    const db = await device();
+    await saveCourse(db, course({ id: 'alice-course', days: ['SAT'] }));
+    await syncOnce(db, server.backendFor('alice'), 'alice');
+    await expect(syncOnce(db, server.backendFor('bob'), 'bob')).rejects.toBeInstanceOf(OtherAccountDataError);
+    // Removing it lets Bob load his own.
+    await resetSync(db, true);
+    await expect(syncOnce(db, server.backendFor('bob'), 'bob')).resolves.toBeDefined();
+    expect(server.rowsOf('bob').some((r) => r.id === 'alice-course')).toBe(false);
+  });
+
+  test('data made before ever signing in still joins the first account', async () => {
+    const server = new MemoryServer();
+    const db = await device();
+    await saveCourse(db, course({ id: 'offline-first', days: ['SAT'] }));
+    await syncOnce(db, server.backendFor(U), U);
+    expect(server.rowsOf(U).some((r) => r.id === 'offline-first')).toBe(true);
   });
 
   test('the local-only "seeded" flag and sync bookkeeping never leave the device', async () => {

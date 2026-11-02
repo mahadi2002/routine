@@ -14,7 +14,8 @@ function syncLine(a: ReturnType<typeof useAccount>): string {
   const s = a.sync;
   if (s.state === 'syncing') return 'Syncing…';
   if (s.state === 'offline') return `Offline. ${s.pending ? `${s.pending} change${s.pending === 1 ? '' : 's'} will sync when you reconnect.` : 'Changes will sync when you reconnect.'}`;
-  if (s.state === 'error') return `Sync failed: ${s.error ?? 'unknown error'}. It will retry automatically.`;
+  if (s.state === 'error') return /failed to fetch|network|timed? ?out/i.test(s.error ?? '') ? 'Couldn’t reach the server. It will retry automatically.' : 'Sync failed. It will retry automatically.';
+  if (s.state === 'otherAccount') return 'Not syncing: this device has another student’s data.';
   if (!s.lastSyncedAt) return 'Not synced yet.';
   const d = new Date(s.lastSyncedAt);
   const dhaka = new Date(d.getTime() + 6 * 3_600_000).toISOString();
@@ -25,7 +26,7 @@ function syncLine(a: ReturnType<typeof useAccount>): string {
 export function SyncStatus() {
   const a = useAccount();
   if (!a.configured || !a.user) return null;
-  const icon = { idle: Cloud, syncing: RefreshCw, offline: CloudOff, error: TriangleAlert }[a.sync.state];
+  const icon = { idle: Cloud, syncing: RefreshCw, offline: CloudOff, error: TriangleAlert, otherAccount: TriangleAlert }[a.sync.state];
   return (
     <a href="#/settings" className="small muted flex min-h-[var(--tap)] min-w-0 items-center gap-2 px-3" aria-live="polite">
       <Icon icon={icon} size={16} />
@@ -92,20 +93,25 @@ export function PasswordField({ label, value, onChange, isNew = false, email = '
 /** Email + password (sign in or create an account), an email link as fallback, Google when enabled, and "Forgot password?". */
 export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolean }) {
   const a = useAccount();
-  const toast = useToast();
   const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [sent, setSent] = useState<{ to: string; what: 'link' | 'confirm' | 'reset' } | null>(null);
   const [busy, setBusy] = useState(false);
+  // The problem stays by the fields until the next attempt, rather than in a toast that fades.
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (a.linkFailed) setError('That link has expired or was already used. Ask for a new one below, and open it in this browser.');
+  }, [a.linkFailed]);
 
   const guard = async (fn: () => Promise<void>) => {
     setBusy(true);
+    setError(null);
     try {
       await fn();
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      toast(/failed to fetch|network/i.test(msg) ? 'Could not reach the server. Check your connection and try again.' : msg);
+      setError(/failed to fetch|network/i.test(msg) ? 'Could not reach the server. Check your connection and try again.' : msg);
     } finally {
       setBusy(false);
     }
@@ -113,15 +119,16 @@ export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolea
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    setError(null);
     const to = email.trim();
-    if (!EMAIL.test(to)) return toast('Enter a valid email address.');
+    if (!EMAIL.test(to)) return setError('Enter a valid email address.');
     if (mode === 'signin') {
-      if (!password) return toast('Enter your password.');
+      if (!password) return setError('Enter your password.');
       return guard(() => a.signInWithPassword(to, password));
     }
     if (mode === 'signup') {
       const problem = passwordProblem(password, to);
-      if (problem) return toast(problem);
+      if (problem) return setError(problem);
       return guard(async () => {
         await a.signUp(to, password);
         setSent({ to, what: 'confirm' });
@@ -164,6 +171,7 @@ export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolea
   const switchTo = (m: Mode) => {
     setMode(m);
     setPassword('');
+    setError(null);
   };
   return (
     <div className="flex flex-col gap-3">
@@ -187,6 +195,11 @@ export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolea
           )}
         </Field>
         {(mode === 'signin' || mode === 'signup') && <PasswordField label="Password" value={password} onChange={setPassword} isNew={mode === 'signup'} email={email} />}
+        {error && (
+          <p role="alert" className="small wrap-safe text-[var(--danger)]">
+            {error}
+          </p>
+        )}
         <button type="submit" className="btn btn-primary self-start" disabled={busy}>
           {busy ? 'Please wait…' : submitLabel}
         </button>
@@ -260,6 +273,39 @@ const PROMPT_KEY = (uid: string) => `routine-password-prompt-${uid}`;
  * After a reset link: choose a new password. After a Google or email-link sign-in with no password
  * yet: offer to set one (once per account on this device).
  */
+/** Another student signed out on this device and kept their data: never copy it into this account. */
+function OtherAccountPrompt() {
+  const a = useAccount();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const act = (fn: () => Promise<void>, done: string) => async () => {
+    setBusy(true);
+    try {
+      await fn();
+      toast(done);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog required title="This device has another student’s data" onClose={() => {}}>
+      <p>
+        Someone else used রুটিন on this device and kept their routine here. To keep it private, it won’t be copied into {a.user?.email ?? 'your account'}.
+      </p>
+      <div className="flex flex-col gap-2">
+        <button type="button" className="btn btn-primary justify-start" disabled={busy} onClick={() => void act(a.replaceDeviceData, 'Their data was removed. Loading yours.')()}>
+          Remove their data and load mine
+        </button>
+        <button type="button" className="btn justify-start" disabled={busy} onClick={() => void act(() => a.signOut(false), 'Signed out. Their data is still on this device.')()}>
+          Sign out and leave it as it is
+        </button>
+      </div>
+    </Dialog>
+  );
+}
+
 export function PasswordPrompts() {
   const a = useAccount();
   const uid = a.user?.id;
@@ -279,6 +325,7 @@ export function PasswordPrompts() {
     }
     if (uid) setDismissedNow(uid);
   };
+  if (a.sync.state === 'otherAccount') return <OtherAccountPrompt />;
   if (a.recovering)
     return (
       <Dialog title="Choose a new password" onClose={a.endRecovery}>
@@ -415,6 +462,11 @@ export function AccountSection() {
         </>
       ) : (
         <>
+          {a.sessionEnded && (
+            <p role="status" className="small wrap-safe rounded-lg bg-[var(--accent-soft)] p-3">
+              Your sign-in ran out, so syncing stopped. Your data is still on this device. Sign in again to keep it backed up.
+            </p>
+          )}
           <p className="small muted">
             Optional. Sign in to back up your routine and keep your phone and laptop in step. Everything keeps working offline.{' '}
             <a href="#/privacy" className="underline">
@@ -520,6 +572,10 @@ export function PrivacyView() {
             If you add a profile photo, it is resized on your device and stored in a private folder that only your account can read. Removing it deletes the file.
           </li>
           <li>When you share a section template you can choose to show your name on it. It is off by default; your email and student ID are never shown.</li>
+          <li>
+            When you send feedback or a bug report, we keep your message, the page you were on, your app version, browser, system, screen size, language, programme and batch (all shown to you before
+            sending), and any screenshot you add. Only you and the রুটিন admins can read them. Screenshots are redrawn on your device first, which removes location and camera details.
+          </li>
         </ul>
       </section>
       <section className="card pad flex flex-col gap-2">

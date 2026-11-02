@@ -1,4 +1,4 @@
-import { BookOpen, Calculator, CalendarDays, Gauge, CalendarPlus, ClipboardPen, Coffee, House, ListChecks, Lock, type LucideIcon, Menu, Plus, Search, Settings } from 'lucide-react';
+import { BookOpen, Calculator, CalendarDays, Gauge, CalendarPlus, ClipboardPen, Coffee, House, ListChecks, Lock, type LucideIcon, Menu, MessageSquare, Plus, Search, Settings } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AgendaItem } from '../engine/agenda';
@@ -11,6 +11,8 @@ import { readWelcomeSkipped, Welcome } from './welcome';
 import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
 import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
 import { Dialog, useToast } from './components';
+import { ViewHeader } from './views/shared';
+import { FeedbackButton, ReportsView } from './feedback';
 import { useData } from './data';
 import { ItemDetail } from './details';
 import { go, isCalendarView, useLayout, useRoute, type Route } from './hooks';
@@ -28,11 +30,27 @@ import { MarksView } from './views/MarksView';
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
 const ImportSlipDialog = lazy(() => import('./importSlip').then((m) => ({ default: m.ImportSlipDialog })));
-// Forms load when first opened; the service worker precaches them, so this works offline.
-const CourseForm = lazy(() => import('./forms').then((m) => ({ default: m.CourseForm })));
-const AssessmentForm = lazy(() => import('./forms').then((m) => ({ default: m.AssessmentForm })));
-const EventForm = lazy(() => import('./forms').then((m) => ({ default: m.EventForm })));
-const TaskForm = lazy(() => import('./forms').then((m) => ({ default: m.TaskForm })));
+// Forms load when first opened. The service worker precaches them, and the app fetches them once it has started, so
+// they open offline too. If they still can't load (offline on a first visit), the student is told instead of nothing.
+const loadForms = () => import('./forms');
+function FormsUnavailable({ onClose }: { onClose: () => void }) {
+  return (
+    <Dialog title="Can’t open this offline yet" onClose={onClose}>
+      <p className="wrap-safe">This form hasn’t been saved to this device yet. Connect to the internet, then reload রুটিন; after that it works offline.</p>
+    </Dialog>
+  );
+}
+const formOrNotice = <K extends 'CourseForm' | 'AssessmentForm' | 'EventForm' | 'TaskForm'>(k: K) =>
+  lazy(() =>
+    loadForms().then(
+      (m) => ({ default: m[k] }),
+      () => ({ default: FormsUnavailable as unknown as Awaited<ReturnType<typeof loadForms>>[K] }),
+    ),
+  );
+const CourseForm = formOrNotice('CourseForm');
+const AssessmentForm = formOrNotice('AssessmentForm');
+const EventForm = formOrNotice('EventForm');
+const TaskForm = formOrNotice('TaskForm');
 
 type NavKey = 'today' | 'calendar' | 'courses' | 'tasks' | 'marks' | 'calculator' | 'settings';
 const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
@@ -46,7 +64,8 @@ const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
 ];
 const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'tasks'];
 /** The nav item a route belongs to: every calendar view lights up "Calendar". */
-const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null);
+const navKeyOf = (r: Route): NavKey | null =>
+  isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' || r === 'reports' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null;
 
 const UPDATED_KEY = 'routine-updated';
 
@@ -79,6 +98,14 @@ export function App() {
   useEffect(() => {
     if (offlineReady) toast('Ready to work offline');
   }, [offlineReady, toast]);
+  // Fetch the forms in the background while online, so they open even if the connection drops later.
+  useEffect(() => {
+    const t = setTimeout(() => void loadForms().catch(() => {}), 2000);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (account.sessionEnded) toast('Your sign-in ran out. Your data is still here; sign in again in Settings to keep syncing.');
+  }, [account.sessionEnded, toast]);
   // New versions install themselves at a moment that can't interrupt anything: right after opening, on the next page
   // change, or when the student leaves the app, but never while a form is open, a field is being typed in, or the
   // calculator is showing (its figures aren't saved). The reload keeps the current page.
@@ -177,7 +204,16 @@ export function App() {
     developer: <DeveloperView />,
     calculator: <CalculatorView />,
     marks: <MarksView />,
-    admin: <p>This page is for staff. Sign in with your staff account.</p>,
+    reports: <ReportsView />,
+    admin: (
+      <div className="flex min-w-0 flex-col gap-3">
+        <ViewHeader title="Staff only" />
+        <p className="wrap-safe">This page is for রুটিন staff. Sign in with your staff account to use it.</p>
+        <a href="#/today" className="btn self-start">
+          Back to Today
+        </a>
+      </div>
+    ),
   };
   const nav = NAV;
   const current = navKeyOf(route);
@@ -204,7 +240,8 @@ export function App() {
 
   // Sign-in comes first for new visitors (when accounts are set up); the privacy page stays reachable.
   // A saved sign-in (even an expired one while offline) or a sign-in link in progress never shows it.
-  if (account.configured && !account.user && !welcomeSkipped && route !== 'privacy' && !hasStoredSession() && !signingInFromLink())
+  // A device that already has a routine (signed out, or the sign-in ran out) goes straight to it.
+  if (account.configured && !account.user && !welcomeSkipped && !data.profile && route !== 'privacy' && !hasStoredSession() && !(signingInFromLink() && !account.ready))
     return <Welcome onSkip={() => setWelcomeSkipped(true)} />;
   // Staff accounts get the staff console only. With a saved sign-in, wait for the session and the role so
   // neither the planner nor the staff console flashes up for the wrong account (offline, the role read fails fast).
@@ -212,7 +249,14 @@ export function App() {
     return <p className="safe-x muted py-[var(--space)]">Loading…</p>;
   if (account.staff) return <StaffShell />;
   // Then the profile: it picks the department's calendar and course list.
-  if (!data.profile && route !== 'privacy') return <Onboarding />;
+  // A password-reset link opened before setup still asks for the new password first.
+  if (!data.profile && route !== 'privacy')
+    return (
+      <>
+        {account.recovering && <PasswordPrompts />}
+        <Onboarding />
+      </>
+    );
 
   return (
     <ActionsCtx value={actions}>
@@ -338,6 +382,9 @@ export function App() {
             ))}
           </div>
           <SyncStatus />
+          <a href="#/reports" className="btn justify-start" onClick={() => setMoreOpen(false)}>
+            <Icon icon={MessageSquare} /> My reports
+          </a>
           <a href="#/privacy" className="btn justify-start" onClick={() => setMoreOpen(false)}>
             <Icon icon={Lock} /> Privacy
           </a>
@@ -387,6 +434,7 @@ function TopBar({ layout, searching }: { layout: ReturnType<typeof useLayout>; s
             <span className="muted">Search classes, CTs, tasks</span>
           </button>
         )}
+        <FeedbackButton compact={layout === 'phone'} />
         <ThemeToggle />
       </div>
     </header>
