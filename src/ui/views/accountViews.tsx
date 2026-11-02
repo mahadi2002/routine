@@ -572,6 +572,10 @@ export function PrivacyView() {
             If you add a profile photo, it is resized on your device and stored in a private folder that only your account can read. Removing it deletes the file.
           </li>
           <li>When you share a section template you can choose to show your name on it. It is off by default; your email and student ID are never shown.</li>
+          <li>
+            When you send feedback or a bug report, we keep your message, the page you were on, your app version, browser, system, screen size, language, programme and batch (all shown to you before
+            sending), and any screenshot you add. Only you and the রুটিন admins can read them. Screenshots are redrawn on your device first, which removes location and camera details.
+          </li>
         </ul>
       </section>
       <section className="card pad flex flex-col gap-2">

@@ -36,8 +36,10 @@ export type Route =
   | 'settings'
   | 'search'
   | 'privacy'
-  | 'admin';
-const ROUTES: readonly Route[] = ['today', 'week', 'month', 'trimester', 'courses', 'tasks', 'profile', 'developer', 'calculator', 'marks', 'export', 'settings', 'search', 'privacy', 'admin'];
+  | 'admin'
+  /** The student's feedback and bug reports, with the team's replies. */
+  | 'reports';
+const ROUTES: readonly Route[] = ['today', 'week', 'month', 'trimester', 'courses', 'tasks', 'profile', 'developer', 'calculator', 'marks', 'export', 'settings', 'search', 'privacy', 'admin', 'reports'];
 
 /** The views behind the single "Calendar" nav item. */
 export const CALENDAR_VIEWS = ['week', 'month', 'trimester'] as const;

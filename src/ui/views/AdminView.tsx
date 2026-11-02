@@ -15,6 +15,7 @@ import { TwoFactorGate } from '../twoFactor';
 import { Dialog, Field, useTabs, useToast } from '../components';
 import { ViewHeader } from './shared';
 import { TemplatesPanel } from './staffTemplates';
+import { ReportsPanel } from './staffReports';
 
 type Content = CalendarRow['content'];
 
@@ -52,6 +53,7 @@ export default function AdminView() {
   const tabs = [
     ...(series.length ? [{ id: 'calendars', label: 'Calendars' }] : []),
     ...(subjects.length || staff.role === 'super_admin' ? [{ id: 'templates', label: 'Templates' }] : []),
+    ...(staff.role !== 'rep' ? [{ id: 'reports', label: 'Reports' }] : []),
     ...(staff.role !== 'rep' ? [{ id: 'team', label: 'Team' }] : []),
     { id: 'audit', label: 'Audit log' },
   ] as const;
@@ -96,6 +98,7 @@ export default function AdminView() {
             </>
           )}
           {tab === 'templates' && client && <TemplatesPanel client={client} staff={staff} />}
+          {tab === 'reports' && client && <ReportsPanel client={client} />}
           {tab === 'team' && client && <TeamPanel client={client} />}
           {tab === 'audit' && client && <AuditLog client={client} />}
           </div>

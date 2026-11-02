@@ -236,6 +236,12 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Subject staff (and the super admin) see the section templates students share in their subjects, as ruled rows: code, section, title, the sessions in muted small text, and a Verified (ink-blue badge) or Reported n× (danger flag) line.
   - Reported templates come first, then unverified ones. Each row has Verify (primary) or Unverify, and a delete icon button that confirms first.
   - Verification lives only here; the student app shows the badge but has no verify control.
+- **Feedback and bug reports.**
+  - A Feedback button in the top bar on every page (icon only on phones). A red dot means the team replied; a one-time note says so on the next open.
+  - The form: Something's wrong or An idea or comment; the message (10 to 2,000 characters, with a counter); an optional screenshot (PNG, JPEG or WebP, up to 2 MB, redrawn on the device); and "What we'll send with it", open, listing every detail before Send. Signed out, it asks to sign in.
+  - My reports (`#/reports`, from Settings and More): status chip, type, date, "New reply" until opened; the message, screenshot, details sent, and the team's replies.
+  - Staff console › Reports (admins and the super admin): filters for type, status, programme and batch; status chips New, In progress, Resolved, Closed; reply box. The report being worked on stays in view when its status changes.
+  - All text is shown as plain text. The database enforces who sees and changes what, lengths, 5 reports an hour and 20 a day, and screenshot type and size.
 - **Staff console Calendars tab.**
   - A draft is editable by its author and by the calendar's admins; anyone else sees it read-only with "Another staff member's draft. Only they or an admin of this calendar can change it."
   - Unsaved draft edits ask before switching to another version, and a reload warns first.

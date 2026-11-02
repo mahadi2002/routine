@@ -52,6 +52,22 @@ export interface Template {
   author_name: string | null;
   updated_at: string;
 }
+export interface Report {
+  id: string;
+  user_id: string;
+  type: string;
+  message: string;
+  page: string;
+  context: Record<string, string>;
+  programme: string | null;
+  batch: string | null;
+  screenshot_path: string | null;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  last_reply_at: string | null;
+  seen_reply_at: string | null;
+}
 export interface Server {
   users: Map<string, User>;
   staff: Map<string, StaffRec>;
@@ -60,6 +76,9 @@ export interface Server {
   audit: { id: number; at: string; actor: string | null; action: string; entity: string; entity_id: string; details: object }[];
   denied: string[];
   calls: string[];
+  reports: Report[];
+  replies: { id: string; report_id: string; author_id: string; body: string; created_at: string }[];
+  objects: Map<string, { type: string; size: number }>;
   fail?: { match: RegExp; status?: number; delayMs?: number; times?: number };
 }
 
@@ -89,7 +108,7 @@ function bundled(file: string, id: string, by: string): Version {
 }
 
 export function newServer(): Server {
-  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [] };
+  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], objects: new Map() };
   s.versions = [bundled('uiu-263.json', 'v-ug', 'system'), bundled('uiu-263-graduate.json', 'v-grad', 'system'), bundled('uiu-263-pharmacy.json', 'v-pharm', 'system')];
   s.templates = [
     { id: 't1', trimester_id: 'uiu-263', course_code: 'CSE 3421', section: 'A', kind: 'theory', title: 'Software Engineering', teacher: 'Dr. X', sessions: [{ days: ['SAT', 'TUE'], start: '08:30', end: '09:50', room: '330' }], verified: false, report_count: 2, author_name: null, updated_at: NOW },
@@ -306,6 +325,87 @@ export async function install(target: Page | BrowserContext, s: Server) {
       let list = s.templates;
       if (code) list = list.filter((t) => t.course_code.toLowerCase() === decodeURIComponent(code).toLowerCase() && (!sec || t.section.toLowerCase() === decodeURIComponent(sec).toLowerCase()));
       return json(list);
+    }
+    // ---- Feedback (same rules as supabase/migrations/*_feedback_reports.sql)
+    const handler = () => {
+      const r = active(s, uid);
+      return !!r && aal === 'aal2' && (r.role === 'super_admin' || r.role === 'admin');
+    };
+    const withReplies = (r: Report) => ({ ...r, feedback_replies: s.replies.filter((x) => x.report_id === r.id).map(({ id, body, created_at }) => ({ id, body, created_at })) });
+    if (path === '/rest/v1/feedback_reports') {
+      if (!uid) return json({ code: '42501', message: 'permission denied for table feedback_reports' }, 401);
+      if (method === 'POST') {
+        const msg = String(body.message ?? '').trim();
+        if (msg.length < 10 || msg.length > 2000 || !['bug', 'feedback'].includes(String(body.type)) || /\?/.test(String(body.page ?? '')))
+          return json({ code: '23514', message: 'new row for relation "feedback_reports" violates check constraint' }, 400);
+        const hour = s.reports.filter((r) => r.user_id === uid && Date.now() - Date.parse(r.created_at) < 3_600_000).length;
+        if (hour >= 5) return json({ code: 'P0001', message: 'You have sent 5 reports in the last hour. Please wait a while before sending another.' }, 400);
+        const now = new Date().toISOString();
+        const r: Report = { id: crypto.randomUUID(), user_id: uid, type: String(body.type), message: msg, page: String(body.page ?? ''), context: (body.context as Record<string, string>) ?? {}, programme: (body.programme as string) ?? null, batch: (body.batch as string) ?? null, screenshot_path: null, status: 'new', created_at: now, updated_at: now, last_reply_at: null, seen_reply_at: null };
+        s.reports.push(r);
+        return json([r]);
+      }
+      const visible = s.reports.filter((r) => r.user_id === uid || handler());
+      if (method === 'GET') {
+        let list = visible;
+        for (const k of ['user_id', 'type', 'status', 'programme', 'batch', 'id'] as const) {
+          const v = url.searchParams.get(k)?.replace(/^eq\./, '');
+          if (v) list = list.filter((r) => String(r[k]) === v);
+        }
+        return json([...list].sort((a, b) => b.created_at.localeCompare(a.created_at)).map(withReplies));
+      }
+      if (method === 'PATCH') {
+        const r = visible.find((x) => x.id === url.searchParams.get('id')?.replace('eq.', ''));
+        if (!r) return json([]);
+        if ('status' in body && body.status !== r.status) {
+          if (!handler()) return json({ code: '42501', message: "only the team can change a report's status" }, 403);
+          s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid, action: 'feedback.status', entity: 'feedback_report', entity_id: r.id, details: { from: r.status, to: body.status } });
+          r.status = String(body.status);
+        }
+        if ('seen_reply_at' in body) {
+          if (r.user_id !== uid) return json({ code: '42501', message: 'only the sender can mark replies as seen' }, 403);
+          r.seen_reply_at = String(body.seen_reply_at);
+        }
+        if ('screenshot_path' in body) {
+          if (r.user_id !== uid || r.screenshot_path) return json({ code: '42501', message: 'a screenshot can be added once, by the sender' }, 403);
+          r.screenshot_path = String(body.screenshot_path);
+        }
+        return json([{ id: r.id }]);
+      }
+    }
+    if (path === '/rest/v1/feedback_replies' && method === 'POST') {
+      if (!handler() || body.author_id !== uid) return json({ code: '42501', message: 'new row violates row-level security policy for table "feedback_replies"' }, 403);
+      const r = s.reports.find((x) => x.id === body.report_id);
+      if (!r) return json({ code: '23503', message: 'foreign key violation' }, 409);
+      const now = new Date().toISOString();
+      s.replies.push({ id: crypto.randomUUID(), report_id: r.id, author_id: uid!, body: String(body.body).trim(), created_at: now });
+      r.last_reply_at = now;
+      s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid!, action: 'feedback.reply', entity: 'feedback_report', entity_id: r.id, details: {} });
+      return route.fulfill({ status: 201, body: '' });
+    }
+    const shot = /^\/storage\/v1\/object\/(sign\/)?feedback-screenshots\/(.+)$/.exec(path);
+    if (shot) {
+      const name = decodeURIComponent(shot[2]!);
+      const owner = name.split('/')[0];
+      if (!shot[1] && method === 'POST') {
+        // The storage client sends a multipart form; the file part carries its own type, as the real server reads it.
+        const raw = req.postDataBuffer() ?? Buffer.alloc(0);
+        const outer = req.headers()['content-type'] ?? '';
+        const parts = [...raw.toString('latin1').matchAll(/Content-Type: ([^\r\n]+)/gi)].map((m) => m[1]!.trim());
+        const type = outer.startsWith('multipart/') ? (parts.at(-1) ?? '') : outer;
+        const size = raw.length;
+        if (owner !== uid) return json({ statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' }, 403);
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(type)) return json({ statusCode: '415', error: 'invalid_mime_type', message: `mime type ${type} is not supported` }, 415);
+        if (size > 2_097_152) return json({ statusCode: '413', error: 'Payload too large', message: 'The object exceeded the maximum allowed size' }, 413);
+        if (s.objects.has(name)) return json({ statusCode: '409', error: 'Duplicate', message: 'The resource already exists' }, 409);
+        s.objects.set(name, { type, size });
+        return json({ Key: `feedback-screenshots/${name}` });
+      }
+      if (shot[1]) {
+        if (!(owner === uid || handler()) || !s.objects.has(name)) return json({ statusCode: '404', error: 'not_found', message: 'Object not found' }, 400);
+        return json({ signedURL: `/object/sign/feedback-screenshots/${name}?token=t` });
+      }
+      return route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') });
     }
     if (path === '/rest/v1/records') return json([]);
     if (path === '/rest/v1/rpc/push_records') return json(((body.changes as object[]) ?? []).map((c, i) => ({ ...c, rev: i + 1, updated_at: NOW })));

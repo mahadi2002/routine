@@ -211,6 +211,13 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
         <Icon icon={ChevronRight} className="text-[var(--muted)]" />
       </a>
       <AccountSection />
+      <a href="#/reports" className="card pad flex min-w-0 items-center gap-3 hover:bg-[var(--surface-2)]">
+        <span className="min-w-0 flex-1">
+          <span className="h2 block">My reports</span>
+          <span className="small muted block">Bugs and feedback you sent, their status, and the team’s replies.</span>
+        </span>
+        <Icon icon={ChevronRight} className="text-[var(--muted)]" />
+      </a>
 
       <section className="card pad flex flex-col gap-2" aria-labelledby="s-theme">
         <h2 id="s-theme" className="h2">

@@ -1,4 +1,4 @@
-import { BookOpen, Calculator, CalendarDays, Gauge, CalendarPlus, ClipboardPen, Coffee, House, ListChecks, Lock, type LucideIcon, Menu, Plus, Search, Settings } from 'lucide-react';
+import { BookOpen, Calculator, CalendarDays, Gauge, CalendarPlus, ClipboardPen, Coffee, House, ListChecks, Lock, type LucideIcon, Menu, MessageSquare, Plus, Search, Settings } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AgendaItem } from '../engine/agenda';
@@ -12,6 +12,7 @@ import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
 import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
 import { Dialog, useToast } from './components';
 import { ViewHeader } from './views/shared';
+import { FeedbackButton, ReportsView } from './feedback';
 import { useData } from './data';
 import { ItemDetail } from './details';
 import { go, isCalendarView, useLayout, useRoute, type Route } from './hooks';
@@ -63,7 +64,8 @@ const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
 ];
 const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'tasks'];
 /** The nav item a route belongs to: every calendar view lights up "Calendar". */
-const navKeyOf = (r: Route): NavKey | null => (isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null);
+const navKeyOf = (r: Route): NavKey | null =>
+  isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' || r === 'reports' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null;
 
 const UPDATED_KEY = 'routine-updated';
 
@@ -202,6 +204,7 @@ export function App() {
     developer: <DeveloperView />,
     calculator: <CalculatorView />,
     marks: <MarksView />,
+    reports: <ReportsView />,
     admin: (
       <div className="flex min-w-0 flex-col gap-3">
         <ViewHeader title="Staff only" />
@@ -379,6 +382,9 @@ export function App() {
             ))}
           </div>
           <SyncStatus />
+          <a href="#/reports" className="btn justify-start" onClick={() => setMoreOpen(false)}>
+            <Icon icon={MessageSquare} /> My reports
+          </a>
           <a href="#/privacy" className="btn justify-start" onClick={() => setMoreOpen(false)}>
             <Icon icon={Lock} /> Privacy
           </a>
@@ -428,6 +434,7 @@ function TopBar({ layout, searching }: { layout: ReturnType<typeof useLayout>; s
             <span className="muted">Search classes, CTs, tasks</span>
           </button>
         )}
+        <FeedbackButton compact={layout === 'phone'} />
         <ThemeToggle />
       </div>
     </header>
