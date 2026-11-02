@@ -1,82 +1,84 @@
 import { expect, test } from './test';
 import { importSample, start } from './helpers';
 
-test('CGPA calculator: term GPA, CGPA after the term with a retake, and the GPA a target needs', async ({ page }) => {
+test('GPA for a term, then CGPA with a retake, and the GPA a target needs', async ({ page }) => {
   await start(page, 'calculator');
-  const term = page.getByRole('region', { name: 'This term' });
-  await term.getByRole('button', { name: 'Add a course' }).click();
-  await term.getByRole('button', { name: 'Add a course' }).click();
-  await term.getByLabel('Course 1', { exact: true }).fill('CSE 1111');
-  await term.getByLabel('Grade for CSE 1111').selectOption('A');
-  await term.getByLabel('Course 2', { exact: true }).fill('MATH 1151');
-  await term.getByLabel('Grade for MATH 1151').selectOption('B');
-  await expect(term).toContainText('3.50');
+  const gpa = page.getByRole('tabpanel');
+  await gpa.getByRole('button', { name: 'Add a course' }).click();
+  await gpa.getByRole('button', { name: 'Add a course' }).click();
+  await gpa.getByLabel('Course 1', { exact: true }).fill('CSE 1111');
+  await gpa.getByLabel('Grade for CSE 1111').selectOption('A');
+  await gpa.getByLabel('Course 2', { exact: true }).fill('MATH 1151');
+  await gpa.getByLabel('Grade for MATH 1151').selectOption('B');
+  await expect(page.getByRole('region', { name: 'GPA for a term' })).toContainText('3.50');
 
-  const record = page.getByRole('region', { name: 'Your record so far' });
-  await record.getByLabel('Current CGPA').fill('3.00');
-  await record.getByLabel('Credits counted in it').fill('60');
+  await page.getByRole('tab', { name: 'CGPA' }).click();
+  const record = page.getByRole('region', { name: 'Your CGPA so far' });
+  await record.getByLabel('CGPA', { exact: true }).fill('3.00');
+  await record.getByLabel('Credits it covers').fill('60');
+  const after = page.getByRole('region', { name: 'After this term' });
   // (180 + 12 + 9) / 66 = 3.05
-  await expect(term).toContainText('3.05');
-  await term.getByRole('checkbox', { name: 'Retake' }).nth(1).check();
-  await term.getByLabel('Earlier grade for MATH 1151').selectOption('F');
+  await expect(after).toContainText('3.05');
+  await after.getByRole('checkbox', { name: 'Retake' }).nth(1).check();
+  await after.getByLabel('Earlier grade for MATH 1151').selectOption('F');
   // 180 + 12 + 9 over 63 credits (the retake adds none) = 3.19
-  await expect(term).toContainText('3.19');
-
+  await expect(after).toContainText('3.19');
   const target = page.getByRole('region', { name: 'Aiming for a CGPA' });
   await target.getByLabel('Target CGPA').fill('3.9');
-  await expect(target).toContainText('Not reachable this term');
+  await expect(target).toContainText('Not this term');
 });
 
-test('tuition fees: per-credit rate, waiver on tuition only, retakes at half, and the instalments', async ({ page }) => {
+test('tuition fees: waiver on course tuition only; FYDP and retakes get none', async ({ page }) => {
   await start(page, 'calculator');
   await page.getByRole('tab', { name: 'Tuition fees' }).click();
   const input = page.getByRole('region', { name: /This (trimester|semester)/ });
   await input.getByLabel('Programme').selectOption('cse');
-  await input.getByLabel('Credits (first attempt)').fill('12');
-  await input.getByLabel('Retake credits').fill('3');
-  await input.getByRole('button', { name: '25%' }).click();
-  // The test profile starts in its first trimester, which adds the admission fee: compare an ongoing term.
+  await input.getByLabel('Course credits').fill('9');
+  await input.getByLabel('Thesis, project, internship').fill('3');
+  await input.getByLabel('Retake or repeat credits').fill('3');
+  await input.getByRole('button', { name: 'Full' }).click();
+  await input.getByRole('button', { name: '50%' }).click();
   const first = input.getByRole('switch', { name: /My first/ });
   if ((await first.getAttribute('aria-checked')) === 'true') await first.click();
   const out = page.getByRole('region', { name: 'What it comes to' });
-  // 78,000 − 19,500 + 9,750 + 6,500
+  // 58,500 − 29,250 + 19,500 + 19,500 + 6,500
   await expect(out).toContainText('Tk 74,750');
-  await expect(out).toContainText('Tk 21,900');
-  await expect(out.getByRole('link', { name: 'Tuition Fees & Waivers' })).toHaveAttribute('href', /uiu\.ac\.bd/);
+  await expect(input).toContainText('Most cover course tuition only');
 });
 
-test('marks so far: set the split from the course outline, enter marks, see what the final needs', async ({ page }) => {
+test('marks: the student’s own rules, best-of groups, and what a target grade needs', async ({ page }) => {
   await importSample(page);
   await page.goto('/#/courses/c1');
-  const marks = page.getByRole('region', { name: 'Marks so far' });
-  await expect(marks).toContainText('doesn’t publish a marks split');
-  const parts: [string, string][] = [
-    ['Class tests', '30'],
-    ['Mid-term', '30'],
-    ['Final exam', '40'],
-  ];
-  for (let i = 0; i < parts.length; i++) {
-    if (i) await marks.getByRole('button', { name: 'Add a part' }).click();
-    await marks.getByLabel(`Part ${i + 1}`, { exact: true }).fill(parts[i]![0]);
-    await marks.getByLabel(new RegExp(`Weight of ${parts[i]![0]}`)).fill(parts[i]![1]);
-  }
-  await marks.getByRole('switch', { name: 'Final exam' }).nth(2).click();
-  await marks.getByRole('button', { name: 'Save split' }).click();
+  const marks = page.getByRole('region', { name: 'Marks' });
+  await marks.getByRole('button', { name: 'Add Class tests' }).click();
+  await marks.getByLabel('Marks', { exact: true }).fill('20');
+  await marks.getByLabel('Best how many').fill('2');
+  await marks.getByRole('button', { name: 'Add Mid-term' }).click();
+  await marks.getByLabel('Marks', { exact: true }).nth(1).fill('30');
+  await marks.getByRole('button', { name: 'Add Final exam' }).click();
+  await marks.getByLabel('Marks', { exact: true }).nth(2).fill('50');
+  await marks.getByRole('button', { name: 'Done' }).click();
 
-  await marks.getByLabel(/^Class tests/).fill('24');
-  await marks.getByLabel(/^Class tests/).blur();
-  await marks.getByLabel(/^Mid-term/).fill('21');
-  await marks.getByLabel(/^Mid-term/).blur();
-  // 24 + 21 = 45 of 60; A needs 45 of 40 (out of reach), B needs 33, D needs 10.
-  await expect(marks).toContainText(/45\s*of 60/);
-  const need = marks.getByRole('definition');
-  await expect(marks.getByRole('term').filter({ hasText: /^B$/ })).toBeVisible();
-  await expect(need.filter({ hasText: /^33(?!\d)/ })).toBeVisible();
-  await expect(marks.getByRole('term').filter({ hasText: /^A$/ })).toHaveCount(0);
+  for (const [i, v] of [[1, '6'], [2, '9'], [3, '8']] as const) {
+    await marks.getByRole('button', { name: `Add CT ${i}` }).click();
+    await marks.getByLabel(`CT ${i}`, { exact: true }).fill(v);
+    // The first CT sets the scale; the next ones copy it.
+    if (i === 1) await marks.getByLabel('CT 1 out of').fill('10');
+    await marks.getByLabel(`CT ${i}`, { exact: true }).blur();
+    if (i === 1) await marks.getByLabel('CT 1 out of').blur();
+  }
+  await marks.getByLabel('Mid-term', { exact: true }).fill('24');
+  await marks.getByLabel('Mid-term', { exact: true }).blur();
+  // Best two CTs (9 and 8 of 10) = 17 of 20; mid 24 of 30 → 41 secured of 50 marked.
+  await expect(marks).toContainText(/41\s*of 50 marked/);
+  await marks.getByLabel('The grade I’m aiming for').selectOption('B');
+  await expect(marks).toContainText('you need 37 of 50 in the final');
+
+  await page.goto('/#/marks');
+  await expect(page.getByRole('link', { name: /CSE 1111/ })).toContainText('B needs 37 of 50');
 });
 
 test('Settings explains how to install the app when the browser offers no prompt', async ({ page }) => {
   await start(page, 'settings');
-  const install = page.getByRole('region', { name: 'Install the app' });
-  await expect(install).toContainText(/Install app|Add to Home screen/);
+  await expect(page.getByRole('region', { name: 'Install the app' })).toContainText(/Install app|Add to Home screen/);
 });

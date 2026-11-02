@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type FormEvent } from 'react';
 import { CATALOG, setSetting } from '../db/repo';
-import { findDepartment } from '../engine/catalog';
+import { degreeRequirement, findDepartment } from '../engine/catalog';
 import { earnedCredits, gpa } from '../engine/grades';
 import { priorError, standing, type PriorRecord, type TermResult } from '../engine/progress';
 import type { TermCheckin } from './checkin';
@@ -9,6 +9,8 @@ import { Field } from './components';
 import { useData } from './data';
 
 const PRIOR = 'priorRecord';
+/** Credits the student says their degree needs, when their batch's figure isn't published here. */
+const OWN_CREDITS = 'degreeCreditsOwn';
 
 /** The student's standing from the term check-ins and their record from before রুটিন, plus the credits graded so far. */
 export function useStanding() {
@@ -19,18 +21,23 @@ export function useStanding() {
     async () => (await data.db.settings.where('key').startsWith('termCheckin:').toArray()).map((s) => s.value as TermCheckin).sort((a, b) => a.at.localeCompare(b.at)),
     [data.db],
   );
+  const own = useLiveQuery(async () => ((await data.db.settings.get(OWN_CREDITS))?.value as number | null | undefined) ?? undefined, [data.db]);
+  const req = degreeRequirement(dept, data.profile?.curriculumId);
+  const batch = dept?.curricula.find((c) => c.id === data.profile?.curriculumId) ?? dept?.curricula[0];
+  const credits = own ?? req.credits;
   const [editing, setEditing] = useState(false);
   const terms: TermResult[] = (checkins ?? [])
     .filter((c) => c.grades?.length)
     .map((c) => ({ credits: c.grades!.reduce((n, g) => n + g.credits, 0), gpa: gpa(c.grades!) ?? 0, earned: earnedCredits(c.grades!) }));
-  const s = standing(prior, terms, dept?.degreeCredits);
+  const s = standing(prior, terms, credits);
   const graded = (prior?.credits ?? 0) + terms.reduce((n, t) => n + t.credits, 0);
-  return { s, dept, prior, graded, termCount: terms.length, editing, setEditing };
+  return { s, dept, prior, graded, termCount: terms.length, editing, setEditing, req, batch, credits, own };
 }
 
 /** CGPA so far and progress towards the degree, from the term check-ins and what came before রুটিন. */
 export function ProgressSection() {
-  const { s, dept, prior, termCount, editing, setEditing } = useStanding();
+  const { s, prior, termCount, editing, setEditing, req, batch, credits, own } = useStanding();
+  const [settingCredits, setSettingCredits] = useState(false);
 
   return (
     <section className="card pad flex min-w-0 flex-col gap-3" aria-labelledby="s-progress">
@@ -43,16 +50,41 @@ export function ProgressSection() {
         <dt>Credits earned</dt>
         <dd className="num">
           {s.earned}
-          {dept?.degreeCredits ? ` of ${dept.degreeCredits}` : ''}
+          {credits ? ` of ${credits}` : ''}
           {s.remaining !== undefined && s.remaining > 0 ? ` · ${s.remaining} to go` : ''}
         </dd>
-        {dept?.minCgpa !== undefined && (
+        {req.minCgpa !== undefined && (
           <>
             <dt>To graduate</dt>
-            <dd>CGPA {dept.minCgpa.toFixed(2)} or more</dd>
+            <dd>CGPA {req.minCgpa.toFixed(2)} or more</dd>
           </>
         )}
       </dl>
+      <p className="small muted wrap-safe">
+        {own
+          ? `${own} credits, as you set for your batch. `
+          : req.forBatch
+            ? <>
+                {req.credits} credits, from the {batch?.name} curriculum
+                {req.source && (
+                  <>
+                    {' ('}
+                    <a className="text-[var(--accent)] underline" href={req.source} target="_blank" rel="noopener noreferrer">
+                      source
+                    </a>
+                    {')'}
+                  </>
+                )}
+                .{' '}
+              </>
+            : req.credits
+              ? `${req.credits} credits is the programme's current curriculum; your batch may need a different number. `
+              : ''}
+        <button type="button" className="inline-flex min-h-[var(--tap)] items-center align-middle text-[var(--accent)] underline" onClick={() => setSettingCredits((v) => !v)}>
+          {own ? 'Change' : 'Set your batch’s credits'}
+        </button>
+      </p>
+      {settingCredits && <OwnCreditsForm own={own} onDone={() => setSettingCredits(false)} />}
       {s.progress !== undefined && (
         <div>
           <div
@@ -67,7 +99,7 @@ export function ProgressSection() {
           <p className="small muted mt-1">{Math.round(s.progress * 100)}% of the degree</p>
         </div>
       )}
-      {!dept?.degreeCredits && <p className="small muted">Your programme doesn't publish its total credits, so progress can't be shown yet.</p>}
+      {!credits && <p className="small muted">Your programme doesn't publish its total credits, so set your batch's number to see progress.</p>}
       {termCount > 0 && (
         <p className="small muted">A course you retake counts once for each attempt here, so check your official result sheet for the final figure.</p>
       )}
@@ -79,6 +111,34 @@ export function ProgressSection() {
         </button>
       )}
     </section>
+  );
+}
+
+function OwnCreditsForm({ own, onDone }: { own?: number; onDone: () => void }) {
+  const data = useData();
+  const [value, setValue] = useState(own ? String(own) : '');
+  const n = Number(value);
+  const ok = value.trim() !== '' && Number.isFinite(n) && n >= 30 && n <= 250;
+  return (
+    <form
+      className="flex flex-wrap items-end gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (ok) void setSetting(data.db, OWN_CREDITS, n).then(onDone);
+      }}
+    >
+      <Field label="Credits your degree needs" hint="From your batch's curriculum document.">
+        {(id) => <input id={id} className="input num max-w-32" inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} />}
+      </Field>
+      <button type="submit" className="btn btn-primary" disabled={!ok}>
+        Save
+      </button>
+      {own !== undefined && (
+        <button type="button" className="btn btn-ghost" onClick={() => void setSetting(data.db, OWN_CREDITS, null).then(onDone)}>
+          Use the published figure
+        </button>
+      )}
+    </form>
   );
 }
 

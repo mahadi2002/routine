@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import catalogFile from '../../data/uiu/catalog.json';
 import cseFile from '../../data/uiu/courses/cse.json';
-import { allDepartments, calendarIdFor, codeKey, curriculumCourses, findCatalogCourse, findDepartment, termPlan, type Catalog, type ProgrammeCourses } from './catalog';
+import { allDepartments, calendarIdFor, codeKey, curriculumCourses, degreeRequirement, findCatalogCourse, findDepartment, termPlan, type Catalog, type ProgrammeCourses } from './catalog';
 import { batchStart, greetName, normalizeStudentId, shiftTrimester, startedBeforeBatch, trimesterLabel, validateProfile } from './profile';
 
 const CATALOG = catalogFile as Catalog;
@@ -125,7 +125,7 @@ describe('catalog', () => {
     expect(t3[4]).toMatchObject({ title: 'Data Structure and Algorithms I Laboratory', kind: 'lab' });
     expect(termPlan(cseFile as ProgrammeCourses, undefined, 99)).toEqual([]);
   });
-  test('an unknown or missing curriculum falls back to the current batch', () => {
+  test('an unknown, missing or course-less curriculum falls back to the current batch', () => {
     const file = {
       programme: 'x',
       curricula: [
@@ -133,9 +133,17 @@ describe('catalog', () => {
         { id: 'old', name: 'Old', courses: [] },
       ],
     } as ProgrammeCourses;
-    expect(curriculumCourses(file, 'old')).toEqual([]);
+    // An older batch known only by its degree figures still gets the nearest course list.
+    expect(curriculumCourses(file, 'old')).toHaveLength(1);
     expect(curriculumCourses(file, 'gone')).toHaveLength(1);
     expect(curriculumCourses(file)).toHaveLength(1);
     expect(curriculumCourses(undefined)).toEqual([]);
+  });
+  test('degree credits are the batch’s own only when the student chose that batch', () => {
+    const cse = findDepartment(catalogFile as Catalog, 'cse');
+    expect(degreeRequirement(cse, 'spring-2023-to-spring-2026')).toMatchObject({ credits: 138, forBatch: true });
+    expect(degreeRequirement(cse, 'summer-2026-onwards')).toMatchObject({ credits: 141, forBatch: true });
+    expect(degreeRequirement(cse, undefined)).toMatchObject({ credits: 141, forBatch: false });
+    expect(degreeRequirement(cse, 'gone')).toMatchObject({ forBatch: false });
   });
 });

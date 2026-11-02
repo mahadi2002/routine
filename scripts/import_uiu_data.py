@@ -157,6 +157,48 @@ def import_plans(path):
     return plans
 
 
+# Batches whose degree requirements are published but whose course lists aren't bundled, and the published totals
+# of bundled batches. Each figure is from the department's curriculum PDF (checked 1 Nov 2026).
+BATCH_RULES = {
+    "cse": [
+        {
+            "id": "summer-2026-onwards",
+            "degreeCredits": 141,
+            "minCgpa": 2.0,
+            "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/04/BSCSE_Curriculum__UIU_2026.pdf"
+        },
+        {
+            "id": "spring-2023-to-spring-2026",
+            "name": "Spring 2023 to Spring 2026",
+            "degreeCredits": 138,
+            "minCgpa": 2.0,
+            "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2025/08/BSCSE-Curriculum-UIU-1.pdf"
+        },
+        {
+            "id": "spring-2021-to-fall-2022",
+            "name": "Spring 2021 to Fall 2022",
+            "degreeCredits": 137,
+            "minCgpa": 2.0,
+            "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2026/09/BSCSE_Curriculum-211.pdf"
+        },
+        {
+            "id": "fall-2018-to-fall-2020",
+            "name": "Fall 2018 to Fall 2020",
+            "degreeCredits": 137,
+            "minCgpa": 2.0,
+            "source": "https://cse.uiu.ac.bd/wp-content/uploads/sites/3/2025/08/BSCSE-20.9.18-from-183.pdf"
+        },
+        {
+            "id": "spring-2016-to-summer-2018",
+            "name": "Spring 2016 to Summer 2018",
+            "degreeCredits": 138,
+            "minCgpa": 2.0,
+            "source": "http://cse.webarchive.uiu.ac.bd/ug-program/course-plan-old/"
+        }
+    ]
+}
+
+
 def degree_rules(path):
     """Credits needed for the degree (and the minimum CGPA, when stated) from the Programs sheet's rule text."""
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
@@ -187,6 +229,14 @@ def write_catalog(per, plans, rules):
                 continue
             curricula = per.get(prog, {})
             entries = [{'id': slug(b) or 'current', 'name': b} for b in curricula]
+            for rule in BATCH_RULES.get(pid, []):
+                known = next((e for e in entries if e['id'] == rule['id']), None)
+                if known:
+                    known.update({k: v for k, v in rule.items() if k != 'name'})
+                else:
+                    entries.append(dict(rule))
+                    # Published requirements only: an empty course list keeps the course file in step with the catalog.
+                    curricula.setdefault(rule['name'], {})
             depts.append({'id': pid, 'name': name, 'program': short, 'level': level, 'calendar': series, **rules.get(prog, {}), 'curricula': entries})
             data = {'programme': pid, 'curricula': []}
             for b, cs in curricula.items():

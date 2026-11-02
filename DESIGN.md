@@ -236,13 +236,18 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Subject staff (and the super admin) see the section templates students share in their subjects, as ruled rows: code, section, title, the sessions in muted small text, and a Verified (ink-blue badge) or Reported n× (danger flag) line.
   - Reported templates come first, then unverified ones. Each row has Verify (primary) or Unverify, and a delete icon button that confirms first.
   - Verification lives only here; the student app shows the badge but has no verify control.
+- **Navigation.** Today, Calendar, Courses, Tasks, Marks, Calculator, Settings. On phones the bottom bar keeps the first four and More; More holds Marks, Calculator and Settings.
+- **Updates.** A new version installs itself at a safe moment: right after opening, on the next page change, or when the student leaves the app, but never while a form is open, a field is being typed in, or the calculator is showing. Then a short "Updated to the latest version" note shows. Installed apps check every hour.
 - **Calculator (`#/calculator`).**
-  - Two tabs (CGPA / GPA, Tuition fees) using the shared `useTabs` pattern. It is linked from the sidebar footer, the phone's More sheet, and Settings.
-  - CGPA / GPA: "Your record so far" (prefilled from Profile), course rows (name · credits · grade · remove, with a Retake tick that asks for the earlier grade), a ruled ledger with the term GPA, the new CGPA and the credits counted, and "Aiming for a CGPA".
-  - Tuition fees: programme, credits, retake credits, waiver chips (None, 20, 25, 50, 100%, Other), and a first-term toggle. Below sit a ruled ledger of lines and the total, then "When to pay". UIU's published figures, with a link to the source and a note that fees can change.
-- **Marks so far (course page).**
-  - The department's published split where one exists (CE, BGE, EDS, Pharmacy, English), linked to its page; otherwise the student copies the split from the course outline.
-  - Each part reads "got out of N", scaled to its weight. A ruled ledger shows the total so far, then the final-exam marks each grade needs by UIU's bands. Secured and out-of-reach grades are named in words.
+  - Three tabs: GPA (one term), CGPA (overall), and Tuition fees. GPA and CGPA share this term's course rows, and each tab states its rule.
+  - CGPA: the record so far (from Profile), retake ticks with the earlier grade, the new CGPA, and the GPA a target needs. Retake handling isn't published by UIU, and the tab says so.
+  - Tuition fees: three kinds of credits (courses; thesis, project or internship with no waiver; retakes or repeats with no waiver, at half or full fee, since UIU's pages differ), waiver chips with the rules to keep a waiver, a first-term toggle, and a "My batch pays a different rate" disclosure for older batches.
+- **Marks (`#/marks` and the course page).**
+  - A main feature. The overview lists each course with marks secured of marks given so far, the grade it's heading for, what the target needs, and a thin bar of how much has been marked.
+  - On the course page the student sets the rules from the course outline. Parts come from chips (Class tests, Assignments, Presentations, Project updates, Assessments, Class performance, Mid-term, Final exam, Attendance, Something else).
+  - Each part has its marks; groups count the best N; attendance is in proportion or by bands, from the classes marked in রুটিন or entered by hand. The department's published split, where there is one, is only a starting point.
+  - Marks are entered as "got out of N". A ruled ledger shows marks secured, the grade at this pace, and marks still to come. A target grade gives one plain sentence on what it needs, and "What every grade needs" sits in a disclosure.
+- **Degree requirements by batch.** Profile's degree section uses the batch's own curriculum figures where published (BSCSE: 141, 138, 137, 137, 138 by period, with a source link). Otherwise it labels the programme's current figure as possibly different, and the student can set their own.
 - **Install the app (Settings).** A one-tap button when the browser offers it, Share › Add to Home Screen steps on iPhone and iPad, browser-menu steps elsewhere, and "Installed" when it already is.
 - **Dialog (`dialog.sheet`).** Centred on larger screens (`margin: auto`, since the CSS reset zeroes it). On paper it rises 0.75rem and fades in over 220ms. On phones it slides up from the bottom.
 - **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–220ms, for state changes only. Reduced motion turns all of it off.

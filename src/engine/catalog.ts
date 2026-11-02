@@ -19,6 +19,29 @@ export interface CatalogCourse {
 export interface CurriculumRef {
   id: string;
   name: string;
+  /** Credits this batch's curriculum requires, where its own document states it. */
+  degreeCredits?: number;
+  minCgpa?: number;
+  /** The curriculum document the figures come from. */
+  source?: string;
+}
+
+export interface DegreeRequirement {
+  credits?: number;
+  minCgpa?: number;
+  /** True when the figures are this batch's own; false when they're the programme's current ones. */
+  forBatch: boolean;
+  source?: string;
+}
+
+/** What a student's batch needs to graduate: its own curriculum's figures, else the programme's current ones. */
+export function degreeRequirement(dept: Department | undefined, curriculumId: string | undefined): DegreeRequirement {
+  const batch = dept?.curricula.find((c) => c.id === curriculumId);
+  if (batch?.degreeCredits) return { credits: batch.degreeCredits, minCgpa: batch.minCgpa ?? dept?.minCgpa, forBatch: true, source: batch.source };
+  // No batch chosen (or none known): the current curriculum's figures, said to be the programme's, not theirs.
+  const current = dept?.curricula[0];
+  if (current?.degreeCredits) return { credits: current.degreeCredits, minCgpa: current.minCgpa ?? dept?.minCgpa, forBatch: false, source: current.source };
+  return { credits: dept?.degreeCredits, minCgpa: dept?.minCgpa, forBatch: false };
 }
 
 /** One programme's course lists (data/uiu/courses/<programme>.json), loaded only when needed. */
@@ -85,13 +108,18 @@ export function codeKey(code: string): string {
 
 /** The courses of a curriculum batch; the current batch when none is chosen or the choice no longer exists. */
 export function curriculumCourses(file: ProgrammeCourses | undefined, curriculumId?: string): CatalogCourse[] {
-  if (!file?.curricula.length) return [];
-  return (file.curricula.find((c) => c.id === curriculumId) ?? file.curricula[0])?.courses ?? [];
+  return withCourses(file, curriculumId)?.courses ?? [];
+}
+
+/** The chosen curriculum, or the current one when it's unknown or only its degree figures are on file (older batches). */
+function withCourses(file: ProgrammeCourses | undefined, curriculumId?: string) {
+  const chosen = file?.curricula.find((c) => c.id === curriculumId);
+  return chosen?.courses.length ? chosen : (file?.curricula.find((c) => c.courses.length) ?? file?.curricula[0]);
 }
 
 /** The suggested courses for a term number, with their catalog details where the code is known. */
 export function termPlan(file: ProgrammeCourses | undefined, curriculumId: string | undefined, term: number): (CatalogCourse | { code?: undefined; title: string })[] {
-  const cu = file?.curricula.find((c) => c.id === curriculumId) ?? file?.curricula[0];
+  const cu = withCourses(file, curriculumId);
   const plan = cu?.plan?.find((p) => p.term === term);
   if (!cu || !plan) return [];
   return plan.courses.map((c) => (c.code && findCatalogCourse(cu.courses, c.code)) || { title: c.title });

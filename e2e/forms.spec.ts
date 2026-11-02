@@ -7,7 +7,7 @@ test('a new assessment takes the class time on its date, and warns about conflic
   await importSample(page);
   await page.goto('/#/courses');
   await page.getByRole('link', { name: 'CSE 1111' }).first().click();
-  await page.getByRole('button', { name: 'Assessment' }).click();
+  await page.getByRole('button', { name: 'Assessment', exact: true }).click();
   const dlg = page.getByRole('dialog', { name: 'Add assessment' });
 
   // Today is a class day: the class time is used.
