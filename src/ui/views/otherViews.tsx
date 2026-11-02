@@ -26,6 +26,7 @@ import { termWord } from '../catalogHooks';
 import { ordinal } from '../../engine/encourage';
 import { AvatarControls } from '../avatar';
 import { RemindersSection } from '../reminders';
+import { CarryOverSection } from '../carryOver';
 import { InstallSection } from '../installSection';
 import { GroupedList, useItems, ViewHeader } from './shared';
 
@@ -248,6 +249,8 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
       </section>
 
       <RemindersSection />
+
+      <CarryOverSection />
 
       <section className="card pad flex flex-col gap-2" aria-labelledby="s-types">
         <h2 id="s-types" className="h2">

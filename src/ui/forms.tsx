@@ -17,6 +17,7 @@ import type { Assessment, Course, CourseKind, CustomEvent, EventTypeId, Priority
 import { safeUrl } from '../lib/safeUrl';
 import { ColorPicker, Dialog, Field, ScopeDialog, useToast } from './components';
 import { useData } from './data';
+import { useCarryOver } from './carryOver';
 import { courseColor } from './items';
 import { TemplateSuggestion } from './templates';
 
@@ -808,6 +809,8 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
   const [courseId, setCourseId] = useState(task?.courseId ?? preset?.courseId ?? '');
   const [subtasks, setSubtasks] = useState(task?.subtasks ?? []);
   const [notes, setNotes] = useState(task?.notes ?? '');
+  const [carry, setCarry] = useState<'' | 'yes' | 'no'>(task?.carryOver === undefined ? '' : task.carryOver ? 'yes' : 'no');
+  const carryDefault = useCarryOver().on;
   const [error, setError] = useState<string | null>(null);
 
   async function submit(e: FormEvent) {
@@ -825,6 +828,8 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
     setTimeout(() => (saving.current = false), 1000);
     const now = nowIso();
     await data.db.tasks.put({
+      // Keeps fields this form doesn't edit, such as where the task was carried from.
+      ...task,
       id: task?.id ?? newTaskId,
       title: title.trim(),
       due: due || undefined,
@@ -836,6 +841,9 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
       categoryId: categoryId || undefined,
       courseId: courseId || undefined,
       notes: notes.trim() || undefined,
+      carryOver: carry ? carry === 'yes' : undefined,
+      // A new date set by hand starts the history afresh.
+      moves: task?.moves && task.due === (due || undefined) ? task.moves : undefined,
       createdAt: task?.createdAt ?? now,
       updatedAt: now,
     });
@@ -947,6 +955,15 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
             <Icon icon={Plus} /> Subtask
           </button>
         </fieldset>
+        <Field label="If it's not done by then">
+          {(id) => (
+            <select id={id} className="input" value={carry} onChange={(e) => setCarry(e.target.value as typeof carry)}>
+              <option value="">{carryDefault ? 'Move it to the next day (your setting)' : 'Show it in Missed (your setting)'}</option>
+              <option value="yes">Move it to the next day</option>
+              <option value="no">Show it in Missed</option>
+            </select>
+          )}
+        </Field>
         <Field label="Notes">{(id) => <textarea id={id} className="input min-h-20" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} />}</Field>
         {error && (
           <p role="alert" className="font-semibold text-[var(--danger)]">

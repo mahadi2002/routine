@@ -211,6 +211,14 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - On Today they sit under "Missed (n)", with gentle copy.
   - Each row has a ghost ink-blue tick ("Mark done") and a muted cross ("Let it go"). A let-go item stays gone.
   - The Tasks view groups Missed / To do / Done with counts, as ruled lines with a colour mark. High priority is a lucide alert mark in danger red.
+- **Carry-over ("Move unfinished tasks to the next day").** A switch in its own Settings card, "Unfinished tasks", right after Reminders. Off by default; synced like other settings.
+  - When on, a task whose day passed without a tick moves to today instead of Missed. It runs when the app opens and when the date changes (midnight with the app open), offline, in `src/engine/carryOver.ts`.
+  - Deadlines keep their "by" time, periods keep their hours, spans keep their length (the first day shifts with the last). Weekends aren't skipped: a student's own work isn't tied to class days, so Thursday's task lands on the Friday weekend if that's when the app opens.
+  - Only the student's own tasks move. CTs, exams, hand-ins and official dates never do, and a task let go from Missed stays let go. Nothing moves after the trimester's last day (the end of finals).
+  - Turning it on moves yesterday's leftovers straight away; anything older stays in Missed to tick or let go.
+  - Each task can override it under "If it's not done by then" in the task form (your setting / move it / show it in Missed).
+  - Each move is kept on the task (the last ten), and its `updatedAt` changes so sync carries it. Task details say "Moved from yesterday", "Moved from Tue" or "Moved from 20 Oct", plus the first due date after several moves.
+  - On Today, a quiet muted line with a lucide corner arrow sits above "Also today": "2 tasks moved from yesterday" (or "from Thu", or "moved to today" when they came from different days).
 - **End-of-term check-in.**
   - After the final exam window, a ruled section asks "How did <term> go?". It offers "I passed everything" or "Enter my grades".
   - The grades dialog has a Course · Credits · Grade header, the course title muted under each code, and a live term GPA ("so far" while partial).

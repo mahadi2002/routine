@@ -4,6 +4,7 @@ import uiu263Pharmacy from '../../data/calendars/uiu-263-pharmacy.json';
 import catalogFile from '../../data/uiu/catalog.json';
 import { calendarIdFor, findDepartment, type Catalog } from '../engine/catalog';
 import type { Profile } from '../engine/profile';
+import { carryOver, carryOverPrefs } from '../engine/carryOver';
 import { colorOwner, type ColorOwner } from '../engine/colors';
 import { DEFAULT_EVENT_TYPES } from '../engine/eventTypes';
 import type {
@@ -173,6 +174,27 @@ export async function setClassNote(db: RoutineDB, courseId: string, date: ISODat
 export async function toggleTask(db: RoutineDB, t: Task) {
   const now = nowIso();
   await db.tasks.put({ ...t, done: !t.done, doneAt: t.done ? undefined : now, updatedAt: now });
+}
+
+export const CARRY_OVER = 'carryOver';
+/** Missed items the student let go, by agenda id (Today's Missed list). */
+export const LET_GO = 'missedLetGo';
+
+/**
+ * Moves unfinished tasks whose day has passed onto `today`, if carry-over is on for them. Run on app open and when
+ * the date changes; running it twice is harmless. Returns how many moved.
+ */
+export async function carryOverDue(db: RoutineDB, today: ISODate, lastDay: ISODate): Promise<number> {
+  return db.transaction('rw', db.tasks, db.settings, async () => {
+    const [prefs, letGo, tasks] = await Promise.all([
+      getSetting<unknown>(db, CARRY_OVER, undefined).then(carryOverPrefs),
+      getSetting<string[]>(db, LET_GO, []),
+      db.tasks.toArray(),
+    ]);
+    const moved = carryOver({ tasks, today, at: nowIso(), prefs, lastDay, letGo: new Set(letGo) });
+    if (moved.length) await db.tasks.bulkPut(moved);
+    return moved.length;
+  });
 }
 
 export async function toggleAssessmentDone(db: RoutineDB, a: Assessment) {

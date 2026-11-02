@@ -8,6 +8,7 @@ import { attendanceStats } from '../engine/attendance';
 import { formatDate, formatRange, formatTime, isISODate, WEEKDAY_SHORT } from '../engine/dates';
 import { deleteClass, editClass, editEvent, type EditScope } from '../engine/edits';
 import { ASSESSMENT_TYPES, assessmentLabel } from '../engine/eventTypes';
+import { movedFromLabel } from '../engine/carryOver';
 import type { Course } from '../engine/types';
 import { safeUrl } from '../lib/safeUrl';
 import { useActions } from './actions';
@@ -300,6 +301,12 @@ function TaskDetail({ id, data }: { id: string; data: AppData }) {
         <Icon icon={t.done ? Undo2 : Check} /> {t.done ? 'Mark not done' : 'Mark done'}
       </button>
       <p className="small muted">Priority: {t.priority}</p>
+      {!t.done && !!t.moves?.length && (
+        <p className="small muted">
+          Moved from {movedFromLabel(t.moves.at(-1)!.from, data.today)}
+          {t.moves.length > 1 && `, first due ${formatDate(t.moves[0]!.from, { weekday: true })}`}
+        </p>
+      )}
       {t.subtasks.length > 0 && (
         <ul className="flex flex-col gap-1">
           {t.subtasks.map((s) => (

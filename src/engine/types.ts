@@ -283,6 +283,10 @@ export interface Task {
   categoryId?: string;
   courseId?: string;
   notes?: string;
+  /** Carry-over for this task: true moves it to today when its day passes unticked, false never; unset follows Settings. */
+  carryOver?: boolean;
+  /** Days it was carried from and to, oldest first (see `carryOver.ts`). */
+  moves?: PostponeEntry[];
   createdAt: string;
   updatedAt: string;
 }
