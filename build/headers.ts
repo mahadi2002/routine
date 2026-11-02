@@ -9,9 +9,12 @@ export function supabaseOrigins(url: string | undefined): string[] {
   return [u.origin, `${u.protocol === 'https:' ? 'wss' : 'ws'}://${u.host}`];
 }
 
-/** CSP hashes for the inline <script> blocks in a built HTML page. */
+/**
+ * CSP hashes for the inline <script> blocks in a built HTML page. Browsers turn CRLF and lone CR into LF before
+ * hashing, so the same is done here; otherwise a Windows checkout (CRLF) builds a hash no browser matches.
+ */
 export function inlineScriptHashes(html: string): string[] {
-  return [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+  return [...html.replace(/\r\n?/g, '\n').matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
     .filter((m) => m[1]!.trim())
     .map((m) => `'sha256-${createHash('sha256').update(m[1]!).digest('base64')}'`);
 }
