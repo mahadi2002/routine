@@ -60,6 +60,7 @@ test('quick add a CT from the + button in 3 taps', async ({ page }) => {
   await dlg.getByRole('button', { name: 'Wed', exact: true }).click();
   await dlg.getByRole('button', { name: 'Save course' }).click();
 
+  await page.goto('/#/today'); // the round + lives on every page except Courses and Tasks, which have their own Add
   await page.getByRole('button', { name: 'Add', exact: true }).click(); // 1
   await page.getByRole('button', { name: /CT \/ assessment/ }).click(); // 2
   await page.getByRole('button', { name: 'Save', exact: true }).click(); // 3 (course, CT and next class date are defaults)

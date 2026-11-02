@@ -194,6 +194,7 @@ test('calendar link: made on request, copyable, opens as webcal, and can be repl
   page.on('dialog', (d) => void d.accept());
   await page.goto('/#/settings');
   const reminders = page.getByRole('region', { name: 'Reminders' });
+  await reminders.getByRole('button', { name: 'Reminders' }).click();
   await reminders.getByRole('button', { name: 'Get a calendar link' }).click();
   const link = reminders.getByRole('textbox', { name: 'Calendar link' });
   await expect(link).toHaveValue(/\/functions\/v1\/calendar-feed\?token=a{64}$/);

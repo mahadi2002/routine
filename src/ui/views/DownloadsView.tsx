@@ -1,3 +1,4 @@
+import { Glyph } from '../glyph';
 import { CalendarArrowDown, Check, List, type LucideIcon, Moon, SlidersHorizontal, Smartphone, Sun, Table, X } from 'lucide-react';
 import { Icon } from '../icons';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -388,7 +389,7 @@ export default function DownloadsView({ asSheet = false }: { asSheet?: boolean }
                   <div className="flex flex-wrap gap-1.5">
                     {data.types.map((t) => (
                       <button key={t.id} type="button" aria-pressed={f.typeIds.includes(t.id)} className={`btn ${f.typeIds.includes(t.id) ? 'btn-primary' : ''}`} onClick={() => setF({ ...f, typeIds: toggleIn<EventTypeId>(f.typeIds, t.id) })}>
-                        <span aria-hidden="true">{t.icon}</span> {t.label}
+                        <Glyph icon={t.icon} /> {t.label}
                       </button>
                     ))}
                   </div>

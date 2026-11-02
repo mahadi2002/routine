@@ -1,3 +1,4 @@
+import { Glyph } from './glyph';
 import { CalendarRange, Check, CreditCard, Landmark, type LucideIcon, Moon, Pause, Repeat } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Icon } from './icons';
@@ -131,10 +132,10 @@ export function ItemRow({ item, data, onOpen, compact, wrap }: { item: AgendaIte
           className="swatch-edge grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius)] text-lg"
           style={tileStyle(s)}
         >
-          {s.icon}
+          <Glyph icon={s.icon} size={18} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`block font-semibold ${wrap ? 'wrap-safe' : 'truncate-safe'}`} title={s.title}>
+          <span className={`block font-semibold wrap-safe ${wrap ? '' : 'line-clamp-2'}`} title={s.title}>
             <span className="sr-only">{s.typeLabel}: </span>
             <span className={`strike ${done ? 'done' : ''}`}>{s.title}</span>
           </span>

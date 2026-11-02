@@ -1,3 +1,4 @@
+import { Glyph } from './glyph';
 import { Plus, Search, TriangleAlert, X } from 'lucide-react';
 import { Icon } from './icons';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
@@ -557,7 +558,7 @@ export function AssessmentForm({ assessment, preset, onClose }: { assessment?: A
               const s = data.typeById.get(t);
               return (
                 <button key={t} type="button" aria-pressed={t === type} onClick={() => setType(t)} className={`btn ${t === type ? 'btn-primary' : ''}`}>
-                  <span aria-hidden="true">{s?.icon}</span> {assessmentLabel(t, course?.kind ?? 'theory', data.types)}
+                  <Glyph icon={s?.icon} /> {assessmentLabel(t, course?.kind ?? 'theory', data.types)}
                 </button>
               );
             })}
@@ -745,7 +746,7 @@ export function EventForm({ event, occurrenceDate, preset, onClose }: { event?: 
                   <option value="">None</option>
                   {data.categories.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.icon} {c.name}
+                      {c.name}
                     </option>
                   ))}
                 </select>
@@ -909,7 +910,7 @@ export function TaskForm({ task, preset, onClose }: { task?: Task; preset?: { du
                 <option value="">None</option>
                 {data.categories.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.icon} {c.name}
+                    {c.name}
                   </option>
                 ))}
               </select>
