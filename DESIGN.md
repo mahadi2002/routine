@@ -208,6 +208,12 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Chips are at least 44 × 44px, like every tap target. The day buttons and time fields stay for anything else.
 - **Curriculum search.** A search field over the student's curriculum, matching code (with or without the space) or title words. It shows up to six results as ruled lines (code, title, theory/lab and credits) and announces the count.
 - **Task timing ("When").** A chip group (Deadline / Time period / From – to). Its fields change with the choice: due date and an optional "by" time; a day with from and to times; or a first and last day. Period tasks sit in the agenda at their time.
+- **Repeats (tasks).** A "Repeats" select inside "When", under the timing fields: Doesn’t repeat / Every day / Every week, on chosen days / Every weekday (Sun–Thu, Bangladesh's working week, said in the label so nobody guesses).
+  - Hidden for From – to tasks, which already cover many days.
+  - Choosing a repeat renames the date field "First day". "Every week" adds the seven-day button row ("Repeat on", the same control as event repeats), starting on the first day's weekday.
+  - "Until" defaults to the end of the trimester from the official calendar, with a muted "The end of the trimester." under it while it's unchanged.
+  - Each day is its own item: Today, Calendar and Missed show one row per day, and ticking marks that day only. The Tasks view shows every missed day, the last week's ticked days and the next open day, never the whole trimester; each row's meta line adds "Every day" (or the days), and the tick's accessible name includes the date.
+  - The details panel's button reads "Mark done for this day" and shows "Every day until 31 Jan" under it. Edit and Delete on a repeating task ask "This task only / This and following tasks / All tasks in this series", the same dialog classes and events use.
 - **Missed.** Tasks and hand-ins (assignments, presentations, project updates, lab reports, not CTs or exams) whose time has passed undone.
   - On Today they sit under "Missed (n)", with gentle copy.
   - Each row has a ghost ink-blue tick ("Mark done") and a muted cross ("Let it go"). A let-go item stays gone.

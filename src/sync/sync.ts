@@ -62,6 +62,7 @@ const PK: Record<UserTable, string> = {
   tasks: 'id',
   categories: 'id',
   classLogs: 'key',
+  taskLogs: 'key',
   settings: 'key',
   presets: 'id',
 };
@@ -107,7 +108,9 @@ function syncable(tbl: UserTable, rec: Record<string, unknown>): boolean {
 }
 
 /** Applies one server row unless an unsynced local edit is newer. */
-async function applyRemote(db: RoutineDB, row: RemoteRow): Promise<'applied' | 'kept-local' | 'same'> {
+async function applyRemote(db: RoutineDB, row: RemoteRow): Promise<'applied' | 'kept-local' | 'same' | 'unknown'> {
+  // A table from a newer version of the app: leave it on the server until this device updates.
+  if (!(USER_TABLES as readonly string[]).includes(row.tbl)) return 'unknown';
   const t = table(db, row.tbl);
   const local = (await t.get(row.id)) as Record<string, unknown> | undefined;
   const shadow = await db.syncShadow.get(shadowKey(row.tbl, row.id));
@@ -163,7 +166,7 @@ async function getMeta(db: RoutineDB): Promise<SyncMeta | undefined> {
 
 /** Whether the student has made anything on this device (the defaults seeded on first run don't count). */
 async function hasStudentData(db: RoutineDB): Promise<boolean> {
-  for (const t of ['courses', 'assessments', 'events', 'tasks', 'classLogs'] as const) if (await table(db, t).count()) return true;
+  for (const t of ['courses', 'assessments', 'events', 'tasks', 'classLogs', 'taskLogs'] as const) if (await table(db, t).count()) return true;
   return !!(await db.settings.get('profile'));
 }
 

@@ -1,5 +1,6 @@
 import { eachDay, inRange } from './dates';
 import { expandWeekly, removalRules } from './schedule';
+import { isDoneOn, taskDates } from './taskRepeat';
 import type {
   Assessment,
   CalendarVersion,
@@ -13,6 +14,7 @@ import type {
   ISODate,
   OfficialEventKind,
   Task,
+  TaskLog,
 } from './types';
 
 export type ItemKind = 'class' | 'assessment' | 'event' | 'task' | 'official';
@@ -46,6 +48,8 @@ export interface AgendaInput {
   assessments: readonly Assessment[];
   events: readonly CustomEvent[];
   tasks: readonly Task[];
+  /** Ticks for the days of repeating tasks, by `taskLogKey`. */
+  taskLogs?: ReadonlyMap<string, TaskLog>;
 }
 
 /** Dates a custom event happens on. */
@@ -110,23 +114,26 @@ export function buildAgenda(input: AgendaInput, from: ISODate, to: ISODate): Age
       });
     }
   }
+  const taskLogs = input.taskLogs ?? new Map<string, TaskLog>();
   for (const t of input.tasks) {
-    if (!t.due || !inRange(t.due, from, to)) continue;
     // A time period sits in the day like an event; a deadline shows at its time; a span ends on `due`.
     const period = t.timing?.mode === 'period' ? t.timing : undefined;
-    items.push({
-      id: `task:${t.id}`,
-      kind: 'task',
-      date: t.due,
-      start: period ? period.start : t.dueTime,
-      end: period?.end,
-      title: t.title,
-      typeId: 'task',
-      courseId: t.courseId,
-      categoryId: t.categoryId,
-      done: t.done,
-      refId: t.id,
-    });
+    for (const d of taskDates(t, from, to)) {
+      items.push({
+        // Each day of a repeating task is its own item, ticked on its own.
+        id: t.repeat ? `task:${t.id}:${d}` : `task:${t.id}`,
+        kind: 'task',
+        date: d,
+        start: period ? period.start : t.dueTime,
+        end: period?.end,
+        title: t.title,
+        typeId: 'task',
+        courseId: t.courseId,
+        categoryId: t.categoryId,
+        done: isDoneOn(t, d, taskLogs),
+        refId: t.id,
+      });
+    }
   }
   const cal = input.calendar;
   for (const r of removalRules(cal)) {

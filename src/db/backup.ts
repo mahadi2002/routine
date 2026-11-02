@@ -1,10 +1,11 @@
 import { isHM, isISODate, WEEK } from '../engine/dates';
-import type { Assessment, Category, ClassLog, Course, CustomEvent, Task } from '../engine/types';
+import type { Assessment, Category, ClassLog, Course, CustomEvent, Task, TaskLog } from '../engine/types';
 import { safeUrl } from '../lib/safeUrl';
 import type { ExportPreset, RoutineDB, Setting } from './db';
 
 export const BACKUP_FORMAT = 'routine-backup';
-export const BACKUP_VERSION = 1;
+/** 2: repeating tasks and their day ticks (`taskLogs`). Version 1 files still restore. */
+export const BACKUP_VERSION = 2;
 
 export interface Backup {
   format: typeof BACKUP_FORMAT;
@@ -17,23 +18,25 @@ export interface Backup {
     tasks: Task[];
     categories: Category[];
     classLogs: ClassLog[];
+    taskLogs: TaskLog[];
     settings: Setting[];
     presets: ExportPreset[];
   };
 }
 
 export async function exportBackup(db: RoutineDB, now = new Date().toISOString()): Promise<Backup> {
-  const [courses, assessments, events, tasks, categories, classLogs, settings, presets] = await Promise.all([
+  const [courses, assessments, events, tasks, categories, classLogs, taskLogs, settings, presets] = await Promise.all([
     db.courses.toArray(),
     db.assessments.toArray(),
     db.events.toArray(),
     db.tasks.toArray(),
     db.categories.toArray(),
     db.classLogs.toArray(),
+    db.taskLogs.toArray(),
     db.settings.toArray(),
     db.presets.toArray(),
   ]);
-  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: now, data: { courses, assessments, events, tasks, categories, classLogs, settings, presets } };
+  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: now, data: { courses, assessments, events, tasks, categories, classLogs, taskLogs, settings, presets } };
 }
 
 export class BackupError extends Error {}
@@ -99,9 +102,12 @@ export function parseBackup(json: unknown): Backup {
   });
   const tasks = list<Task>(d, 'tasks', (t, i) => {
     check(str(t.id) && str(t.title) && optDate(t.due) && Array.isArray(t.subtasks), `task ${i}`);
+    check(t.repeat === undefined || (isObj(t.repeat) && days(t.repeat.days) && isISODate(t.repeat.until) && isISODate(t.due)), `task ${i} repeat`);
+    check(t.exdates === undefined || (Array.isArray(t.exdates) && t.exdates.every(isISODate)), `task ${i} skipped days`);
   });
   const categories = list<Category>(d, 'categories', (c, i) => check(str(c.id) && str(c.name) && str(c.color), `category ${i}`));
   const classLogs = list<ClassLog>(d, 'classLogs', (l, i) => check(str(l.key) && str(l.courseId) && isISODate(l.date), `class log ${i}`));
+  const taskLogs = list<TaskLog>(d, 'taskLogs', (l, i) => check(str(l.key) && str(l.taskId) && isISODate(l.date) && typeof l.done === 'boolean', `task tick ${i}`));
   const settings = list<Setting>(d, 'settings', (s, i) => check(str(s.key), `setting ${i}`));
   const presets = list<ExportPreset>(d, 'presets', (p, i) => check(str(p.id) && str(p.name) && isObj(p.filter), `preset ${i}`));
   for (const c of courses) check(optStr(c.linkedCourseId), 'course link');
@@ -110,13 +116,13 @@ export function parseBackup(json: unknown): Backup {
     format: BACKUP_FORMAT,
     version: j.version as number,
     exportedAt: str(j.exportedAt) ? (j.exportedAt as string) : '',
-    data: { courses, assessments, events, tasks, categories, classLogs, settings, presets },
+    data: { courses, assessments, events, tasks, categories, classLogs, taskLogs, settings, presets },
   };
 }
 
 /** Replaces all student data with the backup. Official calendars are kept. */
 export async function importBackup(db: RoutineDB, b: Backup): Promise<void> {
-  const tables = [db.courses, db.assessments, db.events, db.tasks, db.categories, db.classLogs, db.settings, db.presets];
+  const tables = [db.courses, db.assessments, db.events, db.tasks, db.categories, db.classLogs, db.taskLogs, db.settings, db.presets];
   await db.transaction('rw', tables, async () => {
     await Promise.all(tables.map((t) => t.clear()));
     await db.courses.bulkPut(b.data.courses);
@@ -125,6 +131,7 @@ export async function importBackup(db: RoutineDB, b: Backup): Promise<void> {
     await db.tasks.bulkPut(b.data.tasks);
     await db.categories.bulkPut(b.data.categories);
     await db.classLogs.bulkPut(b.data.classLogs);
+    await db.taskLogs.bulkPut(b.data.taskLogs);
     await db.settings.bulkPut(b.data.settings);
     await db.presets.bulkPut(b.data.presets);
   });

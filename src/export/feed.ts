@@ -3,7 +3,7 @@ import { addDays } from '../engine/dates';
 import { DEFAULT_EVENT_TYPES } from '../engine/eventTypes';
 import { reminderPrefs } from '../engine/reminders';
 import { calendarEnd, generateSchedule } from '../engine/schedule';
-import type { Assessment, CalendarVersion, Category, Course, CustomEvent, EventTypeStyle, ISODate, Task } from '../engine/types';
+import type { Assessment, CalendarVersion, Category, Course, CustomEvent, EventTypeStyle, ISODate, Task, TaskLog } from '../engine/types';
 import { buildIcs } from './ics';
 
 /**
@@ -55,6 +55,7 @@ export function buildFeed(input: FeedInput): string {
         assessments: of<Assessment>('assessments').filter((a) => ids.has(a.courseId)),
         events: of<CustomEvent>('events'),
         tasks: of<Task>('tasks'),
+        taskLogs: new Map(of<TaskLog>('taskLogs').map((l) => [l.key, l])),
       },
       from,
       calendarEnd(calendar),
