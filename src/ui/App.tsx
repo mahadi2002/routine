@@ -62,7 +62,8 @@ const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
   { key: 'calculator', label: 'Calculator', icon: Calculator },
   { key: 'settings', label: 'Settings', icon: Settings },
 ];
-const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'tasks'];
+/** The phone's bottom bar: the daily pages and Marks; Tasks, Calculator and Settings are in More. */
+const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'marks'];
 /** The nav item a route belongs to: every calendar view lights up "Calendar". */
 const navKeyOf = (r: Route): NavKey | null =>
   isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' || r === 'reports' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null;
@@ -89,15 +90,11 @@ export function App() {
 
   const {
     needRefresh: [needRefresh],
-    offlineReady: [offlineReady],
     updateServiceWorker,
   } = useRegisterSW({
     // An installed app can stay open for days: look for a new version every hour.
     onRegisteredSW: (_url, reg) => reg && setInterval(() => void reg.update().catch(() => {}), 60 * 60 * 1000),
   });
-  useEffect(() => {
-    if (offlineReady) toast('Ready to work offline');
-  }, [offlineReady, toast]);
   // Fetch the forms in the background while online, so they open even if the connection drops later.
   useEffect(() => {
     const t = setTimeout(() => void loadForms().catch(() => {}), 2000);
@@ -370,7 +367,8 @@ export function App() {
           </button>
         </nav>
       )}
-      {fab}
+      {/* Courses and Tasks have their own labelled Add button; the round one would repeat it there. */}
+      {route !== 'courses' && route !== 'tasks' && fab}
 
       {moreOpen && (
         <Dialog title="More" onClose={() => setMoreOpen(false)}>

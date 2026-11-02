@@ -54,6 +54,7 @@ test('missed tasks show on Today, gently', async ({ page }) => {
 test("with carry-over on, yesterday's unticked task moves to Today instead of Missed", async ({ page }) => {
   await importSample(page);
   // Today is Tue 3 Nov; the lab-report grading task was due Mon 2 Nov.
+  await page.getByRole('button', { name: /^Unfinished tasks/ }).click();
   const toggle = page.getByRole('switch', { name: /Move unfinished tasks to the next day/ });
   await expect(toggle).toHaveAttribute('aria-checked', 'false');
   await toggle.click();

@@ -1,5 +1,6 @@
 import { Check, Share, Smartphone, SquarePlus } from 'lucide-react';
 import { platformInfo } from '../lib/platform';
+import { Fold } from './components';
 import { Icon } from './icons';
 
 /**
@@ -9,10 +10,7 @@ import { Icon } from './icons';
 export function InstallSection({ installPrompt }: { installPrompt: (() => void) | null }) {
   const p = platformInfo();
   return (
-    <section className="card pad flex min-w-0 flex-col gap-2" aria-labelledby="s-install">
-      <h2 id="s-install" className="h2">
-        Install the app
-      </h2>
+    <Fold id="s-install" title="Install the app" summary={p.standalone ? 'Installed on this device.' : 'Put রুটিন on your home screen so it opens like an app and works offline.'}>
       {p.standalone ? (
         <p className="flex items-center gap-2">
           <Icon icon={Check} className="text-[var(--accent)]" /> Installed. রুটিন opens from your home screen and works offline.
@@ -43,6 +41,6 @@ export function InstallSection({ installPrompt }: { installPrompt: (() => void) 
           )}
         </>
       )}
-    </section>
+    </Fold>
   );
 }

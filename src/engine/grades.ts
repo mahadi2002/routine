@@ -51,11 +51,6 @@ export function cgpa(terms: readonly (readonly (GradedCourse & { code: string })
   return gpa([...latest.values()]);
 }
 
-/** Share of the degree's credits earned, 0 to 1. */
-export function degreeProgress(earned: number, required: number | undefined): number | undefined {
-  return required ? Math.min(1, earned / required) : undefined;
-}
-
 /** Whether the term ended with nothing failed. */
 export function passedAll(courses: readonly Pick<GradedCourse, 'letter'>[]): boolean {
   return courses.every((c) => c.letter !== 'F');

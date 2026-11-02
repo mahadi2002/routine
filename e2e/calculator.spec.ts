@@ -80,5 +80,6 @@ test('marks: the student’s own rules, best-of groups, and what a target grade 
 
 test('Settings explains how to install the app when the browser offers no prompt', async ({ page }) => {
   await start(page, 'settings');
+  await page.getByRole('region', { name: 'Install the app' }).getByRole('button', { name: 'Install the app' }).click();
   await expect(page.getByRole('region', { name: 'Install the app' })).toContainText(/Install app|Add to Home screen/);
 });

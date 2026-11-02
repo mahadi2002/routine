@@ -56,6 +56,7 @@ test('reminder choices in Settings go into the .ics download', async ({ page }) 
   await importSample(page);
   await page.goto('/#/settings');
   const reminders = page.getByRole('region', { name: 'Reminders' });
+  await reminders.getByRole('button', { name: 'Reminders' }).click();
   const classes = reminders.getByRole('group', { name: /Classes/ });
   await classes.getByRole('button', { name: '15 min before' }).click();
   await classes.getByRole('button', { name: '30 min before' }).click();

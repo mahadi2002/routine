@@ -77,7 +77,7 @@ export function TodayView() {
       <ViewHeader title={name ? `${greeting(now)}, ${name}` : 'Today'} sub={`${formatDate(today, { weekday: true, year: true })} · ${when}`} />
       {next ? <NextClassCard next={next} now={now} data={data} /> : due[0] && <NextUp item={due[0]} />}
       <TermCheckinCard />
-      <TermPlan plan={plan} />
+      {!data.courses.length && <TermPlan plan={plan} />}
       {!data.courses.length && !plan?.length && (
         <Empty icon={BookOpen} title="Add your courses">
           <p>Enter each course once. রুটিন fills in every class of the trimester from the official academic calendar.</p>
@@ -104,34 +104,51 @@ export function TodayView() {
       )}
 
       <div className="grid min-w-0 gap-[var(--space)] lg:grid-cols-2">
-        <section aria-labelledby="today-h" className="min-w-0">
-          <h2 id="today-h" className="h2 mb-2">
-            Today's classes
-          </h2>
-          {classes.length ? (
-            <ul className="flex min-w-0 flex-col gap-2">
-              {classes.map((it) => (
-                <li key={it.id} className="min-w-0">
-                  <ClassRow item={it} data={data} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted py-2">No classes today.</p>
+        <div className="flex min-w-0 flex-col gap-[var(--space)]">
+          <section aria-labelledby="today-h" className="min-w-0">
+            <h2 id="today-h" className="h2 mb-2">
+              Today's classes
+            </h2>
+            {classes.length ? (
+              <ul className="flex min-w-0 flex-col gap-2">
+                {classes.map((it) => (
+                  <li key={it.id} className="min-w-0">
+                    <ClassRow item={it} data={data} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted py-2">No classes today.</p>
+            )}
+            {others.length > 0 && (
+              <>
+                <h3 className="mt-4 mb-1.5 font-semibold text-[var(--muted)]">Also today</h3>
+                {carried && (
+                  <p className="small muted mb-1.5">
+                    <Icon icon={CornerDownRight} size={14} className="mr-1 inline align-[-2px]" />
+                    {carried}
+                  </p>
+                )}
+                <DayList items={others} />
+              </>
+            )}
+          </section>
+          {missed.length > 0 && (
+            <section aria-labelledby="missed-h" className="min-w-0">
+              <h2 id="missed-h" className="h2">
+                Missed ({missed.length})
+              </h2>
+              <p className="small muted mb-2">These slipped past. If you did them, tick them off; if not, let them go and move on.</p>
+              <ul className="flex min-w-0 flex-col">
+                {missed.map((it) => (
+                  <li key={it.id} className="min-w-0">
+                    <MissedRow item={it} letGo={letGo} />
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
-          {others.length > 0 && (
-            <>
-              <h3 className="mt-4 mb-1.5 font-semibold text-[var(--muted)]">Also today</h3>
-              {carried && (
-                <p className="small muted mb-1.5">
-                  <Icon icon={CornerDownRight} size={14} className="mr-1 inline align-[-2px]" />
-                  {carried}
-                </p>
-              )}
-              <DayList items={others} />
-            </>
-          )}
-        </section>
+        </div>
 
         <div className="flex min-w-0 flex-col gap-[var(--space)]">
           {alerts.length > 0 && (
@@ -177,23 +194,9 @@ export function TodayView() {
               <p className="muted py-2">{due.length ? 'Nothing else due in the next 14 days.' : 'Nothing due in the next 14 days.'}</p>
             )}
           </section>
-          {missed.length > 0 && (
-            <section aria-labelledby="missed-h" className="min-w-0">
-              <h2 id="missed-h" className="h2">
-                Missed ({missed.length})
-              </h2>
-              <p className="small muted mb-2">These slipped past. If you did them, tick them off; if not, let them go and move on.</p>
-              <ul className="flex min-w-0 flex-col">
-                {missed.map((it) => (
-                  <li key={it.id} className="min-w-0">
-                    <MissedRow item={it} letGo={letGo} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </div>
       </div>
+      {data.courses.length > 0 && <TermPlan plan={plan} hideable />}
     </div>
   );
 }
@@ -217,7 +220,7 @@ function NextClassCard({ next, now, data }: { next: NonNullable<ReturnType<typeo
       </h2>
       <div className="flex min-w-0 flex-col gap-1">
         <p className="h2 wrap-safe flex items-baseline gap-2">
-          <span aria-hidden="true" className="swatch-edge h-3 w-3 shrink-0 self-center rounded-[2px]" style={{ background: courseColor(course, data) }} />
+          <span aria-hidden="true" className="swatch-edge h-3 w-3 shrink-0 mt-[0.4em] self-start rounded-[2px]" style={{ background: courseColor(course, data) }} />
           <span className="min-w-0">
             {course.code} <span className="font-normal">{course.title}</span>
           </span>
@@ -258,12 +261,22 @@ function useTermPlan() {
   return termPlan(file, p.curriculumId, p.termNumber).filter((c) => !c.code || !have.has(codeKey(c.code)));
 }
 
-function TermPlan({ plan }: { plan: ReturnType<typeof useTermPlan> }) {
+/** Remembered per term on this device: hiding the suggestions for one term doesn't hide the next term's. */
+const planHiddenKey = (termNumber: number | undefined) => `routine-plan-hidden-${termNumber ?? 0}`;
+
+function TermPlan({ plan, hideable = false }: { plan: ReturnType<typeof useTermPlan>; hideable?: boolean }) {
   const data = useData();
   const actions = useActions();
   const p = data.profile;
   const dept = p ? findDepartment(CATALOG, p.departmentId) : undefined;
-  if (!p || !dept) return null;
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return hideable && localStorage.getItem(planHiddenKey(p?.termNumber)) === '1';
+    } catch {
+      return false;
+    }
+  });
+  if (!p || !dept || hidden) return null;
   const word = termWord(dept);
   if (!p.termNumber) {
     return (
@@ -285,9 +298,27 @@ function TermPlan({ plan }: { plan: ReturnType<typeof useTermPlan> }) {
   return (
     <section className="card pad flex min-w-0 flex-col gap-2" aria-labelledby="plan-h">
       <div>
-        <h2 id="plan-h" className="h2">
-          Your {ordinal(p.termNumber)} {word}
-        </h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+          <h2 id="plan-h" className="h2">
+            {hideable ? `More from your ${ordinal(p.termNumber)} ${word}` : `Your ${ordinal(p.termNumber)} ${word}`}
+          </h2>
+          {hideable && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                try {
+                  localStorage.setItem(planHiddenKey(p.termNumber), '1');
+                } catch {
+                  // Not remembered; hidden for now.
+                }
+                setHidden(true);
+              }}
+            >
+              Hide
+            </button>
+          )}
+        </div>
         <p className="small muted">Usually taken now, from your curriculum. Add the ones you're taking, then set their days and times.</p>
         {/* Once a course is added the student has checked their list; the note has done its job. */}
         {!data.courses.length && <OlderIntakeNote termNumber={p.termNumber} curriculumId={p.curriculumId} dept={dept} />}

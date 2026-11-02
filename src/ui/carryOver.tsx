@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { CARRY_OVER, carryOverDue, setSetting } from '../db/repo';
 import { carryOverPrefs, termLastDay, type CarryOverPrefs } from '../engine/carryOver';
 import { addDays } from '../engine/dates';
-import { Toggle } from './components';
+import { Fold, Toggle } from './components';
 import { useData } from './data';
 
 /** The student's carry-over setting (synced like other settings). */
@@ -21,16 +21,13 @@ export function CarryOverSection() {
     if (on) await carryOverDue(data.db, data.today, termLastDay(data.calendar));
   };
   return (
-    <section className="card pad flex flex-col gap-2" aria-labelledby="s-carry">
-      <h2 id="s-carry" className="h2">
-        Unfinished tasks
-      </h2>
+    <Fold id="s-carry" title="Unfinished tasks" summary={prefs.on ? 'Moved to the next day.' : 'Shown in Missed.'}>
       <Toggle
         checked={prefs.on}
         onChange={(v) => void set(v)}
         label="Move unfinished tasks to the next day"
         description="A task you didn't tick moves to today instead of Missed, keeping its time. CTs, exams and official dates never move."
       />
-    </section>
+    </Fold>
   );
 }

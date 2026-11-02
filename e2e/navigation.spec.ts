@@ -53,14 +53,15 @@ test('Filter hides a course from the calendar without deleting it', async ({ pag
   await expect(page.getByRole('heading', { name: 'CSE 1111' })).toBeVisible();
 });
 
-test('phone: bottom tabs are Today, Calendar, Courses, Tasks and More', async ({ page }) => {
+test('phone: bottom tabs are Today, Calendar, Courses, Marks and More', async ({ page }) => {
   await importSample(page);
   const tabs = page.getByRole('navigation', { name: 'Main' });
-  for (const label of ['Today', 'Calendar', 'Courses', 'Tasks']) await expect(tabs.getByRole('link', { name: label, exact: true })).toBeVisible();
+  for (const label of ['Today', 'Calendar', 'Courses', 'Marks']) await expect(tabs.getByRole('link', { name: label, exact: true })).toBeVisible();
+  await expect(tabs.getByRole('link', { name: 'Tasks', exact: true })).toHaveCount(0);
   await tabs.getByRole('button', { name: 'More' }).click();
   const more = page.getByRole('dialog', { name: 'More' });
   await expect(more.getByRole('link', { name: 'Export' })).toHaveCount(0);
-  await expect(more.getByRole('link', { name: 'Settings' })).toBeVisible();
+  for (const label of ['Tasks', 'Calculator', 'Settings']) await expect(more.getByRole('link', { name: label, exact: true })).toBeVisible();
 });
 
 // Sat–Thu fits without sideways scrolling on laptop widths (Friday shows only when something is on it).

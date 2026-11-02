@@ -1,6 +1,6 @@
-import { ArrowLeft, BookOpen, ExternalLink, Pencil, Plus } from 'lucide-react';
+import { ArrowLeft, BookOpen, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { setClassNote } from '../../db/repo';
+import { deleteCourse, setClassNote } from '../../db/repo';
 import { buildAgenda, type AgendaItem } from '../../engine/agenda';
 import { attendanceStats } from '../../engine/attendance';
 import { formatDate, formatTime, WEEKDAY_SHORT } from '../../engine/dates';
@@ -10,7 +10,7 @@ import type { Course } from '../../engine/types';
 import { safeUrl } from '../../lib/safeUrl';
 import { useActions } from '../actions';
 import { AttendanceButtons } from '../attendance';
-import { Empty } from '../components';
+import { Empty, useToast } from '../components';
 import { useData, type AppData } from '../data';
 import { AttendanceMeter } from '../details';
 import { courseHref, useCourseId } from '../hooks';
@@ -61,7 +61,13 @@ function CourseDetail({ course, data }: { course: Course; data: AppData }) {
       ).filter((i) => i.courseId === course.id),
     [data, course.id],
   );
+  const toast = useToast();
   const classes = items.filter((i) => i.kind === 'class');
+  // The last two classes and the next three; the rest of the term is one tap away.
+  const [allClasses, setAllClasses] = useState(false);
+  const firstUpcoming = classes.findIndex((i) => i.date >= data.today);
+  const pivot = firstUpcoming === -1 ? classes.length : firstUpcoming;
+  const shownClasses = allClasses ? classes : classes.slice(Math.max(0, pivot - 2), pivot + 3);
   const assessments = items.filter((i) => i.kind === 'assessment');
   const link = safeUrl(course.link);
 
@@ -167,16 +173,38 @@ function CourseDetail({ course, data }: { course: Course; data: AppData }) {
         </h2>
         <p className="small muted mb-2">Mark attendance and keep a note for each class.</p>
         {classes.length ? (
-          <ol className="flex min-w-0 flex-col gap-2">
-            {classes.map((it) => (
-              <li key={it.id} className="min-w-0">
-                <ClassLogRow item={it} course={course} data={data} />
-              </li>
-            ))}
-          </ol>
+          <>
+            <ol className="flex min-w-0 flex-col gap-2">
+              {shownClasses.map((it) => (
+                <li key={it.id} className="min-w-0">
+                  <ClassLogRow item={it} course={course} data={data} />
+                </li>
+              ))}
+            </ol>
+            {shownClasses.length < classes.length && (
+              <button type="button" className="btn mt-2" onClick={() => setAllClasses(true)}>
+                Show all {classes.length} classes
+              </button>
+            )}
+          </>
         ) : (
           <p className="muted py-2">No classes this trimester.</p>
         )}
+      </section>
+
+      <section aria-label="Delete this course" className="border-t border-[var(--rule)] pt-[var(--space)]">
+        <button
+          type="button"
+          className="btn btn-danger"
+          onClick={async () => {
+            if (!confirm(`Delete ${course.code} and its assessments and attendance?`)) return;
+            await deleteCourse(data.db, course.id);
+            toast(`Deleted ${course.code}`);
+            location.hash = '#/courses';
+          }}
+        >
+          <Icon icon={Trash2} /> Delete course
+        </button>
       </section>
     </div>
   );

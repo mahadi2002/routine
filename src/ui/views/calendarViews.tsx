@@ -1,3 +1,4 @@
+import { Glyph } from '../glyph';
 import { CalendarCheck, ChevronLeft, ChevronRight, Moon, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { addDays, addMonths, diffDays, eachDay, endOfMonth, formatDate, formatMonth, formatTime, startOfMonth, startOfWeek, MONTH_SHORT, WEEK, WEEKDAY_SHORT, weekdayOf } from '../../engine/dates';
@@ -278,7 +279,7 @@ export function MonthView() {
                           const s = styleOf(it, data);
                           return (
                             <span key={it.id} className="flex min-w-0 items-center gap-1 rounded px-1 text-[0.7rem] leading-5" style={tileStyle(s)}>
-                              <span aria-hidden="true">{s.icon}</span>
+                              <Glyph icon={s.icon} size={12} />
                               <span className="truncate-safe">{s.title}</span>
                             </span>
                           );
@@ -348,7 +349,7 @@ export function TrimesterView() {
         <table className="w-full min-w-[22rem] border-separate border-spacing-0.5 text-center">
           <thead>
             <tr>
-              <th scope="col" className="small muted w-10 font-semibold">
+              <th scope="col" className="small muted w-7 font-semibold">
                 Wk
               </th>
               {WEEK.map((w) => (
@@ -385,7 +386,7 @@ export function TrimesterView() {
                         >
                           <span className="tabular-nums">{formatDate(d).split(' ')[0]}</span>
                           <span aria-hidden="true">
-                            {s?.icon ?? ''}
+                            <Glyph icon={s?.icon} size={14} />
                             {makeup ? '🔁' : ''}
                             {exams.length ? '📝' : ''}
                             {!s && classes ? '•'.repeat(Math.min(classes, 3)) : ''}
