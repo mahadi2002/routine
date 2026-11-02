@@ -451,17 +451,17 @@ dialog.sheet::backdrop {
   gap: 0.35rem 1.25rem;
   align-items: baseline;
 }
-/* A ruled ledger: a hairline above every row, like lines in the book. */
+/* A ruled ledger: a hairline above every row, like lines in the book. Rows may sit in a `display: contents` wrapper. */
 .glance.ruled {
   gap: 0;
   /* Cells stretch to the row, so the label's and value's hairlines meet as one line. */
   align-items: stretch;
 }
-.glance.ruled > dt {
+.glance.ruled dt {
   padding-right: 1.25rem;
 }
-.glance.ruled > dt,
-.glance.ruled > dd {
+.glance.ruled dt,
+.glance.ruled dd {
   border-top: 1px solid var(--rule);
   padding-block: 0.35rem;
   min-height: var(--tap);
@@ -667,7 +667,7 @@ details[open] > .disclosure .disclosure-icon {
   width: var(--p, 0%);
   background: var(--accent);
   transform-origin: left;
-  animation: ink-rule 600ms var(--ease-out) both;
+  animation: ink-rule 280ms var(--ease-out) both;
 }
 @keyframes ink-rule {
   from {
@@ -679,6 +679,9 @@ details[open] > .disclosure .disclosure-icon {
 .strike {
   background: linear-gradient(currentColor, currentColor) 0 55% / 0 1.5px no-repeat;
   transition: background-size 280ms var(--ease-out);
+  /* A title on two lines is struck through on each line. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .strike.done {
   background-size: 100% 1.5px;
@@ -710,10 +713,12 @@ details[open] > .disclosure .disclosure-icon {
   padding-right: max(var(--space), env(safe-area-inset-right));
 }
 
+/* Reduced motion: nothing moves, slides or grows; short fades and colour changes stay, since they help follow what changed. */
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
-    transition: none !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    transition-duration: 120ms !important;
     scroll-behavior: auto !important;
   }
 }

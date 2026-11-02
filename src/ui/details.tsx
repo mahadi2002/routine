@@ -2,7 +2,7 @@ import { Check, CircleCheck, CircleX, ExternalLink, Minus, Plus, TriangleAlert, 
 import { useToggleDone } from './rewards';
 import { Icon } from './icons';
 import { useState } from 'react';
-import { deleteCourse, newId, nowIso, postponeAssessment, saveAssessment, saveCourse, setAttendance, setClassNote } from '../db/repo';
+import { newId, nowIso, postponeAssessment, saveAssessment, saveCourse, setAttendance, setClassNote } from '../db/repo';
 import type { AgendaItem } from '../engine/agenda';
 import { attendanceStats } from '../engine/attendance';
 import { formatDate, formatRange, formatTime, isISODate, WEEKDAY_SHORT } from '../engine/dates';
@@ -14,6 +14,7 @@ import { useActions } from './actions';
 import { Field, ScopeDialog, useToast } from './components';
 import { useData, type AppData } from './data';
 import { courseHref } from './hooks';
+import { Glyph } from './glyph';
 import { courseColor, styleOf, tileStyle } from './items';
 import { TemplateActions } from './templates';
 
@@ -24,7 +25,7 @@ export function ItemDetail({ item }: { item: AgendaItem }) {
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex min-w-0 items-start gap-3">
         <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-2xl" style={tileStyle(s)}>
-          {s.icon}
+          <Glyph icon={s.icon} size={22} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="small muted">
@@ -118,7 +119,7 @@ function ClassDetail({ item, data }: { item: AgendaItem; data: AppData }) {
             const st = data.typeById.get(t);
             return (
               <button key={t} type="button" className="btn" onClick={() => void quickAdd(t)}>
-                <span aria-hidden="true">{st?.icon}</span> {assessmentLabel(t, course.kind, data.types)}
+                <Glyph icon={st?.icon} /> {assessmentLabel(t, course.kind, data.types)}
               </button>
             );
           })}
@@ -364,7 +365,6 @@ function OfficialDetail({ item, data }: { item: AgendaItem; data: AppData }) {
 export function CourseCard({ course, labs = [], nested = false }: { course: Course; labs?: readonly Course[]; nested?: boolean }) {
   const data = useData();
   const actions = useActions();
-  const toast = useToast();
   const occ = data.schedule.occurrences.filter((o) => o.courseId === course.id);
   const stats = attendanceStats(occ, data.logs, data.today, course.attendanceMin);
   const color = courseColor(course, data);
@@ -377,9 +377,11 @@ export function CourseCard({ course, labs = [], nested = false }: { course: Cour
       <span aria-hidden="true" className="w-2 shrink-0" style={{ background: color }} />
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-3">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-          <Heading className="h2 truncate-safe" title={`${course.code} · ${course.title}`}>
-            <a href={courseHref(course.id)} className="underline-offset-4 hover:underline">
-              {course.code}
+          <Heading className="h2 min-w-0">
+            {/* The code and title open the course page; a tall link, so it's easy to tap. */}
+            <a href={courseHref(course.id)} className="group flex min-h-[var(--tap)] min-w-0 flex-col justify-center underline-offset-4">
+              <span className="truncate-safe group-hover:underline">{course.code}</span>
+              <span className="wrap-safe text-base font-normal group-hover:underline">{course.title}</span>
             </a>
           </Heading>
           <span className="small muted">
@@ -387,7 +389,6 @@ export function CourseCard({ course, labs = [], nested = false }: { course: Cour
             {course.section && ` · Sec ${course.section}`}
           </span>
         </div>
-        <p className="wrap-safe">{course.title}</p>
         {(course.teacher || linked) && (
           <p className="small muted wrap-safe">
             {course.teacher}
@@ -430,17 +431,6 @@ export function CourseCard({ course, labs = [], nested = false }: { course: Cour
           </button>
           <button type="button" className="btn" onClick={() => actions.show({ kind: 'assessment', preset: { courseId: course.id } })}>
             <Icon icon={Plus} /> Assessment
-          </button>
-          <button
-            type="button"
-            className="btn btn-danger"
-            onClick={async () => {
-              if (!confirm(`Delete ${course.code} and its assessments and attendance?`)) return;
-              await deleteCourse(data.db, course.id);
-              toast(`Deleted ${course.code}`);
-            }}
-          >
-            Delete
           </button>
         </div>
         <TemplateActions course={course} />

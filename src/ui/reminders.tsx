@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { setSetting } from '../db/repo';
 import { REMINDER_CHOICES, REMINDER_KIND_LABEL, reminderLabel, reminderPrefs, type ReminderKind, type ReminderPrefs } from '../engine/reminders';
 import { accountsConfigured, getClient, useAccount } from './account';
-import { useToast } from './components';
+import { Fold, useToast } from './components';
 import { useData } from './data';
 import { Icon } from './icons';
 
@@ -25,10 +25,7 @@ export function RemindersSection({ children }: { children?: ReactNode }) {
     void setSetting(data.db, KEY, { ...prefs, [kind]: on ? prefs[kind].filter((x) => x !== m) : [...prefs[kind], m] });
   };
   return (
-    <section className="card pad flex flex-col gap-3" aria-labelledby="s-reminders">
-      <h2 id="s-reminders" className="h2">
-        Reminders
-      </h2>
+    <Fold id="s-reminders" title="Reminders" summary="Alerts for your calendar app, and the calendar link.">
       <p className="small muted">
         Alerts for your calendar app, in the .ics download and the calendar link. Items without a time alert at 8 PM the evening before (for a day or
         more) or 8 AM on the day. Apple Calendar and Outlook show them; Google Calendar uses its own reminder settings.
@@ -50,7 +47,7 @@ export function RemindersSection({ children }: { children?: ReactNode }) {
       ))}
       <FeedLink />
       {children}
-    </section>
+    </Fold>
   );
 }
 

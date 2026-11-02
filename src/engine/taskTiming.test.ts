@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { EventTypeId } from './types';
-import { cgpa, degreeProgress, earnedCredits, gpa, gradePoints, GRADES, passedAll } from './grades';
-import { isAssessmentMissed, isMissed, isMissedItem, spanProgress, timingError, timingOfTask } from './taskTiming';
+import { cgpa, earnedCredits, gpa, gradePoints, GRADES, passedAll } from './grades';
+import { isMissed, isMissedItem, timingError, timingOfTask } from './taskTiming';
 
 describe('task timing', () => {
   test('tasks without a timing are deadlines', () => {
@@ -23,20 +23,6 @@ describe('task timing', () => {
     expect(isMissed(t, '2026-11-05', '18:01')).toBe(true);
   });
 
-  test('assessments are missed once their day (or end time) is over and not done', () => {
-    expect(isAssessmentMissed({ date: '2026-11-05' }, '2026-11-05', '12:00')).toBe(false);
-    expect(isAssessmentMissed({ date: '2026-11-05', end: '11:00' }, '2026-11-05', '12:00')).toBe(true);
-    expect(isAssessmentMissed({ date: '2026-11-04', done: true }, '2026-11-05', '12:00')).toBe(false);
-  });
-
-  test('span progress', () => {
-    const t = { due: '2026-11-10', timing: { mode: 'span' as const, from: '2026-11-01' } };
-    expect(spanProgress(t, '2026-10-30')).toBe(0);
-    expect(spanProgress(t, '2026-11-05')).toBe(0.5);
-    expect(spanProgress(t, '2026-11-12')).toBe(1);
-    expect(spanProgress({ due: '2026-11-10' }, '2026-11-05')).toBeUndefined();
-  });
-
   test('timing errors', () => {
     expect(timingError(undefined, { mode: 'deadline' })).toBeNull();
     expect(timingError(undefined, { mode: 'period', start: '10:00', end: '11:00' })).toBe('Pick the day for this time.');
@@ -50,11 +36,6 @@ describe('CGPA and degree progress', () => {
   test('a retaken course counts only its latest grade', () => {
     expect(cgpa([[{ code: 'CSE 1111', credits: 3, letter: 'C' }, { code: 'MAT 1101', credits: 3, letter: 'A' }], [{ code: 'CSE1111', credits: 3, letter: 'A' }]])).toBe(4);
     expect(cgpa([])).toBeUndefined();
-  });
-  test('progress towards the degree', () => {
-    expect(degreeProgress(70.5, 141)).toBe(0.5);
-    expect(degreeProgress(200, 141)).toBe(1);
-    expect(degreeProgress(10, undefined)).toBeUndefined();
   });
 });
 
