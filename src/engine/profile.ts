@@ -31,15 +31,6 @@ export function greetName(p: Pick<Profile, 'name' | 'greetingName'>): string {
   return p.greetingName?.trim() || p.name.trim().split(/\s+/)[0] || '';
 }
 
-const TERMS = { '1': 'Spring', '2': 'Summer', '3': 'Fall' } as const;
-
-/** "263" → "Fall 2026". Undefined for anything that isn't a trimester code. */
-export function trimesterLabel(code: string): string | undefined {
-  const m = /^(\d{2})([123])$/.exec(code);
-  if (!m) return undefined;
-  return `${TERMS[m[2] as keyof typeof TERMS]} 20${m[1]}`;
-}
-
 /** The trimester `n` trimesters before (negative) or after `code`: ("263", -2) → "261". */
 export function shiftTrimester(code: string, n: number): string {
   const i = Number(code.slice(0, 2)) * 3 + Number(code[2]) - 1 + n;

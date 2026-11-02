@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Dot, type LucideIcon, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Dot, type LucideIcon, X } from 'lucide-react';
 import {
   createContext,
   use,
@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Icon } from './icons';
+import { Glyph, glyphName } from './glyph';
 import { COURSE_TINTS, PALETTE, colorName, colorOwner, normalizeHex, textOn, type ColorOwner } from '../engine/colors';
 import type { EditScope } from '../engine/edits';
 
@@ -90,17 +91,23 @@ export function Dialog({
       live = false;
       removeEventListener('popstate', onPop);
       removeEventListener('beforeunload', onUnload);
-      // Closed some other way (Save, Cancel, a choice): step back over its entry, now, while it is still on top.
+      // Closed some other way (Save, Cancel, a choice): step back over its entry. Not straight away: a link inside the
+      // dialog (an item in the phone's More sheet, "Open CSE 1112") closes it and then navigates in the same tap, and a
+      // step back would undo that page change. So look once the tap is over: still on this entry means no page change.
       if (armed && !closedByStep && dialogOf() === id) {
-        stepping = new Promise((done) => {
-          const after = () => {
-            removeEventListener('popstate', after);
-            stepping = null;
+        const step: Promise<void> = new Promise((done) => {
+          const finish = () => {
+            removeEventListener('popstate', finish);
+            if (stepping === step) stepping = null;
             done();
           };
-          addEventListener('popstate', after);
+          setTimeout(() => {
+            if (dialogOf() !== id) return finish();
+            addEventListener('popstate', finish);
+            history.back();
+          });
         });
-        history.back();
+        stepping = step;
       }
       d?.close();
       opener?.focus?.();
@@ -188,7 +195,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback<ShowToast>(
     (text, action, tone) => {
       const id = Date.now() + Math.random();
-      setMsgs((m) => [...m.slice(-2), { id, text, action, tone }]);
+      // One message at a time: a new one replaces the last, except one that still offers an action (Undo).
+      setMsgs((m) => {
+        const keep = m.filter((x) => x.action && !x.leaving).slice(-1);
+        for (const x of m) if (!keep.includes(x)) timers.current.delete(x.id);
+        return [...keep, { id, text, action, tone }];
+      });
       // Time to read it (about 70 ms a character), longer when there is something to press (Undo).
       timers.current.set(id, { left: Math.max(action ? 10_000 : 6000, text.length * 70), since: Date.now() });
       run(id);
@@ -439,11 +451,11 @@ export function IconPicker({ value, onChange, options }: { value: string; onChan
             key={o}
             type="button"
             aria-pressed={o === value}
-            aria-label={`Icon ${o}`}
+            aria-label={`Icon: ${glyphName(o)}`}
             onClick={() => onChange(o)}
             className={`grid min-h-[var(--tap)] min-w-[var(--tap)] place-items-center rounded-lg border-2 text-xl ${o === value ? 'border-[var(--text)]' : 'border-[var(--border)]'}`}
           >
-            {o}
+            <Glyph icon={o} size={20} />
           </button>
         ))}
       </div>
@@ -452,3 +464,42 @@ export function IconPicker({ value, onChange, options }: { value: string; onChan
 }
 
 export const ICON_CHOICES = ['📝', '📄', '📊', '🔄', '🎯', '🏁', '🧪', '🔬', '✅', '📌', '🏫', '📚', '🎭', '💼', '🏠', '🎤', '💻', '⚽', '🎵', '💡', '🧮', '🗓️', '⭐', '🔔'];
+
+/**
+ * A Settings section folded to its title and a one-line summary, opened with one tap. The choice is remembered for
+ * the visit. It stays a labelled region, so its heading still names it.
+ */
+export function Fold({ id, title, summary, children }: { id: string; title: string; summary?: ReactNode; children: ReactNode }) {
+  const key = `routine-fold-${id}`;
+  const [open, setOpen] = useState(() => {
+    try {
+      return sessionStorage.getItem(key) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggle = () => {
+    setOpen((o) => {
+      try {
+        sessionStorage.setItem(key, o ? '0' : '1');
+      } catch {
+        // Not remembered.
+      }
+      return !o;
+    });
+  };
+  return (
+    <section className="card pad flex min-w-0 flex-col gap-2" aria-labelledby={id}>
+      <h2 id={id} className="h2">
+        <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={toggle} className="flex min-h-[var(--tap)] w-full min-w-0 items-center justify-between gap-2 text-left">
+          <span>{title}</span>
+          <Icon icon={ChevronDown} className={`text-[var(--muted)] transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+      </h2>
+      {summary && !open && <p className="small muted">{summary}</p>}
+      <div id={`${id}-body`} hidden={!open} className="flex min-w-0 flex-col gap-2">
+        {open && children}
+      </div>
+    </section>
+  );
+}

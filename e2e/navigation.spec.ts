@@ -53,14 +53,33 @@ test('Filter hides a course from the calendar without deleting it', async ({ pag
   await expect(page.getByRole('heading', { name: 'CSE 1111' })).toBeVisible();
 });
 
-test('phone: bottom tabs are Today, Calendar, Courses, Tasks and More', async ({ page }) => {
+test('phone: bottom tabs are Today, Calendar, Courses, Marks and More', async ({ page }) => {
   await importSample(page);
   const tabs = page.getByRole('navigation', { name: 'Main' });
-  for (const label of ['Today', 'Calendar', 'Courses', 'Tasks']) await expect(tabs.getByRole('link', { name: label, exact: true })).toBeVisible();
+  for (const label of ['Today', 'Calendar', 'Courses', 'Marks']) await expect(tabs.getByRole('link', { name: label, exact: true })).toBeVisible();
+  await expect(tabs.getByRole('link', { name: 'Tasks', exact: true })).toHaveCount(0);
   await tabs.getByRole('button', { name: 'More' }).click();
   const more = page.getByRole('dialog', { name: 'More' });
   await expect(more.getByRole('link', { name: 'Export' })).toHaveCount(0);
-  await expect(more.getByRole('link', { name: 'Settings' })).toBeVisible();
+  for (const label of ['Tasks', 'Calculator', 'Settings']) await expect(more.getByRole('link', { name: label, exact: true })).toBeVisible();
+});
+
+// A link in the More sheet closes the sheet and opens its page in one tap; closing used to step back over the page change.
+test('phone: links in the More sheet open their page', async ({ page }) => {
+  await importSample(page);
+  const tabs = page.getByRole('navigation', { name: 'Main' });
+  for (const [label, route] of [['Calculator', '#/calculator'], ['Settings', '#/settings']]) {
+    await tabs.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('dialog', { name: 'More' }).getByRole('link', { name: label, exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'More' })).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`${route}$`));
+    await page.waitForTimeout(300);
+    await expect(page).toHaveURL(new RegExp(`${route}$`));
+  }
+  // Back from there goes to the page before, not to the sheet.
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/calculator$/);
+  await expect(page.getByRole('dialog', { name: 'More' })).toHaveCount(0);
 });
 
 // Sat–Thu fits without sideways scrolling on laptop widths (Friday shows only when something is on it).

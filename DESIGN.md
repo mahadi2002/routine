@@ -131,6 +131,7 @@ Restrained: neutrals plus one accent, with one reserved signal colour.
   - red chalk `#ff8a95` is for exams;
   - the blackboard margin rule is `#4f639f`.
 - **Course and category colours** are chosen by the user (`src/engine/colors.ts`). They appear as a 10px square beside the course name and as the item's icon tile. Each mark carries an inset `line-strong` edge (`.swatch-edge`), so a dark colour still shows on the blackboard. New courses take the **eight Khata course tints** first: Ink blue `#4a5f93`, Moss `#55703f`, Ochre `#8a6a1f`, Brick `#8f4a3d`, Plum `#76497c`, Sea `#2f6f73`, Rose `#9a4d68` and Bark `#6b5a3c`. They are muted inks with readable chip text (5:1 or better, including the lighter shade a linked lab uses). The brighter palette stays under "More colours".
+- **Event-type and category defaults** (`src/engine/eventTypes.ts`, `src/db/repo.ts`): Class slate `#64748b`, CT `#dc2626`, Assignment `#2563eb`, Presentation `#9333ea`, Project update `#0891b2`, Mid `#ea580c`, Final `#be123c`, Lab task `#16a34a`, Lab exam `#a16207`, Task `#4f46e5`, Custom `#db2777`; categories Study `#0d9488`, Club `#7c3aed`, TA / Job `#78716c`, Personal `#d97706`. Students can change them; no two items share a colour. Their icons are drawn as line icons in the tile's text colour (`src/ui/glyph.tsx`), never as emoji, so they look the same on every phone.
 
 ## Typography
 
@@ -161,7 +162,7 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
 
 ## Shapes
 
-- Corners are small: 6px (`--radius`) for buttons, fields, tiles and menus, 2px for colour marks, and 12px for dialogs (14px top corners for phone sheets).
+- Corners are small: 6px (`--radius`) for buttons, fields, tiles and menus, 2px for colour marks, and 12px for dialogs (14px top corners for phone sheets). Also used: 3px for the scrollbar thumb, 0.875rem (14px) for phone-sheet tops, and 999px for dots, step markers and the round add button.
 - No pills except the round add button, which is redesigned in the feed step.
 - Focus is a 2px ink-blue outline with a 2px offset. Fields show it flush (offset 0) and turn their border ink-blue.
 
@@ -253,7 +254,12 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Unsaved draft edits ask before switching to another version, and a reload warns first.
   - The version list and the Team list refresh when the tab comes back into view, so other staff members' drafts and decisions show up.
   - Errors are in plain words ("You don't have permission to do that…", "Something went wrong on the server. Nothing was lost on this screen…"); the workflow's own messages are kept. A delete the rules refuse is reported as refused, never as done.
-- **Navigation.** Today, Calendar, Courses, Tasks, Marks, Calculator, Settings. On phones the bottom bar keeps the first four and More; More holds Marks, Calculator and Settings.
+- **Navigation.** Today, Calendar, Courses, Tasks, Marks, Calculator, Settings. On phones the bottom bar is Today, Calendar, Courses, Marks and More; More holds Tasks, Calculator, Settings, My reports, Privacy and Made by Mahadi.
+- **Add buttons.** One per screen: Courses and Tasks have their own labelled Add button, so the round + is hidden there; everywhere else the round + opens the quick-add chooser.
+- **Today.** The next class, then today's classes and Missed on the left and Attendance and Due soon on the right (one column on phones, in that order). Before any course is added, the curriculum's suggestions lead; afterwards they sit below as "More from your Nth trimester" with Hide, remembered for that term.
+- **Courses list and course page.** On a course card, the code and title together are the link to the course page (at least 44px tall); Edit and + Assessment stay on the card, Delete course is on the course page. The course page lists the last two and the next three classes, with "Show all N classes".
+- **Settings.** Profile, Account, My reports, Appearance and Your data are open. Layers, Reminders, Event types, Categories and Install the app are folded to their title and a one-line summary, opened with one tap (remembered for the visit).
+- **Toasts.** One at a time: a new message replaces the last, except one that still offers Undo. Item titles in lists wrap to two lines before they're cut.
 - **Updates.** A new version installs itself at a safe moment: right after opening, on the next page change, or when the student leaves the app, but never while a form is open, a field is being typed in, or the calculator is showing. Then a short "Updated to the latest version" note shows. Installed apps check every hour.
 - **Calculator (`#/calculator`).**
   - Three tabs: GPA (one term), CGPA (overall), and Tuition fees. GPA and CGPA share this term's course rows, and each tab states its rule.
@@ -271,7 +277,7 @@ The book is flat: rules separate things, not shadows. Only overlays rise. Dialog
   - Saving is idempotent: a new item's id is fixed when the form opens, and a double click saves once.
 - **Shared devices.** The data on a device belongs to the account that last synced it, and keeps that owner after "Sign out, keep data". A different account signing in there is never synced into: it sees "This device has another student's data" with "Remove their data and load mine" or "Sign out and leave it as it is". Data made before ever signing in joins the first account.
 - **Signed out with a routine on the device.** The app opens straight to it (no sign-in wall). If the sign-in ran out rather than being signed out, a toast and a note in Settings say so.
-- **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–220ms, for state changes only. Reduced motion turns all of it off.
+- **Motion.** Use `--ease-out` (cubic-bezier(0.22, 1, 0.36, 1)) and 120–280ms, for state changes only. Progress bars ink in over 280ms. Reduced motion stops every movement and animation but keeps short (120ms) fades and colour changes.
 
 ## Do's and Don'ts
 

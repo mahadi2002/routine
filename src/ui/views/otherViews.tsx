@@ -1,3 +1,4 @@
+import { Glyph } from '../glyph';
 import { BookOpen, Check, ChevronRight, CircleAlert, Coffee, Download, FileUp, ListChecks, Plus, Upload } from 'lucide-react';
 import { useToggleDone } from '../rewards';
 import { ProgressSection } from '../progress';
@@ -9,14 +10,14 @@ import { exportBackup, importBackup, parseBackup, BackupError } from '../../db/b
 import { assignColor, CATALOG, newId, nowIso, ownersOf, setSetting } from '../../db/repo';
 import { findDepartment } from '../../engine/catalog';
 import { groupCourses } from '../../engine/linking';
-import { nextFreeColor } from '../../engine/colors';
+import { nextFreeColor, textOn } from '../../engine/colors';
 import { search } from '../../engine/agenda';
 import { formatDate, formatRange, formatTime, nowHMInDhaka } from '../../engine/dates';
 import { timingOfTask } from '../../engine/taskTiming';
 import { repeatLabel, taskRows, type TaskRow } from '../../engine/taskRepeat';
 import type { Category, EventTypeStyle, Task } from '../../engine/types';
 import { useActions } from '../actions';
-import { ColorPicker, Dialog, Empty, Field, ICON_CHOICES, IconPicker, Toggle, useToast } from '../components';
+import { ColorPicker, Dialog, Empty, Field, Fold, ICON_CHOICES, IconPicker, Toggle, useToast } from '../components';
 import { useData } from '../data';
 import { downloadBlob } from '../download';
 import { StorageStatus } from '../dataSafety';
@@ -111,7 +112,7 @@ export function TasksView() {
         </button>
         {data.categories.map((c) => (
           <button key={c.id} type="button" className={`chip ${cat === c.id ? 'is-on' : ''}`} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
-            <span aria-hidden="true">{c.icon}</span> {c.name}
+            <Glyph icon={c.icon} size={14} /> {c.name}
           </button>
         ))}
       </div>
@@ -159,7 +160,7 @@ export function TasksView() {
                         <span className="small muted flex min-w-0 items-center gap-1.5">
                           <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: c?.color ?? data.typeById.get('task')?.color }} />
                           <span className="truncate-safe">
-                            {[c && `${c.icon} ${c.name}`, whenLabel(t, date), t.repeat && repeatLabel(t.repeat, false), t.subtasks.length && `${subDone}/${t.subtasks.length} subtasks`].filter(Boolean).join(' · ') || 'No due date'}
+                            {[c && c.name, whenLabel(t, date), t.repeat && repeatLabel(t.repeat, false), t.subtasks.length && `${subDone}/${t.subtasks.length} subtasks`].filter(Boolean).join(' · ') || 'No due date'}
                           </span>
                         </span>
                       </button>
@@ -245,20 +246,14 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
         </div>
       </section>
 
-      <section className="card pad flex flex-col gap-2" aria-labelledby="s-layers">
-        <h2 id="s-layers" className="h2">
-          Layers
-        </h2>
+      <Fold id="s-layers" title="Layers" summary="Which courses and categories appear on your calendar.">
         <p className="small muted">Choose which courses and categories appear on your calendar.</p>
         <LayerToggles />
-      </section>
+      </Fold>
 
       <RemindersSection />
 
-      <section className="card pad flex flex-col gap-2" aria-labelledby="s-types">
-        <h2 id="s-types" className="h2">
-          Event types
-        </h2>
+      <Fold id="s-types" title="Event types" summary="The colour and icon of CTs, assignments, mids and the rest.">
         <p className="small muted">Each type has its own colour and icon. No two items can share a colour.</p>
         <ul className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))]">
           {data.types
@@ -266,26 +261,23 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
             .map((t) => (
               <li key={t.id}>
                 <button type="button" className="btn w-full justify-start" onClick={() => setEditType(t)}>
-                  <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md" style={{ background: t.color }}>
-                    {t.icon}
+                  <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md" style={{ background: t.color, color: textOn(t.color) }}>
+                    <Glyph icon={t.icon} />
                   </span>
                   <span className="truncate-safe">{t.label}</span>
                 </button>
               </li>
             ))}
         </ul>
-      </section>
+      </Fold>
 
-      <section className="card pad flex flex-col gap-2" aria-labelledby="s-cats">
-        <h2 id="s-cats" className="h2">
-          Categories
-        </h2>
+      <Fold id="s-cats" title="Categories" summary="Groups for your own events and tasks, like Club or Personal.">
         <ul className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))]">
           {data.categories.map((c) => (
             <li key={c.id}>
               <button type="button" className="btn w-full justify-start" onClick={() => setEditCat(c)}>
-                <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md" style={{ background: c.color }}>
-                  {c.icon}
+                <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md" style={{ background: c.color, color: textOn(c.color) }}>
+                  <Glyph icon={c.icon} />
                 </span>
                 <span className="truncate-safe">{c.name}</span>
               </button>
@@ -295,7 +287,7 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
         <button type="button" className="btn self-start" onClick={() => setEditCat('new')}>
           <Icon icon={Plus} /> Category
         </button>
-      </section>
+      </Fold>
 
       <InstallSection installPrompt={installPrompt} />
 
@@ -466,7 +458,7 @@ export function LayerToggles() {
           onChange={(v) => void data.db.categories.update(c.id, { hidden: !v, updatedAt: nowIso() })}
           label={
             <span className="flex min-w-0 items-center gap-2">
-              <span aria-hidden="true">{c.icon}</span>
+              <Glyph icon={c.icon} />
               <span className="truncate-safe">{c.name}</span>
             </span>
           }

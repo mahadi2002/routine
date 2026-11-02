@@ -2,20 +2,10 @@ import { describe, expect, test } from 'vitest';
 import catalogFile from '../../data/uiu/catalog.json';
 import cseFile from '../../data/uiu/courses/cse.json';
 import { allDepartments, calendarIdFor, codeKey, curriculumCourses, degreeRequirement, findCatalogCourse, findDepartment, termPlan, type Catalog, type ProgrammeCourses } from './catalog';
-import { batchStart, greetName, normalizeStudentId, shiftTrimester, startedBeforeBatch, trimesterLabel, validateProfile } from './profile';
+import { batchStart, greetName, normalizeStudentId, shiftTrimester, startedBeforeBatch, validateProfile } from './profile';
 
 const CATALOG = catalogFile as Catalog;
 const COURSE_FILES = import.meta.glob<ProgrammeCourses>('../../data/uiu/courses/*.json', { eager: true, import: 'default' });
-
-describe('trimester codes', () => {
-  test('labels', () => {
-    expect(trimesterLabel('263')).toBe('Fall 2026');
-    expect(trimesterLabel('221')).toBe('Spring 2022');
-    expect(trimesterLabel('242')).toBe('Summer 2024');
-    expect(trimesterLabel('264')).toBeUndefined();
-    expect(trimesterLabel('2631')).toBeUndefined();
-  });
-});
 
 describe('validateProfile', () => {
   const ids = new Set(['cse']);

@@ -6,9 +6,9 @@
  * - period: a block of time on one day ("Study 4–6 pm on Sat");
  * - span: worked on from one day to another ("Project, 2–15 Nov").
  */
-import { diffDays, hmToMinutes } from './dates';
+import { hmToMinutes } from './dates';
 import type { AgendaItem } from './agenda';
-import type { Assessment, HM, ISODate, Task, TaskTiming } from './types';
+import type { HM, ISODate, Task, TaskTiming } from './types';
 
 export type { TaskTiming };
 
@@ -30,21 +30,6 @@ export function isMissed(t: Pick<Task, 'due' | 'dueTime' | 'timing' | 'done'>, t
   const end = endsAt(t);
   if (!end) return false;
   return end.date < today || (end.date === today && hmToMinutes(end.time) < hmToMinutes(now));
-}
-
-/** An assessment (CT, assignment…) is missed when its day has passed and it was never marked done. */
-export function isAssessmentMissed(a: Pick<Assessment, 'date' | 'end' | 'done'>, today: ISODate, now: HM): boolean {
-  if (a.done) return false;
-  return a.date < today || (a.date === today && !!a.end && hmToMinutes(a.end) < hmToMinutes(now));
-}
-
-/** For a span task: how far through it today is (0 before it starts, 1 on or after the last day). */
-export function spanProgress(t: Pick<Task, 'due' | 'timing'>, today: ISODate): number | undefined {
-  const timing = timingOfTask(t);
-  if (timing.mode !== 'span' || !t.due) return undefined;
-  const total = diffDays(t.due, timing.from) + 1;
-  const gone = diffDays(today, timing.from) + 1;
-  return Math.min(1, Math.max(0, gone / total));
 }
 
 /** Checks a timing before saving; returns a message for the student, or null. */

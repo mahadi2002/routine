@@ -60,8 +60,6 @@ export const MARK_SCHEMES: readonly MarkScheme[] = [
   ),
 ];
 
-/** Assessment kinds UIU's grading policy names, offered when the student sets up a course's split themselves. */
-export const COMPONENT_SUGGESTIONS = ['Class attendance', 'Class participation', 'Class tests / quizzes', 'Assignment', 'Case study', 'Presentation', 'Mid-term', 'Final exam'];
 export const POLICY_SOURCE = 'https://www.uiu.ac.bd/academics/grading-performance-evaluation/';
 
 export function publishedScheme(programmeId: string | undefined, kind: CourseKind): MarkScheme | undefined {
