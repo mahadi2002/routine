@@ -35,6 +35,7 @@ export function Dialog({
   footer,
   labelledBy,
   guard = false,
+  required = false,
 }: {
   title: string;
   onClose: () => void;
@@ -43,6 +44,8 @@ export function Dialog({
   labelledBy?: string;
   /** Ask before discarding typed input. */
   guard?: boolean;
+  /** A choice the student must make: no close button, and Escape, a tap outside and Back leave it open. */
+  required?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -50,10 +53,11 @@ export function Dialog({
   const close = useRef(onClose);
   close.current = onClose;
   const requestClose = useCallback(() => {
+    if (required) return false;
     if (dirty.current && !confirm('Discard what you typed?')) return false;
     close.current();
     return true;
-  }, []);
+  }, [required]);
   useEffect(() => {
     const d = ref.current;
     const opener = document.activeElement as HTMLElement | null;
@@ -120,9 +124,11 @@ export function Dialog({
         <h2 id={id} className="h2 wrap-safe flex-1">
           {title}
         </h2>
-        <button type="button" className="btn btn-ghost" onClick={requestClose} aria-label="Close">
-          <Icon icon={X} size={20} />
-        </button>
+        {!required && (
+          <button type="button" className="btn btn-ghost" onClick={requestClose} aria-label="Close">
+            <Icon icon={X} size={20} />
+          </button>
+        )}
       </div>
       {/* Only the body scrolls, so the header and footer never cover a focused control. */}
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4">{children}</div>

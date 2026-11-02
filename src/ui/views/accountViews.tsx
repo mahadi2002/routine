@@ -290,7 +290,7 @@ function OtherAccountPrompt() {
     }
   };
   return (
-    <Dialog title="This device has another student’s data" onClose={() => void act(() => a.signOut(false), 'Signed out. Their data is still on this device.')()}>
+    <Dialog required title="This device has another student’s data" onClose={() => {}}>
       <p>
         Someone else used রুটিন on this device and kept their routine here. To keep it private, it won’t be copied into {a.user?.email ?? 'your account'}.
       </p>

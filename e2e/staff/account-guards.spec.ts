@@ -58,6 +58,12 @@ test('U-01: a second student on a shared device never receives the first student
   const prompt = page.getByRole('dialog', { name: 'This device has another student’s data' });
   await expect(prompt).toBeVisible();
   expect(s.rows.filter((r) => r.owner === ownerOf(s, B.email))).toEqual([]);
+  // A choice B has to make: Escape, Back and a stray tap leave it open.
+  await page.keyboard.press('Escape');
+  await page.goBack();
+  await page.mouse.click(4, 4);
+  await expect(prompt).toBeVisible();
+  await expect(prompt.getByRole('button', { name: 'Close' })).toHaveCount(0);
 
   await prompt.getByRole('button', { name: 'Remove their data and load mine' }).click();
   await expect(page.getByRole('heading', { name: /set up your term/ })).toBeVisible();
