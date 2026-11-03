@@ -171,13 +171,13 @@ test('a draft is revised, approved by the super admin, and the app picks up the 
   await page.clock.setFixedTime(NOW);
   await signInAs(page, 'owner@example.com');
   const { rows } = mockSupabase(page, { ...OWNER });
-  // A student on another device, without an account, already has the current version.
+  // A student signed in on another device already has the current version.
   const studentPage = await (await browser.newContext({ baseURL: test.info().project.use.baseURL })).newPage();
   await studentPage.clock.setFixedTime(NOW);
+  await signInAs(studentPage, 'student263001@bscse.uiu.ac.bd');
   mockSupabase(studentPage, null, rows);
   await completeProfileWhenAsked(studentPage);
   await studentPage.goto('/#/today');
-  await studentPage.getByRole('button', { name: 'Continue without an account' }).click();
   await expect(studentPage.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
 
   await page.goto('/#/admin');
@@ -303,8 +303,9 @@ test('students do not get the staff console', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   mockSupabase(page, null);
   await page.goto('/#/admin');
-  await page.getByRole('button', { name: 'Continue without an account' }).click();
-  await expect(page.getByRole('heading', { name: 'Staff only', level: 1 })).toBeVisible();
+  // Signed out: sign-in first, and nothing of the staff console.
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toHaveCount(0);
   await expect(page.getByRole('link', { name: /Staff/ })).toHaveCount(0);
 });
 

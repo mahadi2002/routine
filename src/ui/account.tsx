@@ -231,8 +231,10 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   // device's student data.
   const student = !user || (roleKnown && !staff && !staffOf?.failed);
 
+  // The server takes planner data only after setup is finished (username, programme, intake).
+  const setupPending = !!profile && !profile.setupComplete;
   const run = useCallback(async () => {
-    if (!user) return;
+    if (!user || setupPending) return;
     if (running.current) {
       again.current = true;
       return;
@@ -263,7 +265,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         timer.current = setTimeout(() => void run(), DEBOUNCE);
       }
     }
-  }, [db, user]);
+  }, [db, user, setupPending]);
 
   // Background sync: on sign-in, reconnect, tab focus, a timer, and shortly after local edits.
   useEffect(() => {

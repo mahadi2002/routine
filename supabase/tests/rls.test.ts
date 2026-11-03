@@ -19,6 +19,8 @@ beforeAll(async () => {
   await db.exec(readFileSync('supabase/tests/auth-shim.sql', 'utf8'));
   for (const f of readdirSync('supabase/migrations').sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
   await db.exec(`insert into auth.users (id) values ('${ALICE}'), ('${BOB}'), ('${REP}')`);
+  // Accounts that finished setup (planner data can only be written after it).
+  await db.exec(`update public.profiles set setup_complete = true where user_id in ('${ALICE}', '${BOB}', '${REP}')`);
   // REP is a rep for CSE section templates.
   await db.exec(`insert into public.staff (user_id, role) values ('${REP}', 'rep'); insert into public.staff_scopes values ('${REP}', 'subject', 'CSE')`);
 });
@@ -83,6 +85,16 @@ describe('records (sync) isolation', () => {
     expect(res.rows[0]!.updated_at.getTime()).toBeLessThan(Date.now() + 6 * 60_000);
   });
 
+  test('an account that has not finished setup reads but cannot write planner data, nor get a feed link', async () => {
+    const fresh = '00000000-0000-4000-8000-0000000000de';
+    await db.query(`insert into auth.users (id) values ($1)`, [fresh]);
+    await expect(as(fresh, (q) => push(q, [{ tbl: 'tasks', id: 'early', data: {}, updated_at: '2026-10-29T10:00:00Z' }]))).rejects.toThrow(/row-level security/);
+    await expect(as(fresh, (q) => q(`select public.renew_calendar_feed()`))).rejects.toThrow(/Finish setting up your account first/);
+    const mine = await as(fresh, (q) => q(`select id from public.records`));
+    expect(mine.rows).toEqual([]);
+    await db.query(`delete from auth.users where id = $1`, [fresh]);
+  });
+
   test('rejects unknown tables', async () => {
     await expect(as(ALICE, (q) => push(q, [{ tbl: 'auth', id: 'x', data: {}, updated_at: '2026-10-29T10:00:00Z' }]))).rejects.toThrow(/check constraint/);
   });
@@ -90,6 +102,7 @@ describe('records (sync) isolation', () => {
   test('deleting an account removes all of its rows', async () => {
     const tmp = '00000000-0000-4000-8000-0000000000dd';
     await db.query(`insert into auth.users (id) values ($1)`, [tmp]);
+    await db.query(`update public.profiles set setup_complete = true where user_id in ($1)`, [tmp]);
     await as(tmp, (q) => push(q, [{ tbl: 'tasks', id: 'a', data: {}, updated_at: '2026-10-29T10:00:00Z' }]));
     await db.query(`delete from auth.users where id = $1`, [tmp]);
     const left = await db.query<{ n: number }>(`select count(*)::int as n from public.records where user_id = $1`, [tmp]);
@@ -199,6 +212,7 @@ describe('calendar feed links', () => {
     // Fresh users: earlier tests delete accounts.
     const [ALICE, BOB] = ['00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-0000000000f2'];
     await db.exec(`insert into auth.users (id) values ('${ALICE}'), ('${BOB}')`);
+    await db.exec(`update public.profiles set setup_complete = true where user_id in ('${ALICE}', '${BOB}')`);
     const renew = (u: string) => as(u, (q) => q<{ token: string }>(`select public.renew_calendar_feed() as token`)).then((r) => r.rows[0]!.token);
     const a = await renew(ALICE);
     expect(a).toMatch(/^[0-9a-f]{64}$/);

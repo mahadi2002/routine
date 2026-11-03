@@ -48,12 +48,10 @@ test('U-01: a second student on a shared device never receives the first student
   await page.goto('/#/settings');
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByRole('button', { name: 'Sign out, keep data on this device' }).click();
-  // U-14: still in the app with the kept data, not behind the sign-in wall.
-  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
-  await page.goto('/#/today');
-  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), Test/, level: 1 })).toBeVisible();
+  // Signed out: sign-in is required, and the kept routine is waiting on this device.
+  await expect(page.getByRole('heading', { name: 'Your routine is still on this device' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
 
-  await page.goto('/#/settings');
   await signIn(page, B);
   const prompt = page.getByRole('dialog', { name: 'This device has another student’s data' });
   await expect(prompt).toBeVisible();
@@ -109,7 +107,7 @@ test('U-10 and U-12: sign-in errors stay by the form; sync errors are plain', as
   await expect(page.getByText(/injected failure/)).toHaveCount(0);
 });
 
-test('U-11: an expired sign-in says so and keeps the routine', async ({ page }) => {
+test('U-11: an expired sign-in says so, asks to sign in again, and keeps the routine', async ({ page }) => {
   const s = await ready(page);
   await signIn(page, A);
   await setUp(page, 'Test Student A');
@@ -119,9 +117,10 @@ test('U-11: an expired sign-in says so and keeps the routine', async ({ page }) 
     localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)!), access_token: tok, expires_at: 1, refresh_token: 'dead' }));
   }, jwt(uid, 1));
   await page.reload();
+  await expect(page.getByText(/Your sign-in ran out/).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your routine is still on this device' })).toBeVisible();
+  await signIn(page, A);
   await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), Test/, level: 1 })).toBeVisible();
-  await page.goto('/#/settings');
-  await expect(page.getByRole('status').filter({ hasText: 'Your sign-in ran out' }).first()).toBeVisible();
 });
 
 test('U-09: offline before the forms are saved, opening one explains why', async ({ page, context }) => {

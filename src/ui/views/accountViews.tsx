@@ -635,10 +635,10 @@ export function PrivacyView() {
     <article className="flex min-w-0 max-w-[48rem] flex-col gap-3">
       <ViewHeader title="Privacy" sub="Plain-language summary. রুটিন is an unofficial student project." />
       <section className="card pad flex flex-col gap-2">
-        <h2 className="h2">Without an account</h2>
+        <h2 className="h2">Your account</h2>
         <p>
-          Everything you enter, including your profile (name, programme and student ID), stays in this browser on this device. Nothing is sent anywhere.
-          Clearing site data deletes it, so export a backup now and then.
+          রুটিন needs an account, made with your UIU email address. We keep your email, your username, your programme and your intake batch on the server to sign you
+          in and set up the app. Your password is never stored by us in readable form. You can delete your account, and everything in it, in Settings.
         </p>
       </section>
       <section className="card pad flex flex-col gap-2">

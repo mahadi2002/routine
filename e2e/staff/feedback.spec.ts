@@ -153,17 +153,10 @@ test('reports stay private: another student sees none, a rep has no Reports tab,
   const visitor = await (await browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block' })).newPage();
   await visitor.clock.setFixedTime(NOW);
   await install(visitor, s);
-  await visitor.goto('/');
-  await visitor.getByRole('button', { name: 'Continue without an account' }).click();
-  await visitor.getByLabel('Full name').fill('Test Visitor');
-  await visitor.getByLabel('Student ID').fill('999000301');
-  await visitor.getByRole('button', { name: 'Continue' }).click();
-  await visitor.getByLabel('Programme', { exact: true }).selectOption('cse');
-  await visitor.getByLabel('Which trimester are you in now?').fill('1');
-  await visitor.getByRole('button', { name: 'Continue' }).click();
-  await visitor.getByRole('button', { name: 'Start my term' }).click();
-  await visitor.getByRole('button', { name: 'Feedback' }).click();
-  await expect(visitor.getByText('Sign in to send feedback, so the রুটিন team can reply to you.')).toBeVisible();
+  // Signed-out visitors can't reach reports (or anything else) without signing in.
+  await visitor.goto('/#/reports');
+  await expect(visitor.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await expect(visitor.getByRole('button', { name: 'Feedback' })).toHaveCount(0);
 });
 
 test('the rate limit is explained', async ({ page }) => {
