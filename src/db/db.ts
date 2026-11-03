@@ -1,4 +1,4 @@
-import Dexie, { type EntityTable } from 'dexie';
+import Dexie, { type DexieOptions, type EntityTable } from 'dexie';
 import type { ExportFilter } from '../engine/agenda';
 import type {
   Assessment,
@@ -44,8 +44,9 @@ export class RoutineDB extends Dexie {
   syncShadow!: EntityTable<SyncShadow, 'key'>;
   syncMeta!: EntityTable<SyncMeta, 'key'>;
 
-  constructor(name = 'routine') {
-    super(name);
+  /** `options` can give another storage backend (the in-memory one that holds an unlocked vault). */
+  constructor(name = 'routine', options?: DexieOptions) {
+    super(name, options);
     this.version(1).stores({
       institutions: 'id',
       trimesters: 'id, institutionId',

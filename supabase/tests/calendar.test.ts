@@ -31,6 +31,8 @@ beforeAll(async () => {
     [GRAD_ADMIN, 'grad-admin@example.com'],
     [STUDENT, 'student@example.com'],
   ]) {
+    // Staff accounts outside UIU are allowed one by one by the super admin; these test accounts are too.
+    await pg.query(`insert into private.signup_allowlist (email) values ($1)`, [email]);
     await pg.query(`insert into auth.users (id, email) values ($1, $2)`, [id, email]);
   }
   await pg.exec(`
@@ -75,8 +77,10 @@ describe('roles and the publish workflow', () => {
   test('the graduate and B.Pharm calendars are seeded as their bundled files', async () => {
     for (const id of ['uiu-263-graduate', 'uiu-263-pharmacy']) {
       const file = JSON.parse(readFileSync(`data/calendars/${id}.json`, 'utf8'));
-      const r = await as(null, (q) => q<CalendarRow>(`select * from public.calendar_versions where trimester_id = $1 and status = 'published'`, [id]));
-      expect(r.rows).toHaveLength(1);
+      const r = await as(null, (q) => q<CalendarRow>(`select * from public.calendar_versions where trimester_id = $1 and status = 'published' order by version desc`, [id]));
+      // B.Pharm's version 2 corrects Durga Puja; version 1 stays published underneath it.
+      expect(r.rows).toHaveLength(file.version.version);
+      expect(r.rows[0]).toMatchObject({ version: file.version.version });
       expect(r.rows[0]!.content).toMatchObject({ classesStart: file.version.classesStart, classesEnd: file.version.classesEnd, rules: file.version.rules });
     }
   });

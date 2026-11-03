@@ -103,3 +103,17 @@ test('U-16 and U-17: text fields have sensible limits; every page has a heading'
   await page.goto('/#/admin');
   await expect(page.getByRole('heading', { name: 'Staff only', level: 1 })).toBeVisible();
 });
+
+test('BUG-05: two courses at the same time are warned about, in the form and on Today', async ({ page }) => {
+  // Sample: CSE 1111 meets Sat + Tue 8:30–9:50.
+  await importSample(page);
+  const dlg = await openAddCourse(page);
+  await dlg.getByLabel('Course code').fill('TST 2002');
+  await dlg.getByLabel('Title').fill('TEST clash course');
+  await dlg.getByRole('button', { name: 'Sat + Tue' }).click();
+  await expect(dlg.getByRole('status').filter({ hasText: /CSE 1111 .* and TST 2002 .* are both on Sat at the same time/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Save course' }).click();
+  await expect(dlg).toBeHidden();
+  await page.goto('/#/today');
+  await expect(page.getByRole('region', { name: 'Warnings' })).toContainText('are both on Sat at the same time');
+});

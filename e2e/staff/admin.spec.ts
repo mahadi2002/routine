@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test';
-import { completeProfileWhenAsked, expect, test } from '../test';
+import { completeProfileWhenAsked, expect, saveRecoveryCodeWhenAsked, test, unlockWithSavedCodeWhenAsked } from '../test';
 import { readFileSync } from 'node:fs';
 import { audit } from '../audit';
 
@@ -97,6 +97,7 @@ function mockSupabase(page: Page, staff: Staff | null = OWNER, shared?: Row[]) {
     { id: 't2', trimester_id: 'uiu-263', course_code: 'CSEB 101', section: 'A', kind: 'theory', title: 'Other subject', teacher: null, sessions: [], verified: false, report_count: 0, author_name: null, updated_at: NOW.toISOString() },
   ];
   const templateEdits: object[] = [];
+  let dataKey: unknown = null;
   const reply = (route: Route, body: unknown, single: boolean) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(single && Array.isArray(body) ? body[0] : body) });
 
@@ -162,6 +163,11 @@ function mockSupabase(page: Page, staff: Staff | null = OWNER, shared?: Row[]) {
       }
       return reply(route, url.searchParams.get('select')?.includes('report_count') && !url.searchParams.get('trimester_id') ? templates : [], single);
     }
+    // Encrypted data: the account's wrapped key stays on the "server" across reloads, as in the real table.
+    if (path.endsWith('/rest/v1/data_keys')) {
+      if (req.method() === 'POST') dataKey = req.postDataJSON();
+      return req.method() === 'GET' ? reply(route, dataKey ? [dataKey] : [], false) : route.fulfill({ status: 201, body: '' });
+    }
     return route.fulfill({ status: 404, body: '{}' });
   });
   return { rows, appointed, templateEdits };
@@ -171,17 +177,20 @@ test('a draft is revised, approved by the super admin, and the app picks up the 
   await page.clock.setFixedTime(NOW);
   await signInAs(page, 'owner@example.com');
   const { rows } = mockSupabase(page, { ...OWNER });
-  // A student on another device, without an account, already has the current version.
+  // A student signed in on another device already has the current version.
   const studentPage = await (await browser.newContext({ baseURL: test.info().project.use.baseURL })).newPage();
+  await saveRecoveryCodeWhenAsked(studentPage);
+  await unlockWithSavedCodeWhenAsked(studentPage);
   await studentPage.clock.setFixedTime(NOW);
+  await signInAs(studentPage, 'student263001@bscse.uiu.ac.bd');
   mockSupabase(studentPage, null, rows);
   await completeProfileWhenAsked(studentPage);
   await studentPage.goto('/#/today');
-  await studentPage.getByRole('button', { name: 'Continue without an account' }).click();
   await expect(studentPage.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
 
   await page.goto('/#/admin');
   await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toBeVisible();
+  await page.getByRole('tab', { name: 'Academic' }).click();
   // The super admin works on every calendar series.
   for (const label of ['Undergraduate calendar', 'Graduate calendar', 'Pharmacy calendar']) await expect(page.getByRole('button', { name: label, exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: new RegExp(`Version ${B}`) })).toBeVisible();
@@ -250,10 +259,12 @@ test('a rep drafts and submits but cannot publish or manage the team', async ({ 
   mockSupabase(page, { ...UG_REP });
   await page.goto('/#/admin');
   await expect(page.getByText('Rep · Undergraduate calendar')).toBeVisible();
+  await page.getByRole('tab', { name: 'Academic' }).click();
   await page.getByRole('button', { name: 'New draft' }).click();
   await expect(page.getByRole('button', { name: 'Submit for approval' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Approve and publish/ })).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'Team' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'People' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Inbox' })).toHaveCount(0);
 });
 
 test('staff set up two-step sign-in before the staff tools open', async ({ page }) => {
@@ -264,10 +275,10 @@ test('staff set up two-step sign-in before the staff tools open', async ({ page 
   await expect(page.getByRole('heading', { name: 'Set up two-step sign-in' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'QR code for your authenticator app' })).toBeVisible();
   await expect(page.getByText('JBSWY3DPEHPK3PXP')).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Calendars' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Academic' })).toHaveCount(0);
   await page.getByLabel('6-digit code').fill('123 456');
   await page.getByRole('button', { name: 'Turn on' }).click();
-  await expect(page.getByRole('tab', { name: 'Calendars' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Academic' })).toBeVisible();
 });
 
 test('the super admin appoints an admin with areas from the Team tab', async ({ page }) => {
@@ -275,7 +286,7 @@ test('the super admin appoints an admin with areas from the Team tab', async ({ 
   await signInAs(page, 'owner@example.com');
   const { appointed } = mockSupabase(page, { ...OWNER });
   await page.goto('/#/admin');
-  await page.getByRole('tab', { name: 'Team' }).click();
+  await page.getByRole('tab', { name: 'People' }).click();
   await expect(page.getByText('owner@example.com (you)')).toBeVisible();
   await expect(page.getByText('Rep · Undergraduate calendar')).toBeVisible();
   const form = page.getByRole('region', { name: 'Appoint an admin or rep' });
@@ -303,8 +314,9 @@ test('students do not get the staff console', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   mockSupabase(page, null);
   await page.goto('/#/admin');
-  await page.getByRole('button', { name: 'Continue without an account' }).click();
-  await expect(page.getByRole('heading', { name: 'Staff only', level: 1 })).toBeVisible();
+  // Signed out: sign-in first, and nothing of the staff console.
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toHaveCount(0);
   await expect(page.getByRole('link', { name: /Staff/ })).toHaveCount(0);
 });
 
@@ -321,6 +333,7 @@ test('the staff screen has no overflow, clipping or overlap from 320px to 1440px
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/#/admin');
     await page.reload();
+    await page.getByRole('tab', { name: 'Academic' }).click();
     await page.getByRole('button', { name: new RegExp(`Version ${B}`) }).click();
     await expect(page.getByRole('region', { name: 'Preview' })).toBeVisible();
     problems.push(...(await page.evaluate(audit)).map((p) => `${w}: ${p.kind} ${p.detail}`));
@@ -335,12 +348,12 @@ test('subject staff verify shared section templates in the staff console', async
   const { templateEdits } = mockSupabase(page, { role: 'rep', scopes: [{ kind: 'subject', scope: 'CSE' }], mfa_ok: true });
   await page.goto('/#/admin');
   // Tabs follow the ARIA pattern: arrow keys move and select, and the panel is labelled by its tab.
-  await page.getByRole('tab', { name: 'Templates' }).click();
+  await page.getByRole('tab', { name: 'Academic' }).click();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Audit log' })).toBeFocused();
   await expect(page.getByRole('tabpanel', { name: 'Audit log' })).toBeVisible();
   await page.keyboard.press('ArrowLeft');
-  await expect(page.getByRole('tab', { name: 'Templates', selected: true })).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'Academic', selected: true })).toBeFocused();
   const row = page.getByRole('listitem').filter({ hasText: 'CSE 3421' });
   await expect(row).toContainText('Reported 2×');
   await expect(row).toContainText('Sat+Tue 8:30 AM–9:50 AM · 330');

@@ -1,13 +1,24 @@
+import { IDBKeyRange as MemoryKeyRange, indexedDB as memoryIndexedDB } from 'fake-indexeddb';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RoutineDB } from './db/db';
+import { CATALOG } from './db/repo';
+import { applyPublishedCatalog } from './sync/publishedCatalog';
+import { copyLegacyData } from './sync/vault';
 import './index.css';
 import { App } from './ui/App';
 import { ToastProvider } from './ui/components';
-import { AccountProvider } from './ui/account';
+import { accountsConfigured, AccountProvider } from './ui/account';
 import { DataProvider } from './ui/data';
 
-const db = new RoutineDB();
+// With accounts, a student's data is encrypted at rest: the app works from an in-memory database that is filled from
+// the sealed vault once the student unlocks it (see src/sync/vault.ts). Without accounts (local builds), data is kept
+// in IndexedDB as before.
+const db = accountsConfigured ? new RoutineDB('routine-session', { indexedDB: memoryIndexedDB, IDBKeyRange: MemoryKeyRange }) : new RoutineDB();
+// Data from before encryption is copied in (and deleted once it's sealed in the vault).
+if (accountsConfigured) await copyLegacyData(db).catch(() => false);
+// Programmes and course lists staff published replace the bundled ones (the account fetches newer ones for next time).
+if (accountsConfigured) applyPublishedCatalog(CATALOG);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

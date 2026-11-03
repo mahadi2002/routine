@@ -22,6 +22,7 @@ beforeAll(async () => {
   await pg.exec(readFileSync('supabase/tests/auth-shim.sql', 'utf8'));
   for (const f of readdirSync('supabase/migrations').sort()) await pg.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
   await pg.exec(`insert into auth.users (id) values ('${USER}'), ('${OTHER}')`);
+  await pg.exec(`update public.profiles set setup_complete = true where user_id in ('${USER}', '${OTHER}')`);
 });
 afterAll(() => pg.close());
 

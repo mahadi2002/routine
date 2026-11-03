@@ -8,6 +8,12 @@ const TOKEN = /^[0-9a-f]{64}$/;
 const TABLES = ['courses', 'assessments', 'events', 'tasks', 'taskLogs', 'categories', 'settings'];
 const DEFAULT_TRIMESTER = BUNDLED[0].trimester.id;
 const NAMES = new Map(BUNDLED.map((f) => [f.trimester.id, f.trimester.name]));
+const FEED_HEADERS = {
+  'Content-Type': 'text/calendar; charset=utf-8',
+  'Content-Disposition': 'inline; filename="routine.ics"',
+  // Calendar apps poll; a short cache keeps repeat polls cheap without showing stale changes for long.
+  'Cache-Control': 'private, max-age=900',
+};
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 
 Deno.serve(async (req) => {
@@ -17,6 +23,10 @@ Deno.serve(async (req) => {
   const { data: feed, error: feedError } = await admin.from('calendar_feeds').select('user_id').eq('token', token).maybeSingle();
   if (feedError) return new Response('Try again later', { status: 503 });
   if (!feed) return new Response('Not found', { status: 404 });
+
+  // Encrypted data: the server can't read the student's records, so their app uploads the feed it built.
+  const { data: uploaded } = await admin.storage.from('calendar-feeds').download(`${feed.user_id}/feed.ics`);
+  if (uploaded) return new Response(req.method === 'HEAD' ? null : await uploaded.text(), { headers: FEED_HEADERS });
 
   // PostgREST returns at most 1000 rows per request: page through the student's records.
   const records: { tbl: string; data: unknown }[] = [];
@@ -31,7 +41,8 @@ Deno.serve(async (req) => {
       .order('id')
       .range(from, from + 999);
     if (error) return new Response('Try again later', { status: 503 });
-    records.push(...data);
+    // Sealed (encrypted) bodies can't be read here; only data still saved in the old, plain form builds a feed.
+    records.push(...data.filter((r) => !(r.data && (r.data as { e?: number }).e === 1)));
     if (data.length < 1000) break;
   }
 
@@ -51,12 +62,5 @@ Deno.serve(async (req) => {
     console.error('calendar-feed: build failed', e);
     return new Response('Try again later', { status: 500 });
   }
-  return new Response(req.method === 'HEAD' ? null : ics, {
-    headers: {
-      'Content-Type': 'text/calendar; charset=utf-8',
-      'Content-Disposition': 'inline; filename="routine.ics"',
-      // Calendar apps poll; a short cache keeps repeat polls cheap without showing stale changes for long.
-      'Cache-Control': 'private, max-age=900',
-    },
-  });
+  return new Response(req.method === 'HEAD' ? null : ics, { headers: FEED_HEADERS });
 });

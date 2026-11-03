@@ -33,10 +33,21 @@ export interface Server {
   /** Access tokens expire at this unix time (seconds). */
   tokenExp: number;
   recover: string[];
+  /** public.profiles rows by user id (absent for accounts the test doesn't give one). */
+  profiles: Map<string, Profile>;
+  /** public.data_keys rows (wrapped data keys) by user id. */
+  dataKeys: Map<string, { by_password: unknown; by_recovery: unknown }>;
+}
+export interface Profile {
+  username: string | null;
+  username_changed_at: string | null;
+  programme_id: string | null;
+  intake: string | null;
+  setup_complete: boolean;
 }
 
 export function newServer(): Server {
-  return { users: new Map(), rows: [], rev: 0, refresh: new Map(), calls: [], tokenExp: 4102444800, recover: [] };
+  return { users: new Map(), rows: [], rev: 0, refresh: new Map(), calls: [], tokenExp: 4102444800, recover: [], profiles: new Map(), dataKeys: new Map() };
 }
 
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -78,6 +89,25 @@ export function addUser(s: Server, email: string, password: string, confirmed = 
   const u: User = { id: crypto.randomUUID(), email: email.toLowerCase(), password, confirmed, meta };
   s.users.set(u.email, u);
   return u;
+}
+
+/** Gives a user a server profile, as the database does for every new account. */
+export function addProfile(s: Server, u: User, p: Partial<Profile> = {}): Profile {
+  const row: Profile = { username: null, username_changed_at: null, programme_id: null, intake: null, setup_complete: false, ...p };
+  s.profiles.set(u.id, row);
+  return row;
+}
+
+/** Same rules as private.username_problem(). */
+function usernameProblem(s: Server, name: string, me: string): string | null {
+  if (name.length < 3) return 'Use at least 3 characters.';
+  if (name.length > 30) return 'Use at most 30 characters.';
+  if (!/^[a-z]/.test(name)) return 'Start with a letter.';
+  if (!/^[a-z0-9._]+$/.test(name)) return 'Use only letters, numbers, dots and underscores.';
+  if (/\.\./.test(name) || /[._]$/.test(name)) return "Don't end with a dot or underscore, or use two dots together.";
+  if (['admin', 'root', 'staff', 'support', 'routine', 'uiu', 'test'].includes(name)) return 'That username is reserved.';
+  if ([...s.profiles].some(([id, p]) => p.username === name && id !== me)) return 'That username is taken.';
+  return null;
 }
 
 const err = (route: Route, status: number, code: string, msg: string) => route.fulfill({ status, json: { code: status, error_code: code, msg, error: code, error_description: msg } });
@@ -219,6 +249,61 @@ export async function install(target: Page | BrowserContext, s: Server) {
       log(200, uid);
       return route.fulfill({ json: mine.map(({ owner: _o, ...r }) => r) });
     }
+    if (path === '/rest/v1/data_keys') {
+      if (!uid || uid === 'EXPIRED') {
+        log(401, uid);
+        return route.fulfill({ status: 401, json: { message: 'JWT expired', code: 'PGRST301' } });
+      }
+      const row = s.dataKeys.get(uid);
+      if (method === 'POST') {
+        if (row) {
+          log(409, uid);
+          return route.fulfill({ status: 409, json: { message: 'duplicate key', code: '23505' } });
+        }
+        s.dataKeys.set(uid, { by_password: body.by_password ?? null, by_recovery: body.by_recovery });
+      } else if (method === 'PATCH' && row) {
+        if ('by_password' in body) row.by_password = body.by_password;
+      }
+      log(200, uid);
+      return route.fulfill({ json: method === 'GET' ? (row ? [row] : []) : method === 'POST' ? null : [] });
+    }
+    if (path === '/rest/v1/profiles') {
+      const p = uid ? s.profiles.get(uid) : undefined;
+      log(200, uid);
+      return route.fulfill({ json: p ? [p] : [] });
+    }
+    if (path === '/rest/v1/rpc/username_check' || path === '/rest/v1/rpc/set_username' || path === '/rest/v1/rpc/complete_setup') {
+      const p = uid ? s.profiles.get(uid) : undefined;
+      if (!uid || !p) {
+        log(401, uid);
+        return route.fulfill({ status: 401, json: { message: 'Sign in first.', code: '42501' } });
+      }
+      const name = String(body.name ?? '').trim().toLowerCase();
+      if (path.endsWith('username_check')) {
+        log(200, uid);
+        return route.fulfill({ json: usernameProblem(s, name, uid) });
+      }
+      if (path.endsWith('set_username')) {
+        const problem = usernameProblem(s, name, uid);
+        if (problem) {
+          log(400, uid);
+          return route.fulfill({ status: 400, json: { message: problem, code: 'P0001' } });
+        }
+        p.username = name;
+        p.username_changed_at = new Date().toISOString();
+        log(200, uid);
+        return route.fulfill({ json: name });
+      }
+      if (!p.username) {
+        log(400, uid);
+        return route.fulfill({ status: 400, json: { message: 'Choose a username first.', code: 'P0001' } });
+      }
+      p.programme_id = String(body.programme ?? '');
+      p.intake = String(body.intake_code ?? '');
+      p.setup_complete = true;
+      log(204, uid);
+      return route.fulfill({ status: 204, body: '' });
+    }
     if (path.startsWith('/rest/v1/rpc/my_staff')) {
       log(200, uid);
       return route.fulfill({ json: [] });
@@ -231,6 +316,19 @@ export async function install(target: Page | BrowserContext, s: Server) {
       log(200, uid);
       if (method === 'GET') return route.fulfill({ status: 404, json: { message: 'not found' } });
       return route.fulfill({ json: { Key: 'avatars/x' } });
+    }
+    if (path === '/functions/v1/sign-in-username') {
+      // Same answer for an unknown username and a wrong password.
+      const name = String(body.username ?? '').trim().toLowerCase();
+      const id = [...s.profiles].find(([, p]) => p.username === name)?.[0];
+      const u = [...s.users.values()].find((x) => x.id === id);
+      if (!u || u.password !== body.password) {
+        log(401);
+        return route.fulfill({ status: 401, json: { error: 'Wrong username or password.' } });
+      }
+      log(200, u.id);
+      const ses = session(s, u);
+      return route.fulfill({ json: { access_token: ses.access_token, refresh_token: ses.refresh_token } });
     }
     if (path.startsWith('/functions/v1/')) {
       log(200, uid);

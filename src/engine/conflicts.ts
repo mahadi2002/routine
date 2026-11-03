@@ -1,7 +1,37 @@
-import { formatDate, formatRange, inRange, timesOverlap } from './dates';
+import { formatDate, formatRange, formatTime, inRange, timesOverlap, WEEKDAY_SHORT } from './dates';
 import { EXAM_TYPES, assessmentLabel, DEFAULT_EVENT_TYPES } from './eventTypes';
 import { removalRules } from './schedule';
 import type { Assessment, CalendarVersion, Course, EventTypeStyle, ISODate } from './types';
+
+export interface ClassClash {
+  id: string;
+  courseIds: [string, string];
+  message: string;
+}
+
+/**
+ * Two courses that meet on the same weekday at overlapping times, from their weekly class times. One warning per
+ * pair of courses, naming the first day it happens. Courses without a fixed slot (FYDP, thesis) never clash.
+ */
+export function classClashes(courses: readonly Course[]): ClassClash[] {
+  const out: ClassClash[] = [];
+  const timed = courses.filter((c) => !c.noFixedSlot && c.sessions.length);
+  for (let i = 0; i < timed.length; i++)
+    for (let j = i + 1; j < timed.length; j++) {
+      const a = timed[i]!;
+      const b = timed[j]!;
+      const hit = a.sessions.flatMap((s) =>
+        b.sessions.flatMap((t) => (timesOverlap(s.start, s.end, t.start, t.end) ? s.days.filter((d) => t.days.includes(d)).map((d) => ({ d, s, t })) : [])),
+      )[0];
+      if (!hit) continue;
+      out.push({
+        id: `clash:${a.id}:${b.id}`,
+        courseIds: [a.id, b.id],
+        message: `${a.code} (${formatTime(hit.s.start)}–${formatTime(hit.s.end)}) and ${b.code} (${formatTime(hit.t.start)}–${formatTime(hit.t.end)}) are both on ${WEEKDAY_SHORT[hit.d]} at the same time.`,
+      });
+    }
+  return out;
+}
 
 export interface Conflict {
   id: string;

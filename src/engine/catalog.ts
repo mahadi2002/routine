@@ -101,6 +101,67 @@ export function calendarIdFor(dept: Pick<Department, 'calendar'>, trimesterCode:
   return dept.calendar === 'undergraduate' ? `uiu-${trimesterCode}` : `uiu-${trimesterCode}-${dept.calendar}`;
 }
 
+const SEASON_INDEX: Record<string, number> = { Spring: 0, Summer: 1, Fall: 2 };
+const codeIndex = (c: string) => Number(c.slice(0, 2)) * 3 + Number(c[2]) - 1;
+
+/**
+ * The intakes a curriculum batch covers, from its name, as trimester indexes (year × 3 + season): "Spring 2023
+ * onwards", "Spring 2021-Fall 2022", "Batch 211–223 (amended 231)", "up to Summer 2018". Undefined when the name
+ * has no dates ("Current curriculum").
+ */
+export function batchRange(name: string, now: string): [number, number] | undefined {
+  const season = (s: string) => {
+    const m = /(Spring|Summer|Fall)\s*20(\d\d)/.exec(s);
+    return m ? Number(m[2]) * 3 + SEASON_INDEX[m[1]!]! : undefined;
+  };
+  const nowI = codeIndex(now);
+  let m = /batch\s*(\d\d[123])\s*[–-]\s*(\d\d[123])/i.exec(name);
+  if (m) return [codeIndex(m[1]!), codeIndex(m[2]!)];
+  if (/onward|current/i.test(name)) {
+    const from = season(name) ?? ((m = /batch\s*(\d\d[123])/i.exec(name)) ? codeIndex(m[1]!) : undefined);
+    if (from === undefined) return undefined;
+    // "Batch 183 onward (Fall 2018, amended 211)": the amendment starts the next batch.
+    const amended = /batch\s*\d{3}\s*onward.*amended\s*(\d\d[123])/i.exec(name);
+    return [from, amended ? codeIndex(amended[1]!) - 1 : nowI];
+  }
+  if ((m = /batch\s*(\d\d[123])/i.exec(name))) return [codeIndex(m[1]!), nowI];
+  if (/up to/i.test(name)) {
+    const to = season(name);
+    return to === undefined ? undefined : [0, to];
+  }
+  const parts = name.split(/\s*(?:-|–|\bto\b)\s*/i);
+  const a = season(parts[0] ?? '');
+  const b = season(parts.at(-1) ?? '');
+  return a !== undefined && b !== undefined && parts.length > 1 ? [a, b] : undefined;
+}
+
+/** The curriculum batch an intake falls under: the dated batch that covers it, else the programme's undated one. */
+export function curriculumForIntake(dept: Pick<Department, 'curricula'>, intake: string, now: string): string | undefined {
+  const i = codeIndex(intake);
+  const dated = dept.curricula.map((c) => ({ c, r: batchRange(c.name, now) }));
+  return (dated.find((d) => d.r && i >= d.r[0] && i <= d.r[1]) ?? dated.find((d) => !d.r))?.c.id;
+}
+
+/** Student email domains confirmed on UIU's IT pages; the rest follow the same rule but aren't confirmed. */
+const CONFIRMED_DOMAINS = new Set(['bscse', 'bsds', 'bsce']);
+
+/**
+ * The programme a UIU student address points to: <name><digits>@<degree abbreviation>.uiu.ac.bd, e.g.
+ * "@bscse.uiu.ac.bd" → BSCSE. Faculty addresses (@cse.uiu.ac.bd) and unknown domains give undefined.
+ */
+export function programmeForEmail(c: Catalog, email: string): { id: string; confirmed: boolean } | undefined {
+  const m = /@([a-z0-9-]+)\.uiu\.ac\.bd$/i.exec(email.trim());
+  if (!m) return undefined;
+  const domain = m[1]!.toLowerCase();
+  const dept = allDepartments(c).find((d) => d.program && !/\s/.test(d.program) && d.program.toLowerCase().replace(/[^a-z]/g, '') === domain);
+  return dept ? { id: dept.id, confirmed: CONFIRMED_DOMAINS.has(domain) } : undefined;
+}
+
+/** Whether an address is a UIU one (uiu.ac.bd or any of its subdomains). */
+export function isUiuEmail(email: string): boolean {
+  return /@([a-z0-9-]+\.)*uiu\.ac\.bd$/i.test(email.trim());
+}
+
 /** Course codes are compared without spaces or case ("cse3421" = "CSE 3421"). */
 export function codeKey(code: string): string {
   return code.replace(/\s+/g, '').toUpperCase();

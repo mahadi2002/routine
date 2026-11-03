@@ -1,0 +1,61 @@
+{
+  "_comment": "Shown to every student once, newest first, as the What's new dialog on Today. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Plain text; href is an in-app link like #/degree.",
+  "entries": [
+    {
+      "id": "2026-11-03",
+      "title": "Plan your degree, and a safer রুটিন",
+      "items": [
+        {
+          "kind": "new",
+          "text": "Your degree page: what’s left to graduate, next trimester’s courses with their prerequisites, and the retakes that would raise your CGPA most.",
+          "href": "#/degree",
+          "link": "Open your degree"
+        },
+        {
+          "kind": "new",
+          "text": "Deadlines on Today: advising, drop, withdrawal and payment dates for the next two weeks, with reminders in your calendar app."
+        },
+        {
+          "kind": "new",
+          "text": "Phone notifications: reminders for classes, CTs, tasks and deadlines, even when রুটিন is closed. They’re encrypted on your phone, so the রুটিন server can’t read them.",
+          "href": "#/settings",
+          "link": "Turn them on in Settings"
+        },
+        {
+          "kind": "new",
+          "text": "Exam routine: once the mid-term or final routine is out, add all your exams to your calendar in one tap. Next trimester’s sections show in your degree plan, with any clashes."
+        },
+        {
+          "kind": "better",
+          "text": "On iPhone, a tip to add রুটিন to your Home Screen, so Safari doesn’t clear your data and notifications work."
+        },
+        {
+          "kind": "new",
+          "text": "Sign in with your UIU email or a username. Your routine is now encrypted so that only you can read it."
+        },
+        {
+          "kind": "new",
+          "text": "Announcements from the রুটিন team now appear at the top of Today."
+        },
+        {
+          "kind": "better",
+          "text": "My reports: add a message to a report, or reopen it if the problem comes back.",
+          "href": "#/reports",
+          "link": "My reports"
+        },
+        {
+          "kind": "better",
+          "text": "A warning if your CGPA falls near or below 2.00, following UIU’s probation policy."
+        },
+        {
+          "kind": "fix",
+          "text": "Class clashes are flagged when you add a course, and setup isn’t lost if the page reloads halfway."
+        },
+        {
+          "kind": "fix",
+          "text": "Corrected credits for BBA, Economics and Data Science, the B.Pharm Durga Puja holiday, and course lists for older BSCSE batches."
+        }
+      ]
+    }
+  ]
+}

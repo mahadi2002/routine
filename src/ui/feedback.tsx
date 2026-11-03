@@ -2,6 +2,9 @@ import { Bug, ImagePlus, MessageSquare, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { formatDate } from '../engine/dates';
 import {
+  canReopen,
+  followUp,
+  REOPEN_DAYS,
   currentPage,
   FEEDBACK_STATUS,
   hasNewReply,
@@ -305,7 +308,7 @@ function ReportRow({ r, open, onToggle, onSeen }: { r: FeedbackReport; open: boo
     if (!open) return;
     let live = true;
     void getClient().then(async (c) => {
-      if (fresh) await markSeen(c, r.id).then(onSeen, () => {});
+      if (fresh) await markSeen(c, r.id, r.last_reply_at).then(onSeen, () => {});
       if (r.screenshot_path) {
         const u = await screenshotUrl(c, r.screenshot_path);
         if (live) setShot(u);
@@ -351,8 +354,10 @@ function ReportRow({ r, open, onToggle, onSeen }: { r: FeedbackReport; open: boo
           <section aria-label="Replies" className="flex flex-col gap-2">
             {r.feedback_replies?.length ? (
               r.feedback_replies.map((x) => (
-                <div key={x.id} className="rounded-lg bg-[var(--accent-soft)] p-3">
-                  <p className="small font-semibold">রুটিন team · {date(x.created_at)}</p>
+                <div key={x.id} className={`rounded-lg p-3 ${x.from_student ? 'border border-[var(--border)]' : 'bg-[var(--accent-soft)]'}`}>
+                  <p className="small font-semibold">
+                    {x.from_student ? 'You' : 'রুটিন team'} · {date(x.created_at)}
+                  </p>
                   <p className="wrap-safe whitespace-pre-wrap">{x.body}</p>
                 </div>
               ))
@@ -360,8 +365,52 @@ function ReportRow({ r, open, onToggle, onSeen }: { r: FeedbackReport; open: boo
               <p className="small muted">No reply yet.</p>
             )}
           </section>
+          <FollowUp r={r} onSent={onSeen} />
         </div>
       )}
     </li>
+  );
+}
+
+/**
+ * Adds a message to a report. On a resolved or closed report it reopens it, within 30 days; after that the student is
+ * asked to send a new report instead.
+ */
+function FollowUp({ r, onSent }: { r: FeedbackReport; onSent: () => void }) {
+  const toast = useToast();
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const done = r.status === 'resolved' || r.status === 'closed';
+  if (done && !canReopen(r))
+    return <p className="small muted wrap-safe">This report was {r.status} more than {REOPEN_DAYS} days ago. If the problem is back, send a new report.</p>;
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const body = text.trim();
+        if (!body) return toast('Write a message first.');
+        if (busy) return;
+        setBusy(true);
+        void getClient()
+          .then((c) => followUp(c, r.id, body))
+          .then(
+            () => {
+              setText('');
+              toast(done ? 'Reopened. The team will take another look.' : 'Message added. The team will see it.');
+              onSent();
+            },
+            (err: unknown) => toast(err instanceof Error ? err.message : String(err)),
+          )
+          .finally(() => setBusy(false));
+      }}
+    >
+      <Field label={done ? 'Still a problem? Tell the team' : 'Add a message'} hint={done ? 'Sending this reopens the report.' : undefined}>
+        {(id) => <textarea id={id} className="input min-h-20" maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />}
+      </Field>
+      <button type="submit" className="btn self-start" disabled={busy}>
+        {done ? 'Reopen and send' : 'Send message'}
+      </button>
+    </form>
   );
 }

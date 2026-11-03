@@ -5,7 +5,7 @@ import { carryOverDue, DEFAULT_TRIMESTER_ID, eventTypes, latestCalendar, seed } 
 import { termLastDay } from '../engine/carryOver';
 import type { Profile } from '../engine/profile';
 import type { Layers } from '../engine/agenda';
-import { detectConflicts, type Conflict } from '../engine/conflicts';
+import { classClashes, detectConflicts, type ClassClash, type Conflict } from '../engine/conflicts';
 import { todayInDhaka } from '../engine/dates';
 import { DEFAULT_EVENT_TYPES } from '../engine/eventTypes';
 import { seenKey } from '../sync/calendars';
@@ -41,6 +41,8 @@ export interface AppData {
   typeById: Map<EventTypeId, EventTypeStyle>;
   schedule: CourseSchedule;
   conflicts: Conflict[];
+  /** Courses that meet at the same time on the same weekday. */
+  clashes: ClassClash[];
   layers: Layers;
   today: string;
   /** All locally known versions of the active trimester's calendar, newest first. */
@@ -123,6 +125,7 @@ export function DataProvider({ db, children }: { db: RoutineDB; children: ReactN
       typeById: new Map(types.map((t) => [t.id, t])),
       schedule: generateSchedule(courses, calendar),
       conflicts: detectConflicts(calendar, courses, assessments, types),
+      clashes: classClashes(courses),
       layers: {
         hiddenCourseIds: courses.filter((c) => c.hidden).map((c) => c.id),
         hiddenCategoryIds: categories.filter((c) => c.hidden).map((c) => c.id),

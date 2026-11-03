@@ -3,6 +3,11 @@ import Dexie from 'dexie';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { USER_TABLES, type RoutineDB } from '../db/db';
 import { staffCan, type StaffInfo, type StaffRole, type StaffScope } from '../engine/staff';
+import { newDataKey, newRecoveryCode, normalizeRecoveryCode, unwrapDataKey, wrapDataKey, WrongSecretError, type WrappedKey } from '../sync/crypto';
+import { deleteVault, LEGACY_DB, loadVault, saveVault } from '../sync/vault';
+import { refreshPublishedCatalog } from '../sync/publishedCatalog';
+import { uploadFeedIfOn } from '../sync/feedUpload';
+import { sealedBackend } from '../sync/sealedBackend';
 import { supabaseBackend } from '../sync/supabaseBackend';
 import { OtherAccountDataError, pendingCount, resetSync, syncOnce } from '../sync/sync';
 
@@ -40,6 +45,19 @@ export const signingInFromLink = () => new URLSearchParams(location.search).has(
 
 export type SyncState = 'idle' | 'syncing' | 'offline' | 'error' | 'otherAccount';
 
+/** The account's row in public.profiles: what the server knows besides the sign-in. */
+export interface ServerProfile {
+  username: string | null;
+  usernameChangedAt: string | null;
+  programmeId: string | null;
+  intake: string | null;
+  setupComplete: boolean;
+}
+
+/** Supabase's answer when a database rule refuses a new account; here, the UIU-only rule. */
+const UIU_ONLY = 'Use your UIU email address (ending in uiu.ac.bd).';
+const authMessage = (m: string) => (/database error saving new user|uiu email/i.test(m) ? UIU_ONLY : m);
+
 export interface Account {
   configured: boolean;
   ready: boolean;
@@ -58,6 +76,30 @@ export interface Account {
   /** Re-reads the staff record (after appointing someone or completing 2FA). */
   refreshStaff: () => void;
   sync: { state: SyncState; lastSyncedAt?: string; error?: string; pending: number };
+  /** The account's server profile; undefined while it's read (or when the server has none). */
+  profile: ServerProfile | undefined;
+  /** Why a username can't be used, or null when it can. */
+  checkUsername: (name: string) => Promise<string | null>;
+  setUsername: (name: string) => Promise<string>;
+  /** Finishes setup on the server: programme and intake batch (the username is set first). */
+  completeSetup: (programmeId: string, intake: string) => Promise<void>;
+  signInWithUsername: (username: string, password: string) => Promise<void>;
+  /** An error the sign-in provider sent back in the address (Google sign-up with a non-UIU account). */
+  authError: string | null;
+  /**
+   * The data key that seals synced records: 'ready' (unlocked on this device), 'unlock' (the account has one; type the
+   * password or recovery code), 'none' (no student signed in, or setup unfinished), 'error' (couldn't reach the server).
+   */
+  keyState: 'none' | 'loading' | 'ready' | 'unlock' | 'error';
+  /** Tries again to reach the locked key (after a failure). */
+  retryKey: () => void;
+  /** Unlocks the data key with the account password or the recovery code. */
+  unlockData: (secret: string) => Promise<void>;
+  /** A new recovery code to show once, until the student says it's saved. */
+  recoveryCode: string | null;
+  recoveryCodeSaved: () => void;
+  /** Whether a password change can keep unlocking the data without asking for the current password or code. */
+  canRewrapKey: boolean;
   signInWithEmail: (email: string) => Promise<void>;
   signInWithPassword: (email: string, password: string) => Promise<void>;
   /** Creates an account; the email must be confirmed before signing in (dashboard: Confirm email ON). */
@@ -65,7 +107,7 @@ export interface Account {
   /** Emails a reset link that opens the app in password-recovery mode. */
   sendPasswordReset: (email: string) => Promise<void>;
   /** Sets or changes the password and remembers that this account has one. */
-  setPassword: (password: string) => Promise<void>;
+  setPassword: (password: string, currentSecret?: string) => Promise<void>;
   /** Starts an email change; Supabase emails a confirmation link. */
   changeEmail: (email: string) => Promise<void>;
   /** True after a reset link was opened, until a new password is set. */
@@ -93,6 +135,50 @@ export function useAccount(): Account {
 }
 
 const SYNCED = new Set<string>(USER_TABLES);
+
+/**
+ * The account's wrapped (locked) data keys, cached on the device so the vault can be unlocked offline. They can't be
+ * opened without the password or recovery code.
+ */
+type Keys = { by_password: WrappedKey | null; by_recovery: WrappedKey };
+const WRAPPED = (uid: string) => `routine-wrapped-key-${uid}`;
+const cacheKeys = (uid: string, keys: Keys | null) => {
+  try {
+    if (keys) localStorage.setItem(WRAPPED(uid), JSON.stringify(keys));
+    else localStorage.removeItem(WRAPPED(uid));
+  } catch {
+    // Storage blocked: unlocking needs a connection.
+  }
+};
+const cachedKeys = (uid: string): Keys | null => {
+  try {
+    const v = localStorage.getItem(WRAPPED(uid));
+    return v ? (JSON.parse(v) as Keys) : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * A new recovery code waits on this device until the student says it's saved, so a reload (or a closed tab) before
+ * then doesn't lose it. It's removed when they confirm, and on sign-out.
+ */
+const PENDING_CODE = (uid: string) => `routine-pending-recovery-${uid}`;
+const readPendingCode = (uid: string) => {
+  try {
+    return localStorage.getItem(PENDING_CODE(uid));
+  } catch {
+    return null;
+  }
+};
+const writePendingCode = (uid: string, code: string | null) => {
+  try {
+    if (code) localStorage.setItem(PENDING_CODE(uid), code);
+    else localStorage.removeItem(PENDING_CODE(uid));
+  } catch {
+    // Storage blocked: the code is shown for this visit only.
+  }
+};
 const INTERVAL = 60_000;
 const DEBOUNCE = 2_000;
 
@@ -107,6 +193,17 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   const [sync, setSync] = useState<Account['sync']>({ state: 'idle', pending: 0 });
   const [sessionEnded, setSessionEnded] = useState(false);
   const [linkFailed, setLinkFailed] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [profile, setProfile] = useState<ServerProfile | undefined>();
+  const [profileTick, setProfileTick] = useState(0);
+  const [keyState, setKeyState] = useState<Account['keyState']>('none');
+  const [keyTick, setKeyTick] = useState(0);
+  const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
+  /** The unlocked key kept on this device (non-extractable), and an extractable copy for this visit only. */
+  const dataKey = useRef<CryptoKey | null>(null);
+  const sessionKey = useRef<CryptoKey | null>(null);
+  /** The password just used to sign in, kept in memory only until the data key is unlocked or made. */
+  const pendingPassword = useRef<string | null>(null);
   const signingOut = useRef(false);
   const running = useRef(false);
   const again = useRef(false);
@@ -120,6 +217,13 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     let unsub: (() => void) | undefined;
     const hadSession = hasStoredSession();
     const fromLink = signingInFromLink();
+    // Google (or a link) came back with an error, e.g. the UIU-only rule refused the account.
+    const q = new URLSearchParams(location.search + location.hash.replace(/^#[^?]*\??/, '&'));
+    const sent = q.get('error_description');
+    if (sent) {
+      setAuthError(authMessage(sent.replace(/\+/g, ' ')));
+      history.replaceState(history.state, '', location.pathname + (location.hash.startsWith('#/') ? location.hash.replace(/\?.*$/, '') : ''));
+    }
     void getClient().then(async (client) => {
       const { data } = await client.auth.getSession();
       setUser(data.session?.user ?? null);
@@ -140,6 +244,9 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         if (event === 'MFA_CHALLENGE_VERIFIED' || event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN') setStaffTick((t) => t + 1);
       });
       unsub = () => sub.subscription.unsubscribe();
+      // A newer published catalog is fetched for the next open. Only now: an earlier use of the client would renew (or
+      // drop) the saved sign-in before the check above, and an expired sign-in would go unexplained.
+      void refreshPublishedCatalog(client).catch(() => false);
     });
     return () => unsub?.();
   }, []);
@@ -171,13 +278,142 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       removeEventListener('online', retry);
     };
   }, [user, staffTick]);
+  // The server profile (username, setup finished). A missing row (an older server) is left undefined, never "not set up".
+  useEffect(() => {
+    if (!user) {
+      setProfile(undefined);
+      return;
+    }
+    let live = true;
+    void getClient()
+      .then((client) => client.from('profiles').select('username, username_changed_at, programme_id, intake, setup_complete').eq('user_id', user.id).maybeSingle())
+      .then(
+        ({ data }) => {
+          if (!live) return;
+          const row = data as { username: string | null; username_changed_at: string | null; programme_id: string | null; intake: string | null; setup_complete: boolean } | null;
+          setProfile(row ? { username: row.username, usernameChangedAt: row.username_changed_at, programmeId: row.programme_id, intake: row.intake, setupComplete: row.setup_complete } : undefined);
+        },
+        () => live && setProfile(undefined),
+      );
+    return () => {
+      live = false;
+    };
+  }, [user, profileTick]);
+
   const roleKnown = !user || staffOf?.uid === user.id;
   // Sync only once the account is known to be a student's: a staff account must never receive this
   // device's student data.
   const student = !user || (roleKnown && !staff && !staffOf?.failed);
 
+  // The server takes planner data only after setup is finished (username, programme, intake).
+  const setupPending = !!profile && !profile.setupComplete;
+
+  /** The vault opens with the key: this account's sealed data, or the device's data from before encryption. */
+  const openWithKey = useCallback(
+    async (uid: string, k: CryptoKey) => {
+      dataKey.current = k;
+      // Official data (published calendars, terms) fetched before unlocking is newer than the vault's copy: keep it.
+      const official = await Promise.all([db.institutions.toArray(), db.trimesters.toArray(), db.calendarVersions.toArray()]);
+      if (await loadVault(uid, k, db))
+        await db.transaction('rw', [db.institutions, db.trimesters, db.calendarVersions], async () => {
+          await db.institutions.bulkPut(official[0]);
+          await db.trimesters.bulkPut(official[1]);
+          await db.calendarVersions.bulkPut(official[2]);
+        });
+      else await saveVault(uid, k, db);
+      // Data from before encryption was copied in at start-up; once it's sealed in the vault, the old copy goes.
+      if (await Dexie.exists(LEGACY_DB)) await Dexie.delete(LEGACY_DB);
+    },
+    [db],
+  );
+
+  // The data key, in memory only: unlocked with the sign-in password, or typed in (password or recovery code) each
+  // time the app opens, or made the first time (shown as a recovery code).
+  useEffect(() => {
+    if (!user || !student || !roleKnown || setupPending) {
+      if (!user) dataKey.current = sessionKey.current = null;
+      setKeyState('none');
+      return;
+    }
+    if (dataKey.current) return setKeyState('ready');
+    let live = true;
+    const pending = readPendingCode(user.id);
+    if (pending) setRecoveryCode(pending);
+    setKeyState('loading');
+    void (async () => {
+      const client = await getClient();
+      const fetched = await client.from('data_keys').select('by_password, by_recovery').eq('user_id', user.id).maybeSingle();
+      // Offline: the locked keys cached on this device still unlock the vault.
+      const keys = fetched.error ? cachedKeys(user.id) : (fetched.data as Keys | null);
+      if (fetched.error && !keys) return void (live && setKeyState('error'));
+      if (!fetched.error) cacheKeys(user.id, keys);
+      const pw = pendingPassword.current;
+      if (keys) {
+        if (pw && keys.by_password) {
+          try {
+            const k = await unwrapDataKey(keys.by_password, pw, true);
+            sessionKey.current = k;
+            await openWithKey(user.id, k);
+            pendingPassword.current = null;
+            if (live) setKeyState('ready');
+            return;
+          } catch {
+            // The password was changed elsewhere without re-locking: ask for the recovery code.
+          }
+        }
+        if (live) setKeyState('unlock');
+        return;
+      }
+      // First time on any device: make the key and lock it with a new recovery code (and the password, if known).
+      const k = await newDataKey();
+      const code = newRecoveryCode();
+      const made = { user_id: user.id, by_recovery: await wrapDataKey(k, code), by_password: pw ? await wrapDataKey(k, pw) : null };
+      const { error: saveError } = await client.from('data_keys').insert(made);
+      if (saveError) return void (live && setKeyState('error'));
+      cacheKeys(user.id, made);
+      writePendingCode(user.id, code);
+      sessionKey.current = k;
+      await openWithKey(user.id, k);
+      pendingPassword.current = null;
+      if (live) {
+        setRecoveryCode(code);
+        setKeyState('ready');
+      }
+    })().catch(() => live && setKeyState('error'));
+    return () => {
+      live = false;
+    };
+  }, [user, student, roleKnown, setupPending, keyTick, openWithKey]);
+
+  // While unlocked, every change is sealed back into the vault straight away (one save at a time; changes made during
+  // a save are sealed right after it), so closing the tab loses at most the very last edit.
+  useEffect(() => {
+    if (keyState !== 'ready' || !user) return;
+    let saving = false;
+    let again = false;
+    const save = async () => {
+      if (saving) return void (again = true);
+      saving = true;
+      try {
+        do {
+          again = false;
+          const k = dataKey.current;
+          if (k) await saveVault(user.id, k, db).catch(() => {});
+        } while (again);
+      } finally {
+        saving = false;
+      }
+    };
+    const onMutated = () => void save();
+    Dexie.on('storagemutated', onMutated);
+    void save();
+    return () => {
+      Dexie.on('storagemutated').unsubscribe(onMutated);
+    };
+  }, [keyState, user, db]);
+  const keyReady = keyState === 'ready';
   const run = useCallback(async () => {
-    if (!user) return;
+    if (!user || setupPending || !keyReady || !dataKey.current) return;
     if (running.current) {
       again.current = true;
       return;
@@ -190,7 +426,12 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     setSync((s) => ({ ...s, state: 'syncing', error: undefined }));
     try {
       const client = await getClient();
-      await syncOnce(db, supabaseBackend(client), user.id);
+      // Records leave sealed with the student's data key; ones saved before encryption are re-saved sealed.
+      const api = sealedBackend(supabaseBackend(client), dataKey.current);
+      await syncOnce(db, api, user.id);
+      if (api.plain.size) await api.resealPlain();
+      // The calendar feed is built here now (the server can't read the records); a failure only delays it.
+      await uploadFeedIfOn(client, db, user.id).catch(() => {});
       const meta = await db.syncMeta.get('state');
       setSync({ state: 'idle', lastSyncedAt: meta?.lastSyncedAt, pending: await pendingCount(db) });
     } catch (e) {
@@ -208,7 +449,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         timer.current = setTimeout(() => void run(), DEBOUNCE);
       }
     }
-  }, [db, user]);
+  }, [db, user, setupPending, keyReady]);
 
   // Background sync: on sign-in, reconnect, tab focus, a timer, and shortly after local edits.
   useEffect(() => {
@@ -255,6 +496,70 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       can: (kind, scope, minRole = 'rep') => staffCan(staff, kind, scope, minRole),
       refreshStaff: () => setStaffTick((t) => t + 1),
       sync,
+      profile,
+      authError,
+      keyState,
+      recoveryCode,
+      retryKey: () => setKeyTick((t) => t + 1),
+      recoveryCodeSaved: () => {
+        if (user) writePendingCode(user.id, null);
+        setRecoveryCode(null);
+      },
+      canRewrapKey: !!sessionKey.current,
+      async unlockData(secret) {
+        if (!user) return;
+        const client = await getClient();
+        const fetched = await client.from('data_keys').select('by_password, by_recovery').eq('user_id', user.id).maybeSingle();
+        const keys = fetched.error ? cachedKeys(user.id) : (fetched.data as Keys | null);
+        if (fetched.error && !keys) throw new Error(fetched.error.message);
+        if (!keys) return setKeyTick((t) => t + 1);
+        let k: CryptoKey | null = null;
+        let byCode = false;
+        if (keys.by_password) k = await unwrapDataKey(keys.by_password, secret, true).catch(() => null);
+        if (!k) {
+          k = await unwrapDataKey(keys.by_recovery, normalizeRecoveryCode(secret), true);
+          byCode = true;
+        }
+        sessionKey.current = k;
+        await openWithKey(user.id, k);
+        // Unlocked with the code after signing in with a (new) password: let that password unlock it from now on.
+        const pw = pendingPassword.current;
+        if (byCode && pw) await client.from('data_keys').update({ by_password: await wrapDataKey(k, pw), updated_at: new Date().toISOString() }).eq('user_id', user.id);
+        pendingPassword.current = null;
+        setKeyState('ready');
+      },
+      async checkUsername(name) {
+        const client = await getClient();
+        const { data, error } = await client.rpc('username_check', { name });
+        if (error) throw new Error(error.message);
+        return (data as string | null) ?? null;
+      },
+      async setUsername(name) {
+        const client = await getClient();
+        const { data, error } = await client.rpc('set_username', { name });
+        if (error) throw new Error(error.message);
+        setProfileTick((t) => t + 1);
+        return data as string;
+      },
+      async completeSetup(programmeId, intake) {
+        const client = await getClient();
+        const { error } = await client.rpc('complete_setup', { programme: programmeId, intake_code: intake });
+        if (error) throw new Error(error.message);
+        setProfileTick((t) => t + 1);
+      },
+      async signInWithUsername(username, password) {
+        const client = await getClient();
+        pendingPassword.current = password;
+        const res = await fetch(`${URL_}/functions/v1/sign-in-username`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: KEY! },
+          body: JSON.stringify({ username, password }),
+        });
+        const body = (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; error?: string };
+        if (!res.ok || !body.access_token || !body.refresh_token) throw new Error(body.error ?? 'Wrong username or password.');
+        const { error } = await client.auth.setSession({ access_token: body.access_token, refresh_token: body.refresh_token });
+        if (error) throw new Error(error.message);
+      },
       async signInWithEmail(email) {
         const client = await getClient();
         const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
@@ -262,24 +567,46 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       },
       async signInWithPassword(email, password) {
         const client = await getClient();
+        pendingPassword.current = password;
         const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw new Error(/email not confirmed/i.test(error.message) ? 'Confirm your email first: open the link we sent you.' : /invalid login/i.test(error.message) ? 'Wrong email or password.' : error.message);
       },
       async signUp(email, password) {
         const client = await getClient();
         const { error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: redirect, data: { has_password: true } } });
-        if (error) throw new Error(error.message);
+        if (error) throw new Error(authMessage(error.message));
       },
       async sendPasswordReset(email) {
         const client = await getClient();
         const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: redirect });
         if (error) throw new Error(error.message);
       },
-      async setPassword(password) {
+      async setPassword(password, currentSecret) {
         const client = await getClient();
+        // The data key follows the password: get an extractable copy (from this visit, or by unlocking with the
+        // current password or recovery code), so the new password can lock it.
+        let k = sessionKey.current;
+        if (!k && currentSecret && user) {
+          const { data: row } = await client.from('data_keys').select('by_password, by_recovery').eq('user_id', user.id).maybeSingle();
+          const keys = row as Keys | null;
+          if (keys) {
+            k = await unwrapDataKey(keys.by_recovery, normalizeRecoveryCode(currentSecret), true).catch(() =>
+              keys.by_password ? unwrapDataKey(keys.by_password, currentSecret, true) : Promise.reject(new WrongSecretError()),
+            );
+          }
+        }
         const { error } = await client.auth.updateUser({ password, data: { has_password: true } });
         if (error) throw new Error(/same/i.test(error.message) ? 'Choose a password different from the old one.' : error.message);
         setRecovering(false);
+        if (user && keyState !== 'none') {
+          // Never leave the old password able to unlock the data: re-lock with the new one, or clear it.
+          const { error: keyError } = await client
+            .from('data_keys')
+            .update({ by_password: k ? await wrapDataKey(k, password) : null, updated_at: new Date().toISOString() })
+            .eq('user_id', user.id);
+          if (keyError) throw new Error('Password saved, but your data key could not be updated. Try again from Settings.');
+          if (k) sessionKey.current = k;
+        }
       },
       async changeEmail(email) {
         const client = await getClient();
@@ -301,7 +628,10 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         try {
           if (user && student) await run(); // push what is still pending first
           const client = await getClient();
+          if (user) writePendingCode(user.id, null);
           await client.auth.signOut();
+          if (user && removeLocalData) await deleteVault(user.id);
+          dataKey.current = sessionKey.current = pendingPassword.current = null;
           await resetSync(db, removeLocalData);
           setSync({ state: 'idle', pending: 0 });
         } finally {
@@ -322,11 +652,16 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         if (error) throw new Error(error.message);
         signingOut.current = true;
         await client.auth.signOut({ scope: 'local' }).finally(() => (signingOut.current = false));
+        if (user) {
+          await deleteVault(user.id);
+          cacheKeys(user.id, null);
+        }
+        dataKey.current = sessionKey.current = pendingPassword.current = null;
         await resetSync(db, true);
         setSync({ state: 'idle', pending: 0 });
       },
     };
-  }, [ready, user, sync, run, db, recovering, sessionEnded, linkFailed, staff, student, roleKnown]);
+  }, [ready, user, sync, run, db, recovering, sessionEnded, linkFailed, staff, student, roleKnown, profile, authError, keyState, recoveryCode]);
 
   return <Ctx value={value}>{children}</Ctx>;
 }

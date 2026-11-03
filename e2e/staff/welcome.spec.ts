@@ -30,17 +30,46 @@ test('new visitors see sign-in first; the link is emailed', async ({ page }) => 
   expect(otp).toMatchObject([{ email: 'student@example.com' }]);
 });
 
-test('"Continue without an account" opens the app and is remembered on this device', async ({ page }) => {
+test('required login: no way past sign-in except the public pages, and no "Continue without an account"', async ({ page }) => {
   await mockServer(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Continue without an account' }).click();
-  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continue without an account' })).toHaveCount(0);
+  // Every app page sends a signed-out visitor to sign-in.
+  for (const r of ['today', 'week', 'courses', 'tasks', 'settings', 'reports', 'admin', 'calculator']) {
+    await page.goto(`/#/${r}`);
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+  }
+  // The public pages open on their own, with the way back.
+  for (const [r, title] of [['privacy', 'Privacy'], ['terms', 'Terms of use']] as const) {
+    await page.goto(`/#/${r}`);
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to sign in' })).toBeVisible();
+  }
+});
+
+test('a device keeping a sealed routine says so on the sign-in screen', async ({ page }) => {
+  await mockServer(page);
+  await page.goto('/');
+  // A student signed out and kept their (encrypted) routine on this device.
+  await page.evaluate(
+    () =>
+      new Promise<void>((done, fail) => {
+        const open = indexedDB.open('routine-vault', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('vault');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('vault', 'readwrite');
+          tx.objectStore('vault').put({ sealed: { e: 1, iv: 'aXY=', ct: 'Y3Q=' }, savedAt: '2026-11-03T04:00:00Z' }, 'some-user');
+          tx.oncomplete = () => done();
+          tx.onerror = () => fail(tx.error);
+        };
+        open.onerror = () => fail(open.error);
+      }),
+  );
   await page.reload();
-  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Sign in' })).toHaveCount(0);
-  // Signing in later is still in Settings.
-  await page.goto('/#/settings');
-  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  const note = page.getByRole('region', { name: 'Your routine is still on this device' });
+  await expect(note).toContainText('It’s encrypted. Sign in, then unlock it');
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 });
 
 test('the privacy page is readable before signing in', async ({ page }) => {

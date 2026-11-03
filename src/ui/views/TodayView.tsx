@@ -8,6 +8,11 @@ import { greeting, ordinal, termWeek } from '../../engine/encourage';
 import { isMissedItem } from '../../engine/taskTiming';
 import { carriedNote } from '../../engine/carryOver';
 import { TermCheckinCard } from '../checkin';
+import { Announcements } from '../announcements';
+import { WhatsNew } from '../whatsNew';
+import { ExamRoutineCard } from '../examRoutine';
+import { IosHomeScreenHint } from '../iosHint';
+import { upcomingDeadlines, whenLeft } from '../../engine/deadlines';
 import { useToggleDone } from '../rewards';
 import { greetName } from '../../engine/profile';
 import { OlderIntakeNote } from '../profile';
@@ -25,6 +30,35 @@ import { Icon } from '../icons';
 import { termWord, useProgrammeCourses } from '../catalogHooks';
 import { courseColor, ItemRow, styleOf } from '../items';
 import { DayList, useItems, ViewHeader } from './shared';
+
+/** Official deadlines in the next two weeks (advising, drop, withdrawal, payment), shown even when the official calendar layer is off. */
+function Deadlines() {
+  const data = useData();
+  const list = upcomingDeadlines(
+    data.calendar.events.map((e) => ({ id: e.id, kind: 'official', title: e.title, date: e.start, endDate: e.end }) as AgendaItem),
+    data.today,
+  );
+  if (!list.length) return null;
+  return (
+    <section aria-labelledby="deadlines-h" className="card pad flex min-w-0 flex-col gap-2">
+      <h2 id="deadlines-h" className="h2">
+        Deadlines coming up
+      </h2>
+      <ul className="flex flex-col gap-1">
+        {list.map((d) => (
+          <li key={d.id} className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+            <span className={`small shrink-0 font-semibold ${d.daysLeft <= 2 ? 'text-[var(--danger)]' : ''}`}>{whenLeft(d.daysLeft)}</span>
+            <span className="min-w-0 wrap-safe">{d.title}</span>
+            <span className="small muted">{formatDate(d.date, { weekday: true })}</span>
+          </li>
+        ))}
+      </ul>
+      <a href="#/settings" className="small text-[var(--accent)] underline self-start">
+        Reminders for deadlines in your calendar app
+      </a>
+    </section>
+  );
+}
 
 /** Dhaka `HH:mm`, refreshed every 30 seconds for the countdown. */
 function useNow(): HM {
@@ -61,7 +95,7 @@ export function TodayView() {
   const dueList = next ? due : due.slice(1);
   const alerts = attendanceAlerts(data.courses, data.schedule.occurrences, data.logs, today);
   const off = removalOn(data.calendar, today);
-  const conflicts = data.conflicts.filter((c) => c.date >= today);
+  const conflicts = [...data.clashes, ...data.conflicts.filter((c) => c.date >= today)];
   const week = termWeek(data.calendar, today);
   const name = data.profile ? greetName(data.profile) : '';
   const plan = useTermPlan();
@@ -75,8 +109,13 @@ export function TodayView() {
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title={name ? `${greeting(now)}, ${name}` : 'Today'} sub={`${formatDate(today, { weekday: true, year: true })} · ${when}`} />
+      <Announcements />
+      <WhatsNew />
+      <IosHomeScreenHint />
       {next ? <NextClassCard next={next} now={now} data={data} /> : due[0] && <NextUp item={due[0]} />}
       <TermCheckinCard />
+      <Deadlines />
+      <ExamRoutineCard />
       {!data.courses.length && <TermPlan plan={plan} />}
       {!data.courses.length && !plan?.length && (
         <Empty icon={BookOpen} title="Add your courses">
