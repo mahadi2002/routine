@@ -109,3 +109,20 @@ Six packages, merged in order: #12 navigation and icons, #13 Today, #14 profile 
 | [ ] | **Profile photos: a private `avatars` bucket (`<uid>/…`, 1 MB, JPEG/PNG/WebP), resized on the device.** The photo is downloaded with the session and shown as a `blob:` URL, so the CSP's `img-src` needs no new host. | Signed URLs plus the storage origin in `img-src` | Low |
 | [ ] | **A publisher can show their display name on a shared template; off by default.** Only the publisher can set it (database trigger). | Never show names | Low |
 | [ ] | **Password reset uses the PKCE flow**, so the reset link must be opened in the same browser that asked for it. | Email template with `token_hash` | Medium |
+
+
+## Accounts, required login and encrypted data (Nov 2026, updates 1–3)
+
+Decided with the owner on 3 Nov 2026 after the in-depth audit.
+
+| ✓ | Decision | Alternative | Risk |
+|---|---|---|---|
+| [x] | **রুটিন needs an account.** "Continue without an account" is gone; signed-out visitors see only sign-in, Privacy, Terms and About. A device with a routine from before is asked to sign in, can save a JSON copy first, and its data moves into the account. Builds without a Supabase project (local development) stay local-only. Replaces the earlier "Continue without an account" decision. | Optional accounts | Medium: first use needs a connection |
+| [x] | **Only UIU addresses can make an account** (`uiu.ac.bd` and subdomains), enforced by a trigger on `auth.users` for every sign-up path, including Google. The super admin can allow a non-UIU address (staff). Accounts from before keep working. | Any email or Google account | Low |
+| [x] | **The programme comes from the student email domain** (`@bscse.uiu.ac.bd` → BSCSE). Confirmed on UIU's IT pages: bscse, bsds, bsce; the rest follow the same rule (degree abbreviation, lowercase) and are marked unconfirmed in `public.programme_email_domains`. The student can change it. | Ask every time | Low |
+| [x] | **Usernames** (3–30, letters/digits/dots/underscores, start with a letter, stored lowercase, reserved names, change once per 30 days, old name held 30 days) **and username sign-in through the `sign-in-username` edge function**, so the email stays on the server and unknown names and wrong passwords get the same answer. | Email only | Low |
+| [x] | **An intake batch in setup** (Spring/Summer/Fall + year; Spring/Fall for B.Pharm) fills in the curriculum and current term. | Curriculum and term by hand | Low |
+| [x] | **End-to-end encrypted student data.** Each account has one data key (AES-GCM 256) made on the device; the server holds it only wrapped with the account password and with a recovery code shown once at setup (PBKDF2-SHA256, 600,000 rounds; test builds use fewer via `VITE_KDF_ITERATIONS`). Records leave the device sealed; once an account has a key, the server refuses unsealed bodies. Lose both password and recovery code and the data can't be recovered by anyone. Chosen over storing data in Google Drive (would need a Google account for everyone and break the calendar feed) and over a server-held key (the server could still read it). | Google Drive; server-held key | Medium: lost secrets mean lost data |
+| [x] | **Unlock on each open.** On the device the data is one sealed snapshot per account (`routine-vault`); the app works from an in-memory database and the key lives only in memory, so every visit asks for the password or recovery code (offline too: the wrapped key is cached on the device). A key stored on the device would sit on disk next to the data and protect almost nothing. | Stay unlocked on the device | Low: one extra step per visit |
+| [x] | **The calendar feed is built by the app** and uploaded to the student's private folder in the `calendar-feeds` bucket; the feed function serves that file. That file is not encrypted (calendar apps must read it), and the Privacy page says so. | Server reads records | Low |
+| [ ] | **Rollback copy:** `private.records_before_encryption` keeps every record as it was before encryption. Drop it once active accounts have moved over (re-saved sealed on their first unlock). | No copy | Low |

@@ -35,6 +35,8 @@ export interface Server {
   recover: string[];
   /** public.profiles rows by user id (absent for accounts the test doesn't give one). */
   profiles: Map<string, Profile>;
+  /** public.data_keys rows (wrapped data keys) by user id. */
+  dataKeys: Map<string, { by_password: unknown; by_recovery: unknown }>;
 }
 export interface Profile {
   username: string | null;
@@ -45,7 +47,7 @@ export interface Profile {
 }
 
 export function newServer(): Server {
-  return { users: new Map(), rows: [], rev: 0, refresh: new Map(), calls: [], tokenExp: 4102444800, recover: [], profiles: new Map() };
+  return { users: new Map(), rows: [], rev: 0, refresh: new Map(), calls: [], tokenExp: 4102444800, recover: [], profiles: new Map(), dataKeys: new Map() };
 }
 
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -246,6 +248,24 @@ export async function install(target: Page | BrowserContext, s: Server) {
       const mine = s.rows.filter((r) => r.owner === uid && r.rev > gt).sort((a, b) => a.rev - b.rev).slice(0, limit);
       log(200, uid);
       return route.fulfill({ json: mine.map(({ owner: _o, ...r }) => r) });
+    }
+    if (path === '/rest/v1/data_keys') {
+      if (!uid || uid === 'EXPIRED') {
+        log(401, uid);
+        return route.fulfill({ status: 401, json: { message: 'JWT expired', code: 'PGRST301' } });
+      }
+      const row = s.dataKeys.get(uid);
+      if (method === 'POST') {
+        if (row) {
+          log(409, uid);
+          return route.fulfill({ status: 409, json: { message: 'duplicate key', code: '23505' } });
+        }
+        s.dataKeys.set(uid, { by_password: body.by_password ?? null, by_recovery: body.by_recovery });
+      } else if (method === 'PATCH' && row) {
+        if ('by_password' in body) row.by_password = body.by_password;
+      }
+      log(200, uid);
+      return route.fulfill({ json: method === 'GET' ? (row ? [row] : []) : method === 'POST' ? null : [] });
     }
     if (path === '/rest/v1/profiles') {
       const p = uid ? s.profiles.get(uid) : undefined;

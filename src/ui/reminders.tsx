@@ -95,6 +95,8 @@ function FeedLink() {
       const { data, error } = await (await getClient()).rpc('renew_calendar_feed');
       if (error) throw new Error(error.message);
       setToken(data as string);
+      // The app builds the feed itself (the server can't read encrypted data): upload it now.
+      account.syncNow();
       toast(replace ? 'New link ready. The old one has stopped working.' : 'Calendar link ready');
     } catch (e) {
       toast(`Couldn't make the link: ${e instanceof Error ? e.message : String(e)}`);

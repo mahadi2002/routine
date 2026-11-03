@@ -248,7 +248,11 @@ export function SetPasswordForm({ onDone, submitLabel = 'Save password' }: { onD
   const a = useAccount();
   const toast = useToast();
   const [password, setPassword] = useState('');
+  const [current, setCurrent] = useState('');
   const [busy, setBusy] = useState(false);
+  // Encrypted data: the new password must re-lock the data key. Unless it's unlocked from this visit, that needs the
+  // current password or the recovery code; without it, the new password simply won't unlock the data on a new device.
+  const askCurrent = a.keyState === 'ready' && !a.canRewrapKey;
   return (
     <form
       className="flex flex-col gap-3"
@@ -259,7 +263,7 @@ export function SetPasswordForm({ onDone, submitLabel = 'Save password' }: { onD
         if (problem) return toast(problem);
         setBusy(true);
         try {
-          await a.setPassword(password);
+          await a.setPassword(password, current.trim() || undefined);
           toast('Password saved. You can now sign in with your email and password.');
           onDone();
         } catch (err) {
@@ -270,6 +274,11 @@ export function SetPasswordForm({ onDone, submitLabel = 'Save password' }: { onD
       }}
     >
       <PasswordField label="New password" value={password} onChange={setPassword} isNew email={a.user?.email ?? ''} />
+      {askCurrent && (
+        <Field label="Current password or recovery code" hint="So your new password also unlocks your encrypted data on other devices. Leave it empty to use your recovery code there instead.">
+          {(id) => <input id={id} className="input" type="password" autoComplete="current-password" spellCheck={false} value={current} onChange={(e) => setCurrent(e.target.value)} />}
+        </Field>
+      )}
       <button type="submit" className="btn btn-primary self-start" disabled={busy}>
         {busy ? 'Saving…' : submitLabel}
       </button>
@@ -645,8 +654,17 @@ export function PrivacyView() {
         <h2 className="h2">With an account</h2>
         <ul className="list-inside list-disc">
           <li>We store your email address (or Google account email) to sign you in. If you set a password, only a secure hash of it is stored by our sign-in provider.</li>
-          <li>Your profile, courses, assessments, attendance, notes, events, tasks and settings are copied to our database so your devices stay in step.</li>
-          <li>Database rules ensure only your signed-in account can read or change your data.</li>
+          <li>
+            Your profile, courses, assessments, attendance, notes, events, tasks and settings are <strong>encrypted on your device</strong> before they are copied to our
+            database, so your devices stay in step. The key is yours: your password (or the recovery code you saved) unlocks it. Our server, and anyone who could read
+            its database, sees only scrambled data. If you lose both your password and your recovery code, nobody can recover that data, including us.
+          </li>
+          <li>On each device you use, the unlocked key is kept in the browser in a form that can't be copied out, and it is removed when you sign out.</li>
+          <li>Database rules also ensure only your signed-in account can read or change your (encrypted) data.</li>
+          <li>
+            If you turn on the calendar link, your app uploads the calendar file it makes (your classes, CTs and tasks) to a private folder, so calendar apps can follow
+            it. That file is not encrypted: it has to be readable by your calendar app.
+          </li>
           <li>Deleted items are kept as small "deleted" markers so your other devices remove them too.</li>
           <li>We do not sell data, show ads, or use analytics trackers.</li>
           <li>

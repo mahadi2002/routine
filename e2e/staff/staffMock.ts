@@ -79,6 +79,8 @@ export interface Server {
   reports: Report[];
   replies: { id: string; report_id: string; author_id: string; body: string; created_at: string }[];
   objects: Map<string, { type: string; size: number }>;
+  /** Wrapped data keys by user id (update 2). */
+  dataKeys: Map<string, object>;
   fail?: { match: RegExp; status?: number; delayMs?: number; times?: number };
 }
 
@@ -108,7 +110,7 @@ function bundled(file: string, id: string, by: string): Version {
 }
 
 export function newServer(): Server {
-  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], objects: new Map() };
+  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], objects: new Map(), dataKeys: new Map() };
   s.versions = [bundled('uiu-263.json', 'v-ug', 'system'), bundled('uiu-263-graduate.json', 'v-grad', 'system'), bundled('uiu-263-pharmacy.json', 'v-pharm', 'system')];
   s.templates = [
     { id: 't1', trimester_id: 'uiu-263', course_code: 'CSE 3421', section: 'A', kind: 'theory', title: 'Software Engineering', teacher: 'Dr. X', sessions: [{ days: ['SAT', 'TUE'], start: '08:30', end: '09:50', room: '330' }], verified: false, report_count: 2, author_name: null, updated_at: NOW },
@@ -409,6 +411,12 @@ export async function install(target: Page | BrowserContext, s: Server) {
     }
     if (path === '/rest/v1/records') return json([]);
     if (path === '/rest/v1/rpc/push_records') return json(((body.changes as object[]) ?? []).map((c, i) => ({ ...c, rev: i + 1, updated_at: NOW })));
+    if (path === '/rest/v1/data_keys' && me) {
+      // The account's wrapped data key stays on the server, like the real table.
+      if (method === 'POST' && !s.dataKeys.has(me.id)) s.dataKeys.set(me.id, { by_password: body.by_password ?? null, by_recovery: body.by_recovery });
+      if (method === 'PATCH' && s.dataKeys.has(me.id) && 'by_password' in body) Object.assign(s.dataKeys.get(me.id)!, { by_password: body.by_password });
+      return json(method === 'GET' ? (s.dataKeys.has(me.id) ? [s.dataKeys.get(me.id)] : []) : method === 'POST' ? null : []);
+    }
     if (path.startsWith('/rest/v1/')) return json(method === 'GET' ? [] : {});
     if (path.startsWith('/storage/v1/')) return json({ Key: 'x' });
     return route.fulfill({ status: 404, body: '{}' });

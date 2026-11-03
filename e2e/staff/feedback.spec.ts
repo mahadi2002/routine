@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '../test';
+import { expect, saveRecoveryCodeWhenAsked, test, unlockWhenAsked } from '../test';
 import { addUser, install, newServer, type Server } from './staffMock';
 
 /**
@@ -26,6 +26,7 @@ function server(): Server {
 }
 
 async function signIn(page: Page, s: Server, who: { email: string; password: string }) {
+  await unlockWhenAsked(page, who.password);
   await page.clock.setFixedTime(NOW);
   await install(page, s);
   await page.goto('/');
@@ -142,6 +143,7 @@ test('reports stay private: another student sees none, a rep has no Reports tab,
   await expect(page.getByText('Thanks. Replies will show in My reports.')).toBeVisible();
 
   const other = await (await browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block' })).newPage();
+  await saveRecoveryCodeWhenAsked(other);
   await asStudent(other, s, OTHER);
   await other.goto('/#/reports');
   await expect(other.getByText('Nothing sent yet.')).toBeVisible();

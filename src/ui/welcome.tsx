@@ -1,5 +1,6 @@
 import { Download } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { hasAnyVault } from '../sync/vault';
 import { exportBackup } from '../db/backup';
 import { downloadBlob } from './download';
 import { useData } from './data';
@@ -14,6 +15,11 @@ export function Welcome() {
   const data = useData();
   const hasLocal = !!data.profile;
   const [saved, setSaved] = useState(false);
+  // A routine sealed on this device (signed out, kept): it opens again after signing in.
+  const [sealed, setSealed] = useState(false);
+  useEffect(() => {
+    if (!hasLocal) void hasAnyVault().then(setSealed, () => setSealed(false));
+  }, [hasLocal]);
   return (
     <main id="main" className="safe-x mx-auto flex min-h-dvh w-full max-w-[30rem] min-w-0 flex-col justify-center gap-[var(--space)] py-8">
       <header className="flex flex-col items-center gap-2 text-center">
@@ -23,6 +29,14 @@ export function Welcome() {
         </h1>
         <p className="muted wrap-safe">Your class routine, CTs, deadlines and attendance for the trimester, on your phone and laptop.</p>
       </header>
+      {!hasLocal && sealed && (
+        <section className="card pad flex flex-col gap-2" aria-labelledby="welcome-local">
+          <h2 id="welcome-local" className="h2">
+            Your routine is still on this device
+          </h2>
+          <p className="small wrap-safe">It’s encrypted. Sign in, then unlock it with your password or recovery code.</p>
+        </section>
+      )}
       {hasLocal && (
         <section className="card pad flex flex-col gap-2" aria-labelledby="welcome-local">
           <h2 id="welcome-local" className="h2">

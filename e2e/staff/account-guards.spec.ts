@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '../test';
+import { expect, test, unlockWhenAsked } from '../test';
 import { addUser, install, jwt, newServer, type Server } from './supabaseMock';
 
 /** Regressions from the Phase 2 user-side pass, against the stateful Supabase stand-in (U-01, U-03, U-07, U-09–U-12, U-14). */
@@ -10,6 +10,7 @@ const A = { email: 'test+a@routine.test', password: 'test only password a' };
 const B = { email: 'test+b@routine.test', password: 'test only password b' };
 
 async function signIn(page: Page, who: { email: string; password: string }) {
+  await unlockWhenAsked(page, who.password);
   await page.getByLabel('Email').fill(who.email);
   await page.getByLabel('Password', { exact: true }).fill(who.password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();

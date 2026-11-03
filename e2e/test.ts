@@ -11,15 +11,74 @@ export async function completeProfileWhenAsked(page: Page) {
     await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('button', { name: 'Start my term' }).click();
     await page.getByRole('heading', { name: /here’s your term/ }).waitFor({ state: 'detached' });
+    await throughKeyScreens(page);
   });
 }
 
+/**
+ * Gets through the data-key screens: "Opening your data…" (waits) and a new key's recovery code (saves it). They come
+ * a moment after signing in or setting up, so the handlers below and the profile handler both call this.
+ */
+/** The recovery code each page saved, for unlocking again after a reload when there's no password. */
+const savedCodes = new WeakMap<Page, string>();
+
+export async function throughKeyScreens(page: Page) {
+  const opening = page.getByText('Opening your data…');
+  const code = page.getByRole('heading', { name: 'Save your recovery code', level: 1 });
+  for (let quiet = 0, i = 0; quiet < 3 && i < 120; i++) {
+    if (await code.isVisible()) {
+      const region = page.getByRole('region', { name: 'Your recovery code' });
+      savedCodes.set(page, (await page.getByTestId('recovery-code').textContent())!.trim());
+      await region.getByRole('checkbox', { name: /saved my recovery code/ }).check();
+      await region.getByRole('button', { name: 'Continue' }).click();
+      await code.waitFor({ state: 'detached' });
+      quiet = 0;
+    } else if (await opening.isVisible()) quiet = 0;
+    else quiet++;
+    await page.waitForTimeout(250);
+  }
+}
+
+/** Saves the recovery code whenever a new data key shows it (tests that check it turn this off). */
+export async function saveRecoveryCodeWhenAsked(page: Page) {
+  await page.addLocatorHandler(page.getByRole('heading', { name: 'Save your recovery code', level: 1 }), () => throughKeyScreens(page));
+  await page.addLocatorHandler(page.getByText('Opening your data…'), () => throughKeyScreens(page));
+}
+
+/** Unlocks with the recovery code this page saved (accounts without a password), whenever the app asks. */
+export async function unlockWithSavedCodeWhenAsked(page: Page) {
+  const heading = page.getByRole('heading', { name: 'Unlock your data', level: 1 });
+  await page.addLocatorHandler(heading, async () => {
+    await page.getByLabel('Password or recovery code').fill(savedCodes.get(page) ?? '');
+    await page.getByRole('button', { name: 'Unlock' }).click();
+    await heading.waitFor({ state: 'detached' });
+  });
+}
+
+/** Unlocks the encrypted data with the account's password whenever the app asks (after a reload). */
+export async function unlockWhenAsked(page: Page, password: string) {
+  const heading = page.getByRole('heading', { name: 'Unlock your data', level: 1 });
+  await page.addLocatorHandler(heading, async () => {
+    await page.getByLabel('Password or recovery code').fill(password);
+    await page.getByRole('button', { name: 'Unlock' }).click();
+    await heading.waitFor({ state: 'detached' });
+  });
+}
 
 /**
  * Every test fails if the page breaks the Content-Security-Policy from `_headers`. The main
  * e2e server is the Cloudflare preview (workerd), so the real deployed headers apply.
  */
-export const test = base.extend<{ cspViolations: void; autoProfile: boolean; profileHandler: void }>({
+export const test = base.extend<{ cspViolations: void; autoProfile: boolean; profileHandler: void; autoRecoveryCode: boolean; recoveryCodeHandler: void }>({
+  /** Set to false to test the recovery code dialog itself. */
+  autoRecoveryCode: [true, { option: true }],
+  recoveryCodeHandler: [
+    async ({ page, autoRecoveryCode }, use) => {
+      if (autoRecoveryCode) await saveRecoveryCodeWhenAsked(page);
+      await use();
+    },
+    { auto: true },
+  ],
   /** Set to false to test the profile step itself. */
   autoProfile: [true, { option: true }],
   profileHandler: [

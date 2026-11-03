@@ -27,6 +27,14 @@ interface Calls {
 async function mockAuth(page: Page) {
   const calls: Calls = { token: [], signup: [], recover: [], otp: [], updateUser: [], upload: [], remove: [] };
   await page.route('**/rest/v1/**', (r) => r.fulfill({ json: [] }));
+  // The account's wrapped data key stays on the "server" across reloads, as in the real table.
+  let dataKey: unknown = null;
+  await page.route('**/rest/v1/data_keys**', (r) => {
+    const m = r.request().method();
+    if (m === 'POST') dataKey = r.request().postDataJSON();
+    if (m === 'PATCH' && dataKey) Object.assign(dataKey as object, r.request().postDataJSON());
+    return r.fulfill({ json: m === 'GET' ? (dataKey ? [dataKey] : []) : null });
+  });
   await page.route('**/auth/v1/token?grant_type=password', async (r) => {
     const body = r.request().postDataJSON() as { email: string; password: string };
     calls.token!.push(body);
@@ -123,15 +131,24 @@ test('forgot password emails a reset link', async ({ page }) => {
   expect(calls.recover).toMatchObject([{ email: 'student@example.com' }]);
 });
 
+test.describe('without a password', () => {
+test.use({ autoRecoveryCode: false });
 test('after an email-link or Google sign-in, the app offers to set a password; "Not now" is remembered', async ({ page }) => {
   const calls = await mockAuth(page);
   await signedIn(page, {});
   await page.goto('/');
+  // No password: the new data key's recovery code is the way back in, so keep it.
+  const code = (await page.getByTestId('recovery-code').textContent())!.trim();
+  await page.getByRole('checkbox', { name: /saved my recovery code/ }).check();
+  await page.getByRole('region', { name: 'Your recovery code' }).getByRole('button', { name: 'Continue' }).click();
   const dlg = page.getByRole('dialog', { name: 'Set a password' });
   await expect(dlg).toBeVisible();
   await dlg.getByRole('button', { name: 'Not now' }).click();
   await expect(dlg).toHaveCount(0);
   await page.reload();
+  // Each open asks to unlock the data; without a password, the recovery code does it.
+  await page.getByLabel('Password or recovery code').fill(code);
+  await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
   await expect(dlg).toHaveCount(0);
 
@@ -144,6 +161,7 @@ test('after an email-link or Google sign-in, the app offers to set a password; "
   await expect(page.getByText(/Password saved/)).toBeVisible();
   expect(calls.updateUser).toMatchObject([{ password: 'blue river stone', data: { has_password: true } }]);
   await expect(page.getByRole('button', { name: 'Change password' })).toBeVisible();
+});
 });
 
 test('change email from Settings sends a confirmation; only to a UIU address', async ({ page }) => {
@@ -193,7 +211,8 @@ test('calendar link: made on request, copyable, opens as webcal, and can be repl
   const tokens = ['a'.repeat(64), 'b'.repeat(64)];
   const feedCalls: string[] = [];
   await page.route('**/rest/v1/calendar_feeds**', (r) => {
-    feedCalls.push(r.request().method());
+    // Settings reads the token; the sync's check for whether to upload the feed reads only the row (not counted).
+    if (r.request().url().includes('select=token')) feedCalls.push(r.request().method());
     return r.fulfill({ json: [] });
   });
   await page.route('**/rest/v1/rpc/renew_calendar_feed', (r) => {

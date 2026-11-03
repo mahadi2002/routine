@@ -44,13 +44,14 @@ function Labelled({ label, error, hint, optional, children }: { label: string; e
 type Draft = Pick<Profile, 'name' | 'greetingName' | 'departmentId' | 'curriculumId' | 'termNumber' | 'studentId' | 'intake'>;
 
 function useDraft(p: Profile | null | undefined, email?: string) {
+  // A UIU student address names the programme (@bscse.uiu.ac.bd → BSCSE); its current curriculum comes with it.
+  const fromEmail = !p && email ? findDepartment(CATALOG, programmeForEmail(CATALOG, email)?.id ?? '') : undefined;
   return useState<Draft>({
     name: p?.name ?? '',
     greetingName: p?.greetingName ?? '',
-    // A UIU student address names the programme (@bscse.uiu.ac.bd → BSCSE).
-    departmentId: p?.departmentId ?? (email ? (programmeForEmail(CATALOG, email)?.id ?? '') : ''),
+    departmentId: p?.departmentId ?? fromEmail?.id ?? '',
     intake: p?.intake,
-    curriculumId: p?.curriculumId,
+    curriculumId: p?.curriculumId ?? fromEmail?.curricula[0]?.id,
     termNumber: p?.termNumber,
     studentId: p?.studentId ?? '',
   });

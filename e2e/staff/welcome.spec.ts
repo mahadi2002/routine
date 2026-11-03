@@ -48,27 +48,27 @@ test('required login: no way past sign-in except the public pages, and no "Conti
   }
 });
 
-test('a device with a routine from before accounts were required is asked to sign in, and can save a copy first', async ({ page }) => {
+test('a device keeping a sealed routine says so on the sign-in screen', async ({ page }) => {
   await mockServer(page);
   await page.goto('/');
-  // A routine made before: a profile on this device and no account.
-  await page.evaluate(async () => {
-    await new Promise<void>((done, fail) => {
-      const open = indexedDB.open('routine');
-      open.onsuccess = () => {
-        const tx = open.result.transaction('settings', 'readwrite');
-        tx.objectStore('settings').put({ key: 'profile', value: { name: 'TEST Earlier', departmentId: 'cse', studentId: '999000500', termNumber: 2, updatedAt: '2026-10-01T00:00:00Z' } });
-        tx.oncomplete = () => done();
-        tx.onerror = () => fail(tx.error);
-      };
-      open.onerror = () => fail(open.error);
-    });
-  });
+  // A student signed out and kept their (encrypted) routine on this device.
+  await page.evaluate(
+    () =>
+      new Promise<void>((done, fail) => {
+        const open = indexedDB.open('routine-vault', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('vault');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('vault', 'readwrite');
+          tx.objectStore('vault').put({ sealed: { e: 1, iv: 'aXY=', ct: 'Y3Q=' }, savedAt: '2026-11-03T04:00:00Z' }, 'some-user');
+          tx.oncomplete = () => done();
+          tx.onerror = () => fail(tx.error);
+        };
+        open.onerror = () => fail(open.error);
+      }),
+  );
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Your routine is still on this device' })).toBeVisible();
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Save a copy (JSON)' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^routine-backup-.*\.json$/);
+  const note = page.getByRole('region', { name: 'Your routine is still on this device' });
+  await expect(note).toContainText('It’s encrypted. Sign in, then unlock it');
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 });
 

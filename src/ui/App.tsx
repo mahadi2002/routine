@@ -8,6 +8,7 @@ import { hasStoredSession, signingInFromLink, useAccount } from './account';
 import { Onboarding } from './profile';
 import { StaffShell } from './staffShell';
 import { Welcome } from './welcome';
+import { KeyWaitScreen, RecoveryCodeScreen, UnlockScreen } from './dataKey';
 import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
 import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
 import { Dialog, useToast } from './components';
@@ -251,6 +252,15 @@ export function App() {
   // on the server (username, programme, intake) before using the app.
   // A password-reset link opened before setup still asks for the new password first.
   const needsSetup = !data.profile || (!!account.user && account.student && !!account.profile && !account.profile.setupComplete);
+  // Encrypted data: a signed-in student's data opens with their key first (password or recovery code each time the
+  // app opens), before setup or anything else.
+  // Until the key is settled, wait on "Opening your data…" (no setup screen flashing up first); only an account the
+  // server says hasn't finished setup goes to setup before its key exists.
+  const keyPending = account.keyState === 'loading' || account.keyState === 'unlock' || account.keyState === 'error' || (account.keyState === 'none' && !(account.profile && !account.profile.setupComplete));
+  if (account.configured && account.user && account.student && keyPending && !isPublic)
+    return account.keyState === 'unlock' ? <UnlockScreen /> : <KeyWaitScreen failed={account.keyState === 'error'} onRetry={account.retryKey} />;
+  // A new data key's recovery code, once (a device holding another student's data asks about that first).
+  if (account.recoveryCode && account.keyState === 'ready' && account.sync.state !== 'otherAccount' && !isPublic) return <RecoveryCodeScreen />;
   if (needsSetup && !isPublic)
     return (
       <>

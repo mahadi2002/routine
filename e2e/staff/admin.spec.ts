@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test';
-import { completeProfileWhenAsked, expect, test } from '../test';
+import { completeProfileWhenAsked, expect, saveRecoveryCodeWhenAsked, test, unlockWithSavedCodeWhenAsked } from '../test';
 import { readFileSync } from 'node:fs';
 import { audit } from '../audit';
 
@@ -97,6 +97,7 @@ function mockSupabase(page: Page, staff: Staff | null = OWNER, shared?: Row[]) {
     { id: 't2', trimester_id: 'uiu-263', course_code: 'CSEB 101', section: 'A', kind: 'theory', title: 'Other subject', teacher: null, sessions: [], verified: false, report_count: 0, author_name: null, updated_at: NOW.toISOString() },
   ];
   const templateEdits: object[] = [];
+  let dataKey: unknown = null;
   const reply = (route: Route, body: unknown, single: boolean) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(single && Array.isArray(body) ? body[0] : body) });
 
@@ -162,6 +163,11 @@ function mockSupabase(page: Page, staff: Staff | null = OWNER, shared?: Row[]) {
       }
       return reply(route, url.searchParams.get('select')?.includes('report_count') && !url.searchParams.get('trimester_id') ? templates : [], single);
     }
+    // Encrypted data: the account's wrapped key stays on the "server" across reloads, as in the real table.
+    if (path.endsWith('/rest/v1/data_keys')) {
+      if (req.method() === 'POST') dataKey = req.postDataJSON();
+      return req.method() === 'GET' ? reply(route, dataKey ? [dataKey] : [], false) : route.fulfill({ status: 201, body: '' });
+    }
     return route.fulfill({ status: 404, body: '{}' });
   });
   return { rows, appointed, templateEdits };
@@ -173,6 +179,8 @@ test('a draft is revised, approved by the super admin, and the app picks up the 
   const { rows } = mockSupabase(page, { ...OWNER });
   // A student signed in on another device already has the current version.
   const studentPage = await (await browser.newContext({ baseURL: test.info().project.use.baseURL })).newPage();
+  await saveRecoveryCodeWhenAsked(studentPage);
+  await unlockWithSavedCodeWhenAsked(studentPage);
   await studentPage.clock.setFixedTime(NOW);
   await signInAs(studentPage, 'student263001@bscse.uiu.ac.bd');
   mockSupabase(studentPage, null, rows);

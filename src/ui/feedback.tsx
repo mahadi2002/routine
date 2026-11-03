@@ -305,7 +305,7 @@ function ReportRow({ r, open, onToggle, onSeen }: { r: FeedbackReport; open: boo
     if (!open) return;
     let live = true;
     void getClient().then(async (c) => {
-      if (fresh) await markSeen(c, r.id).then(onSeen, () => {});
+      if (fresh) await markSeen(c, r.id, r.last_reply_at).then(onSeen, () => {});
       if (r.screenshot_path) {
         const u = await screenshotUrl(c, r.screenshot_path);
         if (live) setShot(u);

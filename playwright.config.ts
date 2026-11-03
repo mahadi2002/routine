@@ -48,7 +48,8 @@ export default defineConfig({
       port: STAFF_PORT,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
-      env: { ROUTINE_PLAIN_BUILD: '1', VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e' },
+      // Fewer key-stretching rounds in this test build only (the site uses 600,000): keys are made and opened often here.
+      env: { ROUTINE_PLAIN_BUILD: '1', VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e', VITE_KDF_ITERATIONS: '2000' },
     },
   ],
 });

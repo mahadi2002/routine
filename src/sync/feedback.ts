@@ -105,8 +105,14 @@ export async function myReports(c: SupabaseClient, userId: string): Promise<Feed
   return sortReplies(data as FeedbackReport[]);
 }
 
-export async function markSeen(c: SupabaseClient, id: string): Promise<void> {
-  const { error } = await c.from('feedback_reports').update({ seen_reply_at: new Date().toISOString() }).eq('id', id);
+/**
+ * Marks the replies as read. The reply's time comes from the server, so "seen" is never earlier than it: a phone whose
+ * clock runs behind would otherwise keep showing "New reply".
+ */
+export async function markSeen(c: SupabaseClient, id: string, lastReplyAt?: string | null): Promise<void> {
+  const now = new Date().toISOString();
+  const seen = lastReplyAt && lastReplyAt > now ? lastReplyAt : now;
+  const { error } = await c.from('feedback_reports').update({ seen_reply_at: seen }).eq('id', id);
   if (error) throw plain(error);
 }
 
