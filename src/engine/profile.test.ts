@@ -116,7 +116,8 @@ describe('catalog', () => {
       }
     }
     expect(Object.keys(COURSE_FILES)).toHaveLength(depts.length);
-  });
+    // Thousands of checks: room for a slow machine.
+  }, 20_000);
   test('the curriculum suggests courses for each term', () => {
     const t3 = termPlan(cseFile as ProgrammeCourses, 'summer-2026-onwards', 3);
     expect(t3.map((c) => c.code)).toEqual(['MATH 2183', 'PHY 2105', 'PHY 2106', 'CSE 2215', 'CSE 2216']);

@@ -40,6 +40,19 @@ export const signingInFromLink = () => new URLSearchParams(location.search).has(
 
 export type SyncState = 'idle' | 'syncing' | 'offline' | 'error' | 'otherAccount';
 
+/** The account's row in public.profiles: what the server knows besides the sign-in. */
+export interface ServerProfile {
+  username: string | null;
+  usernameChangedAt: string | null;
+  programmeId: string | null;
+  intake: string | null;
+  setupComplete: boolean;
+}
+
+/** Supabase's answer when a database rule refuses a new account; here, the UIU-only rule. */
+const UIU_ONLY = 'Use your UIU email address (ending in uiu.ac.bd).';
+const authMessage = (m: string) => (/database error saving new user|uiu email/i.test(m) ? UIU_ONLY : m);
+
 export interface Account {
   configured: boolean;
   ready: boolean;
@@ -58,6 +71,16 @@ export interface Account {
   /** Re-reads the staff record (after appointing someone or completing 2FA). */
   refreshStaff: () => void;
   sync: { state: SyncState; lastSyncedAt?: string; error?: string; pending: number };
+  /** The account's server profile; undefined while it's read (or when the server has none). */
+  profile: ServerProfile | undefined;
+  /** Why a username can't be used, or null when it can. */
+  checkUsername: (name: string) => Promise<string | null>;
+  setUsername: (name: string) => Promise<string>;
+  /** Finishes setup on the server: programme and intake batch (the username is set first). */
+  completeSetup: (programmeId: string, intake: string) => Promise<void>;
+  signInWithUsername: (username: string, password: string) => Promise<void>;
+  /** An error the sign-in provider sent back in the address (Google sign-up with a non-UIU account). */
+  authError: string | null;
   signInWithEmail: (email: string) => Promise<void>;
   signInWithPassword: (email: string, password: string) => Promise<void>;
   /** Creates an account; the email must be confirmed before signing in (dashboard: Confirm email ON). */
@@ -107,6 +130,9 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   const [sync, setSync] = useState<Account['sync']>({ state: 'idle', pending: 0 });
   const [sessionEnded, setSessionEnded] = useState(false);
   const [linkFailed, setLinkFailed] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [profile, setProfile] = useState<ServerProfile | undefined>();
+  const [profileTick, setProfileTick] = useState(0);
   const signingOut = useRef(false);
   const running = useRef(false);
   const again = useRef(false);
@@ -120,6 +146,13 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     let unsub: (() => void) | undefined;
     const hadSession = hasStoredSession();
     const fromLink = signingInFromLink();
+    // Google (or a link) came back with an error, e.g. the UIU-only rule refused the account.
+    const q = new URLSearchParams(location.search + location.hash.replace(/^#[^?]*\??/, '&'));
+    const sent = q.get('error_description');
+    if (sent) {
+      setAuthError(authMessage(sent.replace(/\+/g, ' ')));
+      history.replaceState(history.state, '', location.pathname + (location.hash.startsWith('#/') ? location.hash.replace(/\?.*$/, '') : ''));
+    }
     void getClient().then(async (client) => {
       const { data } = await client.auth.getSession();
       setUser(data.session?.user ?? null);
@@ -171,6 +204,28 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       removeEventListener('online', retry);
     };
   }, [user, staffTick]);
+  // The server profile (username, setup finished). A missing row (an older server) is left undefined, never "not set up".
+  useEffect(() => {
+    if (!user) {
+      setProfile(undefined);
+      return;
+    }
+    let live = true;
+    void getClient()
+      .then((client) => client.from('profiles').select('username, username_changed_at, programme_id, intake, setup_complete').eq('user_id', user.id).maybeSingle())
+      .then(
+        ({ data }) => {
+          if (!live) return;
+          const row = data as { username: string | null; username_changed_at: string | null; programme_id: string | null; intake: string | null; setup_complete: boolean } | null;
+          setProfile(row ? { username: row.username, usernameChangedAt: row.username_changed_at, programmeId: row.programme_id, intake: row.intake, setupComplete: row.setup_complete } : undefined);
+        },
+        () => live && setProfile(undefined),
+      );
+    return () => {
+      live = false;
+    };
+  }, [user, profileTick]);
+
   const roleKnown = !user || staffOf?.uid === user.id;
   // Sync only once the account is known to be a student's: a staff account must never receive this
   // device's student data.
@@ -255,6 +310,39 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       can: (kind, scope, minRole = 'rep') => staffCan(staff, kind, scope, minRole),
       refreshStaff: () => setStaffTick((t) => t + 1),
       sync,
+      profile,
+      authError,
+      async checkUsername(name) {
+        const client = await getClient();
+        const { data, error } = await client.rpc('username_check', { name });
+        if (error) throw new Error(error.message);
+        return (data as string | null) ?? null;
+      },
+      async setUsername(name) {
+        const client = await getClient();
+        const { data, error } = await client.rpc('set_username', { name });
+        if (error) throw new Error(error.message);
+        setProfileTick((t) => t + 1);
+        return data as string;
+      },
+      async completeSetup(programmeId, intake) {
+        const client = await getClient();
+        const { error } = await client.rpc('complete_setup', { programme: programmeId, intake_code: intake });
+        if (error) throw new Error(error.message);
+        setProfileTick((t) => t + 1);
+      },
+      async signInWithUsername(username, password) {
+        const client = await getClient();
+        const res = await fetch(`${URL_}/functions/v1/sign-in-username`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: KEY! },
+          body: JSON.stringify({ username, password }),
+        });
+        const body = (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; error?: string };
+        if (!res.ok || !body.access_token || !body.refresh_token) throw new Error(body.error ?? 'Wrong username or password.');
+        const { error } = await client.auth.setSession({ access_token: body.access_token, refresh_token: body.refresh_token });
+        if (error) throw new Error(error.message);
+      },
       async signInWithEmail(email) {
         const client = await getClient();
         const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
@@ -268,7 +356,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       async signUp(email, password) {
         const client = await getClient();
         const { error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: redirect, data: { has_password: true } } });
-        if (error) throw new Error(error.message);
+        if (error) throw new Error(authMessage(error.message));
       },
       async sendPasswordReset(email) {
         const client = await getClient();
@@ -326,7 +414,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         setSync({ state: 'idle', pending: 0 });
       },
     };
-  }, [ready, user, sync, run, db, recovering, sessionEnded, linkFailed, staff, student, roleKnown]);
+  }, [ready, user, sync, run, db, recovering, sessionEnded, linkFailed, staff, student, roleKnown, profile, authError]);
 
   return <Ctx value={value}>{children}</Ctx>;
 }

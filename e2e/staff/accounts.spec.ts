@@ -86,12 +86,18 @@ test('sign in with email and password; a wrong password says so', async ({ page 
   await expect(page.getByRole('dialog', { name: 'Set a password' })).toHaveCount(0);
 });
 
-test('create an account: at least 10 characters with a strength hint, then confirm by email', async ({ page }) => {
+test('create an account: a UIU email, at least 10 characters with a strength hint, then confirm by email', async ({ page }) => {
   const calls = await mockAuth(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Create an account' }).click();
+  // Only UIU addresses can sign up.
   await page.getByLabel('Email').fill('new@example.com');
   const pw = page.getByLabel('Password', { exact: true });
+  await pw.fill('Blue-River-Stone-42');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByText('Use your UIU email address (ending in uiu.ac.bd).')).toBeVisible();
+  expect(calls.signup).toHaveLength(0);
+  await page.getByLabel('Email').fill('newstudent263001@bscse.uiu.ac.bd');
   await pw.fill('short');
   await expect(page.getByText('Strength: Too short.')).toBeVisible();
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -103,8 +109,8 @@ test('create an account: at least 10 characters with a strength hint, then confi
   await page.getByRole('button', { name: 'Show password' }).click();
   await expect(pw).toHaveAttribute('type', 'text');
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByText(/Check new@example.com to confirm your account/)).toBeVisible();
-  expect(calls.signup).toMatchObject([{ email: 'new@example.com', password: 'Blue-River-Stone-42', data: { has_password: true } }]);
+  await expect(page.getByText(/Check newstudent263001@bscse.uiu.ac.bd to confirm your account/)).toBeVisible();
+  expect(calls.signup).toMatchObject([{ email: 'newstudent263001@bscse.uiu.ac.bd', password: 'Blue-River-Stone-42', data: { has_password: true } }]);
 });
 
 test('forgot password emails a reset link', async ({ page }) => {
@@ -140,7 +146,7 @@ test('after an email-link or Google sign-in, the app offers to set a password; "
   await expect(page.getByRole('button', { name: 'Change password' })).toBeVisible();
 });
 
-test('change email from Settings sends a confirmation', async ({ page }) => {
+test('change email from Settings sends a confirmation; only to a UIU address', async ({ page }) => {
   const calls = await mockAuth(page);
   await signedIn(page, { has_password: true });
   await page.goto('/#/settings');
@@ -148,8 +154,12 @@ test('change email from Settings sends a confirmation', async ({ page }) => {
   const dlg = page.getByRole('dialog', { name: 'Change email' });
   await dlg.getByLabel('New email').fill('me@example.org');
   await dlg.getByRole('button', { name: 'Send confirmation' }).click();
-  await expect(page.getByText('Check me@example.org to confirm the change.')).toBeVisible();
-  expect(calls.updateUser).toMatchObject([{ email: 'me@example.org' }]);
+  await expect(page.getByText('Use your UIU email address (ending in uiu.ac.bd).')).toBeVisible();
+  expect(calls.updateUser).toHaveLength(0);
+  await dlg.getByLabel('New email').fill('me263001@bscse.uiu.ac.bd');
+  await dlg.getByRole('button', { name: 'Send confirmation' }).click();
+  await expect(page.getByText('Check me263001@bscse.uiu.ac.bd to confirm the change.')).toBeVisible();
+  expect(calls.updateUser).toMatchObject([{ email: 'me263001@bscse.uiu.ac.bd' }]);
 });
 
 test('profile photo: resized on the device, uploaded to the private folder, shown, and removable', async ({ page }) => {

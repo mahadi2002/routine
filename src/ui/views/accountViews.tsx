@@ -3,6 +3,7 @@ import { Icon } from '../icons';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { MIN_PASSWORD, passwordProblem, passwordStrength } from '../../engine/password';
+import { isUiuEmail } from '../../engine/catalog';
 import { formatDate, formatTime } from '../../engine/dates';
 import { getClient, useAccount } from '../account';
 import { TwoFactorGate } from '../twoFactor';
@@ -103,6 +104,9 @@ export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolea
   useEffect(() => {
     if (a.linkFailed) setError('That link has expired or was already used. Ask for a new one below, and open it in this browser.');
   }, [a.linkFailed]);
+  useEffect(() => {
+    if (a.authError) setError(a.authError);
+  }, [a.authError]);
 
   const guard = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -121,11 +125,17 @@ export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolea
     e.preventDefault();
     setError(null);
     const to = email.trim();
-    if (!EMAIL.test(to)) return setError('Enter a valid email address.');
+    // Signing in takes a username too: anything without an @.
+    if (mode === 'signin' && to && !to.includes('@')) {
+      if (!password) return setError('Enter your password.');
+      return guard(() => a.signInWithUsername(to, password));
+    }
+    if (!EMAIL.test(to)) return setError(mode === 'signin' ? 'Enter your UIU email or your username.' : 'Enter a valid email address.');
     if (mode === 'signin') {
       if (!password) return setError('Enter your password.');
       return guard(() => a.signInWithPassword(to, password));
     }
+    if (mode === 'signup' && !isUiuEmail(to)) return setError('Use your UIU email address (ending in uiu.ac.bd).');
     if (mode === 'signup') {
       const problem = passwordProblem(password, to);
       if (problem) return setError(problem);
@@ -175,14 +185,14 @@ export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolea
   };
   return (
     <div className="flex flex-col gap-3">
-      {mode === 'signup' && <p className="small muted">Create an account with your email and a password. We'll email you a link to confirm it.</p>}
+      {mode === 'signup' && <p className="small muted">Create an account with your UIU email (like name123456@bscse.uiu.ac.bd) and a password. We'll email you a link to confirm it.</p>}
       {mode === 'forgot' && <p className="small muted">Enter your email and we'll send a link to choose a new password.</p>}
       <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
-        <Field label="Email">
+        <Field label={mode === 'signin' ? 'UIU email or username' : 'UIU email'}>
           {(id) => (
             <input
               id={id}
-              type="email"
+              type={mode === 'signin' ? 'text' : 'email'}
               autoComplete={mode === 'signup' ? 'email' : 'username'}
               inputMode="email"
               spellCheck={false}
@@ -190,7 +200,7 @@ export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolea
               className="input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder={mode === 'signin' ? 'name123456@bscse.uiu.ac.bd or your username' : 'name123456@bscse.uiu.ac.bd'}
             />
           )}
         </Field>
@@ -226,7 +236,7 @@ export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolea
       </div>
       {googleEnabled && (
         <button type="button" className="btn self-start" disabled={busy} onClick={() => void guard(a.signInWithGoogle)}>
-          <Icon icon={LogIn} /> Continue with Google
+          <Icon icon={LogIn} /> Continue with your UIU Google account
         </button>
       )}
     </div>
@@ -351,6 +361,79 @@ export function PasswordPrompts() {
   return null;
 }
 
+/** The account's username: set one (older accounts have none) or change it (once every 30 days). */
+function UsernameControl() {
+  const a = useAccount();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!a.profile) return null;
+  const current = a.profile.username;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <p className="wrap-safe min-w-0">
+        {current ? (
+          <>
+            Username: <strong>{current}</strong>
+          </>
+        ) : (
+          <span className="muted">No username yet. Set one to sign in without typing your email.</span>
+        )}
+      </p>
+      <button
+        type="button"
+        className="btn"
+        onClick={() => {
+          setName(current ?? '');
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        {current ? 'Change username' : 'Set a username'}
+      </button>
+      {open && (
+        <Dialog title={current ? 'Change username' : 'Set a username'} onClose={() => setOpen(false)}>
+          <form
+            className="flex flex-col gap-3"
+            noValidate
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setBusy(true);
+              setError(null);
+              try {
+                const saved = await a.setUsername(name);
+                toast(`Your username is ${saved}`);
+                setOpen(false);
+              } catch (err) {
+                setError(err instanceof Error ? err.message : String(err));
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <p className="small muted">You can change it once every 30 days. An old username stays reserved for you for 30 days.</p>
+            <Field label="Username">
+              {(id) => (
+                <input id={id} className="input" value={name} onChange={(e) => setName(e.target.value.toLowerCase())} autoCapitalize="none" autoComplete="username" spellCheck={false} maxLength={30} aria-invalid={!!error} />
+              )}
+            </Field>
+            {error && (
+              <p role="alert" className="small wrap-safe text-[var(--danger)]">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="btn btn-primary self-start" disabled={busy}>
+              {busy ? 'Saving…' : 'Save username'}
+            </button>
+          </form>
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
 /** Signed in: change email and set or change the password. */
 function SecurityControls() {
   const a = useAccount();
@@ -376,6 +459,7 @@ function SecurityControls() {
               e.preventDefault();
               const to = email.trim();
               if (!EMAIL.test(to)) return toast('Enter a valid email address.');
+              if (!a.staff && !isUiuEmail(to)) return toast('Use your UIU email address (ending in uiu.ac.bd).');
               setBusy(true);
               try {
                 await a.changeEmail(to);
@@ -443,6 +527,7 @@ export function AccountSection() {
             Signed in as <strong>{a.user.email ?? 'your account'}</strong>
             {a.staff && <span className="small muted"> · {ROLE_LABEL[a.staff.role]}</span>}
           </p>
+          {!a.staff && <UsernameControl />}
           <p className="small muted" aria-live="polite">
             {syncLine(a)}
           </p>

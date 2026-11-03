@@ -245,9 +245,11 @@ export function App() {
   if (account.configured && hasStoredSession() && (!account.ready || (account.user && !account.roleKnown)))
     return <p className="safe-x muted py-[var(--space)]">Loading…</p>;
   if (account.staff) return <StaffShell />;
-  // Then the profile: it picks the department's calendar and course list.
+  // Then the profile: it picks the department's calendar and course list. A signed-in account also finishes setup
+  // on the server (username, programme, intake) before using the app.
   // A password-reset link opened before setup still asks for the new password first.
-  if (!data.profile && route !== 'privacy')
+  const needsSetup = !data.profile || (!!account.user && account.student && !!account.profile && !account.profile.setupComplete);
+  if (needsSetup && route !== 'privacy')
     return (
       <>
         {account.recovering && <PasswordPrompts />}
