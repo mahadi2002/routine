@@ -8,7 +8,7 @@ import { formatDate, formatRange, isISODate, WEEK, WEEKDAY_SHORT } from '../../e
 import type { CalendarRule, CalendarVersion, OfficialEvent, RemovalRuleType, Weekday } from '../../engine/types';
 import { attachPdf, createDraft, deleteDraft, listAudit, listTeam, listVersions, pdfUrl, removeStaff, setStaff, updateVersion, type AuditEntry, type StaffMember } from '../../sync/calendarAdmin';
 import { CURRENT_TRIMESTER_CODE } from '../../db/repo';
-import { assignableScopes, CALENDAR_SERIES, ROLE_LABEL, scopeLabel, type StaffScope } from '../../engine/staff';
+import { assignableScopes, CALENDAR_SERIES, ROLE_LABEL, scopeLabel, STAFF_AREAS, type StaffScope } from '../../engine/staff';
 import type { CalendarRow } from '../../sync/calendars';
 import { getClient, useAccount } from '../account';
 import { TwoFactorGate } from '../twoFactor';
@@ -16,6 +16,10 @@ import { Dialog, Field, useTabs, useToast } from '../components';
 import { ViewHeader } from './shared';
 import { TemplatesPanel } from './staffTemplates';
 import { ReportsPanel } from './staffReports';
+import { CatalogPanel } from './staffCatalog';
+import { ContentPanel } from './staffContent';
+import { OverviewPanel, type ConsoleSection } from './staffOverview';
+import { AccountsPanel } from './staffPeople';
 
 type Content = CalendarRow['content'];
 
@@ -50,16 +54,27 @@ export default function AdminView() {
   // Series this person works on: every series for the super admin, their assigned ones otherwise.
   const series = CALENDAR_SERIES.filter((s) => staff.role === 'super_admin' || staff.scopes.some((sc) => sc.kind === 'calendar' && sc.scope === s.id));
   const subjects = staff.scopes.filter((s) => s.kind === 'subject').map((s) => s.scope);
-  const tabs = [
+  const has = (area: string, min: 'rep' | 'admin' = 'rep') => staff.role === 'super_admin' || ((min === 'rep' || staff.role === 'admin') && staff.scopes.some((s) => s.kind === 'area' && s.scope === area));
+  const academic = [
     ...(series.length ? [{ id: 'calendars', label: 'Calendars' }] : []),
-    ...(subjects.length || staff.role === 'super_admin' ? [{ id: 'templates', label: 'Templates' }] : []),
-    ...(staff.role !== 'rep' ? [{ id: 'reports', label: 'Reports' }] : []),
-    ...(staff.role !== 'rep' ? [{ id: 'team', label: 'Team' }] : []),
+    ...(subjects.length || staff.role === 'super_admin' ? [{ id: 'templates', label: 'Section templates' }] : []),
+    ...(has('catalog') ? [{ id: 'catalog', label: 'Programmes and courses' }] : []),
+  ];
+  const people = [...(staff.role !== 'rep' ? [{ id: 'team', label: 'Team' }] : []), ...(has('people', 'admin') ? [{ id: 'accounts', label: 'Student accounts' }] : [])];
+  const tabs = [
+    { id: 'overview', label: 'Overview' },
+    ...(academic.length ? [{ id: 'academic', label: 'Academic' }] : []),
+    ...(staff.role !== 'rep' ? [{ id: 'inbox', label: 'Inbox' }] : []),
+    ...(has('content') ? [{ id: 'content', label: 'Content' }] : []),
+    ...(people.length ? [{ id: 'people', label: 'People' }] : []),
     { id: 'audit', label: 'Audit log' },
-  ] as const;
-  const [tab, setTab] = useState<(typeof tabs)[number]['id']>(tabs[0].id);
+  ] as { id: ConsoleSection; label: string }[];
+  const [tab, setTab] = useState<ConsoleSection>('overview');
+  const [academicPart, setAcademicPart] = useState(academic[0]?.id ?? 'calendars');
+  const [peoplePart, setPeoplePart] = useState(people[0]?.id ?? 'team');
   const [seriesId, setSeriesId] = useState<string>(series[0]?.id ?? 'undergraduate');
   const tabProps = useTabs(tabs.map((t) => t.id), tab, setTab);
+  const go = (s: ConsoleSection) => setTab(tabs.some((t) => t.id === s) ? s : 'overview');
 
   const areas = staff.role === 'super_admin' ? 'every area' : staff.scopes.map(scopeLabel).join(', ') || 'no areas yet';
   return (
@@ -77,34 +92,54 @@ export default function AdminView() {
             ))}
           </div>
           <div {...tabProps.panel} className="flex min-w-0 flex-col gap-[var(--space)] outline-none">
-          {subjects.length > 0 && tab === 'templates' && <p className="small muted">You look after section templates for {subjects.join(', ')} courses.</p>}
-          {tab === 'calendars' && client && (
-            <>
-              {series.length > 1 && (
-                <div className="flex flex-wrap gap-1.5" aria-label="Calendar">
-                  {series.map((s) => (
-                    <button key={s.id} type="button" aria-pressed={seriesId === s.id} className={`btn ${seriesId === s.id ? 'btn-primary' : ''}`} onClick={() => setSeriesId(s.id)}>
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <CalendarPanel
-                key={seriesId}
-                client={client}
-                trimesterId={seriesId === 'undergraduate' ? `uiu-${CURRENT_TRIMESTER_CODE}` : `uiu-${CURRENT_TRIMESTER_CODE}-${seriesId}`}
-                canPublish={account.can('calendar', seriesId, 'admin')}
-              />
-            </>
-          )}
-          {tab === 'templates' && client && <TemplatesPanel client={client} staff={staff} />}
-          {tab === 'reports' && client && <ReportsPanel client={client} />}
-          {tab === 'team' && client && <TeamPanel client={client} />}
-          {tab === 'audit' && client && <AuditLog client={client} />}
+            {tab === 'overview' && client && <OverviewPanel client={client} onGo={go} />}
+            {tab === 'academic' && (
+              <>
+                <SubNav label="Academic" parts={academic} value={academicPart} onChange={setAcademicPart} />
+                {academicPart === 'templates' && subjects.length > 0 && <p className="small muted">You look after section templates for {subjects.join(', ')} courses.</p>}
+                {academicPart === 'calendars' && client && (
+                  <>
+                    {series.length > 1 && <SubNav label="Calendar" parts={series.map((s) => ({ id: s.id, label: s.label }))} value={seriesId} onChange={setSeriesId} />}
+                    <CalendarPanel
+                      key={seriesId}
+                      client={client}
+                      trimesterId={seriesId === 'undergraduate' ? `uiu-${CURRENT_TRIMESTER_CODE}` : `uiu-${CURRENT_TRIMESTER_CODE}-${seriesId}`}
+                      canPublish={account.can('calendar', seriesId, 'admin')}
+                    />
+                  </>
+                )}
+                {academicPart === 'templates' && client && <TemplatesPanel client={client} staff={staff} />}
+                {academicPart === 'catalog' && client && <CatalogPanel client={client} />}
+              </>
+            )}
+            {tab === 'inbox' && client && <ReportsPanel client={client} />}
+            {tab === 'content' && client && <ContentPanel client={client} />}
+            {tab === 'people' && (
+              <>
+                {people.length > 1 && <SubNav label="People" parts={people} value={peoplePart} onChange={setPeoplePart} />}
+                {peoplePart === 'team' && client && <TeamPanel client={client} />}
+                {peoplePart === 'accounts' && client && <AccountsPanel client={client} />}
+              </>
+            )}
+            {tab === 'audit' && client && <AuditLog client={client} />}
           </div>
         </>
       )}
     </div>
+  );
+}
+
+/** A row of buttons choosing one part of a section. */
+function SubNav({ label, parts, value, onChange }: { label: string; parts: { id: string; label: string }[]; value: string; onChange: (id: string) => void }) {
+  if (parts.length < 2) return null;
+  return (
+    <nav aria-label={label} className="flex flex-wrap gap-1.5">
+      {parts.map((p) => (
+        <button key={p.id} type="button" aria-pressed={value === p.id} className={`btn ${value === p.id ? 'btn-primary' : ''}`} onClick={() => onChange(p.id)}>
+          {p.label}
+        </button>
+      ))}
+    </nav>
   );
 }
 
@@ -692,7 +727,7 @@ function AuditLog({ client }: { client: SupabaseClient }) {
     void listAudit(client).then(setLog, () => setLog([]));
   }, [client]);
   const label = (a: AuditEntry) =>
-    ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role', 'staff.set': 'appointed or changed a staff member', 'staff.removed': 'removed a staff member' })[a.action] ?? a.action;
+    ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role', 'staff.set': 'appointed or changed a staff member', 'staff.removed': 'removed a staff member', 'catalog.draft': 'started a catalog draft', 'catalog.edited': 'edited a catalog draft', 'catalog.deleted': 'deleted a catalog draft', 'catalog.published': 'published the catalog', 'announcement.draft': 'drafted an announcement', 'announcement.edited': 'edited an announcement', 'announcement.published': 'published an announcement', 'announcement.archived': 'took down an announcement', 'announcement.deleted': 'deleted an announcement draft', 'person.suspended': 'suspended an account', 'person.restored': 'restored an account' })[a.action] ?? a.action;
   return (
     <section aria-labelledby="adm-audit" className="card pad flex min-w-0 flex-col gap-2">
       <h2 id="adm-audit" className="h2">
@@ -711,6 +746,8 @@ function AuditLog({ client }: { client: SupabaseClient }) {
               {typeof a.details.role !== 'undefined' ? ` → ${String(a.details.role ?? 'student')}` : ''}
               {a.scope ? ` · ${a.scope}` : ''}
               {typeof a.details.note === 'string' && a.details.note ? `: ${a.details.note}` : ''}
+              {typeof a.details.title === 'string' ? `: “${a.details.title}”` : ''}
+              {typeof a.details.reason === 'string' ? `. Reason: ${a.details.reason}` : ''}
             </li>
           ))}
         </ol>
@@ -730,6 +767,7 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<'admin' | 'rep'>('rep');
   const [calendars, setCalendars] = useState<string[]>([]);
+  const [areaIds, setAreaIds] = useState<string[]>([]);
   const [subjects, setSubjects] = useState('');
   const [until, setUntil] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -745,11 +783,13 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
 
   const calendarChoices = CALENDAR_SERIES.filter((c) => own === 'any' || own.some((s) => s.kind === 'calendar' && s.scope === c.id));
   const subjectChoices = own === 'any' ? null : own.filter((s) => s.kind === 'subject').map((s) => s.scope);
+  const areaChoices = STAFF_AREAS.filter((a) => own === 'any' || own.some((s) => s.kind === 'area' && s.scope === a.id));
 
   function edit(m: StaffMember) {
     setEmail(m.email);
     setRole(m.role === 'admin' ? 'admin' : 'rep');
     setCalendars(m.scopes.filter((s) => s.kind === 'calendar').map((s) => s.scope));
+    setAreaIds(m.scopes.filter((s) => s.kind === 'area').map((s) => s.scope));
     setSubjects(m.scopes.filter((s) => s.kind === 'subject').map((s) => s.scope).join(', '));
     setUntil(m.expires_at ? m.expires_at.slice(0, 10) : '');
     setError(null);
@@ -761,7 +801,11 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
     const bad = subjectList.find((s) => !/^[A-Z]{2,6}$/.test(s));
     if (!email.trim()) return setError('Enter their email address.');
     if (bad) return setError(`"${bad}" is not a course-code prefix like CSE or PHY.`);
-    const scopes: StaffScope[] = [...calendars.map((scope) => ({ kind: 'calendar' as const, scope })), ...subjectList.map((scope) => ({ kind: 'subject' as const, scope }))];
+    const scopes: StaffScope[] = [
+      ...calendars.map((scope) => ({ kind: 'calendar' as const, scope })),
+      ...subjectList.map((scope) => ({ kind: 'subject' as const, scope })),
+      ...areaIds.map((scope) => ({ kind: 'area' as const, scope })),
+    ];
     if (!scopes.length) return setError('Choose at least one area.');
     const today = new Date(Date.now() + 6 * 3_600_000).toISOString().slice(0, 10);
     if (until && until < today) return setError('That end date has passed, so they would have no access at all. Pick today or later, or leave it empty.');
@@ -773,6 +817,7 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
       toast(`${email.trim()} is now ${isOwner && role === 'admin' ? 'an admin' : 'a rep'}. The change applies right away.`);
       setEmail('');
       setCalendars([]);
+      setAreaIds([]);
       setSubjects('');
       setUntil('');
       setError(null);
@@ -868,6 +913,22 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
                   );
                 })}
               </div>
+            </fieldset>
+          )}
+          {areaChoices.length > 0 && (
+            <fieldset className="min-w-0">
+              <legend className="label">Console areas</legend>
+              <div className="flex flex-wrap gap-1.5">
+                {areaChoices.map((a) => {
+                  const on = areaIds.includes(a.id);
+                  return (
+                    <button key={a.id} type="button" aria-pressed={on} className={`btn ${on ? 'btn-primary' : ''}`} onClick={() => setAreaIds(on ? areaIds.filter((x) => x !== a.id) : [...areaIds, a.id])}>
+                      {a.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="small muted mt-1">Student accounts need the admin role; reps can draft programmes, courses and announcements.</p>
             </fieldset>
           )}
           {subjectChoices === null ? (

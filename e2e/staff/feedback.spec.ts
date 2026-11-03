@@ -99,8 +99,8 @@ test('a student reports a bug with a screenshot; an admin replies and resolves i
     void d.dismiss();
   });
   await asStaff(adminPage, s, ADMIN);
-  await adminPage.getByRole('tab', { name: 'Reports' }).click();
-  const panel = adminPage.getByRole('tabpanel', { name: 'Reports' });
+  await adminPage.getByRole('tab', { name: 'Inbox' }).click();
+  const panel = adminPage.getByRole('tabpanel', { name: 'Inbox' });
   await panel.getByLabel('Type').selectOption('feedback');
   await expect(panel.getByText('No reports match.')).toBeVisible();
   await panel.getByLabel('Type').selectOption('bug');
@@ -150,7 +150,7 @@ test('reports stay private: another student sees none, a rep has no Reports tab,
 
   const rep = await (await browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block' })).newPage();
   await asStaff(rep, s, REP);
-  await expect(rep.getByRole('tab', { name: 'Reports' })).toHaveCount(0);
+  await expect(rep.getByRole('tab', { name: 'Inbox' })).toHaveCount(0);
 
   const visitor = await (await browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block' })).newPage();
   await visitor.clock.setFixedTime(NOW);
@@ -194,7 +194,7 @@ test('the feedback form, My reports and the Reports tab pass axe and fit a phone
   await check(page, 'my reports');
   const admin = await (await browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block', viewport: { width: 390, height: 844 } })).newPage();
   await asStaff(admin, s, ADMIN);
-  await admin.getByRole('tab', { name: 'Reports' }).click();
+  await admin.getByRole('tab', { name: 'Inbox' }).click();
   await admin.getByRole('button', { name: /A long enough report/ }).click();
   await check(admin, 'reports tab');
 });

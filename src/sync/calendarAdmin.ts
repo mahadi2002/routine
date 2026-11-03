@@ -13,7 +13,7 @@ export interface AuditEntry {
   entity_id: string | null;
   details: Record<string, unknown>;
   /** The area the entry belongs to ('calendar' series or 'subject' prefix); null for team changes. */
-  scope_kind: 'calendar' | 'subject' | null;
+  scope_kind: 'calendar' | 'subject' | 'area' | null;
   scope: string | null;
 }
 

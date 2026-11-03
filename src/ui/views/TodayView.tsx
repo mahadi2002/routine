@@ -8,6 +8,7 @@ import { greeting, ordinal, termWeek } from '../../engine/encourage';
 import { isMissedItem } from '../../engine/taskTiming';
 import { carriedNote } from '../../engine/carryOver';
 import { TermCheckinCard } from '../checkin';
+import { Announcements } from '../announcements';
 import { useToggleDone } from '../rewards';
 import { greetName } from '../../engine/profile';
 import { OlderIntakeNote } from '../profile';
@@ -75,6 +76,7 @@ export function TodayView() {
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title={name ? `${greeting(now)}, ${name}` : 'Today'} sub={`${formatDate(today, { weekday: true, year: true })} · ${when}`} />
+      <Announcements />
       {next ? <NextClassCard next={next} now={now} data={data} /> : due[0] && <NextUp item={due[0]} />}
       <TermCheckinCard />
       {!data.courses.length && <TermPlan plan={plan} />}

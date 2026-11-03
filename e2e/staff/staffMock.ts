@@ -7,7 +7,7 @@ import type { BrowserContext, Page, Route } from '@playwright/test';
  * Shared by every page given the same Server, so staff and students meet on one "server".
  */
 type Role = 'super_admin' | 'admin' | 'rep';
-type Scope = { kind: 'calendar' | 'subject'; scope: string };
+type Scope = { kind: 'calendar' | 'subject' | 'area'; scope: string };
 export interface User {
   id: string;
   email: string;
@@ -81,6 +81,13 @@ export interface Server {
   objects: Map<string, { type: string; size: number }>;
   /** Wrapped data keys by user id (update 2). */
   dataKeys: Map<string, object>;
+  /** Update 5: catalog versions, their course files, announcements, and suspended accounts. */
+  catalog: { id: string; status: 'draft' | 'published'; version: number | null; based_on: number | null; content: unknown; note: string | null; created_by: string; created_at: string; updated_at: string; published_at: string | null }[];
+  courseFiles: { version_id: string; programme_id: string; content: unknown }[];
+  announcements: { id: string; status: 'draft' | 'published' | 'archived'; title: string; body: string; programmes: string[] | null; intakes: string[] | null; starts_at: string; ends_at: string | null; created_by: string; created_at: string; updated_at: string; published_at: string | null }[];
+  suspended: Set<string>;
+  /** Student profiles by user id, for the people search and announcement audiences. */
+  profiles: Map<string, { username: string | null; programme_id: string | null; intake: string | null; setup_complete: boolean }>;
   fail?: { match: RegExp; status?: number; delayMs?: number; times?: number };
 }
 
@@ -110,7 +117,7 @@ function bundled(file: string, id: string, by: string): Version {
 }
 
 export function newServer(): Server {
-  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], objects: new Map(), dataKeys: new Map() };
+  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], objects: new Map(), dataKeys: new Map(), catalog: [], courseFiles: [], announcements: [], suspended: new Set(), profiles: new Map() };
   s.versions = [bundled('uiu-263.json', 'v-ug', 'system'), bundled('uiu-263-graduate.json', 'v-grad', 'system'), bundled('uiu-263-pharmacy.json', 'v-pharm', 'system')];
   s.templates = [
     { id: 't1', trimester_id: 'uiu-263', course_code: 'CSE 3421', section: 'A', kind: 'theory', title: 'Software Engineering', teacher: 'Dr. X', sessions: [{ days: ['SAT', 'TUE'], start: '08:30', end: '09:50', room: '330' }], verified: false, report_count: 2, author_name: null, updated_at: NOW },
@@ -416,6 +423,144 @@ export async function install(target: Page | BrowserContext, s: Server) {
       if (method === 'POST' && !s.dataKeys.has(me.id)) s.dataKeys.set(me.id, { by_password: body.by_password ?? null, by_recovery: body.by_recovery });
       if (method === 'PATCH' && s.dataKeys.has(me.id) && 'by_password' in body) Object.assign(s.dataKeys.get(me.id)!, { by_password: body.by_password });
       return json(method === 'GET' ? (s.dataKeys.has(me.id) ? [s.dataKeys.get(me.id)] : []) : method === 'POST' ? null : []);
+    }
+    // ---- Update 5: catalog, announcements, people, overview (same rules as the 20261109 migration)
+    const audit = (action: string, entity: string, id: string, details: object, area: string) =>
+      s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid ?? null, action, entity, entity_id: id, details: { ...details, area } });
+    const idParam = () => url.searchParams.get('id')?.replace('eq.', '');
+    if (path === '/rest/v1/catalog_versions') {
+      if (method === 'GET') {
+        let list = s.catalog.filter((v) => v.status === 'published' || can(s, uid, aal, 'area', 'catalog'));
+        if (url.searchParams.get('status') === 'eq.published') list = list.filter((v) => v.status === 'published').sort((a, b) => (b.version ?? 0) - (a.version ?? 0));
+        else list = [...list].reverse();
+        const limit = Number(url.searchParams.get('limit') ?? 0);
+        return json(limit ? list.slice(0, limit) : list);
+      }
+      if (method === 'POST') {
+        if (!can(s, uid, aal, 'area', 'catalog')) return deny('catalog draft');
+        const v = { id: `cat${s.catalog.length + 1}`, status: 'draft' as const, version: null, based_on: (body.based_on as number | null) ?? null, content: body.content, note: (body.note as string | null) ?? null, created_by: uid!, created_at: NOW, updated_at: NOW, published_at: null };
+        s.catalog.push(v);
+        audit('catalog.draft', 'catalog_version', v.id, {}, 'catalog');
+        return json([v]);
+      }
+      const v = s.catalog.find((x) => x.id === idParam());
+      if (!v) return json([]);
+      if (method === 'PATCH') {
+        if (v.status === 'published') return deny('a published catalog');
+        if (!(can(s, uid, aal, 'area', 'catalog', 'admin') || (can(s, uid, aal, 'area', 'catalog') && v.created_by === uid))) return deny('someone else’s catalog draft');
+        if (body.status === 'published' && !can(s, uid, aal, 'area', 'catalog', 'admin')) return json({ code: '42501', message: 'Only a catalog admin can publish.' }, 403);
+        Object.assign(v, body, { updated_at: NOW });
+        if (body.status === 'published') {
+          v.version = Math.max(0, ...s.catalog.map((x) => x.version ?? 0)) + 1;
+          v.published_at = NOW;
+        }
+        audit(body.status === 'published' ? 'catalog.published' : 'catalog.edited', 'catalog_version', v.id, { version: v.version }, 'catalog');
+        return json([v]);
+      }
+      if (method === 'DELETE') {
+        if (v.status !== 'draft' || !(can(s, uid, aal, 'area', 'catalog', 'admin') || v.created_by === uid)) return json([]);
+        s.catalog = s.catalog.filter((x) => x !== v);
+        s.courseFiles = s.courseFiles.filter((f) => f.version_id !== v.id);
+        audit('catalog.deleted', 'catalog_version', v.id, {}, 'catalog');
+        return json([{ id: v.id }]);
+      }
+    }
+    if (path === '/rest/v1/catalog_course_files') {
+      if (method === 'GET') {
+        const vid = url.searchParams.get('version_id')?.replace('eq.', '');
+        const rows = s.courseFiles
+          .map((f) => ({ ...f, v: s.catalog.find((c) => c.id === f.version_id)! }))
+          .filter((f) => f.v && (f.v.status === 'published' || can(s, uid, aal, 'area', 'catalog')))
+          .filter((f) => !vid || f.version_id === vid)
+          .filter((f) => url.searchParams.get('catalog_versions.status') !== 'eq.published' || f.v.status === 'published');
+        return json(rows.map((f) => ({ version_id: f.version_id, programme_id: f.programme_id, content: f.content, catalog_versions: { version: f.v.version, status: f.v.status } })));
+      }
+      if (method === 'POST') {
+        const v = s.catalog.find((c) => c.id === body.version_id);
+        if (!v || v.status !== 'draft' || !can(s, uid, aal, 'area', 'catalog')) return deny('course file');
+        s.courseFiles = s.courseFiles.filter((f) => !(f.version_id === v.id && f.programme_id === body.programme_id));
+        s.courseFiles.push({ version_id: v.id, programme_id: String(body.programme_id), content: body.content });
+        return route.fulfill({ status: 201, body: '' });
+      }
+    }
+    if (path === '/rest/v1/announcements') {
+      const staffView = can(s, uid, aal, 'area', 'content');
+      if (method === 'GET') {
+        if (!uid) return deny('announcements for anon');
+        const p = s.profiles.get(uid);
+        const list = s.announcements.filter(
+          (a) =>
+            staffView ||
+            (a.status === 'published' &&
+              a.starts_at <= NOW &&
+              (!a.ends_at || a.ends_at > NOW) &&
+              !!p &&
+              (!a.programmes || a.programmes.includes(p.programme_id ?? '')) &&
+              (!a.intakes || a.intakes.includes(p.intake ?? ''))),
+        );
+        return json([...list].reverse());
+      }
+      if (method === 'POST') {
+        if (!staffView) return deny('announcement draft');
+        const a = { programmes: null, intakes: null, ends_at: null, ...(body as object), id: `an${s.announcements.length + 1}`, status: 'draft' as const, created_by: uid!, created_at: new Date().toISOString(), updated_at: NOW, published_at: null } as Server['announcements'][number];
+        a.starts_at ??= new Date().toISOString();
+        s.announcements.push(a);
+        audit('announcement.draft', 'announcement', a.id, { title: a.title }, 'content');
+        return json([a]);
+      }
+      const a = s.announcements.find((x) => x.id === idParam());
+      if (!a) return json([]);
+      if (method === 'PATCH') {
+        if (!staffView) return deny('announcement edit');
+        const st = body.status as string | undefined;
+        if (st && st !== a.status && (st === 'published' || st === 'archived') && !can(s, uid, aal, 'area', 'content', 'admin'))
+          return json({ code: '42501', message: 'Only a content admin can publish or take down an announcement.' }, 403);
+        if (a.status === 'published' && (!st || st === 'published') && ['title', 'body', 'programmes', 'intakes'].some((k) => k in body)) return json({ code: '42501', message: 'Take it down first, then edit it.' }, 403);
+        Object.assign(a, body, { updated_at: NOW });
+        if (st === 'published') a.published_at = NOW;
+        audit(st && st !== 'draft' ? `announcement.${st}` : 'announcement.edited', 'announcement', a.id, { title: a.title }, 'content');
+        return json([a]);
+      }
+      if (method === 'DELETE') {
+        if (a.status !== 'draft' || !can(s, uid, aal, 'area', 'content', 'admin')) return json([]);
+        s.announcements = s.announcements.filter((x) => x !== a);
+        audit('announcement.deleted', 'announcement', a.id, { title: a.title }, 'content');
+        return json([{ id: a.id }]);
+      }
+    }
+    if (path === '/rest/v1/rpc/people_search') {
+      if (!can(s, uid, aal, 'area', 'people', 'admin')) return json({ code: '42501', message: 'Only a people admin can look up accounts.' }, 403);
+      const q = String(body.q ?? '').trim().toLowerCase();
+      if (q.length < 3) return json({ code: 'P0001', message: 'Type at least 3 characters of a username or email.' }, 400);
+      return json(
+        [...s.users.values()]
+          .filter((u) => u.email.includes(q) || (s.profiles.get(u.id)?.username ?? '').includes(q))
+          .map((u) => {
+            const p = s.profiles.get(u.id);
+            return { user_id: u.id, email: u.email, username: p?.username ?? null, programme_id: p?.programme_id ?? null, intake: p?.intake ?? null, setup_complete: p?.setup_complete ?? false, created_at: NOW, last_sign_in_at: NOW, suspended: s.suspended.has(u.id), staff_role: s.staff.get(u.id)?.role ?? null };
+          }),
+      );
+    }
+    if (path === '/rest/v1/rpc/people_suspend') {
+      if (!can(s, uid, aal, 'area', 'people', 'admin')) return json({ code: '42501', message: 'Only a people admin can suspend accounts.' }, 403);
+      const target = String(body.target);
+      if (s.staff.has(target)) return json({ code: '42501', message: 'That is a staff account: change it on the Team page.' }, 403);
+      if (String(body.why ?? '').trim().length < 3) return json({ code: 'P0001', message: 'Give a reason (it goes in the audit log).' }, 400);
+      if (body.suspend) s.suspended.add(target);
+      else s.suspended.delete(target);
+      audit(body.suspend ? 'person.suspended' : 'person.restored', 'user', target, { reason: String(body.why).trim() }, 'people');
+      return json(null);
+    }
+    if (path === '/rest/v1/rpc/staff_overview') {
+      const r = active(s, uid);
+      if (!r || aal !== 'aal2') return json({ code: '42501', message: 'Staff only.' }, 403);
+      const out: Record<string, number> = {};
+      if (r.role !== 'rep') Object.assign(out, { reports_open: s.reports.filter((x) => x.status === 'new' || x.status === 'in_progress').length, reports_new: s.reports.filter((x) => x.status === 'new').length });
+      out.calendar_drafts = s.versions.filter((v) => v.status === 'draft' || v.status === 'submitted').length;
+      if (can(s, uid, aal, 'area', 'catalog')) out.catalog_drafts = s.catalog.filter((c) => c.status === 'draft').length;
+      if (can(s, uid, aal, 'area', 'content')) out.announcements_live = s.announcements.filter((a) => a.status === 'published').length;
+      if (can(s, uid, aal, 'area', 'people', 'admin')) Object.assign(out, { accounts: s.users.size, accounts_this_week: s.users.size, setup_unfinished: [...s.profiles.values()].filter((p) => !p.setup_complete).length });
+      return json(out);
     }
     if (path.startsWith('/rest/v1/')) return json(method === 'GET' ? [] : {});
     if (path.startsWith('/storage/v1/')) return json({ Key: 'x' });
