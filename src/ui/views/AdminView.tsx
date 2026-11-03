@@ -17,6 +17,7 @@ import { ViewHeader } from './shared';
 import { TemplatesPanel } from './staffTemplates';
 import { ReportsPanel } from './staffReports';
 import { CatalogPanel } from './staffCatalog';
+import { ExamRoutinePanel, OfferedPanel } from './staffRoutines';
 import { ContentPanel } from './staffContent';
 import { OverviewPanel, type ConsoleSection } from './staffOverview';
 import { AccountsPanel } from './staffPeople';
@@ -56,9 +57,10 @@ export default function AdminView() {
   const subjects = staff.scopes.filter((s) => s.kind === 'subject').map((s) => s.scope);
   const has = (area: string, min: 'rep' | 'admin' = 'rep') => staff.role === 'super_admin' || ((min === 'rep' || staff.role === 'admin') && staff.scopes.some((s) => s.kind === 'area' && s.scope === area));
   const academic = [
-    ...(series.length ? [{ id: 'calendars', label: 'Calendars' }] : []),
+    ...(series.length ? [{ id: 'calendars', label: 'Calendars' }, { id: 'exams', label: 'Exam routine' }] : []),
     ...(subjects.length || staff.role === 'super_admin' ? [{ id: 'templates', label: 'Section templates' }] : []),
     ...(has('catalog') ? [{ id: 'catalog', label: 'Programmes and courses' }] : []),
+    ...(has('catalog', 'admin') ? [{ id: 'offered', label: 'Offered sections' }] : []),
   ];
   const people = [...(staff.role !== 'rep' ? [{ id: 'team', label: 'Team' }] : []), ...(has('people', 'admin') ? [{ id: 'accounts', label: 'Student accounts' }] : [])];
   const tabs = [
@@ -110,6 +112,18 @@ export default function AdminView() {
                 )}
                 {academicPart === 'templates' && client && <TemplatesPanel client={client} staff={staff} />}
                 {academicPart === 'catalog' && client && <CatalogPanel client={client} />}
+                {academicPart === 'offered' && client && <OfferedPanel client={client} />}
+                {academicPart === 'exams' && client && (
+                  <>
+                    {series.length > 1 && <SubNav label="Calendar" parts={series.map((s) => ({ id: s.id, label: s.label }))} value={seriesId} onChange={setSeriesId} />}
+                    <ExamRoutinePanel
+                      key={seriesId}
+                      client={client}
+                      trimesterId={seriesId === 'undergraduate' ? `uiu-${CURRENT_TRIMESTER_CODE}` : `uiu-${CURRENT_TRIMESTER_CODE}-${seriesId}`}
+                      canPublish={account.can('calendar', seriesId, 'admin')}
+                    />
+                  </>
+                )}
               </>
             )}
             {tab === 'inbox' && client && <ReportsPanel client={client} />}
@@ -727,7 +741,7 @@ function AuditLog({ client }: { client: SupabaseClient }) {
     void listAudit(client).then(setLog, () => setLog([]));
   }, [client]);
   const label = (a: AuditEntry) =>
-    ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role', 'staff.set': 'appointed or changed a staff member', 'staff.removed': 'removed a staff member', 'catalog.draft': 'started a catalog draft', 'catalog.edited': 'edited a catalog draft', 'catalog.deleted': 'deleted a catalog draft', 'catalog.published': 'published the catalog', 'announcement.draft': 'drafted an announcement', 'announcement.edited': 'edited an announcement', 'announcement.published': 'published an announcement', 'announcement.archived': 'took down an announcement', 'announcement.deleted': 'deleted an announcement draft', 'person.suspended': 'suspended an account', 'person.restored': 'restored an account' })[a.action] ?? a.action;
+    ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role', 'staff.set': 'appointed or changed a staff member', 'staff.removed': 'removed a staff member', 'catalog.draft': 'started a catalog draft', 'catalog.edited': 'edited a catalog draft', 'catalog.deleted': 'deleted a catalog draft', 'catalog.published': 'published the catalog', 'announcement.draft': 'drafted an announcement', 'announcement.edited': 'edited an announcement', 'announcement.published': 'published an announcement', 'announcement.archived': 'took down an announcement', 'announcement.deleted': 'deleted an announcement draft', 'person.suspended': 'suspended an account', 'person.restored': 'restored an account', 'feedback.status': 'changed a report’s status', 'feedback.reply': 'replied to a report', 'feedback.assigned': 'assigned a report', 'feedback.note': 'added an internal note to a report', 'feedback.reopened': 'reopened their report' })[a.action] ?? a.action;
   return (
     <section aria-labelledby="adm-audit" className="card pad flex min-w-0 flex-col gap-2">
       <h2 id="adm-audit" className="h2">
@@ -748,6 +762,7 @@ function AuditLog({ client }: { client: SupabaseClient }) {
               {typeof a.details.note === 'string' && a.details.note ? `: ${a.details.note}` : ''}
               {typeof a.details.title === 'string' ? `: “${a.details.title}”` : ''}
               {typeof a.details.reason === 'string' ? `. Reason: ${a.details.reason}` : ''}
+              {a.action.startsWith('feedback.') && typeof a.details.to === 'string' ? ` → ${a.details.to}` : ''}
             </li>
           ))}
         </ol>

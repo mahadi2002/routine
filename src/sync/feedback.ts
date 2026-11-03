@@ -19,6 +19,8 @@ export interface FeedbackReply {
   id: string;
   body: string;
   created_at: string;
+  /** A message the student added (a follow-up or a reopen), not a team reply. */
+  from_student?: boolean;
 }
 
 export interface FeedbackReport {
@@ -36,6 +38,11 @@ export interface FeedbackReport {
   updated_at: string;
   last_reply_at: string | null;
   seen_reply_at: string | null;
+  /** The admin handling it (update 6). */
+  assigned_to?: string | null;
+  reopened_count?: number;
+  /** When the student last added a message. */
+  last_student_at?: string | null;
   feedback_replies?: FeedbackReply[];
 }
 
@@ -97,7 +104,7 @@ export async function sendReport(
   return report;
 }
 
-const WITH_REPLIES = '*, feedback_replies(id, body, created_at)';
+const WITH_REPLIES = '*, feedback_replies(id, body, created_at, from_student)';
 
 export async function myReports(c: SupabaseClient, userId: string): Promise<FeedbackReport[]> {
   const { data, error } = await c.from('feedback_reports').select(WITH_REPLIES).eq('user_id', userId).order('created_at', { ascending: false });
@@ -119,6 +126,8 @@ export async function markSeen(c: SupabaseClient, id: string, lastReplyAt?: stri
 export const hasNewReply = (r: Pick<FeedbackReport, 'last_reply_at' | 'seen_reply_at'>) => !!r.last_reply_at && (!r.seen_reply_at || r.last_reply_at > r.seen_reply_at);
 
 export interface InboxFilter {
+  /** A user id, or 'none' for reports nobody is assigned to. */
+  assigned?: string;
   type?: FeedbackType;
   status?: FeedbackStatus;
   programme?: string;
@@ -132,6 +141,7 @@ export async function inbox(c: SupabaseClient, f: InboxFilter): Promise<Feedback
   if (f.status) q = q.eq('status', f.status);
   if (f.programme) q = q.eq('programme', f.programme);
   if (f.batch) q = q.eq('batch', f.batch);
+  if (f.assigned) q = f.assigned === 'none' ? q.is('assigned_to', null) : q.eq('assigned_to', f.assigned);
   const { data, error } = await q;
   if (error) throw plain(error);
   return sortReplies(data as FeedbackReport[]);
@@ -145,6 +155,53 @@ export async function setReportStatus(c: SupabaseClient, id: string, status: Fee
 
 export async function replyTo(c: SupabaseClient, reportId: string, authorId: string, body: string): Promise<void> {
   const { error } = await c.from('feedback_replies').insert({ report_id: reportId, author_id: authorId, body: body.trim() });
+  if (error) throw plain(error);
+}
+
+/** The student wrote since the team's last reply: the inbox shows it as waiting on the team. */
+export const hasNewStudentMessage = (r: Pick<FeedbackReport, 'last_student_at' | 'last_reply_at'>) => !!r.last_student_at && (!r.last_reply_at || r.last_student_at > r.last_reply_at);
+
+/** Reports closed or resolved more than this many days ago can't be reopened (the database checks it too). */
+export const REOPEN_DAYS = 30;
+export const canReopen = (r: Pick<FeedbackReport, 'status' | 'updated_at'>, now = Date.now()) =>
+  (r.status === 'resolved' || r.status === 'closed') && now - Date.parse(r.updated_at) <= REOPEN_DAYS * 86_400_000;
+
+/** The sender adds a message; a resolved or closed report reopens. Returns the report's status afterwards. */
+export async function followUp(c: SupabaseClient, reportId: string, body: string): Promise<FeedbackStatus> {
+  const { data, error } = await c.rpc('feedback_follow_up', { report: reportId, body: body.trim() });
+  if (error) throw plain(error);
+  return data as FeedbackStatus;
+}
+
+/** Admins a report can be assigned to. */
+export async function feedbackHandlers(c: SupabaseClient): Promise<{ user_id: string; email: string }[]> {
+  const { data, error } = await c.rpc('feedback_handlers');
+  if (error) throw plain(error);
+  return data as { user_id: string; email: string }[];
+}
+
+export async function assignReport(c: SupabaseClient, id: string, to: string | null): Promise<void> {
+  const { data, error } = await c.from('feedback_reports').update({ assigned_to: to }).eq('id', id).select('id');
+  if (error) throw plain(error);
+  if (!data?.length) throw new Error('You don’t have permission to do that.');
+}
+
+export interface FeedbackNote {
+  id: string;
+  author_id: string | null;
+  body: string;
+  created_at: string;
+}
+
+/** The team's internal notes on a report. Students never see them. */
+export async function reportNotes(c: SupabaseClient, reportId: string): Promise<FeedbackNote[]> {
+  const { data, error } = await c.from('feedback_notes').select('id, author_id, body, created_at').eq('report_id', reportId).order('created_at');
+  if (error) throw plain(error);
+  return data as FeedbackNote[];
+}
+
+export async function addNote(c: SupabaseClient, reportId: string, authorId: string, body: string): Promise<void> {
+  const { error } = await c.from('feedback_notes').insert({ report_id: reportId, author_id: authorId, body: body.trim() });
   if (error) throw plain(error);
 }
 

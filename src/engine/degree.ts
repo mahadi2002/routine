@@ -1,0 +1,230 @@
+/**
+ * Degree planning (update 7): the student's course record, a degree audit against their curriculum, next-term
+ * options with prerequisites and credit load, standing warnings from UIU's probation policy and the maximum
+ * duration, which retakes would raise the CGPA most, and a graduation checklist. Pure: no UI or storage imports.
+ *
+ * Policy sources: UIU Probation Policy (effective Spring 2025): CGPA 2.00 needed; below it, probation, at most three
+ * notices in consecutive terms; on probation at least 6 credits a term; 60 credits (graduate: 15) decide which rules
+ * apply. Minimum load 9 credits a term (graduate 6). Maximum duration 7 years (graduate 5). The 2.00 CGPA to graduate.
+ */
+import { codeKey, type CatalogCourse } from './catalog';
+import { gradePoints, type Letter } from './grades';
+
+/** One course the student has done, keyed in a CourseRecord by `codeKey(code)`. */
+export interface RecordEntry {
+  code: string;
+  /** Missing for a course the student marked done without a grade: it counts as passed. */
+  letter?: Letter;
+  credits?: number;
+  /** Term code it was taken in, e.g. '251'; a later term replaces an earlier one (a retake). */
+  term?: string;
+  /** Marked by the student on the degree page, rather than from a term check-in. */
+  manual?: boolean;
+}
+export type CourseRecord = Record<string, RecordEntry>;
+
+export const passed = (e: RecordEntry | undefined) => !!e && e.letter !== 'F';
+
+/** Check-in grades (oldest first) and the student's own marks; the latest term wins, and a manual mark wins over both. */
+export function mergeRecord(fromCheckins: readonly RecordEntry[], manual: CourseRecord): CourseRecord {
+  const out: CourseRecord = {};
+  for (const e of [...fromCheckins].sort((a, b) => (a.term ?? '').localeCompare(b.term ?? ''))) out[codeKey(e.code)] = e;
+  for (const [k, e] of Object.entries(manual)) out[k] = { ...e, manual: true };
+  return out;
+}
+
+const CODE = /\b([A-Z]{2,6})\s?(\d{3,4}[A-Z]?)\b/g;
+
+/** Course codes in a prerequisite as printed ("CSE 2215, CSE 2216"), plus the wording when it says more than codes. */
+export function parsePrerequisites(text: string | undefined): { codes: string[]; note?: string } {
+  if (!text?.trim()) return { codes: [] };
+  const codes = [...text.matchAll(CODE)].map((m) => `${m[1]} ${m[2]}`);
+  const rest = text.replace(CODE, '').replace(/\b(and|or)\b|[,;&/+()\s]/gi, '');
+  return { codes: [...new Set(codes)], note: rest ? text.trim() : undefined };
+}
+
+/**
+ * The credits a curriculum group asks for, from its name: "(F) Core – Programming (13 credits)", "GED, 13 courses,
+ * 38 cr". A subgroup's own figure is the last one: "Core Courses (65 credits) – Programming Compulsory (10 credits)" → 10.
+ */
+export function groupCredits(category: string | undefined): number | undefined {
+  const m = [...(category ?? '').matchAll(/(\d+(?:\.\d+)?)\s*(?:credits?|cr)\b/gi)].at(-1);
+  return m ? Number(m[1]) : undefined;
+}
+
+export type AuditState = 'passed' | 'in_progress' | 'failed' | 'todo';
+
+export interface AuditGroup {
+  name: string;
+  /** Credits the group asks for, when its name says; otherwise every course in it is needed. */
+  required?: number;
+  earned: number;
+  inProgress: number;
+  complete: boolean;
+  rows: { course: CatalogCourse; state: AuditState; letter?: Letter }[];
+}
+
+export interface DegreeAudit {
+  groups: AuditGroup[];
+  /** Credits of curriculum courses passed. */
+  earned: number;
+  inProgress: number;
+  /** Failed and not passed since (they need a retake). */
+  failed: CatalogCourse[];
+}
+
+/** Where each curriculum course stands. `inProgress` holds `codeKey`s of this term's courses. */
+export function degreeAudit(courses: readonly CatalogCourse[], record: CourseRecord, inProgress: ReadonlySet<string>): DegreeAudit {
+  const groups = new Map<string, AuditGroup>();
+  const failed: CatalogCourse[] = [];
+  for (const c of courses) {
+    const name = c.category?.trim() || 'Courses';
+    const g = groups.get(name) ?? { name, required: groupCredits(name), earned: 0, inProgress: 0, complete: false, rows: [] };
+    groups.set(name, g);
+    const e = record[codeKey(c.code)];
+    const credits = c.credits ?? e?.credits ?? 0;
+    const state: AuditState = passed(e) ? 'passed' : inProgress.has(codeKey(c.code)) ? 'in_progress' : e ? 'failed' : 'todo';
+    if (state === 'passed') g.earned += credits;
+    if (state === 'in_progress') g.inProgress += credits;
+    if (state === 'failed') failed.push(c);
+    g.rows.push({ course: c, state, letter: e?.letter });
+  }
+  for (const g of groups.values()) g.complete = g.required !== undefined ? g.earned >= g.required : g.rows.every((r) => r.state === 'passed');
+  const all = [...groups.values()];
+  return { groups: all, earned: all.reduce((n, g) => n + g.earned, 0), inProgress: all.reduce((n, g) => n + g.inProgress, 0), failed };
+}
+
+export interface PlanOption {
+  course: CatalogCourse;
+  /** Prerequisite courses not yet passed (nor, when counted, being taken now). */
+  missing: string[];
+  /** Prerequisite wording beyond course codes ("≥119 credits completed"), to check by hand. */
+  note?: string;
+  /** Failed before: this would be a retake. */
+  retake: boolean;
+}
+
+/**
+ * Courses the student could take next term: not passed and not being taken now. Prerequisites being taken now count
+ * as met when `countCurrent` (the usual case when planning before results are out).
+ */
+export function nextTermOptions(courses: readonly CatalogCourse[], record: CourseRecord, inProgress: ReadonlySet<string>, countCurrent = true): PlanOption[] {
+  const met = (code: string) => passed(record[codeKey(code)]) || (countCurrent && inProgress.has(codeKey(code)));
+  return courses
+    .filter((c) => !passed(record[codeKey(c.code)]) && !inProgress.has(codeKey(c.code)))
+    .map((c) => {
+      const p = parsePrerequisites(c.prerequisites);
+      return { course: c, missing: p.codes.filter((x) => !met(x)), note: p.note, retake: !!record[codeKey(c.code)] };
+    });
+}
+
+export type Level = 'undergraduate' | 'graduate';
+
+/** The fewest credits UIU allows in a term: 9 (graduate 6); 6 for an undergraduate on probation. */
+export function minimumLoad(level: Level, onProbation: boolean): number {
+  return level === 'graduate' || onProbation ? 6 : 9;
+}
+
+/** A problem with a planned load, or null when it's fine. */
+export function loadProblem(credits: number, level: Level, onProbation: boolean): string | null {
+  const min = minimumLoad(level, onProbation);
+  if (credits < min) return `UIU asks for at least ${min} credits a term${onProbation ? ' while on probation' : ''}. This plan has ${credits}.`;
+  return null;
+}
+
+export interface StandingAlert {
+  tone: 'danger' | 'warn';
+  title: string;
+  text: string;
+}
+
+/** Warnings from the CGPA (probation) and the time left (maximum duration). */
+export function standingAlerts(input: {
+  cgpa?: number;
+  earned: number;
+  level: Level;
+  /** Terms since the intake, this one included. */
+  termsUsed?: number;
+  maxTerms: number;
+  remainingCredits?: number;
+  termWord: 'trimester' | 'semester';
+}): StandingAlert[] {
+  const out: StandingAlert[] = [];
+  const { cgpa, earned, level } = input;
+  const cutoff = level === 'graduate' ? 15 : 60;
+  if (cgpa !== undefined && cgpa < 2) {
+    out.push({
+      tone: 'danger',
+      title: 'Your CGPA is below 2.00',
+      text:
+        `Under UIU’s probation policy that means academic probation. You get up to three ${input.termWord}s in a row to bring your CGPA to 2.00, ` +
+        `and a ${input.termWord} GPA under 2.00 while on probation can lead to dismissal` +
+        (earned >= cutoff ? ` (with ${cutoff}+ credits, the department may refer you to the Academic and Admin Committee).` : '.') +
+        ` Register at least ${minimumLoad(level, true)} credits, attend the improvement programmes, and talk to your advisor. Retaking low grades helps most.`,
+    });
+  } else if (cgpa !== undefined && cgpa < 2.25) {
+    out.push({ tone: 'warn', title: 'Your CGPA is close to 2.00', text: 'Below 2.00, UIU places you on probation. A retake of a low grade can give you room.' });
+  }
+  if (input.termsUsed !== undefined) {
+    const left = input.maxTerms - input.termsUsed;
+    const years = level === 'graduate' ? 5 : 7;
+    const credits = input.remainingCredits ? ` for ${input.remainingCredits} credits` : '';
+    if (left < 0) out.push({ tone: 'danger', title: `Past the ${years}-year limit`, text: `UIU allows ${years} years to finish this degree. Talk to your department about your options.` });
+    else if (left <= 3 && (input.remainingCredits ?? 1) > 0)
+      out.push({ tone: 'warn', title: `${left} ${input.termWord}${left === 1 ? '' : 's'} left of the ${years}-year limit`, text: `After this one, you have ${left} ${input.termWord}${left === 1 ? '' : 's'}${credits}. Plan your remaining courses with your advisor.` });
+  }
+  return out;
+}
+
+export interface RetakeGain {
+  code: string;
+  title: string;
+  from: Letter;
+  credits: number;
+  /** The CGPA if retaken with the target grade, assuming it replaces the earlier grade. */
+  cgpa: number;
+  gain: number;
+}
+
+/** Which retakes would raise the CGPA most, assuming the new grade replaces the old one (check how UIU counts it). */
+export function retakeGains(entries: readonly (RecordEntry & { title?: string })[], cgpa: number, gradedCredits: number, target: Letter): RetakeGain[] {
+  if (!gradedCredits) return [];
+  return entries
+    .filter((e): e is RecordEntry & { title?: string; letter: Letter; credits: number } => !!e.letter && !!e.credits && gradePoints(target) > gradePoints(e.letter))
+    .map((e) => {
+      const next = (cgpa * gradedCredits + e.credits * (gradePoints(target) - gradePoints(e.letter))) / gradedCredits;
+      const rounded = Math.round(next * 100) / 100;
+      return { code: e.code, title: e.title ?? '', from: e.letter, credits: e.credits, cgpa: rounded, gain: Math.round((rounded - cgpa) * 100) / 100 };
+    })
+    .sort((a, b) => b.gain - a.gain || a.code.localeCompare(b.code));
+}
+
+export interface CheckItem {
+  label: string;
+  /** null: can't be told from the app; ask the university. */
+  done: boolean | null;
+  detail: string;
+}
+
+const CAPSTONE = /internship|project|thesis|capstone|fydp/i;
+
+/** What graduating needs, ticked where the app can tell. */
+export function graduationChecklist(input: { audit: DegreeAudit; earned: number; degreeCredits?: number; cgpa?: number; minCgpa: number }): CheckItem[] {
+  const { audit, earned, degreeCredits, cgpa, minCgpa } = input;
+  const open = audit.groups.filter((g) => !g.complete);
+  const capstone = audit.groups.flatMap((g) => g.rows).filter((r) => CAPSTONE.test(r.course.title));
+  return [
+    {
+      label: 'Credits',
+      done: degreeCredits ? earned >= degreeCredits : null,
+      detail: degreeCredits ? `${earned} of ${degreeCredits} credits` : 'The programme’s total isn’t known here; check your curriculum.',
+    },
+    { label: `CGPA ${minCgpa.toFixed(2)} or more`, done: cgpa === undefined ? null : cgpa >= minCgpa, detail: cgpa === undefined ? 'Enter your grades to see it.' : `Now ${cgpa.toFixed(2)}` },
+    { label: 'Every requirement group', done: open.length === 0, detail: open.length ? `Still open: ${open.map((g) => g.name).join('; ')}` : 'All complete' },
+    { label: 'No failed course left', done: audit.failed.length === 0, detail: audit.failed.length ? `Retake: ${audit.failed.map((c) => c.code).join(', ')}` : 'None' },
+    ...(capstone.length
+      ? [{ label: 'Internship, project or thesis', done: capstone.some((r) => r.state === 'passed'), detail: capstone.map((r) => r.course.code).join(' or ') }]
+      : []),
+    { label: 'Clearance and degree application', done: null, detail: 'Ask the Registrar’s office for the steps and dates in your last term.' },
+  ];
+}
