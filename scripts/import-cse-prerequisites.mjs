@@ -61,4 +61,4 @@ for (const [id, url] of BATCHES) {
   }
   console.log(`${id}: ${added} of ${cur.courses.length} courses have prerequisites${dropped.length ? `; dropped ${dropped.join(', ')}` : ''}`);
 }
-writeFileSync(FILE, JSON.stringify(file, null, 2) + '\n');
+writeFileSync(FILE, JSON.stringify(file, null, 1) + '\n');
