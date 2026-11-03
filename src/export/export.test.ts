@@ -81,7 +81,7 @@ describe('.ics export', () => {
       { id: 'tk2', title: 'Old essay', due: '2026-11-11', done: true, updatedAt: '' },
     ];
     const items = buildAgenda({ calendar: CAL, courses: [c], occurrences, assessments: [], events: [], tasks: tasks as never }, CAL.classesStart, CAL.classesEnd);
-    const ics = buildIcs({ calendar: CAL, courses: [c], types: DEFAULT_EVENT_TYPES, items, showRoom: false, showTeacher: false, reminders: { class: [15], assessment: [], task: [1440, 60], event: [], official: [] } });
+    const ics = buildIcs({ calendar: CAL, courses: [c], types: DEFAULT_EVENT_TYPES, items, showRoom: false, showTeacher: false, reminders: { class: [15], assessment: [], task: [1440, 60], event: [], deadline: [], official: [] } });
     const evs = vevents(ics);
     const series = evs.find((e) => e.includes('CATEGORIES:Class'))!;
     expect(series.filter((l) => l.startsWith('TRIGGER'))).toEqual(['TRIGGER:-PT15M']);

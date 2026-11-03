@@ -99,8 +99,8 @@ test('a student reports a bug with a screenshot; an admin replies and resolves i
     void d.dismiss();
   });
   await asStaff(adminPage, s, ADMIN);
-  await adminPage.getByRole('tab', { name: 'Reports' }).click();
-  const panel = adminPage.getByRole('tabpanel', { name: 'Reports' });
+  await adminPage.getByRole('tab', { name: 'Inbox' }).click();
+  const panel = adminPage.getByRole('tabpanel', { name: 'Inbox' });
   await panel.getByLabel('Type').selectOption('feedback');
   await expect(panel.getByText('No reports match.')).toBeVisible();
   await panel.getByLabel('Type').selectOption('bug');
@@ -150,7 +150,7 @@ test('reports stay private: another student sees none, a rep has no Reports tab,
 
   const rep = await (await browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block' })).newPage();
   await asStaff(rep, s, REP);
-  await expect(rep.getByRole('tab', { name: 'Reports' })).toHaveCount(0);
+  await expect(rep.getByRole('tab', { name: 'Inbox' })).toHaveCount(0);
 
   const visitor = await (await browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block' })).newPage();
   await visitor.clock.setFixedTime(NOW);
@@ -194,7 +194,54 @@ test('the feedback form, My reports and the Reports tab pass axe and fit a phone
   await check(page, 'my reports');
   const admin = await (await browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block', viewport: { width: 390, height: 844 } })).newPage();
   await asStaff(admin, s, ADMIN);
-  await admin.getByRole('tab', { name: 'Reports' }).click();
+  await admin.getByRole('tab', { name: 'Inbox' }).click();
   await admin.getByRole('button', { name: /A long enough report/ }).click();
   await check(admin, 'reports tab');
+});
+
+test('the workflow: assign, internal notes the student never sees, resolve, and the student reopens with a message', async ({ page, browser }) => {
+  const s = server();
+  await asStudent(page, s);
+  await page.getByRole('button', { name: 'Feedback' }).click();
+  await page.getByRole('dialog', { name: 'Send feedback' }).getByLabel('What went wrong?').fill('TEST The exam date on Today is a day early.');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(page.getByText('Thanks. Replies will show in My reports.')).toBeVisible();
+
+  const admin = await (await browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block' })).newPage();
+  await asStaff(admin, s, ADMIN);
+  await admin.getByRole('tab', { name: 'Inbox' }).click();
+  const panel = admin.getByRole('tabpanel', { name: 'Inbox' });
+  await panel.getByRole('button', { name: /The exam date on Today/ }).click();
+  await panel.getByLabel('Assigned to').selectOption({ label: `Me (${ADMIN.email})` });
+  await expect(admin.getByText(`Assigned to ${ADMIN.email}.`)).toBeVisible();
+  await panel.getByLabel('Add a note for the team').fill('TEST Same as the Sunday off-by-one bug.');
+  await panel.getByRole('button', { name: 'Add note' }).click();
+  await expect(panel.getByRole('region', { name: 'Internal notes' })).toContainText('TEST Same as the Sunday off-by-one bug.');
+  await panel.getByRole('group', { name: 'Status' }).getByRole('button', { name: 'Resolved' }).click();
+  await expect(admin.getByText('Marked resolved')).toBeVisible();
+
+  // The student never sees the note; they reopen it with a message.
+  await page.goto('/#/reports');
+  await page.getByRole('button', { name: /The exam date on Today/ }).click();
+  await expect(page.getByText('Same as the Sunday off-by-one bug')).toHaveCount(0);
+  await page.getByLabel('Still a problem? Tell the team').fill('TEST Still a day early after the update.');
+  await page.getByRole('button', { name: 'Reopen and send' }).click();
+  await expect(page.getByText('Reopened. The team will take another look.')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Replies' })).toContainText('You ·');
+  expect(s.reports[0]).toMatchObject({ status: 'in_progress', reopened_count: 1 });
+
+  // The admin sees it waiting, in their own list, with the student's message marked as theirs.
+  await admin.reload();
+  await admin.getByRole('tab', { name: 'Inbox' }).click();
+  await panel.getByLabel('Assigned', { exact: true }).selectOption('me');
+  const row = panel.getByRole('button', { name: /The exam date on Today/ });
+  await expect(row).toContainText('New message');
+  await expect(row).toContainText('reopened');
+  await row.click();
+  await expect(panel.getByRole('region', { name: 'Conversation' })).toContainText('Student ·');
+  // The report being worked on stays in view whatever the filter; closed, the filter applies.
+  await row.click();
+  await panel.getByLabel('Assigned', { exact: true }).selectOption('none');
+  await expect(panel.getByText('No reports match.')).toBeVisible();
+  expect(s.audit.filter((a) => a.entity === 'feedback_report').map((a) => a.action)).toEqual(['feedback.assigned', 'feedback.note', 'feedback.status', 'feedback.reopened']);
 });

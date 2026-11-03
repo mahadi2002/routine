@@ -7,7 +7,12 @@ create role service_role nologin noinherit bypassrls;
 create schema auth;
 grant usage on schema auth to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
-create table auth.users (id uuid primary key, email text, raw_app_meta_data jsonb default '{}'::jsonb);
+create table auth.users (
+  id uuid primary key, email text, raw_app_meta_data jsonb default '{}'::jsonb,
+  created_at timestamptz default now(), last_sign_in_at timestamptz, banned_until timestamptz
+);
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users (id) on delete cascade);
+create table auth.refresh_tokens (id bigint generated always as identity primary key, token text, user_id varchar(255), revoked boolean default false);
 create table auth.mfa_factors (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,

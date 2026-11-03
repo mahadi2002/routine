@@ -190,6 +190,7 @@ test('a draft is revised, approved by the super admin, and the app picks up the 
 
   await page.goto('/#/admin');
   await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toBeVisible();
+  await page.getByRole('tab', { name: 'Academic' }).click();
   // The super admin works on every calendar series.
   for (const label of ['Undergraduate calendar', 'Graduate calendar', 'Pharmacy calendar']) await expect(page.getByRole('button', { name: label, exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: new RegExp(`Version ${B}`) })).toBeVisible();
@@ -258,10 +259,12 @@ test('a rep drafts and submits but cannot publish or manage the team', async ({ 
   mockSupabase(page, { ...UG_REP });
   await page.goto('/#/admin');
   await expect(page.getByText('Rep · Undergraduate calendar')).toBeVisible();
+  await page.getByRole('tab', { name: 'Academic' }).click();
   await page.getByRole('button', { name: 'New draft' }).click();
   await expect(page.getByRole('button', { name: 'Submit for approval' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Approve and publish/ })).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'Team' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'People' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Inbox' })).toHaveCount(0);
 });
 
 test('staff set up two-step sign-in before the staff tools open', async ({ page }) => {
@@ -272,10 +275,10 @@ test('staff set up two-step sign-in before the staff tools open', async ({ page 
   await expect(page.getByRole('heading', { name: 'Set up two-step sign-in' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'QR code for your authenticator app' })).toBeVisible();
   await expect(page.getByText('JBSWY3DPEHPK3PXP')).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Calendars' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Academic' })).toHaveCount(0);
   await page.getByLabel('6-digit code').fill('123 456');
   await page.getByRole('button', { name: 'Turn on' }).click();
-  await expect(page.getByRole('tab', { name: 'Calendars' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Academic' })).toBeVisible();
 });
 
 test('the super admin appoints an admin with areas from the Team tab', async ({ page }) => {
@@ -283,7 +286,7 @@ test('the super admin appoints an admin with areas from the Team tab', async ({ 
   await signInAs(page, 'owner@example.com');
   const { appointed } = mockSupabase(page, { ...OWNER });
   await page.goto('/#/admin');
-  await page.getByRole('tab', { name: 'Team' }).click();
+  await page.getByRole('tab', { name: 'People' }).click();
   await expect(page.getByText('owner@example.com (you)')).toBeVisible();
   await expect(page.getByText('Rep · Undergraduate calendar')).toBeVisible();
   const form = page.getByRole('region', { name: 'Appoint an admin or rep' });
@@ -330,6 +333,7 @@ test('the staff screen has no overflow, clipping or overlap from 320px to 1440px
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/#/admin');
     await page.reload();
+    await page.getByRole('tab', { name: 'Academic' }).click();
     await page.getByRole('button', { name: new RegExp(`Version ${B}`) }).click();
     await expect(page.getByRole('region', { name: 'Preview' })).toBeVisible();
     problems.push(...(await page.evaluate(audit)).map((p) => `${w}: ${p.kind} ${p.detail}`));
@@ -344,12 +348,12 @@ test('subject staff verify shared section templates in the staff console', async
   const { templateEdits } = mockSupabase(page, { role: 'rep', scopes: [{ kind: 'subject', scope: 'CSE' }], mfa_ok: true });
   await page.goto('/#/admin');
   // Tabs follow the ARIA pattern: arrow keys move and select, and the panel is labelled by its tab.
-  await page.getByRole('tab', { name: 'Templates' }).click();
+  await page.getByRole('tab', { name: 'Academic' }).click();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Audit log' })).toBeFocused();
   await expect(page.getByRole('tabpanel', { name: 'Audit log' })).toBeVisible();
   await page.keyboard.press('ArrowLeft');
-  await expect(page.getByRole('tab', { name: 'Templates', selected: true })).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'Academic', selected: true })).toBeFocused();
   const row = page.getByRole('listitem').filter({ hasText: 'CSE 3421' });
   await expect(row).toContainText('Reported 2×');
   await expect(row).toContainText('Sat+Tue 8:30 AM–9:50 AM · 330');

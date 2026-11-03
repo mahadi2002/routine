@@ -39,8 +39,10 @@ export type Route =
   | 'terms'
   | 'admin'
   /** The student's feedback and bug reports, with the team's replies. */
-  | 'reports';
-const ROUTES: readonly Route[] = ['today', 'week', 'month', 'trimester', 'courses', 'tasks', 'profile', 'developer', 'calculator', 'marks', 'export', 'settings', 'search', 'privacy', 'terms', 'admin', 'reports'];
+  | 'reports'
+  /** Degree audit, next-term planner, retakes and the graduation checklist. */
+  | 'degree';
+const ROUTES: readonly Route[] = ['today', 'week', 'month', 'trimester', 'courses', 'tasks', 'profile', 'developer', 'calculator', 'marks', 'export', 'settings', 'search', 'privacy', 'terms', 'admin', 'reports', 'degree'];
 
 /** Pages anyone can open without signing in. */
 export const PUBLIC_ROUTES: readonly Route[] = ['privacy', 'terms', 'developer'];

@@ -69,7 +69,16 @@ export async function unlockWhenAsked(page: Page, password: string) {
  * Every test fails if the page breaks the Content-Security-Policy from `_headers`. The main
  * e2e server is the Cloudflare preview (workerd), so the real deployed headers apply.
  */
-export const test = base.extend<{ cspViolations: void; autoProfile: boolean; profileHandler: void; autoRecoveryCode: boolean; recoveryCodeHandler: void }>({
+export const test = base.extend<{ cspViolations: void; autoProfile: boolean; profileHandler: void; autoRecoveryCode: boolean; recoveryCodeHandler: void; showWhatsNew: boolean; whatsNewHandler: void }>({
+  /** Set to true to test the What's new card; otherwise it counts as seen, so it never covers what a test clicks. */
+  showWhatsNew: [false, { option: true }],
+  whatsNewHandler: [
+    async ({ page, showWhatsNew }, use) => {
+      if (!showWhatsNew) await page.addInitScript(() => localStorage.setItem('routine-whats-new-seen', '9999-12-31'));
+      await use();
+    },
+    { auto: true },
+  ],
   /** Set to false to test the recovery code dialog itself. */
   autoRecoveryCode: [true, { option: true }],
   recoveryCodeHandler: [

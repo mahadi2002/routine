@@ -35,6 +35,8 @@ async function signIn(page: Page, s: Server, id: string) {
   await page.getByLabel('6-digit code').fill('123456');
   await page.getByRole('button', { name: /^(Continue|Turn on)$/ }).click();
   await expect(page.getByRole('heading', { name: 'Staff', level: 1 })).toBeVisible();
+  // The console opens on Overview; these checks are about calendars.
+  await page.getByRole('tab', { name: 'Academic' }).click();
 }
 
 test('A-01: a rep sees someone else’s draft read-only; a refused delete is never reported as done', async ({ page }) => {
@@ -100,7 +102,7 @@ test('A-04 and A-07: Team refuses an end date in the past and saves once on a do
   seed(s);
   addUser(s, 'test+helper@routine.test', 'test only helper river', undefined, false);
   await signIn(page, s, 'owner');
-  await page.getByRole('tab', { name: 'Team' }).click();
+  await page.getByRole('tab', { name: 'People' }).click();
   const form = page.getByRole('region', { name: 'Appoint an admin or rep' });
   await form.getByLabel('Email').fill('test+helper@routine.test');
   await form.getByRole('button', { name: 'Graduate calendar', exact: true }).click();

@@ -1174,7 +1174,8 @@
      "title": "English II",
      "kind": "theory",
      "credits": 3,
-     "category": "(A) Language (6 credits)"
+     "category": "(A) Language (6 credits)",
+     "prerequisites": "ENG 1011"
     },
     {
      "code": "SOC 2101",
@@ -1188,7 +1189,8 @@
      "title": "Project Management",
      "kind": "theory",
      "credits": 3,
-     "category": "(B) General Education (17 credits) – Compulsory (8 credits)"
+     "category": "(B) General Education (17 credits) – Compulsory (8 credits)",
+     "prerequisites": "CSE 3411"
     },
     {
      "code": "BDS 1201",
@@ -1328,21 +1330,24 @@
      "title": "Calculus and Linear Algebra",
      "kind": "theory",
      "credits": 3,
-     "category": "(D) Mathematics (12 credits)"
+     "category": "(D) Mathematics (12 credits)",
+     "prerequisites": "MATH 1151"
     },
     {
      "code": "MATH 2201",
      "title": "Coordinate Geometry and Vector Analysis",
      "kind": "theory",
      "credits": 3,
-     "category": "(D) Mathematics (12 credits)"
+     "category": "(D) Mathematics (12 credits)",
+     "prerequisites": "MATH 1151"
     },
     {
      "code": "MATH 2205",
      "title": "Probability and Statistics",
      "kind": "theory",
      "credits": 3,
-     "category": "(D) Mathematics (12 credits)"
+     "category": "(D) Mathematics (12 credits)",
+     "prerequisites": "MATH 1151"
     },
     {
      "code": "EEE 2113",
@@ -1384,49 +1389,56 @@
      "title": "Structured Programming Language",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)"
+     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)",
+     "prerequisites": "CSE 1110"
     },
     {
      "code": "CSE 1112",
      "title": "Structured Programming Language Laboratory",
      "kind": "lab",
      "credits": 1,
-     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)"
+     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)",
+     "prerequisites": "CSE 1110"
     },
     {
      "code": "CSE 1115",
      "title": "Object Oriented Programming",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)"
+     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)",
+     "prerequisites": "CSE 1111"
     },
     {
      "code": "CSE 1116",
      "title": "Object Oriented Programming Laboratory",
      "kind": "lab",
      "credits": 1,
-     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)"
+     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)",
+     "prerequisites": "CSE 1112"
     },
     {
      "code": "CSE 2118",
      "title": "Advanced Object Oriented Programming Laboratory",
      "kind": "lab",
      "credits": 1,
-     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)"
+     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)",
+     "prerequisites": "CSE 1116"
     },
     {
      "code": "CSE 4165",
      "title": "Web Programming",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Programming Optional (Any one: 3 credits)"
+     "category": "(F) Core Courses (65 credits) – Programming Optional (Any one: 3 credits)",
+     "prerequisites": "CSE 2118"
     },
     {
      "code": "CSE 4181",
      "title": "Mobile Application Development",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Programming Optional (Any one: 3 credits)"
+     "category": "(F) Core Courses (65 credits) – Programming Optional (Any one: 3 credits)",
+     "prerequisites": "CSE 2118"
     },
     {
      "code": "CSE 1325",
@@ -1447,7 +1459,8 @@
      "title": "Computer Architecture",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Hardware (11 credits)"
+     "category": "(F) Core Courses (65 credits) – Hardware (11 credits)",
+     "prerequisites": "CSE 1325"
     },
     {
      "code": "CSE 4325",
@@ -1489,7 +1502,8 @@
      "title": "Data Structure and Algorithms II",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Logics and Algorithms (14 credits)"
+     "category": "(F) Core Courses (65 credits) – Logics and Algorithms (14 credits)",
+     "prerequisites": "CSE 2215"
     },
     {
      "code": "CSE 2218",
@@ -1524,7 +1538,8 @@
      "title": "Software Engineering",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Software Engineering (8 credits)"
+     "category": "(F) Core Courses (65 credits) – Software Engineering (8 credits)",
+     "prerequisites": "CSE 3411"
     },
     {
      "code": "CSE 3422",
@@ -1538,7 +1553,8 @@
      "title": "Computer Security",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Systems (19 credits)"
+     "category": "(F) Core Courses (65 credits) – Systems (19 credits)",
+     "prerequisites": "CSE 3711"
     },
     {
      "code": "CSE 3521",
@@ -1587,7 +1603,8 @@
      "title": "Artificial Intelligence",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Systems (19 credits)"
+     "category": "(F) Core Courses (65 credits) – Systems (19 credits)",
+     "prerequisites": "MATH 2205"
     },
     {
      "code": "CSE 3812",
@@ -1601,42 +1618,48 @@
      "title": "Mathematical Analysis for Computer Science",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "MATH 2205, CSE 2213"
     },
     {
      "code": "CSE 4633",
      "title": "Basic Graph Theory",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 2213, CSE 2217"
     },
     {
      "code": "CSE 4655",
      "title": "Algorithm Engineering",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 2217"
     },
     {
      "code": "CSE 4611",
      "title": "Compiler Design",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 2233"
     },
     {
      "code": "CSE 4613",
      "title": "Computational Geometry",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "MATH 2201, CSE 2213"
     },
     {
      "code": "CSE 4621",
      "title": "Computer Graphics",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "MATH 2183, MATH 2201"
     },
     {
      "code": "CSE 3715",
@@ -1650,42 +1673,48 @@
      "title": "Wireless and Cellular Communication",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3715, CSE 3711"
     },
     {
      "code": "CSE 4793",
      "title": "Advanced Network Services and Management",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3711"
     },
     {
      "code": "CSE 4783",
      "title": "Cryptography",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 2213"
     },
     {
      "code": "CSE 4777",
      "title": "Networks Security",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3711"
     },
     {
      "code": "CSE 4763",
      "title": "Electronic Business",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3711"
     },
     {
      "code": "CSE 4547",
      "title": "Multimedia Systems Design",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3711"
     },
     {
      "code": "CSE 4519",
@@ -1699,7 +1728,8 @@
      "title": "Simulation and Modeling",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "MATH 2205"
     },
     {
      "code": "CSE 4587",
@@ -1713,21 +1743,24 @@
      "title": "Advanced Database Management Systems",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3521"
     },
     {
      "code": "CSE 4889",
      "title": "Machine Learning",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3811"
     },
     {
      "code": "CSE 4891",
      "title": "Data Mining",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3811"
     },
     {
      "code": "CSE 4893",
@@ -1741,14 +1774,16 @@
      "title": "Digital Image Processing",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 4889"
     },
     {
      "code": "CSE 4817",
      "title": "Big Data Analytics",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 4889"
     },
     {
      "code": "CSE 4451",
@@ -1769,7 +1804,8 @@
      "title": "Software Testing and Quality Assurance",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3421"
     },
     {
      "code": "CSE 4485",
@@ -1790,7 +1826,8 @@
      "title": "Real-time Embedded Systems",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 4325"
     },
     {
      "code": "CSE 4327",
@@ -1804,14 +1841,16 @@
      "title": "Robotics",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 4325, CSE 3811"
     },
     {
      "code": "CSE 4397",
      "title": "Interfacing",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 4325"
     },
     {
      "code": "CSE 4941",
@@ -2165,7 +2204,8 @@
      "title": "English II",
      "kind": "theory",
      "credits": 3,
-     "category": "(A) Language (6 credits)"
+     "category": "(A) Language (6 credits)",
+     "prerequisites": "ENG 1011"
     },
     {
      "code": "SOC 2101",
@@ -2179,7 +2219,8 @@
      "title": "Project Management",
      "kind": "theory",
      "credits": 3,
-     "category": "(B) General Education (14 credits) – Compulsory (8 credits)"
+     "category": "(B) General Education (14 credits) – Compulsory (8 credits)",
+     "prerequisites": "CSE 3411"
     },
     {
      "code": "BDS 1201",
@@ -2277,21 +2318,24 @@
      "title": "Calculus and Linear Algebra",
      "kind": "theory",
      "credits": 3,
-     "category": "(D) Mathematics (12 credits)"
+     "category": "(D) Mathematics (12 credits)",
+     "prerequisites": "MATH 1151"
     },
     {
      "code": "MATH 2201",
      "title": "Coordinate Geometry and Vector Analysis",
      "kind": "theory",
      "credits": 3,
-     "category": "(D) Mathematics (12 credits)"
+     "category": "(D) Mathematics (12 credits)",
+     "prerequisites": "MATH 1151"
     },
     {
      "code": "MATH 2205",
      "title": "Probability and Statistics",
      "kind": "theory",
      "credits": 3,
-     "category": "(D) Mathematics (12 credits)"
+     "category": "(D) Mathematics (12 credits)",
+     "prerequisites": "MATH 1151"
     },
     {
      "code": "EEE 2113",
@@ -2340,14 +2384,16 @@
      "title": "Structured Programming Language Laboratory",
      "kind": "lab",
      "credits": 1,
-     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)"
+     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)",
+     "prerequisites": "CSE 1110"
     },
     {
      "code": "CSE 1115",
      "title": "Object Oriented Programming",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)"
+     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)",
+     "prerequisites": "CSE 1111"
     },
     {
      "code": "CSE 1116",
@@ -2361,21 +2407,24 @@
      "title": "Advanced Object Oriented Programming Laboratory",
      "kind": "lab",
      "credits": 1,
-     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)"
+     "category": "(F) Core Courses (65 credits) – Programming Compulsory (10 credits)",
+     "prerequisites": "CSE 1116"
     },
     {
      "code": "CSE 4165",
      "title": "Web Programming",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Programming Optional (Any one: 3 credits)"
+     "category": "(F) Core Courses (65 credits) – Programming Optional (Any one: 3 credits)",
+     "prerequisites": "CSE 2118"
     },
     {
      "code": "CSE 4181",
      "title": "Mobile Application Development",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Programming Optional (Any one: 3 credits)"
+     "category": "(F) Core Courses (65 credits) – Programming Optional (Any one: 3 credits)",
+     "prerequisites": "CSE 2118"
     },
     {
      "code": "CSE 1325",
@@ -2396,7 +2445,8 @@
      "title": "Computer Architecture",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Hardware (11 credits)"
+     "category": "(F) Core Courses (65 credits) – Hardware (11 credits)",
+     "prerequisites": "CSE 1325"
     },
     {
      "code": "CSE 4325",
@@ -2438,7 +2488,8 @@
      "title": "Data Structure and Algorithms II",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Logics and Algorithms (14 credits)"
+     "category": "(F) Core Courses (65 credits) – Logics and Algorithms (14 credits)",
+     "prerequisites": "CSE 2215"
     },
     {
      "code": "CSE 2218",
@@ -2473,7 +2524,8 @@
      "title": "Software Engineering",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Software Engineering (8 credits)"
+     "category": "(F) Core Courses (65 credits) – Software Engineering (8 credits)",
+     "prerequisites": "CSE 3411"
     },
     {
      "code": "CSE 3422",
@@ -2487,7 +2539,8 @@
      "title": "Computer Security",
      "kind": "theory",
      "credits": 3,
-     "category": "(F) Core Courses (65 credits) – Systems (19 credits)"
+     "category": "(F) Core Courses (65 credits) – Systems (19 credits)",
+     "prerequisites": "CSE 3711"
     },
     {
      "code": "CSE 3521",
@@ -2550,14 +2603,16 @@
      "title": "Mathematical Analysis for Computer Science",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "MATH 2205, CSE 2213"
     },
     {
      "code": "CSE 4633",
      "title": "Basic Graph Theory",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 2213, CSE 2217"
     },
     {
      "code": "CSE 4655",
@@ -2571,21 +2626,24 @@
      "title": "Compiler Design",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 2233"
     },
     {
      "code": "CSE 4613",
      "title": "Computational Geometry",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "MATH 2201, CSE 2213"
     },
     {
      "code": "CSE 4621",
      "title": "Computer Graphics",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "MATH 2183, MATH 2201"
     },
     {
      "code": "CSE 3715",
@@ -2599,7 +2657,8 @@
      "title": "Wireless and Cellular Communication",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3715, CSE 3711"
     },
     {
      "code": "CSE 4793",
@@ -2620,21 +2679,24 @@
      "title": "Networks Security",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3711"
     },
     {
      "code": "CSE 4763",
      "title": "Electronic Business",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3711"
     },
     {
      "code": "CSE 4547",
      "title": "Multimedia Systems Design",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3711"
     },
     {
      "code": "CSE 4519",
@@ -2648,7 +2710,8 @@
      "title": "Simulation and Modeling",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "MATH 2205"
     },
     {
      "code": "CSE 4521",
@@ -2669,7 +2732,8 @@
      "title": "Advanced Database Management Systems",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3521"
     },
     {
      "code": "CSE 4889",
@@ -2704,7 +2768,8 @@
      "title": "Big Data Analytics",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 4883"
     },
     {
      "code": "CSE 4451",
@@ -2725,7 +2790,8 @@
      "title": "Software Testing and Quality Assurance",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 3421"
     },
     {
      "code": "CSE 4485",
@@ -2746,7 +2812,8 @@
      "title": "Real-time Embedded Systems",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 4325"
     },
     {
      "code": "CSE 4327",
@@ -2760,14 +2827,16 @@
      "title": "Robotics",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 4325"
     },
     {
      "code": "CSE 4397",
      "title": "Interfacing",
      "kind": "theory",
      "credits": 3,
-     "category": "(G) Elective Courses (Any five: 15 credits)"
+     "category": "(G) Elective Courses (Any five: 15 credits)",
+     "prerequisites": "CSE 4325"
     },
     {
      "code": "CSE 4941",

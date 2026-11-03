@@ -5,9 +5,12 @@
 export type StaffRole = 'super_admin' | 'admin' | 'rep';
 
 export interface StaffScope {
-  /** 'calendar': an academic calendar series; 'subject': section templates for a course-code prefix. */
-  kind: 'calendar' | 'subject';
-  /** 'undergraduate' / 'graduate' / 'pharmacy', or a prefix such as 'CSE'. */
+  /**
+   * 'calendar': an academic calendar series; 'subject': section templates for a course-code prefix; 'area': a part of
+   * the console ('catalog' programmes and courses, 'content' announcements, 'people' student accounts).
+   */
+  kind: 'calendar' | 'subject' | 'area';
+  /** 'undergraduate' / 'graduate' / 'pharmacy', a prefix such as 'CSE', or an area id. */
   scope: string;
 }
 
@@ -28,6 +31,14 @@ export const CALENDAR_SERIES = [
   { id: 'graduate', label: 'Graduate calendar' },
   { id: 'pharmacy', label: 'Pharmacy calendar' },
 ] as const;
+
+/** Console areas staff can be assigned to (staff_scopes kind 'area'). */
+export const STAFF_AREAS = [
+  { id: 'catalog', label: 'Programmes and courses' },
+  { id: 'content', label: 'Announcements' },
+  { id: 'people', label: 'Student accounts' },
+] as const;
+export type StaffArea = (typeof STAFF_AREAS)[number]['id'];
 
 /** Same rule as private.can(): the super admin may act everywhere; others need the role and the area. */
 export function staffCan(staff: StaffInfo | null, kind: StaffScope['kind'], scope: string, minRole: StaffRole = 'rep'): boolean {
@@ -56,5 +67,6 @@ export function assignableScopes(staff: StaffInfo | null): StaffScope[] | 'any' 
 
 export function scopeLabel(s: StaffScope): string {
   if (s.kind === 'calendar') return CALENDAR_SERIES.find((c) => c.id === s.scope)?.label ?? `${s.scope} calendar`;
+  if (s.kind === 'area') return STAFF_AREAS.find((a) => a.id === s.scope)?.label ?? s.scope;
   return `${s.scope} templates`;
 }

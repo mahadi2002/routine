@@ -2,6 +2,8 @@ import { IDBKeyRange as MemoryKeyRange, indexedDB as memoryIndexedDB } from 'fak
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RoutineDB } from './db/db';
+import { CATALOG } from './db/repo';
+import { applyPublishedCatalog } from './sync/publishedCatalog';
 import { copyLegacyData } from './sync/vault';
 import './index.css';
 import { App } from './ui/App';
@@ -15,6 +17,8 @@ import { DataProvider } from './ui/data';
 const db = accountsConfigured ? new RoutineDB('routine-session', { indexedDB: memoryIndexedDB, IDBKeyRange: MemoryKeyRange }) : new RoutineDB();
 // Data from before encryption is copied in (and deleted once it's sealed in the vault).
 if (accountsConfigured) await copyLegacyData(db).catch(() => false);
+// Programmes and course lists staff published replace the bundled ones (the account fetches newer ones for next time).
+if (accountsConfigured) applyPublishedCatalog(CATALOG);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
