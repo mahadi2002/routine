@@ -4,7 +4,7 @@ import { ViewHeader } from './shared';
 export function TermsView() {
   return (
     <article className="flex min-w-0 max-w-[48rem] flex-col gap-3">
-      <ViewHeader title="Terms of use" sub="Plain language. Last changed 6 November 2026." />
+      <ViewHeader title="Terms of use" sub="Plain language. Last changed 4 November 2026." />
       <section className="card pad flex flex-col gap-2">
         <h2 className="h2">What রুটিন is</h2>
         <p>
