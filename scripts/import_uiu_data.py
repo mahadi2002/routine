@@ -161,6 +161,11 @@ def import_plans(path):
 # totals of bundled batches. Each figure is from the department's curriculum PDF (checked 1 Nov 2026). The older
 # BSCSE batches' course lists and plans come from those PDFs: run scripts/import-cse-curricula.mjs after this script.
 BATCH_RULES = {
+    "bba": [
+        {"id": "spring-2023-onwards", "degreeCredits": 125, "source": "https://sobe.uiu.ac.bd/bba/program-requirements/batch-spring-2023-to-onwards/"},
+        {"id": "spring-2021-fall-2022", "degreeCredits": 124, "source": "https://sobe.uiu.ac.bd/bba/program-requirements/batch-spring-2021-to-fall-2022/"},
+        {"id": "fall-2018-fall-2020", "degreeCredits": 120, "source": "https://sobe.uiu.ac.bd/bba/program-requirements/batch-fall-2018-to-fall-2020/"}
+    ],
     "cse": [
         {
             "id": "summer-2026-onwards",
@@ -203,9 +208,40 @@ BATCH_RULES = {
 # Programme totals the spreadsheet doesn't state, from the school's own pages (checked 3 Nov 2026).
 PROGRAMME_RULES = {
     # "Completion of 125 credit hours": https://sobe.uiu.ac.bd/?p=1276 (BBA in AIS, Spring 2023 onward)
+    # "Total credits : 125" (Spring 2023 onward): https://sobe.uiu.ac.bd/?p=1259; the spreadsheet says 123.
+    "bba": {"degreeCredits": 125},
     "bba-ais": {"degreeCredits": 125},
     # "An 18 months long 39 credit hours MDS program": https://sohss.uiu.ac.bd/?p=1376
     "mds": {"degreeCredits": 39},
+}
+
+
+# The spreadsheet's BSECO Fall 2018-Fall 2020 course list has no credits. Each course takes its credits from the same
+# code in the other curricula; these three appear nowhere else. Every category then adds up to the totals its heading
+# states (required GED 27, core 19 courses 57, optional and open electives 3 each).
+CREDIT_FILL = {
+    ('eco', 'Fall 2018-Fall 2020'): {'ECO 2304': 3, 'ECO 2305': 3, 'ECO 3341': 3},
+    # Blank on https://sobe.uiu.ac.bd/economics/course-summary/; the core's 60 credits make it 3.
+    ('eco', 'Course Summary (web)'): {'ECO 1374': 3, 'BST 2216': 3},
+}
+
+# Trimester plans the spreadsheet lacks, by course code (the curriculum's own code where the page pairs an old and new one).
+# BSECO Fall 2026 onwards: https://sobe.uiu.ac.bd/economics/course-plan/ (122 credits, the degree's total).
+PLAN_FILL = {
+    ('eco', 'Fall 2026 onwards'): [
+        ['ECO 1304', 'ECO 1301', 'ENG 1011'],
+        ['ECO 1335', 'ENG 1013', 'ECO 1302'],
+        ['ECO 2307', 'CST 1206', 'BDS 1201', 'BUS 1102'],
+        ['ECO 1376', 'ECO 2316', 'ECO 2319'],
+        ['ECO 3305', 'ECO 3306', 'BUS 2112'],
+        ['ECO 3362', 'ECO 3310', 'ECO 2365'],
+        ['ECO 3350', 'ECO 3373', 'ACN 1205', 'Open Elective 1'],
+        ['ECO 3325', 'ECO 3374', 'Open Elective 2', 'Open Elective 3'],
+        ['ECO 3361', 'ECO 2320', 'Open Elective 4', 'Optional GED 1'],
+        ['ECO 3313', 'ECO 4350', 'Optional GED 2', 'Open Elective 5'],
+        ['ECO 4390', 'Open Elective 6', 'Open Elective 7', 'Open Elective 8'],
+        ['ECO 4396', 'Open Elective 9'],
+    ],
 }
 
 
@@ -251,9 +287,18 @@ def write_catalog(per, plans, rules):
             data = {'programme': pid, 'curricula': []}
             for b, cs in curricula.items():
                 cu = {'id': slug(b) or 'current', 'name': b, 'courses': list(cs.values())}
+                if (pid, b) in CREDIT_FILL:
+                    known = {c['code']: c['credits'] for p in per.values() for bb in p.values() for c in bb.values() if c.get('credits')}
+                    known.update(CREDIT_FILL[(pid, b)])
+                    for c in cu['courses']:
+                        c.setdefault('credits', known.get(c['code']))
                 plan = plan_for(plans.get(prog, {}), b)
                 if plan:
                     cu['plan'] = [{'term': t, 'courses': plan[t]} for t in sorted(plan)]
+                elif (pid, b) in PLAN_FILL:
+                    by_code = {c['code']: c for c in cu['courses']}
+                    cu['plan'] = [{'term': i + 1, 'courses': [{'title': by_code[k]['title'], 'code': k} if k in by_code else {'title': k} for k in t]}
+                                  for i, t in enumerate(PLAN_FILL[(pid, b)])]
                 data['curricula'].append(cu)
             (out_dir / f'{pid}.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
         schools.append({'id': sid, 'name': sname, 'departments': depts})
