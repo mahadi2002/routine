@@ -103,6 +103,9 @@ export function ProgressSection() {
       {termCount > 0 && (
         <p className="small muted">A course you retake counts once for each attempt here, so check your official result sheet for the final figure.</p>
       )}
+      <a href="#/degree" className="btn btn-primary self-start">
+        Degree audit and next-term plan
+      </a>
       {editing ? (
         <PriorForm prior={prior} onDone={() => setEditing(false)} />
       ) : (

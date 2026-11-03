@@ -14,6 +14,7 @@ import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
 import { Dialog, useToast } from './components';
 import { ViewHeader } from './views/shared';
 import { FeedbackButton, ReportsView } from './feedback';
+import { PushScheduler } from './push';
 import { useData } from './data';
 import { ItemDetail } from './details';
 import { go, isCalendarView, PUBLIC_ROUTES, useLayout, useRoute, type Route } from './hooks';
@@ -31,6 +32,7 @@ import { CalculatorView } from './views/CalculatorView';
 import { MarksView } from './views/MarksView';
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
+const DegreeView = lazy(() => import('./views/DegreeView'));
 const ImportSlipDialog = lazy(() => import('./importSlip').then((m) => ({ default: m.ImportSlipDialog })));
 // Forms load when first opened. The service worker precaches them, and the app fetches them once it has started, so
 // they open offline too. If they still can't load (offline on a first visit), the student is told instead of nothing.
@@ -68,7 +70,7 @@ const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
 const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'marks'];
 /** The nav item a route belongs to: every calendar view lights up "Calendar". */
 const navKeyOf = (r: Route): NavKey | null =>
-  isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' || r === 'reports' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null;
+  isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' || r === 'reports' || r === 'degree' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null;
 
 const UPDATED_KEY = 'routine-updated';
 
@@ -204,6 +206,11 @@ export function App() {
     calculator: <CalculatorView />,
     marks: <MarksView />,
     reports: <ReportsView />,
+    degree: (
+      <Suspense fallback={<p className="muted">Loading…</p>}>
+        <DegreeView />
+      </Suspense>
+    ),
     admin: (
       <div className="flex min-w-0 flex-col gap-3">
         <ViewHeader title="Staff only" />
@@ -318,6 +325,7 @@ export function App() {
               tabIndex={-1}
             >
               <CalendarNotice />
+              <PushScheduler />
               {/* The page fades in on a route change; the calendar shell stays mounted so its view switcher keeps focus. */}
               {isCalendarView(route) ? (
                 <CalendarShell view={route}>

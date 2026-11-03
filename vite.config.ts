@@ -41,6 +41,8 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2,json}'],
         navigateFallback: '/index.html',
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // Phone notifications: shows a pushed reminder and opens the app at it (public/push-sw.js).
+        importScripts: ['push-sw.js'],
       },
     }),
     cloudflareHeaders(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL),

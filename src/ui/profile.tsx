@@ -1,3 +1,4 @@
+import { markWhatsNewSeen } from './whatsNew';
 import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CATALOG, CURRENT_TRIMESTER_CODE, DEFAULT_TRIMESTER_ID, latestCalendar, nowIso, saveProfile } from '../db/repo';
@@ -380,6 +381,8 @@ export function Onboarding() {
       }
     }
     const { calendarFound } = await saveProfile(data.db, toProfile(draft, data.profile));
+    // A new student starts up to date: What's new shows only what comes after today.
+    if (!data.profile) await markWhatsNewSeen(data.db);
     if (!calendarFound) toast("Your programme's calendar isn't in রুটিন yet, so the undergraduate calendar is used for now.");
   }
 

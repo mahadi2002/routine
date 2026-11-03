@@ -209,3 +209,77 @@ test('the super admin: overview, student accounts (suspend with a reason), and c
   await owner.getByRole('tab', { name: 'Audit log' }).click();
   await expect(owner.getByRole('heading', { name: 'Audit log' }).locator('..')).toContainText('suspended an account. Reason: TEST spam reports');
 });
+
+test('exam routine: a rep pastes it, an admin publishes, the student adds their own exams in one tap', async ({ page, browser }) => {
+  const s = server();
+  const UG_REP = { email: 'test+con-ugrep@routine.test', password: 'test only console ugrep' };
+  const UG_ADMIN = { email: 'test+con-ugadmin@routine.test', password: 'test only console ugadmin' };
+  addUser(s, UG_REP.email, UG_REP.password, { role: 'rep', scopes: [{ kind: 'calendar', scope: 'undergraduate' }], expiresAt: null });
+  addUser(s, UG_ADMIN.email, UG_ADMIN.password, { role: 'admin', scopes: [{ kind: 'calendar', scope: 'undergraduate' }], expiresAt: null });
+
+  const rep = await staffPage(browser, s, UG_REP);
+  await rep.getByRole('tab', { name: 'Academic' }).click();
+  await rep.getByRole('navigation', { name: 'Academic' }).getByRole('button', { name: 'Exam routine' }).click();
+  const box = rep.getByLabel('Mid-term routine');
+  await box.fill('Course, Section, Date, Start, End, Room\nCSE 3421, A, 06/12/2026, 9:00 AM, 11:00 AM, 330\nCSE 3421, B, 07/12/2026, 9:00 AM, 11:00 AM, 401\nMATH 1151, All, 2026-12-08, someday, 11:00');
+  await expect(rep.getByRole('alert')).toContainText('Line 4: the times need to look like 9:00 AM or 14:30.');
+  await expect(rep.getByRole('button', { name: 'Save' })).toBeDisabled();
+  await box.fill('CSE 3421, A, 06/12/2026, 9:00 AM, 11:00 AM, 330\nCSE 3421, B, 07/12/2026, 9:00 AM, 11:00 AM, 401');
+  await rep.getByRole('button', { name: 'Save' }).click();
+  await expect(rep.getByText('Draft saved.')).toBeVisible();
+  await expect(rep.getByRole('button', { name: 'Publish to students' })).toHaveCount(0);
+
+  const admin = await staffPage(browser, s, UG_ADMIN);
+  await admin.getByRole('tab', { name: 'Academic' }).click();
+  await admin.getByRole('navigation', { name: 'Academic' }).getByRole('button', { name: 'Exam routine' }).click();
+  await admin.getByRole('button', { name: 'Publish to students' }).click();
+  await expect(admin.getByText('Mid-term routine published. Students can add their exams now.')).toBeVisible();
+
+  // The student, in CSE 3421 section A, sees only their own exam and adds it.
+  await asStudent(page, s);
+  await page.goto('/#/courses');
+  await page.getByRole('button', { name: 'Add course' }).first().click();
+  const dlg = page.getByRole('dialog', { name: 'Add course' });
+  await dlg.getByLabel('Course code').fill('CSE 3421');
+  await dlg.getByLabel('Title').fill('Software Engineering');
+  await dlg.getByLabel('Section').fill('A');
+  await dlg.getByRole('button', { name: 'Sat + Tue' }).click();
+  await page.getByRole('button', { name: 'Save course' }).click();
+  await page.goto('/#/today');
+  const card = page.getByRole('region', { name: 'The exam routine is out' });
+  await expect(card).toContainText('CSE 3421 mid-term: Sun, 6 Dec, 9:00 AM–11:00 AM · Room 330');
+  await expect(card).not.toContainText('401');
+  await card.getByRole('button', { name: 'Add it to my exams' }).click();
+  await expect(page.getByText('1 exam added. Reminders follow your settings.')).toBeVisible();
+  await expect(card).toHaveCount(0);
+  // It's now one of the student's own exams, on the course page.
+  await page.goto('/#/courses');
+  await page.getByRole('link', { name: /CSE 3421/ }).first().click();
+  await expect(page.getByRole('button', { name: /^Edit .*6 Dec/ })).toBeVisible();
+});
+
+test('offered sections: a catalog admin imports the list; the planner shows sections and names clashes', async ({ page, browser }) => {
+  const s = server();
+  const admin = await staffPage(browser, s, CAT_ADMIN);
+  await admin.getByRole('tab', { name: 'Academic' }).click();
+  await admin.getByRole('navigation', { name: 'Academic' }).getByRole('button', { name: 'Offered sections' }).click();
+  await admin.getByRole('textbox', { name: 'Sections' }).fill('ENG 1011, A, English I, Sat Tue 08:30-09:50 @330, TEST Teacher\nENG 1011, B, English I, Sun Wed 11:11-12:30 @401\nBDS 1201, C, History of the Emergence of Bangladesh, Tue Thu 09:00-10:20 @610');
+  await expect(admin.getByText('3 sections read.')).toBeVisible();
+  await admin.getByRole('button', { name: 'Save for Spring 2027' }).click();
+  await expect(admin.getByText('3 sections saved for Spring 2027. Students see them now.')).toBeVisible();
+  expect(s.templates.filter((t) => t.trimester_id === 'uiu-271' && t.verified)).toHaveLength(3);
+
+  await asStudent(page, s);
+  await page.goto('/#/degree');
+  const plan = page.getByRole('region', { name: 'Plan next trimester' });
+  const row = (code: string) => plan.getByRole('list', { name: 'Courses for next term' }).getByRole('listitem').filter({ has: page.getByText(code, { exact: true }) });
+  await row('ENG 1011').getByRole('checkbox').check();
+  await row('BDS 1201').getByRole('checkbox').check();
+  const finder = plan.getByRole('group', { name: 'Sections offered in Spring 2027' });
+  await finder.getByLabel('ENG 1011').selectOption('A');
+  await finder.getByLabel('BDS 1201').selectOption('C');
+  await expect(finder.getByRole('alert')).toContainText('ENG 1011 (A) (8:30 AM–9:50 AM) and BDS 1201 (C) (9:00 AM–10:20 AM) are both on Tue at the same time.');
+  await finder.getByLabel('ENG 1011').selectOption('B');
+  await expect(finder.getByRole('alert')).toHaveCount(0);
+  await expect(finder).toContainText('These sections don’t clash.');
+});

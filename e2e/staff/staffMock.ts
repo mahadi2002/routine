@@ -91,6 +91,11 @@ export interface Server {
   courseFiles: { version_id: string; programme_id: string; content: unknown }[];
   announcements: { id: string; status: 'draft' | 'published' | 'archived'; title: string; body: string; programmes: string[] | null; intakes: string[] | null; starts_at: string; ends_at: string | null; created_by: string; created_at: string; updated_at: string; published_at: string | null }[];
   suspended: Set<string>;
+  /** Phone notifications: registered devices and what each last scheduled (encrypted bodies). */
+  pushSubs: Map<string, { user: string; endpoint: string }>;
+  pushScheduled: Map<string, { send_at: string; body: string; ttl: number }[]>;
+  /** Exam routines (one per trimester and exam). */
+  exams: { id: string; trimester_id: string; exam: string; status: 'draft' | 'published'; rows: unknown[]; note: string | null; updated_at: string; published_at: string | null }[];
   /** Student profiles by user id, for the people search and announcement audiences. */
   profiles: Map<string, { username: string | null; programme_id: string | null; intake: string | null; setup_complete: boolean }>;
   fail?: { match: RegExp; status?: number; delayMs?: number; times?: number };
@@ -122,7 +127,7 @@ function bundled(file: string, id: string, by: string): Version {
 }
 
 export function newServer(): Server {
-  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], notes: [], objects: new Map(), dataKeys: new Map(), catalog: [], courseFiles: [], announcements: [], suspended: new Set(), profiles: new Map() };
+  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], notes: [], objects: new Map(), dataKeys: new Map(), catalog: [], courseFiles: [], announcements: [], suspended: new Set(), profiles: new Map(), pushSubs: new Map(), pushScheduled: new Map(), exams: [] };
   s.versions = [bundled('uiu-263.json', 'v-ug', 'system'), bundled('uiu-263-graduate.json', 'v-grad', 'system'), bundled('uiu-263-pharmacy.json', 'v-pharm', 'system')];
   s.templates = [
     { id: 't1', trimester_id: 'uiu-263', course_code: 'CSE 3421', section: 'A', kind: 'theory', title: 'Software Engineering', teacher: 'Dr. X', sessions: [{ days: ['SAT', 'TUE'], start: '08:30', end: '09:50', room: '330' }], verified: false, report_count: 2, author_name: null, updated_at: NOW },
@@ -333,11 +338,19 @@ export async function install(target: Page | BrowserContext, s: Server) {
         s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid!, action: body.verified ? 'template.verified' : 'template.unverified', entity: 'section_template', entity_id: t.id, details: {} });
         return json([{ id: t.id }]);
       }
-      // Students look a section up by trimester, code and section; staff list what they look after.
+      // Students look a section up by trimester, code and section; staff list what they look after; the planner asks
+      // for the verified sections of several courses at once (course_code=in.(…)).
       const code = url.searchParams.get('course_code')?.replace(/^(eq|ilike)\./, '');
       const sec = url.searchParams.get('section')?.replace(/^(eq|ilike)\./, '');
+      const tid = url.searchParams.get('trimester_id')?.replace(/^eq\./, '');
       let list = s.templates;
-      if (code) list = list.filter((t) => t.course_code.toLowerCase() === decodeURIComponent(code).toLowerCase() && (!sec || t.section.toLowerCase() === decodeURIComponent(sec).toLowerCase()));
+      if (tid) list = list.filter((t) => t.trimester_id === tid);
+      if (url.searchParams.get('verified') === 'eq.true') list = list.filter((t) => t.verified);
+      const many = code && /^in\.\((.*)\)$/.exec(decodeURIComponent(code));
+      if (many) {
+        const codes = many[1]!.split(',').map((x) => x.replace(/^"|"$/g, ''));
+        list = list.filter((t) => codes.includes(t.course_code));
+      } else if (code) list = list.filter((t) => t.course_code.toLowerCase() === decodeURIComponent(code).toLowerCase() && (!sec || t.section.toLowerCase() === decodeURIComponent(sec).toLowerCase()));
       return json(list);
     }
     // ---- Feedback (same rules as supabase/migrations/*_feedback_reports.sql)
@@ -614,6 +627,70 @@ export async function install(target: Page | BrowserContext, s: Server) {
       if (can(s, uid, aal, 'area', 'content')) out.announcements_live = s.announcements.filter((a) => a.status === 'published').length;
       if (can(s, uid, aal, 'area', 'people', 'admin')) Object.assign(out, { accounts: s.users.size, accounts_this_week: s.users.size, setup_unfinished: [...s.profiles.values()].filter((p) => !p.setup_complete).length });
       return json(out);
+    }
+    // ---- Exam routines and offered sections (same rules as the 20261112 migration)
+    if (path === '/rest/v1/exam_routines' && uid) {
+      if (method === 'GET') {
+        const tid = url.searchParams.get('trimester_id')?.replace('eq.', '');
+        return json(s.exams.filter((e) => e.trimester_id === tid && (e.status === 'published' || can(s, uid, aal, 'calendar', series(e.trimester_id)))));
+      }
+      if (method === 'POST') {
+        const tid = String(body.trimester_id);
+        if (!can(s, uid, aal, 'calendar', series(tid))) return deny('exam routine draft');
+        const e = { id: `ex${s.exams.length + 1}`, trimester_id: tid, exam: String(body.exam), status: 'draft' as const, rows: (body.rows as unknown[]) ?? [], note: null, updated_at: NOW, published_at: null };
+        s.exams.push(e);
+        s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid, action: 'exams.draft', entity: 'exam_routine', entity_id: e.id, details: { exam: e.exam } });
+        return json([e]);
+      }
+      if (method === 'PATCH') {
+        const e = s.exams.find((x) => x.id === url.searchParams.get('id')?.replace('eq.', ''));
+        if (!e || !can(s, uid, aal, 'calendar', series(e.trimester_id))) return json([]);
+        const admin = can(s, uid, aal, 'calendar', series(e.trimester_id), 'admin');
+        if ((body.status === 'published' || (e.status === 'published' && 'rows' in body)) && !admin) return json({ code: '42501', message: 'Only an admin for this calendar can publish an exam routine.' }, 403);
+        const publishing = body.status === 'published' && e.status !== 'published';
+        Object.assign(e, body, { updated_at: NOW });
+        if (publishing) e.published_at = NOW;
+        s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid, action: publishing ? 'exams.published' : 'exams.edited', entity: 'exam_routine', entity_id: e.id, details: { exam: e.exam } });
+        return json([e]);
+      }
+    }
+    if (path === '/rest/v1/rpc/offered_sections_import') {
+      if (!can(s, uid, aal, 'area', 'catalog', 'admin')) return json({ code: '42501', message: 'Only a programmes-and-courses admin can import offered sections.' }, 403);
+      const tid = String(body.trimester);
+      const items = (body.items as { code: string; section: string; title: string; kind: string; teacher?: string; sessions: unknown[] }[]) ?? [];
+      for (const i of items) {
+        s.templates = s.templates.filter((t) => !(t.trimester_id === tid && t.course_code === i.code && t.section === i.section));
+        s.templates.push({ id: crypto.randomUUID(), trimester_id: tid, course_code: i.code, section: i.section, kind: i.kind, title: i.title, teacher: i.teacher ?? null, sessions: i.sessions, verified: true, report_count: 0, author_name: null, updated_at: NOW });
+      }
+      s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid!, action: 'offered.imported', entity: 'section_templates', entity_id: tid, details: { sections: items.length } });
+      return json(items.length);
+    }
+    // ---- Phone notifications (same rules as the 20261111 migration)
+    if (path === '/rest/v1/push_subscriptions' && uid) {
+      if (method === 'POST') {
+        const endpoint = String(body.endpoint ?? '');
+        if (!/^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com)\//.test(endpoint)) return json({ code: '23514', message: 'violates check constraint' }, 400);
+        if (s.staff.has(uid)) return json({ code: '42501', message: 'Staff accounts don’t get planner notifications.' }, 403);
+        const id = crypto.randomUUID();
+        s.pushSubs.set(id, { user: uid, endpoint });
+        return json([{ id }]);
+      }
+      if (method === 'DELETE') {
+        const id = url.searchParams.get('id')?.replace('eq.', '');
+        const endpoint = url.searchParams.get('endpoint')?.replace('eq.', '');
+        for (const [k, v] of s.pushSubs) if (v.user === uid && (k === id || v.endpoint === endpoint)) {
+          s.pushSubs.delete(k);
+          s.pushScheduled.delete(k);
+        }
+        return json([]);
+      }
+    }
+    if (path === '/rest/v1/rpc/push_schedule' && uid) {
+      const sub = s.pushSubs.get(String(body.subscription));
+      if (!sub || sub.user !== uid) return json({ code: 'P0002', message: 'Turn notifications on again on this device.' }, 404);
+      const items = (body.items as { send_at: string; body: string; ttl: number }[]) ?? [];
+      s.pushScheduled.set(String(body.subscription), items);
+      return json(items.length);
     }
     if (path.startsWith('/rest/v1/')) return json(method === 'GET' ? [] : {});
     if (path.startsWith('/storage/v1/')) return json({ Key: 'x' });

@@ -7,6 +7,7 @@ import { accountsConfigured, getClient, useAccount } from './account';
 import { Fold, useToast } from './components';
 import { useData } from './data';
 import { Icon } from './icons';
+import { PushControl } from './push';
 
 const KEY = 'reminders';
 
@@ -25,7 +26,7 @@ export function RemindersSection({ children }: { children?: ReactNode }) {
     void setSetting(data.db, KEY, { ...prefs, [kind]: on ? prefs[kind].filter((x) => x !== m) : [...prefs[kind], m] });
   };
   return (
-    <Fold id="s-reminders" title="Reminders" summary="Alerts for your calendar app, and the calendar link.">
+    <Fold id="s-reminders" title="Reminders" summary="Phone notifications, alerts for your calendar app, and the calendar link.">
       <p className="small muted">
         Alerts for your calendar app, in the .ics download and the calendar link. Items without a time alert at 8 PM the evening before (for a day or
         more) or 8 AM on the day. Apple Calendar and Outlook show them; Google Calendar uses its own reminder settings.
@@ -45,6 +46,7 @@ export function RemindersSection({ children }: { children?: ReactNode }) {
           </div>
         </div>
       ))}
+      <PushControl />
       <FeedLink />
       {children}
     </Fold>
