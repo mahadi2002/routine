@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import catalogFile from '../../data/uiu/catalog.json';
 import cseFile from '../../data/uiu/courses/cse.json';
 import { allDepartments, calendarIdFor, codeKey, curriculumCourses, degreeRequirement, findCatalogCourse, findDepartment, termPlan, type Catalog, type ProgrammeCourses } from './catalog';
-import { batchStart, greetName, normalizeStudentId, shiftTrimester, startedBeforeBatch, validateProfile } from './profile';
+import { batchStart, greetName, maxTerm, normalizeStudentId, shiftTrimester, startedBeforeBatch, validateProfile } from './profile';
 
 const CATALOG = catalogFile as Catalog;
 const COURSE_FILES = import.meta.glob<ProgrammeCourses>('../../data/uiu/courses/*.json', { eager: true, import: 'default' });
@@ -51,9 +51,17 @@ describe('setup fields', () => {
       curriculumId: 'Choose your curriculum.',
       termNumber: 'Enter which trimester you are in.',
     });
-    expect(validateProfile({ ...ok, termNumber: 0 }, ids, batches).termNumber).toBe('Use a number from 1 to 20.');
-    expect(validateProfile({ ...ok, termNumber: 2.5 }, ids, batches).termNumber).toBe('Use a number from 1 to 20.');
+    expect(validateProfile({ ...ok, termNumber: 0 }, ids, batches).termNumber).toBe('Use a number from 1 to 21.');
+    expect(validateProfile({ ...ok, termNumber: 2.5 }, ids, batches).termNumber).toBe('Use a number from 1 to 21.');
     expect(validateProfile({ ...ok, greetingName: 'x'.repeat(41) }, ids, batches).greetingName).toBe('Use at most 40 characters.');
+  });
+  test("the longest term follows UIU's maximum study period for each programme", () => {
+    expect(maxTerm({ level: 'undergraduate', calendar: 'undergraduate' })).toBe(21);
+    expect(maxTerm({ level: 'graduate', calendar: 'graduate' })).toBe(15);
+    expect(maxTerm({ level: 'undergraduate', calendar: 'pharmacy' })).toBe(14);
+    expect(validateProfile({ ...ok, termNumber: 21 }, ids, batches, 21)).toEqual({});
+    expect(validateProfile({ ...ok, termNumber: 16 }, ids, batches, 15).termNumber).toBe('Use a number from 1 to 15.');
+    expect(validateProfile({ ...ok, termNumber: 15 }, ids, batches, 14).termNumber).toBe('Use a number from 1 to 14.');
   });
   test('greetings use the chosen name, else the first name', () => {
     expect(greetName(ok)).toBe('Mahadi');

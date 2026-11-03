@@ -343,7 +343,7 @@ export function TrimesterView() {
         <Stat label="Classes" value={String(classCount)} sub={`${done} done (${pct}%)`} />
         <Stat label="Courses" value={String(data.courses.length)} sub={`${data.courses.filter((c) => c.kind === 'lab').length} labs`} />
         <Stat label="Assessments" value={String(data.assessments.length)} sub={`${data.assessments.filter((a) => !a.done && a.date >= data.today).length} upcoming`} />
-        <Stat label="Warnings" value={String(data.conflicts.length)} sub={data.conflicts.length ? 'See Today' : 'All clear'} />
+        <Stat label="Warnings" value={String(data.conflicts.length + data.clashes.length)} sub={data.conflicts.length + data.clashes.length ? 'See Today' : 'All clear'} />
       </div>
       <div className="card print-full max-w-full overflow-x-auto p-2" role="region" aria-label="Trimester weeks" tabIndex={0}>
         <table className="w-full min-w-[22rem] border-separate border-spacing-0.5 text-center">

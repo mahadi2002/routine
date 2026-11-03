@@ -39,6 +39,7 @@
           "program": "BBA in AIS",
           "level": "undergraduate",
           "calendar": "undergraduate",
+          "degreeCredits": 125,
           "minCgpa": 2.0,
           "curricula": [
             {
@@ -399,6 +400,7 @@
           "program": "MDS",
           "level": "graduate",
           "calendar": "graduate",
+          "degreeCredits": 39,
           "minCgpa": 2.0,
           "curricula": [
             {

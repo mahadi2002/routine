@@ -23,8 +23,17 @@ export interface Profile {
 
 export type ProfileErrors = Partial<Record<'name' | 'greetingName' | 'departmentId' | 'curriculumId' | 'termNumber' | 'studentId', string>>;
 
-/** The longest programme (EEE, 12 trimesters) plus room for students who take longer. */
-export const MAX_TERM = 20;
+/**
+ * The longest a student may study, in terms, from UIU's Academic Information Policies: undergraduate programmes
+ * 7 years (21 trimesters), graduate programmes 5 years (15 trimesters). B.Pharm counts semesters, two a year (14).
+ */
+export function maxTerm(programme: { level?: string; calendar?: string } | undefined): number {
+  if (programme?.calendar === 'pharmacy') return 14;
+  return programme?.level === 'graduate' ? 15 : 21;
+}
+
+/** The longest any programme allows. */
+export const MAX_TERM = 21;
 
 /** The name to greet with: the chosen greeting name, else the first word of the name. */
 export function greetName(p: Pick<Profile, 'name' | 'greetingName'>): string {
@@ -59,12 +68,13 @@ export function normalizeStudentId(raw: string): string {
 
 /**
  * Checks the profile. `curriculumIds` are the chosen programme's batches: when given, a batch and the
- * current term number are required too (first-run setup and Settings).
+ * current term number are required too (first-run setup and Settings). `termLimit` is the programme's `maxTerm`.
  */
 export function validateProfile(
   p: Pick<Profile, 'name' | 'greetingName' | 'departmentId' | 'curriculumId' | 'termNumber' | 'studentId'>,
   departmentIds: ReadonlySet<string>,
   curriculumIds?: ReadonlySet<string>,
+  termLimit = MAX_TERM,
 ): ProfileErrors {
   const e: ProfileErrors = {};
   const name = p.name.trim();
@@ -76,7 +86,7 @@ export function validateProfile(
     if (curriculumIds.size && !curriculumIds.has(p.curriculumId ?? '')) e.curriculumId = 'Choose your curriculum.';
     const t = p.termNumber;
     if (t === undefined || Number.isNaN(t)) e.termNumber = 'Enter which trimester you are in.';
-    else if (!Number.isInteger(t) || t < 1 || t > MAX_TERM) e.termNumber = `Use a number from 1 to ${MAX_TERM}.`;
+    else if (!Number.isInteger(t) || t < 1 || t > termLimit) e.termNumber = `Use a number from 1 to ${termLimit}.`;
   }
   const id = normalizeStudentId(p.studentId);
   if (!id) e.studentId = 'Enter your student ID.';

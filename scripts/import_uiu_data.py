@@ -157,8 +157,9 @@ def import_plans(path):
     return plans
 
 
-# Batches whose degree requirements are published but whose course lists aren't bundled, and the published totals
-# of bundled batches. Each figure is from the department's curriculum PDF (checked 1 Nov 2026).
+# Batches whose degree requirements are published but whose course lists aren't in the spreadsheet, and the published
+# totals of bundled batches. Each figure is from the department's curriculum PDF (checked 1 Nov 2026). The older
+# BSCSE batches' course lists and plans come from those PDFs: run scripts/import-cse-curricula.mjs after this script.
 BATCH_RULES = {
     "cse": [
         {
@@ -196,6 +197,15 @@ BATCH_RULES = {
             "source": "http://cse.webarchive.uiu.ac.bd/ug-program/course-plan-old/"
         }
     ]
+}
+
+
+# Programme totals the spreadsheet doesn't state, from the school's own pages (checked 3 Nov 2026).
+PROGRAMME_RULES = {
+    # "Completion of 125 credit hours": https://sobe.uiu.ac.bd/?p=1276 (BBA in AIS, Spring 2023 onward)
+    "bba-ais": {"degreeCredits": 125},
+    # "An 18 months long 39 credit hours MDS program": https://sohss.uiu.ac.bd/?p=1376
+    "mds": {"degreeCredits": 39},
 }
 
 
@@ -237,7 +247,7 @@ def write_catalog(per, plans, rules):
                     entries.append(dict(rule))
                     # Published requirements only: an empty course list keeps the course file in step with the catalog.
                     curricula.setdefault(rule['name'], {})
-            depts.append({'id': pid, 'name': name, 'program': short, 'level': level, 'calendar': series, **rules.get(prog, {}), 'curricula': entries})
+            depts.append({'id': pid, 'name': name, 'program': short, 'level': level, 'calendar': series, **rules.get(prog, {}), **PROGRAMME_RULES.get(pid, {}), 'curricula': entries})
             data = {'programme': pid, 'curricula': []}
             for b, cs in curricula.items():
                 cu = {'id': slug(b) or 'current', 'name': b, 'courses': list(cs.values())}

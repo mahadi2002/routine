@@ -4,7 +4,7 @@ import { CATALOG, CURRENT_TRIMESTER_CODE, DEFAULT_TRIMESTER_ID, latestCalendar, 
 import { allDepartments, calendarIdFor, findDepartment, termPlan, type Department } from '../engine/catalog';
 import { formatRange } from '../engine/dates';
 import { ordinal, termGlance, type TermGlance } from '../engine/encourage';
-import { greetName, MAX_TERM, normalizeStudentId, startedBeforeBatch, validateProfile, type Profile, type ProfileErrors } from '../engine/profile';
+import { greetName, maxTerm, normalizeStudentId, startedBeforeBatch, validateProfile, type Profile, type ProfileErrors } from '../engine/profile';
 import { termWord, useProgrammeCourses } from './catalogHooks';
 import { useToast } from './components';
 import { useData } from './data';
@@ -173,7 +173,7 @@ function ProgrammeFields({ draft, set, errors }: { draft: Draft; set: (p: Partia
               type="number"
               inputMode="numeric"
               min={1}
-              max={MAX_TERM}
+              max={maxTerm(dept)}
               value={draft.termNumber ?? ''}
               onChange={(e) => set({ termNumber: e.target.value === '' ? undefined : Number(e.target.value) })}
               aria-invalid={!!errors.termNumber}
@@ -224,7 +224,7 @@ export function ProfileForm({ submitLabel, onSaved }: { submitLabel: string; onS
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const found = validateProfile(draft, DEPARTMENT_IDS, curriculaOf(findDepartment(CATALOG, draft.departmentId)));
+    const found = validateProfile(draft, DEPARTMENT_IDS, curriculaOf(findDepartment(CATALOG, draft.departmentId)), maxTerm(findDepartment(CATALOG, draft.departmentId)));
     setErrors(found);
     if (Object.keys(found).length) return;
     setSaving(true);
@@ -261,6 +261,15 @@ export function Onboarding() {
   const set = (p: Partial<Draft>) => setDraft((d) => ({ ...d, ...p }));
   const dept = findDepartment(CATALOG, draft.departmentId);
 
+  // Setup isn't saved until the last step: once something is typed, a reload or closing the tab asks first.
+  const typed = !!(draft.name.trim() || draft.studentId.trim() || draft.departmentId);
+  useEffect(() => {
+    if (!typed || saving) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener('beforeunload', warn);
+    return () => removeEventListener('beforeunload', warn);
+  }, [typed, saving]);
+
   // Each step's heading takes focus, so screen readers announce where the student is.
   const first = useRef(true);
   useEffect(() => {
@@ -273,7 +282,7 @@ export function Onboarding() {
 
   async function next(e: FormEvent) {
     e.preventDefault();
-    const all = validateProfile(draft, DEPARTMENT_IDS, curriculaOf(dept));
+    const all = validateProfile(draft, DEPARTMENT_IDS, curriculaOf(dept), maxTerm(dept));
     const mine: (keyof ProfileErrors)[] = step === 0 ? ['name', 'greetingName', 'studentId'] : ['departmentId', 'curriculumId', 'termNumber'];
     const found = step < 2 ? Object.fromEntries(Object.entries(all).filter(([k]) => mine.includes(k as keyof ProfileErrors))) : all;
     setErrors(found);

@@ -14,7 +14,7 @@ import { DAY_PAIRS, LAB_SLOTS, sameDays, sameSlot, THEORY_SLOTS } from '../engin
 import { timingError, timingOfTask } from '../engine/taskTiming';
 import { editTask, repeatChoice, repeatDays, repeatError, taskLogKey, type RepeatChoice, type TaskPatch } from '../engine/taskRepeat';
 import { calendarEnd, classTimeOn, nextClass } from '../engine/schedule';
-import { detectConflicts } from '../engine/conflicts';
+import { classClashes, detectConflicts } from '../engine/conflicts';
 import type { Assessment, Course, CourseKind, CustomEvent, EventTypeId, Priority, Session, Task, TaskTiming, Weekday } from '../engine/types';
 import { safeUrl } from '../lib/safeUrl';
 import { ColorPicker, Dialog, Field, EVENT_NOUN, ScopeDialog, TASK_NOUN, useToast } from './components';
@@ -203,6 +203,11 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
   const suggestion = kind === 'lab' && !linked ? suggestTheoryLink({ code, title, kind }, data.courses.filter((c) => c.id !== course?.id)) : undefined;
   const theories = data.courses.filter((c) => c.kind === 'theory' && c.id !== course?.id);
   const patchSession = (i: number, p: Partial<Session>) => setSessions((s) => s.map((x, j) => (j === i ? { ...x, ...p } : x)));
+  // Other courses this one would meet at the same time, before saving.
+  const draftId = course?.id ?? newCourseId;
+  const clashes = noSlot
+    ? []
+    : classClashes([...data.courses.filter((c) => c.id !== draftId), { id: draftId, code: code.trim().toUpperCase() || 'This course', sessions } as Course]).filter((c) => c.courseIds.includes(draftId));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -415,6 +420,11 @@ export function CourseForm({ course, preset, onClose }: { course?: Course; prese
             {(id) => <input id={id} type="url" className="input" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" />}
           </Field>
         </div>
+        {clashes.map((w) => (
+          <p key={w.id} role="status" className="wrap-safe rounded-[var(--radius)] bg-[var(--warn-bg)] p-2 text-[var(--warn-text)]">
+            <Icon icon={TriangleAlert} className="mr-1 inline align-[-3px]" /> {w.message} You can still save it.
+          </p>
+        ))}
         {error && (
           <p role="alert" className="font-semibold text-[var(--danger)]">
             {error}

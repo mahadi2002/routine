@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { applyFilter, applyLayers, buildAgenda, eventDates, search, spreadMultiDay, type ExportFilter } from './agenda';
 import { attendanceStats } from './attendance';
 import { PALETTE, colorOwner, contrastRatio, duplicateColors, lighten, nextFreeColor, textOn } from './colors';
-import { detectConflicts } from './conflicts';
+import { classClashes, detectConflicts } from './conflicts';
 import { addDays, formatTime, isISODate, startOfWeek, todayInDhaka, weekdayOf } from './dates';
 import { DEFAULT_EVENT_TYPES } from './eventTypes';
 import { suggestTheoryLink } from './linking';
@@ -60,6 +60,21 @@ describe('conflicts', () => {
     ]);
     expect(c.map((x) => x.id)).toEqual(['overlap:a:b']);
     expect(c[0]!.message).toContain('overlap');
+  });
+});
+
+describe('class clashes', () => {
+  const at = (id: string, code: string, days: ('SAT' | 'SUN' | 'TUE' | 'WED')[], start: string, end: string) =>
+    course({ id, code, sessions: [{ id: `${id}-s`, days, start, end }] });
+  test('two courses on the same day at overlapping times clash, once per pair', () => {
+    const out = classClashes([at('a', 'CSE 1111', ['SAT', 'TUE'], '08:30', '09:50'), at('b', 'TST 2002', ['SAT', 'TUE'], '09:00', '10:20')]);
+    expect(out).toHaveLength(1);
+    expect(out[0]!.message).toBe('CSE 1111 (8:30 AM–9:50 AM) and TST 2002 (9:00 AM–10:20 AM) are both on Sat at the same time.');
+  });
+  test('back-to-back classes, other days and courses with no fixed slot do not clash', () => {
+    expect(classClashes([at('a', 'A 1', ['SAT'], '08:30', '09:50'), at('b', 'B 1', ['SAT'], '09:50', '11:10')])).toEqual([]);
+    expect(classClashes([at('a', 'A 1', ['SAT'], '08:30', '09:50'), at('b', 'B 1', ['SUN'], '08:30', '09:50')])).toEqual([]);
+    expect(classClashes([at('a', 'A 1', ['SAT'], '08:30', '09:50'), { ...at('b', 'FYDP', ['SAT'], '08:30', '09:50'), noFixedSlot: true }])).toEqual([]);
   });
 });
 

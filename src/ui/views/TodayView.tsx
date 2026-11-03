@@ -61,7 +61,7 @@ export function TodayView() {
   const dueList = next ? due : due.slice(1);
   const alerts = attendanceAlerts(data.courses, data.schedule.occurrences, data.logs, today);
   const off = removalOn(data.calendar, today);
-  const conflicts = data.conflicts.filter((c) => c.date >= today);
+  const conflicts = [...data.clashes, ...data.conflicts.filter((c) => c.date >= today)];
   const week = termWeek(data.calendar, today);
   const name = data.profile ? greetName(data.profile) : '';
   const plan = useTermPlan();

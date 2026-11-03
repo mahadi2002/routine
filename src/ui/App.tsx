@@ -405,7 +405,7 @@ export function App() {
         ))}
       </Suspense>
       <span className="sr-only" aria-live="polite">
-        {data.conflicts.length ? `${data.conflicts.length} warnings` : ''}
+        {data.conflicts.length + data.clashes.length ? `${data.conflicts.length + data.clashes.length} warnings` : ''}
       </span>
     </ActionsCtx>
   );
