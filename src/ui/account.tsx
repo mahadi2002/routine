@@ -5,6 +5,7 @@ import { USER_TABLES, type RoutineDB } from '../db/db';
 import { staffCan, type StaffInfo, type StaffRole, type StaffScope } from '../engine/staff';
 import { newDataKey, newRecoveryCode, normalizeRecoveryCode, unwrapDataKey, wrapDataKey, WrongSecretError, type WrappedKey } from '../sync/crypto';
 import { deleteVault, LEGACY_DB, loadVault, saveVault } from '../sync/vault';
+import { refreshPublishedCatalog } from '../sync/publishedCatalog';
 import { uploadFeedIfOn } from '../sync/feedUpload';
 import { sealedBackend } from '../sync/sealedBackend';
 import { supabaseBackend } from '../sync/supabaseBackend';
@@ -243,6 +244,9 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         if (event === 'MFA_CHALLENGE_VERIFIED' || event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN') setStaffTick((t) => t + 1);
       });
       unsub = () => sub.subscription.unsubscribe();
+      // A newer published catalog is fetched for the next open. Only now: an earlier use of the client would renew (or
+      // drop) the saved sign-in before the check above, and an expired sign-in would go unexplained.
+      void refreshPublishedCatalog(client).catch(() => false);
     });
     return () => unsub?.();
   }, []);
