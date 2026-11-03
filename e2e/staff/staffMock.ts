@@ -67,6 +67,9 @@ export interface Report {
   updated_at: string;
   last_reply_at: string | null;
   seen_reply_at: string | null;
+  assigned_to?: string | null;
+  reopened_count?: number;
+  last_student_at?: string | null;
 }
 export interface Server {
   users: Map<string, User>;
@@ -77,7 +80,9 @@ export interface Server {
   denied: string[];
   calls: string[];
   reports: Report[];
-  replies: { id: string; report_id: string; author_id: string; body: string; created_at: string }[];
+  replies: { id: string; report_id: string; author_id: string; body: string; created_at: string; from_student?: boolean }[];
+  /** Internal notes on reports (update 6). */
+  notes: { id: string; report_id: string; author_id: string; body: string; created_at: string }[];
   objects: Map<string, { type: string; size: number }>;
   /** Wrapped data keys by user id (update 2). */
   dataKeys: Map<string, object>;
@@ -117,7 +122,7 @@ function bundled(file: string, id: string, by: string): Version {
 }
 
 export function newServer(): Server {
-  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], objects: new Map(), dataKeys: new Map(), catalog: [], courseFiles: [], announcements: [], suspended: new Set(), profiles: new Map() };
+  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], notes: [], objects: new Map(), dataKeys: new Map(), catalog: [], courseFiles: [], announcements: [], suspended: new Set(), profiles: new Map() };
   s.versions = [bundled('uiu-263.json', 'v-ug', 'system'), bundled('uiu-263-graduate.json', 'v-grad', 'system'), bundled('uiu-263-pharmacy.json', 'v-pharm', 'system')];
   s.templates = [
     { id: 't1', trimester_id: 'uiu-263', course_code: 'CSE 3421', section: 'A', kind: 'theory', title: 'Software Engineering', teacher: 'Dr. X', sessions: [{ days: ['SAT', 'TUE'], start: '08:30', end: '09:50', room: '330' }], verified: false, report_count: 2, author_name: null, updated_at: NOW },
@@ -340,7 +345,7 @@ export async function install(target: Page | BrowserContext, s: Server) {
       const r = active(s, uid);
       return !!r && aal === 'aal2' && (r.role === 'super_admin' || r.role === 'admin');
     };
-    const withReplies = (r: Report) => ({ ...r, feedback_replies: s.replies.filter((x) => x.report_id === r.id).map(({ id, body, created_at }) => ({ id, body, created_at })) });
+    const withReplies = (r: Report) => ({ ...r, feedback_replies: s.replies.filter((x) => x.report_id === r.id).map(({ id, body, created_at, from_student }) => ({ id, body, created_at, from_student: !!from_student })) });
     if (path === '/rest/v1/feedback_reports') {
       if (!uid) return json({ code: '42501', message: 'permission denied for table feedback_reports' }, 401);
       if (method === 'POST') {
@@ -357,9 +362,10 @@ export async function install(target: Page | BrowserContext, s: Server) {
       const visible = s.reports.filter((r) => r.user_id === uid || handler());
       if (method === 'GET') {
         let list = visible;
-        for (const k of ['user_id', 'type', 'status', 'programme', 'batch', 'id'] as const) {
-          const v = url.searchParams.get(k)?.replace(/^eq\./, '');
-          if (v) list = list.filter((r) => String(r[k]) === v);
+        for (const k of ['user_id', 'type', 'status', 'programme', 'batch', 'id', 'assigned_to'] as const) {
+          const raw = url.searchParams.get(k);
+          if (raw === 'is.null') list = list.filter((r) => !r[k]);
+          else if (raw) list = list.filter((r) => String(r[k]) === raw.replace(/^eq\./, ''));
         }
         return json([...list].sort((a, b) => b.created_at.localeCompare(a.created_at)).map(withReplies));
       }
@@ -371,6 +377,14 @@ export async function install(target: Page | BrowserContext, s: Server) {
           s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid, action: 'feedback.status', entity: 'feedback_report', entity_id: r.id, details: { from: r.status, to: body.status } });
           r.status = String(body.status);
         }
+        if ('assigned_to' in body && body.assigned_to !== (r.assigned_to ?? null)) {
+          if (!handler()) return json({ code: '42501', message: 'only the team can assign a report' }, 403);
+          const to = body.assigned_to as string | null;
+          const st = to ? s.staff.get(to) : undefined;
+          if (to && !(st && (st.role === 'admin' || st.role === 'super_admin'))) return json({ code: 'P0001', message: 'Reports can be assigned only to admins.' }, 400);
+          r.assigned_to = to;
+          s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid, action: 'feedback.assigned', entity: 'feedback_report', entity_id: r.id, details: { to: [...s.users.values()].find((u) => u.id === to)?.email ?? null } });
+        }
         if ('seen_reply_at' in body) {
           if (r.user_id !== uid) return json({ code: '42501', message: 'only the sender can mark replies as seen' }, 403);
           r.seen_reply_at = String(body.seen_reply_at);
@@ -380,6 +394,45 @@ export async function install(target: Page | BrowserContext, s: Server) {
           r.screenshot_path = String(body.screenshot_path);
         }
         return json([{ id: r.id }]);
+      }
+    }
+    if (path === '/rest/v1/rpc/feedback_handlers') {
+      if (!handler()) return json({ code: '42501', message: 'only the team can see this' }, 403);
+      return json(
+        [...s.staff.entries()]
+          .filter(([, x]) => x.role === 'admin' || x.role === 'super_admin')
+          .map(([id]) => ({ user_id: id, email: [...s.users.values()].find((u) => u.id === id)!.email }))
+          .sort((a, b) => a.email.localeCompare(b.email)),
+      );
+    }
+    if (path === '/rest/v1/rpc/feedback_follow_up') {
+      const r = s.reports.find((x) => x.id === body.report && x.user_id === uid);
+      if (!r) return json({ code: 'P0002', message: 'No such report.' }, 404);
+      const text = String(body.body ?? '').trim();
+      if (!text || text.length > 2000) return json({ code: 'P0001', message: 'Write a message of up to 2000 characters.' }, 400);
+      if (r.status === 'resolved' || r.status === 'closed') {
+        if (Date.parse(NOW) - Date.parse(r.updated_at) > 30 * 86_400_000) return json({ code: 'P0001', message: 'This report was closed more than 30 days ago. Please send a new report.' }, 400);
+        const from = r.status;
+        r.status = r.assigned_to ? 'in_progress' : 'new';
+        r.reopened_count = (r.reopened_count ?? 0) + 1;
+        r.updated_at = NOW;
+        s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid!, action: 'feedback.reopened', entity: 'feedback_report', entity_id: r.id, details: { from, to: r.status } });
+      }
+      const now = new Date().toISOString();
+      s.replies.push({ id: crypto.randomUUID(), report_id: r.id, author_id: uid!, body: text, created_at: now, from_student: true });
+      r.last_student_at = now;
+      return json(r.status);
+    }
+    if (path === '/rest/v1/feedback_notes') {
+      if (!handler()) return method === 'GET' ? json([]) : json({ code: '42501', message: 'new row violates row-level security policy for table "feedback_notes"' }, 403);
+      if (method === 'GET') {
+        const rid = url.searchParams.get('report_id')?.replace('eq.', '');
+        return json(s.notes.filter((n) => n.report_id === rid));
+      }
+      if (method === 'POST') {
+        s.notes.push({ id: crypto.randomUUID(), report_id: String(body.report_id), author_id: uid!, body: String(body.body).trim(), created_at: new Date().toISOString() });
+        s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid!, action: 'feedback.note', entity: 'feedback_report', entity_id: String(body.report_id), details: {} });
+        return route.fulfill({ status: 201, body: '' });
       }
     }
     if (path === '/rest/v1/feedback_replies' && method === 'POST') {

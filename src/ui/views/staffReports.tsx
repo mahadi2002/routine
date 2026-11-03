@@ -2,7 +2,23 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
 import { CATALOG } from '../../db/repo';
 import { allDepartments, findDepartment } from '../../engine/catalog';
-import { FEEDBACK_STATUS, inbox, replyTo, screenshotUrl, setReportStatus, type FeedbackReport, type FeedbackStatus, type FeedbackType, type InboxFilter } from '../../sync/feedback';
+import {
+  addNote,
+  assignReport,
+  FEEDBACK_STATUS,
+  feedbackHandlers,
+  hasNewStudentMessage,
+  inbox,
+  replyTo,
+  reportNotes,
+  screenshotUrl,
+  setReportStatus,
+  type FeedbackNote,
+  type FeedbackReport,
+  type FeedbackStatus,
+  type FeedbackType,
+  type InboxFilter,
+} from '../../sync/feedback';
 import { useAccount } from '../account';
 import { Field, useToast } from '../components';
 
@@ -15,6 +31,11 @@ export function ReportsPanel({ client }: { client: SupabaseClient }) {
   const [reports, setReports] = useState<FeedbackReport[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [handlers, setHandlers] = useState<{ user_id: string; email: string }[]>([]);
+  const me = useAccount().user?.id;
+  useEffect(() => {
+    void feedbackHandlers(client).then(setHandlers, () => setHandlers([]));
+  }, [client]);
 
   const load = useCallback(() => {
     void inbox(client, filter)
@@ -49,7 +70,16 @@ export function ReportsPanel({ client }: { client: SupabaseClient }) {
       <h2 id="reports-h" className="h2">
         Reports
       </h2>
-      <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+        <Field label="Assigned">
+          {(id) => (
+            <select id={id} className="input" value={filter.assigned === me && me ? 'me' : (filter.assigned ?? '')} onChange={(e) => set({ assigned: e.target.value === 'me' ? me : e.target.value || undefined })}>
+              <option value="">Anyone</option>
+              <option value="me">Assigned to me</option>
+              <option value="none">Nobody yet</option>
+            </select>
+          )}
+        </Field>
         <Field label="Type">
           {(id) => (
             <select id={id} className="input" value={filter.type ?? ''} onChange={(e) => set({ type: (e.target.value || undefined) as FeedbackType | undefined })}>
@@ -106,7 +136,7 @@ export function ReportsPanel({ client }: { client: SupabaseClient }) {
       ) : (
         <ul className="flex min-w-0 flex-col">
           {reports.map((r) => (
-            <InboxRow key={r.id} r={r} client={client} open={openId === r.id} onToggle={() => setOpenId(openId === r.id ? null : r.id)} onChanged={load} />
+            <InboxRow key={r.id} r={r} client={client} handlers={handlers} open={openId === r.id} onToggle={() => setOpenId(openId === r.id ? null : r.id)} onChanged={load} />
           ))}
         </ul>
       )}
@@ -114,10 +144,32 @@ export function ReportsPanel({ client }: { client: SupabaseClient }) {
   );
 }
 
-function InboxRow({ r, client, open, onToggle, onChanged }: { r: FeedbackReport; client: SupabaseClient; open: boolean; onToggle: () => void; onChanged: () => void }) {
+function InboxRow({
+  r,
+  client,
+  handlers,
+  open,
+  onToggle,
+  onChanged,
+}: {
+  r: FeedbackReport;
+  client: SupabaseClient;
+  handlers: { user_id: string; email: string }[];
+  open: boolean;
+  onToggle: () => void;
+  onChanged: () => void;
+}) {
   const account = useAccount();
   const toast = useToast();
   const [reply, setReply] = useState('');
+  const [note, setNote] = useState('');
+  const [notes, setNotes] = useState<FeedbackNote[] | null>(null);
+  const loadNotes = useCallback(() => void reportNotes(client, r.id).then(setNotes, () => setNotes([])), [client, r.id]);
+  useEffect(() => {
+    if (open) loadNotes();
+  }, [open, loadNotes]);
+  const assignee = handlers.find((h) => h.user_id === r.assigned_to)?.email;
+  const waiting = hasNewStudentMessage(r);
   const [busy, setBusy] = useState(false);
   const [shot, setShot] = useState<string | null>(null);
   useEffect(() => {
@@ -153,8 +205,11 @@ function InboxRow({ r, client, open, onToggle, onChanged }: { r: FeedbackReport;
           <span className="small muted font-normal">
             {r.type === 'bug' ? 'Bug' : 'Feedback'} · {programme} · {when(r.created_at)}
             {r.screenshot_path ? ' · screenshot' : ''}
+            {r.assigned_to ? ` · ${assignee ?? 'assigned'}` : ' · unassigned'}
+            {r.reopened_count ? ` · reopened${r.reopened_count > 1 ? ` ${r.reopened_count}×` : ''}` : ''}
           </span>
         </span>
+        {waiting && <span className="small shrink-0 font-semibold text-[var(--accent)]">New message</span>}
       </button>
       {open && (
         <div className="flex min-w-0 flex-col gap-3 pb-4 font-normal">
@@ -186,10 +241,34 @@ function InboxRow({ r, client, open, onToggle, onChanged }: { r: FeedbackReport;
               </button>
             ))}
           </div>
-          <section aria-label="Replies" className="flex flex-col gap-2">
+          <Field label="Assigned to">
+            {(id) => (
+              <select
+                id={id}
+                className="input sm:max-w-sm"
+                value={r.assigned_to ?? ''}
+                disabled={busy}
+                onChange={(e) => {
+                  const to = e.target.value || null;
+                  const name = handlers.find((h) => h.user_id === to)?.email;
+                  void act(() => assignReport(client, r.id, to), to ? `Assigned to ${name}.` : 'Nobody is assigned now.');
+                }}
+              >
+                <option value="">Nobody</option>
+                {handlers.map((h) => (
+                  <option key={h.user_id} value={h.user_id}>
+                    {h.user_id === account.user?.id ? `Me (${h.email})` : h.email}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <section aria-label="Conversation" className="flex flex-col gap-2">
             {r.feedback_replies?.map((x) => (
-              <div key={x.id} className="rounded-lg bg-[var(--accent-soft)] p-3">
-                <p className="small font-semibold">Reply · {when(x.created_at)}</p>
+              <div key={x.id} className={`rounded-lg p-3 ${x.from_student ? 'border border-[var(--border)]' : 'bg-[var(--accent-soft)]'}`}>
+                <p className="small font-semibold">
+                  {x.from_student ? 'Student' : 'Reply'} · {when(x.created_at)}
+                </p>
                 <p className="wrap-safe whitespace-pre-wrap">{x.body}</p>
               </div>
             ))}
@@ -211,6 +290,39 @@ function InboxRow({ r, client, open, onToggle, onChanged }: { r: FeedbackReport;
               Send reply
             </button>
           </form>
+          <section aria-label="Internal notes" className="flex flex-col gap-2 rounded-lg border border-dashed border-[var(--border)] p-3">
+            <p className="small font-semibold">Internal notes · only the team sees these</p>
+            {notes?.length ? (
+              notes.map((n) => (
+                <div key={n.id}>
+                  <p className="small muted">
+                    {handlers.find((h) => h.user_id === n.author_id)?.email ?? 'Team'} · {when(n.created_at)}
+                  </p>
+                  <p className="wrap-safe whitespace-pre-wrap">{n.body}</p>
+                </div>
+              ))
+            ) : (
+              <p className="small muted">{notes ? 'No notes yet.' : 'Loading…'}</p>
+            )}
+            <form
+              className="flex flex-col gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const body = note.trim();
+                if (!body) return toast('Write a note first.');
+                void act(async () => {
+                  await addNote(client, r.id, account.user!.id, body);
+                  setNote('');
+                  loadNotes();
+                }, 'Note added. Students don’t see notes.');
+              }}
+            >
+              <Field label="Add a note for the team">{(id) => <textarea id={id} className="input min-h-20" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
+              <button type="submit" className="btn self-start" disabled={busy}>
+                Add note
+              </button>
+            </form>
+          </section>
         </div>
       )}
     </li>

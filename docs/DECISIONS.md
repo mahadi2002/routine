@@ -136,3 +136,12 @@ Decided with the owner on 3 Nov 2026 after the in-depth audit.
 | [x] | **Programmes and course lists are published versions in the database** (`catalog_versions`, `catalog_course_files`). A version stores the whole catalog plus only the programmes whose course lists were edited; for each programme the newest published file wins, else the bundled one. Staff see problems before saving and a list of changes before publishing; published versions never change. The app applies the saved published copy at start-up and fetches a newer one for the next open, so the bundled copy stays the fallback offline or when nothing is published. | Edit the JSON in the repo and redeploy | Medium: a wrong publish reaches students on their next open (publish a corrected version to undo) |
 | [x] | **Announcements** are plain text (web addresses become links, nothing is read as HTML), aimed at every student or chosen programmes and intakes, with a start and optional end time. Students dismiss them per device. | Rich text; push notifications (later, with update 7) | Low |
 | [x] | **Student accounts:** people admins search by username or email (3+ characters) and suspend or restore with a reason; suspending signs the student out everywhere. Staff never see a student's routine, which stays encrypted with the student's key. Staff accounts are changed on the Team page only. | Read student data for support | Low |
+
+## Feedback workflow (Nov 2026, update 6)
+
+| ✓ | Decision | Alternative | Risk |
+|---|---|---|---|
+| [x] | **Students follow up and reopen.** A student adds a message to their own report; on a resolved or closed report that reopens it (back to "in progress" when someone is assigned, else "new"), within 30 days of its last change, through `feedback_follow_up()`, which checks the sender. Their messages are marked as theirs and show to the team as "New message"; at most 10 a day. | Reports are final once closed | Low |
+| [x] | **Assignment:** any admin handling reports assigns a report to an admin (or nobody); the inbox filters by "Assigned to me" and "Nobody yet". Audited. | Free-for-all inbox | Low |
+| [x] | **Internal notes** on a report: the team only, never shown to students, can't be edited or deleted, audited. | Notes in replies | Low |
+| [x] | **Reply notifications** stay in the app (a dot on Feedback, a one-time note, "New reply" in My reports). Phone push notifications come with update 7. | Email | Low |

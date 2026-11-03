@@ -727,7 +727,7 @@ function AuditLog({ client }: { client: SupabaseClient }) {
     void listAudit(client).then(setLog, () => setLog([]));
   }, [client]);
   const label = (a: AuditEntry) =>
-    ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role', 'staff.set': 'appointed or changed a staff member', 'staff.removed': 'removed a staff member', 'catalog.draft': 'started a catalog draft', 'catalog.edited': 'edited a catalog draft', 'catalog.deleted': 'deleted a catalog draft', 'catalog.published': 'published the catalog', 'announcement.draft': 'drafted an announcement', 'announcement.edited': 'edited an announcement', 'announcement.published': 'published an announcement', 'announcement.archived': 'took down an announcement', 'announcement.deleted': 'deleted an announcement draft', 'person.suspended': 'suspended an account', 'person.restored': 'restored an account' })[a.action] ?? a.action;
+    ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role', 'staff.set': 'appointed or changed a staff member', 'staff.removed': 'removed a staff member', 'catalog.draft': 'started a catalog draft', 'catalog.edited': 'edited a catalog draft', 'catalog.deleted': 'deleted a catalog draft', 'catalog.published': 'published the catalog', 'announcement.draft': 'drafted an announcement', 'announcement.edited': 'edited an announcement', 'announcement.published': 'published an announcement', 'announcement.archived': 'took down an announcement', 'announcement.deleted': 'deleted an announcement draft', 'person.suspended': 'suspended an account', 'person.restored': 'restored an account', 'feedback.status': 'changed a report’s status', 'feedback.reply': 'replied to a report', 'feedback.assigned': 'assigned a report', 'feedback.note': 'added an internal note to a report', 'feedback.reopened': 'reopened their report' })[a.action] ?? a.action;
   return (
     <section aria-labelledby="adm-audit" className="card pad flex min-w-0 flex-col gap-2">
       <h2 id="adm-audit" className="h2">
@@ -748,6 +748,7 @@ function AuditLog({ client }: { client: SupabaseClient }) {
               {typeof a.details.note === 'string' && a.details.note ? `: ${a.details.note}` : ''}
               {typeof a.details.title === 'string' ? `: “${a.details.title}”` : ''}
               {typeof a.details.reason === 'string' ? `. Reason: ${a.details.reason}` : ''}
+              {a.action.startsWith('feedback.') && typeof a.details.to === 'string' ? ` → ${a.details.to}` : ''}
             </li>
           ))}
         </ol>
