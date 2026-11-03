@@ -31,6 +31,8 @@ beforeAll(async () => {
     [GRAD_ADMIN, 'grad-admin@example.com'],
     [STUDENT, 'student@example.com'],
   ]) {
+    // Staff accounts outside UIU are allowed one by one by the super admin; these test accounts are too.
+    await pg.query(`insert into private.signup_allowlist (email) values ($1)`, [email]);
     await pg.query(`insert into auth.users (id, email) values ($1, $2)`, [id, email]);
   }
   await pg.exec(`

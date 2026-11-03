@@ -1,3 +1,4 @@
+import { ENTRIES as WHATS_NEW, WhatsNewEntries } from '../whatsNew';
 import { Glyph } from '../glyph';
 import { BookOpen, Check, ChevronRight, CircleAlert, Coffee, Download, FileUp, ListChecks, Plus, Upload } from 'lucide-react';
 import { useToggleDone } from '../rewards';
@@ -207,6 +208,7 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
   const [editType, setEditType] = useState<EventTypeStyle | null>(null);
   const [editCat, setEditCat] = useState<Category | 'new' | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
@@ -219,6 +221,20 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
         <Icon icon={ChevronRight} className="text-[var(--muted)]" />
       </a>
       <AccountSection />
+      <details className="card pad min-w-0" onToggle={(e) => setWhatsNewOpen(e.currentTarget.open)}>
+        <summary className="flex min-h-[var(--tap)] cursor-pointer items-center">
+          <span className="min-w-0 flex-1">
+            <span className="h2 block">What’s new</span>
+            <span className="small muted block">New features, improvements and fixes in each update.</span>
+          </span>
+        </summary>
+        {/* Only once opened: a closed section's contents still take up layout space in some browsers. */}
+        {whatsNewOpen && (
+          <div className="mt-2">
+            <WhatsNewEntries entries={WHATS_NEW} />
+          </div>
+        )}
+      </details>
       <a href="#/reports" className="card pad flex min-w-0 items-center gap-3 hover:bg-[var(--surface-2)]">
         <span className="min-w-0 flex-1">
           <span className="h2 block">My reports</span>

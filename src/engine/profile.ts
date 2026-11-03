@@ -14,6 +14,8 @@ export interface Profile {
   curriculumId?: string;
   /** Which trimester (or B.Pharm semester) of the programme the student is in now: 1 = first. */
   termNumber?: number;
+  /** The intake batch, as a term code: "241" = Spring 2024. Decides the curriculum and the current term. */
+  intake?: string;
   /** Private. Digits only. */
   studentId: string;
   /** Storage path of the profile photo (`<uid>/avatar.<ext>` in the private avatars bucket), when signed in. */
@@ -44,6 +46,38 @@ export function greetName(p: Pick<Profile, 'name' | 'greetingName'>): string {
 export function shiftTrimester(code: string, n: number): string {
   const i = Number(code.slice(0, 2)) * 3 + Number(code[2]) - 1 + n;
   return `${String(Math.floor(i / 3)).padStart(2, '0')}${(i % 3) + 1}`;
+}
+
+const SEASONS = ['Spring', 'Summer', 'Fall'] as const;
+
+/** "263" → "Fall 2026". */
+export function intakeName(code: string): string {
+  return `${SEASONS[Number(code[2]) - 1]} 20${code.slice(0, 2)}`;
+}
+
+/** Running index of a term code: trimesters count three a year; semester programmes (B.Pharm) Spring and Fall only. */
+function termIndex(code: string, semester: boolean): number {
+  const y = Number(code.slice(0, 2));
+  const t = Number(code[2]);
+  return semester ? y * 2 + (t === 3 ? 1 : 0) : y * 3 + t - 1;
+}
+function termCode(i: number, semester: boolean): string {
+  return semester ? `${String(Math.floor(i / 2)).padStart(2, '0')}${i % 2 ? 3 : 1}` : `${String(Math.floor(i / 3)).padStart(2, '0')}${(i % 3) + 1}`;
+}
+
+/** Which term of the programme a student who joined in `intake` is in during `now`: 1 = joined this term. */
+export function termsSince(intake: string, now: string, semester: boolean): number {
+  return termIndex(now, semester) - termIndex(intake, semester) + 1;
+}
+
+/** The intake of a student in their `term`th term during `now`. */
+export function intakeForTerm(now: string, term: number, semester: boolean): string {
+  return termCode(termIndex(now, semester) - term + 1, semester);
+}
+
+/** The intakes a student can be from during `now`, newest first: up to `count` terms back. */
+export function intakeOptions(now: string, semester: boolean, count: number): string[] {
+  return Array.from({ length: count }, (_, k) => termCode(termIndex(now, semester) - k, semester));
 }
 
 /** The first trimester of a batch named like "Summer 2026 onwards" or "Spring 2023-Summer 2026". */

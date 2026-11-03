@@ -24,7 +24,7 @@ export function StaffShell() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-[var(--surface)] focus:p-2">
         Skip to content
       </a>
-      <header className="no-print safe-x sticky top-0 z-20 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[var(--border)] bg-[var(--surface)] py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
+      <header data-top-bar className="no-print safe-x sticky top-0 z-20 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[var(--border)] bg-[var(--surface)] py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
         <span className="flex min-h-[var(--tap)] items-center gap-2">
           <img src="/favicon.svg" alt="" width="28" height="28" className="shrink-0" />
           <span className="text-lg font-bold" lang="bn">

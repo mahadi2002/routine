@@ -19,7 +19,11 @@ beforeAll(async () => {
   pg = await PGlite.create();
   await pg.exec(readFileSync('supabase/tests/auth-shim.sql', 'utf8'));
   for (const f of readdirSync('supabase/migrations').sort()) await pg.exec(readFileSync(`supabase/migrations/${f}`, 'utf8'));
-  for (const id of [OWNER, ADMIN, REP, STUDENT, OTHER, BUSY]) await pg.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `${id.slice(-2)}@routine.test`]);
+  for (const id of [OWNER, ADMIN, REP, STUDENT, OTHER, BUSY]) {
+    // Test addresses outside UIU, allowed as the super admin allows staff accounts.
+    await pg.query(`insert into private.signup_allowlist (email) values ($1)`, [`${id.slice(-2)}@routine.test`]);
+    await pg.query(`insert into auth.users (id, email) values ($1, $2)`, [id, `${id.slice(-2)}@routine.test`]);
+  }
   await pg.exec(`
     insert into public.staff (user_id, role) values ('${OWNER}', 'super_admin'), ('${ADMIN}', 'admin'), ('${REP}', 'rep');
     insert into public.staff_scopes values ('${ADMIN}', 'calendar', 'graduate'), ('${REP}', 'calendar', 'undergraduate');

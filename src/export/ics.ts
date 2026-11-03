@@ -1,3 +1,4 @@
+import { isDeadline } from '../engine/deadlines';
 import type { AgendaItem } from '../engine/agenda';
 import { addDays } from '../engine/dates';
 import { assessmentLabel } from '../engine/eventTypes';
@@ -158,7 +159,7 @@ export function buildIcs(input: IcsInput): string {
     const when = it.start
       ? [`DTSTART;TZID=${TZID}:${local(it.date, it.start)}`, `DTEND;TZID=${TZID}:${local(it.date, it.end ?? addMinutes(it.start, it.kind === 'task' ? 15 : 60))}`]
       : [`DTSTART;VALUE=DATE:${d8(it.date)}`, `DTEND;VALUE=DATE:${d8(addDays(it.endDate ?? it.date, 1))}`];
-    const kind: ReminderKind = it.kind === 'official' ? 'official' : it.kind === 'assessment' ? 'assessment' : it.kind === 'task' ? 'task' : 'event';
+    const kind: ReminderKind = it.kind === 'official' ? (isDeadline(it.title) ? 'deadline' : 'official') : it.kind === 'assessment' ? 'assessment' : it.kind === 'task' ? 'task' : 'event';
     ev(
       [
         `UID:${it.id.replace(/[^A-Za-z0-9-]/g, '-')}@routine`,

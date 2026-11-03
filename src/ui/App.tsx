@@ -7,15 +7,17 @@ import { platformInfo, requestPersistentStorage } from '../lib/platform';
 import { hasStoredSession, signingInFromLink, useAccount } from './account';
 import { Onboarding } from './profile';
 import { StaffShell } from './staffShell';
-import { readWelcomeSkipped, Welcome } from './welcome';
+import { Welcome } from './welcome';
+import { KeyWaitScreen, RecoveryCodeScreen, UnlockScreen } from './dataKey';
 import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
 import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
 import { Dialog, useToast } from './components';
 import { ViewHeader } from './views/shared';
 import { FeedbackButton, ReportsView } from './feedback';
+import { PushScheduler } from './push';
 import { useData } from './data';
 import { ItemDetail } from './details';
-import { go, isCalendarView, useLayout, useRoute, type Route } from './hooks';
+import { go, isCalendarView, PUBLIC_ROUTES, useLayout, useRoute, type Route } from './hooks';
 import { Icon } from './icons';
 import { ThemeToggle } from './themeToggle';
 import { CalendarShell } from './calendarShell';
@@ -25,10 +27,12 @@ import { CoursePage } from './views/CoursePage';
 import { PasswordPrompts, PrivacyView, SyncStatus } from './views/accountViews';
 import { CoursesView, ProfileView, SearchView, SettingsView, TasksView } from './views/otherViews';
 import { DeveloperView } from './views/DeveloperView';
+import { TermsView } from './views/TermsView';
 import { CalculatorView } from './views/CalculatorView';
 import { MarksView } from './views/MarksView';
 
 const DownloadsView = lazy(() => import('./views/DownloadsView'));
+const DegreeView = lazy(() => import('./views/DegreeView'));
 const ImportSlipDialog = lazy(() => import('./importSlip').then((m) => ({ default: m.ImportSlipDialog })));
 // Forms load when first opened. The service worker precaches them, and the app fetches them once it has started, so
 // they open offline too. If they still can't load (offline on a first visit), the student is told instead of nothing.
@@ -66,7 +70,7 @@ const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
 const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'marks'];
 /** The nav item a route belongs to: every calendar view lights up "Calendar". */
 const navKeyOf = (r: Route): NavKey | null =>
-  isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' || r === 'reports' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null;
+  isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' || r === 'reports' || r === 'degree' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null;
 
 const UPDATED_KEY = 'routine-updated';
 
@@ -78,7 +82,6 @@ export function App() {
   const data = useData();
   const account = useAccount();
   const route = useRoute();
-  const [welcomeSkipped, setWelcomeSkipped] = useState(readWelcomeSkipped);
   useCalendarRefresh();
   const layout = useLayout();
   const toast = useToast();
@@ -101,7 +104,7 @@ export function App() {
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
-    if (account.sessionEnded) toast('Your sign-in ran out. Your data is still here; sign in again in Settings to keep syncing.');
+    if (account.sessionEnded) toast('Your sign-in ran out. Your data is still here: sign in again to keep using রুটিন.');
   }, [account.sessionEnded, toast]);
   // New versions install themselves at a moment that can't interrupt anything: right after opening, on the next page
   // change, or when the student leaves the app, but never while a form is open, a field is being typed in, or the
@@ -197,11 +200,17 @@ export function App() {
     settings: <SettingsView installPrompt={install ? () => void install.prompt().then(() => setInstall(null)) : null} />,
     search: <SearchView query={query} setQuery={setQuery} />,
     privacy: <PrivacyView />,
+    terms: <TermsView />,
     profile: <ProfileView />,
     developer: <DeveloperView />,
     calculator: <CalculatorView />,
     marks: <MarksView />,
     reports: <ReportsView />,
+    degree: (
+      <Suspense fallback={<p className="muted">Loading…</p>}>
+        <DegreeView />
+      </Suspense>
+    ),
     admin: (
       <div className="flex min-w-0 flex-col gap-3">
         <ViewHeader title="Staff only" />
@@ -235,19 +244,31 @@ export function App() {
     </button>
   );
 
-  // Sign-in comes first for new visitors (when accounts are set up); the privacy page stays reachable.
-  // A saved sign-in (even an expired one while offline) or a sign-in link in progress never shows it.
-  // A device that already has a routine (signed out, or the sign-in ran out) goes straight to it.
-  if (account.configured && !account.user && !welcomeSkipped && !data.profile && route !== 'privacy' && !hasStoredSession() && !(signingInFromLink() && !account.ready))
-    return <Welcome onSkip={() => setWelcomeSkipped(true)} />;
+  // রুটিন needs an account (when accounts are set up): anyone not signed in sees sign-in, apart from the public
+  // pages (privacy, terms, about). A saved sign-in (even an expired one while offline) or a sign-in link in progress
+  // doesn't count as signed out.
+  const isPublic = PUBLIC_ROUTES.includes(route);
+  if (account.configured && !account.user && !hasStoredSession() && !(signingInFromLink() && !account.ready))
+    return isPublic ? <PublicPage>{view[route]}</PublicPage> : <Welcome />;
   // Staff accounts get the staff console only. With a saved sign-in, wait for the session and the role so
   // neither the planner nor the staff console flashes up for the wrong account (offline, the role read fails fast).
   if (account.configured && hasStoredSession() && (!account.ready || (account.user && !account.roleKnown)))
     return <p className="safe-x muted py-[var(--space)]">Loading…</p>;
   if (account.staff) return <StaffShell />;
-  // Then the profile: it picks the department's calendar and course list.
+  // Then the profile: it picks the department's calendar and course list. A signed-in account also finishes setup
+  // on the server (username, programme, intake) before using the app.
   // A password-reset link opened before setup still asks for the new password first.
-  if (!data.profile && route !== 'privacy')
+  const needsSetup = !data.profile || (!!account.user && account.student && !!account.profile && !account.profile.setupComplete);
+  // Encrypted data: a signed-in student's data opens with their key first (password or recovery code each time the
+  // app opens), before setup or anything else.
+  // Until the key is settled, wait on "Opening your data…" (no setup screen flashing up first); only an account the
+  // server says hasn't finished setup goes to setup before its key exists.
+  const keyPending = account.keyState === 'loading' || account.keyState === 'unlock' || account.keyState === 'error' || (account.keyState === 'none' && !(account.profile && !account.profile.setupComplete));
+  if (account.configured && account.user && account.student && keyPending && !isPublic)
+    return account.keyState === 'unlock' ? <UnlockScreen /> : <KeyWaitScreen failed={account.keyState === 'error'} onRetry={account.retryKey} />;
+  // A new data key's recovery code, once (a device holding another student's data asks about that first).
+  if (account.recoveryCode && account.keyState === 'ready' && account.sync.state !== 'otherAccount' && !isPublic) return <RecoveryCodeScreen />;
+  if (needsSetup && !isPublic)
     return (
       <>
         {account.recovering && <PasswordPrompts />}
@@ -304,6 +325,7 @@ export function App() {
               tabIndex={-1}
             >
               <CalendarNotice />
+              <PushScheduler />
               {/* The page fades in on a route change; the calendar shell stays mounted so its view switcher keeps focus. */}
               {isCalendarView(route) ? (
                 <CalendarShell view={route}>
@@ -408,6 +430,18 @@ export function App() {
         {data.conflicts.length + data.clashes.length ? `${data.conflicts.length + data.clashes.length} warnings` : ''}
       </span>
     </ActionsCtx>
+  );
+}
+
+/** A public page (privacy, terms, about) for someone not signed in, with the way back to sign-in. */
+function PublicPage({ children }: { children: ReactNode }) {
+  return (
+    <main id="main" className="safe-x mx-auto flex w-full max-w-[48rem] min-w-0 flex-col gap-[var(--space)] py-[var(--space)]">
+      <a href="#/today" className="btn self-start">
+        Back to sign in
+      </a>
+      {children}
+    </main>
   );
 }
 

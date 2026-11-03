@@ -1,10 +1,12 @@
+import { markWhatsNewSeen } from './whatsNew';
 import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CATALOG, CURRENT_TRIMESTER_CODE, DEFAULT_TRIMESTER_ID, latestCalendar, nowIso, saveProfile } from '../db/repo';
-import { allDepartments, calendarIdFor, findDepartment, termPlan, type Department } from '../engine/catalog';
+import { allDepartments, calendarIdFor, curriculumForIntake, findDepartment, programmeForEmail, termPlan, type Department } from '../engine/catalog';
 import { formatRange } from '../engine/dates';
 import { ordinal, termGlance, type TermGlance } from '../engine/encourage';
-import { greetName, maxTerm, normalizeStudentId, startedBeforeBatch, validateProfile, type Profile, type ProfileErrors } from '../engine/profile';
+import { greetName, intakeForTerm, intakeName, intakeOptions, maxTerm, normalizeStudentId, startedBeforeBatch, termsSince, validateProfile, type Profile, type ProfileErrors } from '../engine/profile';
+import { useAccount } from './account';
 import { termWord, useProgrammeCourses } from './catalogHooks';
 import { useToast } from './components';
 import { useData } from './data';
@@ -40,14 +42,17 @@ function Labelled({ label, error, hint, optional, children }: { label: string; e
   );
 }
 
-type Draft = Pick<Profile, 'name' | 'greetingName' | 'departmentId' | 'curriculumId' | 'termNumber' | 'studentId'>;
+type Draft = Pick<Profile, 'name' | 'greetingName' | 'departmentId' | 'curriculumId' | 'termNumber' | 'studentId' | 'intake'>;
 
-function useDraft(p: Profile | null | undefined) {
+function useDraft(p: Profile | null | undefined, email?: string) {
+  // A UIU student address names the programme (@bscse.uiu.ac.bd → BSCSE); its current curriculum comes with it.
+  const fromEmail = !p && email ? findDepartment(CATALOG, programmeForEmail(CATALOG, email)?.id ?? '') : undefined;
   return useState<Draft>({
     name: p?.name ?? '',
     greetingName: p?.greetingName ?? '',
-    departmentId: p?.departmentId ?? '',
-    curriculumId: p?.curriculumId,
+    departmentId: p?.departmentId ?? fromEmail?.id ?? '',
+    intake: p?.intake,
+    curriculumId: p?.curriculumId ?? fromEmail?.curricula[0]?.id,
     termNumber: p?.termNumber,
     studentId: p?.studentId ?? '',
   });
@@ -146,6 +151,7 @@ function ProgrammeFields({ draft, set, errors }: { draft: Draft; set: (p: Partia
           </select>
         )}
       </Labelled>
+      {dept && <IntakeField dept={dept} draft={draft} set={set} />}
       {dept && dept.curricula.length === 1 && (
         <p className="small muted">
           Curriculum: <span className="font-semibold text-[var(--text)]">{dept.curricula[0]!.name}</span>, the only one published for this programme.
@@ -186,6 +192,58 @@ function ProgrammeFields({ draft, set, errors }: { draft: Draft; set: (p: Partia
   );
 }
 
+/** The trimester (or B.Pharm semester) the student joined: it fills in the curriculum and the current term. */
+function IntakeField({ dept, draft, set }: { dept: Department; draft: Draft; set: (p: Partial<Draft>) => void }) {
+  const semester = dept.calendar === 'pharmacy';
+  const options = intakeOptions(CURRENT_TRIMESTER_CODE, semester, maxTerm(dept));
+  return (
+    <Labelled label="Intake batch" optional hint={`The ${termWord(dept)} you joined UIU in. It picks your curriculum and current ${termWord(dept)}; you can change them below.`}>
+      {(id, d) => (
+        <select
+          id={id}
+          className="input"
+          value={draft.intake ?? ''}
+          aria-describedby={d}
+          onChange={(e) => {
+            const intake = e.target.value || undefined;
+            if (!intake) return set({ intake });
+            set({ intake, termNumber: termsSince(intake, CURRENT_TRIMESTER_CODE, semester), curriculumId: curriculumForIntake(dept, intake, CURRENT_TRIMESTER_CODE) ?? dept.curricula[0]?.id });
+          }}
+        >
+          <option value="">Choose…</option>
+          {options.map((c) => (
+            <option key={c} value={c}>
+              {intakeName(c)} ({c})
+            </option>
+          ))}
+        </select>
+      )}
+    </Labelled>
+  );
+}
+
+/** The username, for a signed-in account that hasn't finished setup. */
+function UsernameField({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string }) {
+  return (
+    <Labelled label="Username" error={error} hint="You can sign in with it instead of your email. Letters, numbers, dots and underscores; 3 to 30 characters.">
+      {(id, d) => (
+        <input
+          id={id}
+          className="input"
+          value={value}
+          onChange={(e) => onChange(e.target.value.toLowerCase())}
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={30}
+          aria-invalid={!!error}
+          aria-describedby={d}
+        />
+      )}
+    </Labelled>
+  );
+}
+
 function toProfile(draft: Draft, old: Profile | null | undefined): Profile {
   return {
     name: draft.name.trim(),
@@ -193,6 +251,7 @@ function toProfile(draft: Draft, old: Profile | null | undefined): Profile {
     departmentId: draft.departmentId,
     curriculumId: draft.curriculumId,
     termNumber: draft.termNumber,
+    intake: draft.intake,
     studentId: normalizeStudentId(draft.studentId),
     avatarPath: old?.avatarPath,
     updatedAt: nowIso(),
@@ -253,8 +312,13 @@ const STEPS = ['About you', 'Your programme', 'Your term at a glance'] as const;
 export function Onboarding() {
   const data = useData();
   const toast = useToast();
+  const account = useAccount();
+  // A signed-in account that hasn't finished setup on the server also picks a username here.
+  const serverSetup = !!account.user && account.profile !== undefined && !account.profile.setupComplete;
+  const [username, setUsername] = useState(account.profile?.username ?? '');
+  const [usernameError, setUsernameError] = useState<string | undefined>();
   const [step, setStep] = useState(0);
-  const [draft, setDraft] = useDraft(data.profile);
+  const [draft, setDraft] = useDraft(data.profile, account.user?.email);
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [saving, setSaving] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -291,12 +355,34 @@ export function Onboarding() {
       if (step === 2) setStep(found.name || found.greetingName || found.studentId ? 0 : 1);
       return;
     }
+    if (step === 0 && serverSetup) {
+      const problem = await account.checkUsername(username).catch((err: unknown) => (err instanceof Error ? err.message : String(err)));
+      setUsernameError(problem ?? undefined);
+      if (problem) return;
+    }
     if (step < 2) {
       setStep(step + 1);
       return;
     }
     setSaving(true);
+    if (serverSetup) {
+      try {
+        const semester = dept?.calendar === 'pharmacy';
+        await account.setUsername(username);
+        await account.completeSetup(draft.departmentId, draft.intake ?? intakeForTerm(CURRENT_TRIMESTER_CODE, draft.termNumber ?? 1, semester));
+      } catch (err) {
+        setSaving(false);
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/username/i.test(msg)) {
+          setUsernameError(msg);
+          setStep(0);
+        } else toast(/failed to fetch|network/i.test(msg) ? 'Couldn’t reach the server. Check your connection and try again.' : msg);
+        return;
+      }
+    }
     const { calendarFound } = await saveProfile(data.db, toProfile(draft, data.profile));
+    // A new student starts up to date: What's new shows only what comes after today.
+    if (!data.profile) await markWhatsNewSeen(data.db);
     if (!calendarFound) toast("Your programme's calendar isn't in রুটিন yet, so the undergraduate calendar is used for now.");
   }
 
@@ -329,6 +415,7 @@ export function Onboarding() {
           </p>
         </header>
         <div key={step} className="step-body card pad flex flex-col gap-4">
+          {step === 0 && serverSetup && <UsernameField value={username} onChange={setUsername} error={usernameError} />}
           {step === 0 && <YouFields draft={draft} set={set} errors={errors} />}
           {step === 1 && <ProgrammeFields draft={draft} set={set} errors={errors} />}
           {step === 2 && dept && <GlanceStep draft={draft} dept={dept} />}
