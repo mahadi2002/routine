@@ -5,7 +5,7 @@ describe('reminders', () => {
   test('minutes before become RFC 5545 triggers; all-day items get the evening before or the morning of', () => {
     expect(triggers([15, 60, 1440, 0], false)).toEqual(['-PT15M', '-PT1H', '-P1D', 'PT0M']);
     expect(triggers([1440, 60], true)).toEqual(['-PT4H', 'PT8H']);
-    expect(triggers([1440, 2880], true)).toEqual(['-PT4H']);
+    expect(triggers([1440, 2880], true)).toEqual(['-PT4H', '-P1DT4H']);
   });
   test('labels read naturally', () => {
     expect(reminderLabel(0)).toBe('At the time');

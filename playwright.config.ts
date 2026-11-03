@@ -49,7 +49,7 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
       // Fewer key-stretching rounds in this test build only (the site uses 600,000): keys are made and opened often here.
-      env: { ROUTINE_PLAIN_BUILD: '1', VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e', VITE_KDF_ITERATIONS: '2000' },
+      env: { ROUTINE_PLAIN_BUILD: '1', VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e', VITE_KDF_ITERATIONS: '2000', VITE_VAPID_PUBLIC_KEY: 'BP7hUAvKuMYfgXsEqUQp85MD23x_bnD2ecGD9cSvDi87p_OYr2yMyLMEzv40rG0P8G5hjFpkXhe-EctNg9Y4n8Y' },
     },
   ],
 });

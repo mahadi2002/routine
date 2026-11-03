@@ -15,7 +15,7 @@ describe('calendar feed', () => {
         { tbl: 'courses', data: other },
         { tbl: 'tasks', data: { id: 'tk', title: 'Lab report', due: '2026-11-10', dueTime: '23:00', done: false } },
         setting('activeTrimester', CAL.trimesterId),
-        setting('reminders', { class: [30], task: [], assessment: [], event: [], official: [] }),
+        setting('reminders', { class: [30], task: [], assessment: [], event: [], deadline: [], official: [] }),
       ],
       calendars: [CAL],
       defaultTrimesterId: 'x',
@@ -31,7 +31,7 @@ describe('calendar feed', () => {
   test('the student’s own events get the "Your events" reminders', () => {
     const ev = { id: 'ev1', title: 'Club meeting', date: '2026-11-12', allDay: false, start: '16:00', end: '17:00', categoryId: 'club' };
     const ics = buildFeed({
-      records: [{ tbl: 'events', data: ev }, setting('activeTrimester', CAL.trimesterId), setting('reminders', { class: [], task: [], assessment: [], event: [15], official: [] })],
+      records: [{ tbl: 'events', data: ev }, setting('activeTrimester', CAL.trimesterId), setting('reminders', { class: [], task: [], assessment: [], event: [15], deadline: [], official: [] })],
       calendars: [CAL],
       defaultTrimesterId: 'x',
       now,

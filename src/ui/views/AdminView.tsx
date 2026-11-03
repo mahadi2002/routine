@@ -17,6 +17,7 @@ import { ViewHeader } from './shared';
 import { TemplatesPanel } from './staffTemplates';
 import { ReportsPanel } from './staffReports';
 import { CatalogPanel } from './staffCatalog';
+import { ExamRoutinePanel, OfferedPanel } from './staffRoutines';
 import { ContentPanel } from './staffContent';
 import { OverviewPanel, type ConsoleSection } from './staffOverview';
 import { AccountsPanel } from './staffPeople';
@@ -56,9 +57,10 @@ export default function AdminView() {
   const subjects = staff.scopes.filter((s) => s.kind === 'subject').map((s) => s.scope);
   const has = (area: string, min: 'rep' | 'admin' = 'rep') => staff.role === 'super_admin' || ((min === 'rep' || staff.role === 'admin') && staff.scopes.some((s) => s.kind === 'area' && s.scope === area));
   const academic = [
-    ...(series.length ? [{ id: 'calendars', label: 'Calendars' }] : []),
+    ...(series.length ? [{ id: 'calendars', label: 'Calendars' }, { id: 'exams', label: 'Exam routine' }] : []),
     ...(subjects.length || staff.role === 'super_admin' ? [{ id: 'templates', label: 'Section templates' }] : []),
     ...(has('catalog') ? [{ id: 'catalog', label: 'Programmes and courses' }] : []),
+    ...(has('catalog', 'admin') ? [{ id: 'offered', label: 'Offered sections' }] : []),
   ];
   const people = [...(staff.role !== 'rep' ? [{ id: 'team', label: 'Team' }] : []), ...(has('people', 'admin') ? [{ id: 'accounts', label: 'Student accounts' }] : [])];
   const tabs = [
@@ -110,6 +112,18 @@ export default function AdminView() {
                 )}
                 {academicPart === 'templates' && client && <TemplatesPanel client={client} staff={staff} />}
                 {academicPart === 'catalog' && client && <CatalogPanel client={client} />}
+                {academicPart === 'offered' && client && <OfferedPanel client={client} />}
+                {academicPart === 'exams' && client && (
+                  <>
+                    {series.length > 1 && <SubNav label="Calendar" parts={series.map((s) => ({ id: s.id, label: s.label }))} value={seriesId} onChange={setSeriesId} />}
+                    <ExamRoutinePanel
+                      key={seriesId}
+                      client={client}
+                      trimesterId={seriesId === 'undergraduate' ? `uiu-${CURRENT_TRIMESTER_CODE}` : `uiu-${CURRENT_TRIMESTER_CODE}-${seriesId}`}
+                      canPublish={account.can('calendar', seriesId, 'admin')}
+                    />
+                  </>
+                )}
               </>
             )}
             {tab === 'inbox' && client && <ReportsPanel client={client} />}
