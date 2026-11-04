@@ -206,13 +206,16 @@ export interface CheckItem {
   detail: string;
 }
 
-const CAPSTONE = /internship|project|thesis|capstone|fydp/i;
+// A course "project" (Final Year Design Project, Capstone Project) but not a course *about* projects (Project Management).
+const CAPSTONE = /internship|thesis|capstone|fydp|monograph|practicum|\bproject\b(?!\s+(?:management|planning|analysis|appraisal))/i;
+
+export const isCapstone = (title: string) => CAPSTONE.test(title);
 
 /** What graduating needs, ticked where the app can tell. */
 export function graduationChecklist(input: { audit: DegreeAudit; earned: number; degreeCredits?: number; cgpa?: number; minCgpa: number }): CheckItem[] {
   const { audit, earned, degreeCredits, cgpa, minCgpa } = input;
   const open = audit.groups.filter((g) => !g.complete);
-  const capstone = audit.groups.flatMap((g) => g.rows).filter((r) => CAPSTONE.test(r.course.title));
+  const capstone = audit.groups.flatMap((g) => g.rows).filter((r) => isCapstone(r.course.title));
   return [
     {
       label: 'Credits',

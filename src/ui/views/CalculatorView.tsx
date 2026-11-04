@@ -152,7 +152,16 @@ function GpaTab({ rows, setRows }: RowsProps) {
 
 function CgpaTab({ rows, setRows }: RowsProps) {
   const { s, graded } = useStanding();
-  const [current, setCurrent] = useState({ cgpa: s.cgpa?.toFixed(2) ?? '', credits: graded ? String(graded) : '' });
+  const [current, setCurrentNow] = useState({ cgpa: s.cgpa?.toFixed(2) ?? '', credits: graded ? String(graded) : '' });
+  // The record loads after the first render on a fresh open: fill it in when it arrives, unless the student has started typing.
+  const typed = useRef(false);
+  const setCurrent = (next: typeof current) => {
+    typed.current = true;
+    setCurrentNow(next);
+  };
+  useEffect(() => {
+    if (!typed.current && s.cgpa !== undefined && graded) setCurrentNow({ cgpa: s.cgpa.toFixed(2), credits: String(graded) });
+  }, [s.cgpa, graded]);
   const [target, setTarget] = useState('');
   const set = (key: number, patch: Partial<Row>) => setRows((all) => all.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const cur = num(current.cgpa) !== undefined && num(current.credits) ? { cgpa: num(current.cgpa)!, credits: num(current.credits)! } : undefined;

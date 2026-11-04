@@ -5,6 +5,7 @@ import { isDeadline, upcomingDeadlines } from './deadlines';
 import {
   degreeAudit,
   graduationChecklist,
+  isCapstone,
   groupCredits,
   loadProblem,
   mergeRecord,
@@ -167,5 +168,11 @@ describe('deadlines', () => {
   });
   test('reminders days ahead for all-day dates fire at 8 PM', () => {
     expect(triggers([4320, 1440, 0], true)).toEqual(['-P2DT4H', '-PT4H', 'PT8H']);
+  });
+  test('the checklist’s capstone item counts final-year projects, internships and theses, not courses about projects', () => {
+    const yes = ['Final Year Design Project – I', 'Capstone Project II', 'Industry Internship', 'Thesis I', 'Research Project/Monograph', 'Internship / Project', 'Project and Thesis'];
+    const no = ['Project Management', 'IT Project Management', 'Project Planning and Construction Management', 'Project Analysis and Evaluation', 'Project Appraisals and Management', 'Software Engineering'];
+    expect(yes.filter((t) => !isCapstone(t))).toEqual([]);
+    expect(no.filter(isCapstone)).toEqual([]);
   });
 });
