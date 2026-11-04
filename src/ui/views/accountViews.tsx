@@ -680,6 +680,12 @@ export function PrivacyView() {
             When you send feedback or a bug report, we keep your message, the page you were on, your app version, browser, system, screen size, language, programme and batch (all shown to you before
             sending), and any screenshot you add. Only you and the রুটিন admins can read them. Screenshots are redrawn on your device first, which removes location and camera details.
           </li>
+          <li>
+            The রুটিন super admin and the admins who look after accounts can see your account details: your email, username, programme and intake, when you joined and last signed in,
+            whether setup is finished and two-step sign-in is on, how many phones get your reminders and how many items you&apos;ve saved, and the reports you sent. They can&apos;t see
+            your routine, courses, tasks or marks: those are encrypted with your key. Every time a staff member opens your account details, or suspends or removes an account, it&apos;s
+            recorded in an audit log.
+          </li>
         </ul>
       </section>
       <section className="card pad flex flex-col gap-2">
@@ -692,8 +698,12 @@ export function PrivacyView() {
       <section className="card pad flex flex-col gap-2">
         <h2 className="h2">Deleting your account</h2>
         <p>
-          Settings → Account and sync → Delete account removes your account, all synced data (including your profile) and your profile photo immediately. Templates you shared
-          stay available, no longer linked to you.
+          Settings → Account and sync → Delete account removes your account, all synced data (including your profile), your profile photo and any report screenshots immediately.
+          Templates you shared stay available, no longer linked to you.
+        </p>
+        <p>
+          If an account breaks the terms (for example spam or a fake sign-up), the super admin can remove it. It&apos;s signed out at once and, unless it must go immediately, deleted
+          after 30 days, during which the removal can be cancelled. Admins can only ask the super admin to remove an account.
         </p>
       </section>
       <p className="small muted">Questions: contact the project maintainers through the repository.</p>

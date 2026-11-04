@@ -176,28 +176,43 @@ test('the super admin: overview, student accounts (suspend with a reason), and c
 
   await owner.getByRole('tab', { name: 'People' }).click();
   await owner.getByRole('navigation', { name: 'People' }).getByRole('button', { name: 'Student accounts' }).click();
-  await owner.getByLabel('Username or email').fill('te');
+  // Everyone is listed at once; the filters narrow it.
+  const list = owner.getByRole('list', { name: 'Accounts' }).getByRole('listitem');
+  await expect(owner.getByRole('status').filter({ hasText: /accounts$/ })).toHaveText(`${s.users.size} accounts`);
+  await owner.getByLabel('Show').selectOption('staff');
   await owner.getByRole('button', { name: 'Search' }).click();
-  await expect(owner.getByRole('alert')).toHaveText('Type at least 3 characters of a username or email.');
+  await expect(list).toHaveCount(s.staff.size);
+  await owner.getByLabel('Show').selectOption('all');
+  await owner.getByLabel('Programme').selectOption('cse');
   await owner.getByLabel('Username or email').fill('teststudent');
   await owner.getByRole('button', { name: 'Search' }).click();
-  const found = owner.getByRole('list', { name: 'Accounts found' }).getByRole('listitem');
-  await expect(found).toHaveCount(1);
-  await expect(found).toContainText('@teststudent · test+con-student@routine.test');
-  await expect(found).toContainText('BSCSE · intake Spring 2024 · set up');
-  await found.getByRole('button', { name: 'Suspend' }).click();
+  await expect(list).toHaveCount(1);
+  await expect(list).toContainText('@teststudent · test+con-student@routine.test');
+  await expect(list).toContainText('BSCSE · intake Spring 2024 · set up');
+  // The account's details: account information only, and opening it is logged.
+  await list.getByRole('button', { name: 'Open test+con-student@routine.test' }).click();
+  const person = owner.getByRole('dialog', { name: 'test+con-student@routine.test' });
+  await expect(person.getByRole('definition').first()).toHaveText('@teststudent');
+  expect(s.audit.filter((a) => a.action === 'person.viewed')).toHaveLength(1);
+  await person.getByRole('button', { name: 'Suspend' }).click();
   const dlg = owner.getByRole('dialog', { name: 'Suspend this account?' });
   await dlg.getByRole('button', { name: 'Suspend' }).click();
   await expect(dlg.getByRole('alert')).toHaveText('Give a reason. It goes in the audit log.');
   await dlg.getByLabel('Reason').fill('TEST spam reports');
   await dlg.getByRole('button', { name: 'Suspend' }).click();
-  await expect(found).toContainText('Suspended');
+  await expect(owner.getByRole('dialog', { name: 'test+con-student@routine.test' }).getByText('Suspended', { exact: true })).toBeVisible();
   expect(s.suspended.size).toBe(1);
-  // Staff accounts aren't suspended from here.
+  await owner.getByRole('dialog', { name: 'test+con-student@routine.test' }).getByRole('button', { name: 'Close' }).click();
+  await expect(list).toContainText('Suspended');
+  // Staff accounts aren't suspended or removed from here.
+  await owner.getByLabel('Programme').selectOption('');
   await owner.getByLabel('Username or email').fill('test+con-catrep');
   await owner.getByRole('button', { name: 'Search' }).click();
-  await expect(found).toContainText('Staff account: change it on the Team page.');
-  await expect(found.getByRole('button', { name: 'Suspend' })).toHaveCount(0);
+  await expect(list).toContainText('Staff account: change it on the Team page.');
+  await list.getByRole('button', { name: 'Open test+con-catrep@routine.test' }).click();
+  const staffDlg = owner.getByRole('dialog', { name: 'test+con-catrep@routine.test' });
+  await expect(staffDlg.getByRole('button', { name: /Suspend|Remove/ })).toHaveCount(0);
+  await staffDlg.getByRole('button', { name: 'Close' }).click();
 
   await owner.getByRole('navigation', { name: 'People' }).getByRole('button', { name: 'Team' }).click();
   const form = owner.getByRole('region', { name: 'Appoint an admin or rep' });
@@ -284,4 +299,101 @@ test('offered sections: a catalog admin imports the list; the planner shows sect
   await finder.getByLabel('ENG 1011').selectOption('B');
   await expect(finder.getByRole('alert')).toHaveCount(0);
   await expect(finder).toContainText('These sections don’t clash.');
+});
+
+
+const PEOPLE_ADMIN = { email: 'test+con-peopleadmin@routine.test', password: 'test only console peopleadmin' };
+const VICTIM = { email: 'test+con-victim@routine.test', password: 'test only console victim' };
+
+test('removals: an admin asks, the super admin approves (30 days) or removes now; staff are never removable', async ({ browser }) => {
+  const s = server();
+  addUser(s, PEOPLE_ADMIN.email, PEOPLE_ADMIN.password, { role: 'admin', scopes: [{ kind: 'area', scope: 'people' }], expiresAt: null });
+  const victim = addUser(s, VICTIM.email, VICTIM.password, undefined, false);
+  s.profiles.set(victim.id, { username: 'testvictim', programme_id: 'eee', intake: '233', setup_complete: true });
+
+  // The admin can't remove, only ask; a reason is needed.
+  const admin = await staffPage(browser, s, PEOPLE_ADMIN);
+  await admin.getByRole('tab', { name: 'People' }).click();
+  await admin.getByRole('navigation', { name: 'People' }).getByRole('button', { name: 'Student accounts' }).click();
+  await admin.getByRole('button', { name: `Open ${VICTIM.email}` }).click();
+  const card = admin.getByRole('dialog', { name: VICTIM.email });
+  await expect(card.getByRole('button', { name: 'Remove account' })).toHaveCount(0);
+  await card.getByRole('button', { name: 'Ask to remove' }).click();
+  const ask = admin.getByRole('dialog', { name: 'Ask to remove this account?' });
+  await ask.getByRole('button', { name: 'Ask the super admin' }).click();
+  await expect(ask.getByRole('alert')).toHaveText('Give a reason. It goes in the audit log.');
+  await ask.getByLabel('Reason').fill('TEST fake sign-up');
+  await ask.getByRole('button', { name: 'Ask the super admin' }).click();
+  await expect(admin.getByText(`Asked the super admin to remove ${VICTIM.email}.`)).toBeVisible();
+  expect(s.suspended.has(victim.id)).toBe(false); // a request alone changes nothing
+  await admin.getByRole('dialog', { name: VICTIM.email }).getByRole('button', { name: 'Close' }).click();
+  await expect(admin.getByRole('region', { name: 'Your removal requests' })).toContainText('Waiting for the super admin');
+
+  // The super admin sees it on the Overview and approves: signed out, gone in 30 days, can be cancelled.
+  const owner = await staffPage(browser, s, OWNER);
+  await owner.getByRole('tab', { name: 'People' }).click();
+  await owner.getByRole('navigation', { name: 'People' }).getByRole('button', { name: 'Student accounts' }).click();
+  const removals = owner.getByRole('region', { name: 'Removals' });
+  await expect(removals).toContainText('1 request waits for you.');
+  await removals.getByRole('button', { name: `Approve removing ${VICTIM.email}` }).click();
+  await owner.getByRole('dialog', { name: 'Approve this removal?' }).getByRole('button', { name: 'Approve' }).click();
+  await expect(removals).toContainText('Goes for good on 3 Dec 2026');
+  expect(s.suspended.has(victim.id)).toBe(true);
+  await removals.getByRole('button', { name: `Open ${VICTIM.email}` }).click();
+  const v = owner.getByRole('dialog', { name: VICTIM.email });
+  await v.getByRole('button', { name: 'Cancel the removal' }).click();
+  const cancel = owner.getByRole('dialog', { name: 'Cancel this removal?' });
+  await cancel.getByLabel('Reason').fill('TEST real student after all');
+  await cancel.getByRole('button', { name: 'Cancel the removal' }).click();
+  await expect(owner.getByText(`${VICTIM.email} keeps the account and can sign in again.`)).toBeVisible();
+  expect(s.suspended.has(victim.id)).toBe(false);
+
+  // Removing permanently now needs the email typed exactly; then the account is gone.
+  await owner.getByRole('dialog', { name: VICTIM.email }).getByRole('button', { name: 'Remove account' }).click();
+  const rm = owner.getByRole('dialog', { name: 'Remove this account?' });
+  await rm.getByRole('radio', { name: /Permanently now/ }).check();
+  await rm.getByLabel('Reason').fill('TEST spam account');
+  await rm.getByLabel(`Type ${VICTIM.email} to confirm`).fill('wrong@routine.test');
+  await rm.getByRole('button', { name: 'Remove permanently now' }).click();
+  await expect(rm.getByRole('alert')).toHaveText('Type the account’s email exactly to confirm.');
+  await rm.getByLabel(`Type ${VICTIM.email} to confirm`).fill(VICTIM.email);
+  await rm.getByRole('button', { name: 'Remove permanently now' }).click();
+  await expect(owner.getByText(`${VICTIM.email} was removed.`)).toBeVisible();
+  expect([...s.users.values()].some((u) => u.id === victim.id)).toBe(false);
+  expect(s.audit.filter((a) => a.entity_id === victim.id).map((a) => a.action)).toEqual([
+    'person.viewed',
+    'person.removal_requested',
+    'person.removal_approved',
+    'person.viewed',
+    'person.removal_cancelled',
+    'person.viewed',
+    'person.removal_now',
+    'person.removed',
+  ]);
+  await owner.getByRole('tab', { name: 'Audit log' }).click();
+  await expect(owner.getByRole('heading', { name: 'Audit log' }).locator('..')).toContainText('removed an account permanently');
+});
+
+test('team: an admin appoints reps in any area and manages every rep, but never admins', async ({ browser }) => {
+  const s = server();
+  const admin = await staffPage(browser, s, CONTENT_ADMIN);
+  await admin.getByRole('tab', { name: 'People' }).click();
+  await admin.getByRole('navigation', { name: 'People' }).getByRole('button', { name: 'Team' }).click();
+  // Every rep is listed, including another admin's; no other admins, and no admin role to give.
+  const team = admin.getByRole('region', { name: 'Reps' });
+  await expect(team).toContainText(CAT_REP.email);
+  await expect(team).not.toContainText(CAT_ADMIN.email);
+  const form = admin.getByRole('region', { name: 'Appoint a rep' });
+  await expect(form.getByRole('button', { name: 'Admin', exact: true })).toHaveCount(0);
+  // Areas the admin doesn't hold themself are offered too.
+  await form.getByLabel('Email').fill(HELPER.email);
+  await form.getByRole('button', { name: 'Programmes and courses', exact: true }).click();
+  await form.getByRole('button', { name: 'Graduate calendar', exact: true }).click();
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(admin.getByText(`${HELPER.email} is now a rep. The change applies right away.`)).toBeVisible();
+  const helper = [...s.users.values()].find((u) => u.email === HELPER.email)!;
+  expect(s.staff.get(helper.id)).toMatchObject({ role: 'rep', scopes: [{ kind: 'calendar', scope: 'graduate' }, { kind: 'area', scope: 'catalog' }] });
+  // Another admin's rep can be removed too.
+  await team.getByRole('listitem').filter({ hasText: CAT_REP.email }).getByRole('button', { name: 'Remove' }).click();
+  await expect(admin.getByText(`${CAT_REP.email} is no longer staff.`)).toBeVisible();
 });

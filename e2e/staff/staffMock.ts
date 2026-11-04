@@ -91,6 +91,8 @@ export interface Server {
   courseFiles: { version_id: string; programme_id: string; content: unknown }[];
   announcements: { id: string; status: 'draft' | 'published' | 'archived'; title: string; body: string; programmes: string[] | null; intakes: string[] | null; starts_at: string; ends_at: string | null; created_by: string; created_at: string; updated_at: string; published_at: string | null }[];
   suspended: Set<string>;
+  /** Removal requests and scheduled removals (account_removals). */
+  removals: { id: string; user_id: string; email: string; status: string; reason: string; requested_by: string; requested_at: string; decided_by: string | null; decided_at: string | null; decision_note: string | null; remove_after: string | null; done_at: string | null }[];
   /** Phone notifications: registered devices and what each last scheduled (encrypted bodies). */
   pushSubs: Map<string, { user: string; endpoint: string }>;
   pushScheduled: Map<string, { send_at: string; body: string; ttl: number }[]>;
@@ -127,7 +129,7 @@ function bundled(file: string, id: string, by: string): Version {
 }
 
 export function newServer(): Server {
-  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], notes: [], objects: new Map(), dataKeys: new Map(), catalog: [], courseFiles: [], announcements: [], suspended: new Set(), profiles: new Map(), pushSubs: new Map(), pushScheduled: new Map(), exams: [] };
+  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], notes: [], objects: new Map(), dataKeys: new Map(), catalog: [], courseFiles: [], announcements: [], suspended: new Set(), removals: [], profiles: new Map(), pushSubs: new Map(), pushScheduled: new Map(), exams: [] };
   s.versions = [bundled('uiu-263.json', 'v-ug', 'system'), bundled('uiu-263-graduate.json', 'v-grad', 'system'), bundled('uiu-263-pharmacy.json', 'v-pharm', 'system')];
   s.templates = [
     { id: 't1', trimester_id: 'uiu-263', course_code: 'CSE 3421', section: 'A', kind: 'theory', title: 'Software Engineering', teacher: 'Dr. X', sessions: [{ days: ['SAT', 'TUE'], start: '08:30', end: '09:50', room: '330' }], verified: false, report_count: 2, author_name: null, updated_at: NOW },
@@ -299,7 +301,7 @@ export async function install(target: Page | BrowserContext, s: Server) {
       const r = active(s, uid);
       if (!r || aal !== 'aal2' || r.role === 'rep') return deny('staff_list');
       const all = [...s.staff.entries()]
-        .filter(([id, x]) => r.role === 'super_admin' || id === uid || x.appointedBy === uid)
+        .filter(([id, x]) => r.role === 'super_admin' || id === uid || x.role === 'rep')
         .map(([id, x]) => ({ user_id: id, email: [...s.users.values()].find((u) => u.id === id)?.email, role: x.role, scopes: x.scopes, expires_at: x.expiresAt, created_at: NOW, is_you: id === uid }));
       return json(all);
     }
@@ -313,10 +315,9 @@ export async function install(target: Page | BrowserContext, s: Server) {
       if (target.id === uid) return deny('changing your own role');
       if (s.staff.get(target.id)?.role === 'super_admin' || role === 'super_admin') return deny('the super admin');
       if (r.role === 'admin') {
-        if (role !== 'rep') return deny('an admin appointing an admin');
-        if (scopes.some((x) => !r.scopes.some((y) => y.kind === x.kind && y.scope === x.scope))) return deny('an area the admin does not hold');
+        if (role !== 'rep') return json({ code: '42501', message: 'only the super admin can appoint admins' }, 403);
         const existing = s.staff.get(target.id);
-        if (existing && existing.appointedBy !== uid) return deny("another admin's rep");
+        if (existing && existing.role !== 'rep') return json({ code: '42501', message: 'only the super admin can change an admin' }, 403);
       }
       s.staff.set(target.id, { role, scopes, expiresAt: (body.new_expires_at as string | null) ?? null, appointedBy: uid! });
       s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid!, action: 'staff.set', entity: 'staff', entity_id: target.id, details: { role, scopes } });
@@ -329,7 +330,7 @@ export async function install(target: Page | BrowserContext, s: Server) {
       if (!r || aal !== 'aal2' || r.role === 'rep') return deny('staff_remove by a rep');
       if (!rec) return json(null);
       if (rec.role === 'super_admin' || t === uid) return deny('removing the super admin or yourself');
-      if (r.role === 'admin' && rec.appointedBy !== uid) return deny("removing another admin's staff");
+      if (r.role === 'admin' && rec.role !== 'rep') return deny('an admin removing an admin');
       s.staff.delete(t);
       s.audit.push({ id: s.audit.length + 1, at: NOW, actor: uid!, action: 'staff.removed', entity: 'staff', entity_id: t, details: {} });
       return json(null);
@@ -621,6 +622,179 @@ export async function install(target: Page | BrowserContext, s: Server) {
       audit(body.suspend ? 'person.suspended' : 'person.restored', 'user', target, { reason: String(body.why).trim() }, 'people');
       return json(null);
     }
+    // ---- The user list, account details and removals (same rules as the 20261114 migration)
+    const userById = (id: string) => [...s.users.values()].find((u) => u.id === id);
+    const emailOf = (id: string | null) => (id ? (userById(id)?.email ?? null) : null);
+    const openRemoval = (id: string) => s.removals.find((x) => x.user_id === id && (x.status === 'requested' || x.status === 'scheduled'));
+    const isOwner = () => active(s, uid)?.role === 'super_admin' && aal === 'aal2';
+    const err = (code: string, message: string, status = 400) => json({ code, message }, status);
+    const studentCheck = (t: string) => (!userById(t) ? err('P0001', 'No such account.') : s.staff.has(t) ? err('42501', 'That is a staff account: change it on the Team page.', 403) : null);
+    const later = (days: number) => new Date(Date.parse(NOW) + days * 86_400_000).toISOString();
+    const lapse = () => s.removals.forEach((x) => x.status === 'requested' && Date.parse(NOW) - Date.parse(x.requested_at) > 14 * 86_400_000 && (x.status = 'expired'));
+    const personRow = (u: User) => {
+      const p = s.profiles.get(u.id);
+      const r = openRemoval(u.id);
+      return {
+        user_id: u.id,
+        email: u.email,
+        username: p?.username ?? null,
+        programme_id: p?.programme_id ?? null,
+        intake: p?.intake ?? null,
+        setup_complete: p?.setup_complete ?? false,
+        created_at: NOW,
+        last_sign_in_at: NOW,
+        suspended: s.suspended.has(u.id),
+        staff_role: s.staff.get(u.id)?.role ?? null,
+        removal: r?.status ?? null,
+        remove_after: r?.remove_after ?? null,
+      };
+    };
+    if (path === '/rest/v1/rpc/people_list') {
+      if (!can(s, uid, aal, 'area', 'people', 'admin')) return err('42501', 'Only a people admin can see accounts.', 403);
+      const q = String(body.q ?? '').trim().toLowerCase();
+      const state = String(body.state ?? 'all');
+      const rows = [...s.users.values()]
+        .map(personRow)
+        .filter((p) => !q || p.email.toLowerCase().includes(q) || (p.username ?? '').includes(q))
+        .filter((p) => !body.programme || p.programme_id === body.programme)
+        .filter((p) =>
+          state === 'active'
+            ? !p.suspended && !p.staff_role
+            : state === 'suspended'
+              ? p.suspended
+              : state === 'setup_unfinished'
+                ? !p.setup_complete && !p.staff_role
+                : state === 'removal'
+                  ? !!p.removal
+                  : state === 'staff'
+                    ? !!p.staff_role
+                    : true,
+        );
+      const off = Number(body.page_offset ?? 0);
+      return json(rows.slice(off, off + Number(body.page_size ?? 50)).map((p) => ({ ...p, total: rows.length })));
+    }
+    if (path === '/rest/v1/rpc/people_detail') {
+      if (!can(s, uid, aal, 'area', 'people', 'admin')) return err('42501', 'Only a people admin can see accounts.', 403);
+      const u = userById(String(body.target));
+      if (!u) return err('P0001', 'No such account.');
+      lapse();
+      const r = openRemoval(u.id);
+      audit('person.viewed', 'user', u.id, {}, 'people');
+      return json({
+        ...personRow(u),
+        two_step: u.factor,
+        push_devices: 0,
+        records: 0,
+        reports: s.reports.filter((x) => x.user_id === u.id).map((x) => ({ id: x.id, type: x.type, status: x.status, created_at: NOW })),
+        removal: r ? { id: r.id, status: r.status, reason: r.reason, requested_at: r.requested_at, requested_by: emailOf(r.requested_by), remove_after: r.remove_after } : null,
+        history: s.audit
+          .filter((a) => a.entity === 'user' && a.entity_id === u.id)
+          .reverse()
+          .map((a) => ({ at: a.at, action: a.action, actor: emailOf(a.actor), details: a.details })),
+      });
+    }
+    if (path === '/rest/v1/rpc/people_request_removal') {
+      const t = String(body.target);
+      if (!can(s, uid, aal, 'area', 'people', 'admin') || isOwner()) return err('42501', 'Only a people admin asks for a removal (the super admin removes directly).', 403);
+      if (String(body.why ?? '').trim().length < 3) return err('P0001', 'Give a reason (the super admin sees it, and it goes in the audit log).');
+      const bad = studentCheck(t);
+      if (bad) return bad;
+      lapse();
+      if (openRemoval(t)) return err('P0001', 'A removal is already asked for or scheduled for this account.');
+      s.removals.push({
+        id: `rm-${s.removals.length + 1}`,
+        user_id: t,
+        email: userById(t)!.email,
+        status: 'requested',
+        reason: String(body.why).trim(),
+        requested_by: uid!,
+        requested_at: NOW,
+        decided_by: null,
+        decided_at: null,
+        decision_note: null,
+        remove_after: null,
+        done_at: null,
+      });
+      audit('person.removal_requested', 'user', t, { reason: String(body.why).trim() }, 'people');
+      return json(null);
+    }
+    if (path === '/rest/v1/rpc/people_remove') {
+      const t = String(body.target);
+      if (!isOwner()) return err('42501', 'Only the super admin removes accounts. Admins ask for a removal instead.', 403);
+      if (String(body.why ?? '').trim().length < 3) return err('P0001', 'Give a reason (it goes in the audit log).');
+      const bad = studentCheck(t);
+      if (bad) return bad;
+      const at = body.permanent ? NOW : later(30);
+      const r = openRemoval(t);
+      if (r) Object.assign(r, { status: 'scheduled', decided_by: r.decided_by ?? uid, decided_at: NOW, remove_after: r.remove_after && r.remove_after < at ? r.remove_after : at });
+      else
+        s.removals.push({
+          id: `rm-${s.removals.length + 1}`,
+          user_id: t,
+          email: userById(t)!.email,
+          status: 'scheduled',
+          reason: String(body.why).trim(),
+          requested_by: uid!,
+          requested_at: NOW,
+          decided_by: uid!,
+          decided_at: NOW,
+          decision_note: null,
+          remove_after: at,
+          done_at: null,
+        });
+      s.suspended.add(t);
+      audit(body.permanent ? 'person.removal_now' : 'person.removal_scheduled', 'user', t, { reason: String(body.why).trim(), remove_after: at }, 'people');
+      return json(at);
+    }
+    if (path === '/rest/v1/rpc/people_decide_removal') {
+      if (!isOwner()) return err('42501', 'Only the super admin decides removal requests.', 403);
+      lapse();
+      const r = s.removals.find((x) => x.id === body.request);
+      if (!r) return err('P0001', 'No such request.');
+      if (r.status === 'expired') return err('P0001', 'This request lapsed after 14 days. The admin can ask again.');
+      if (r.status !== 'requested') return err('P0001', 'This request was already decided.');
+      const note = String(body.note ?? '').trim();
+      if (!body.approve && note.length < 3) return err('P0001', 'Say why you decline it (the admin sees this).');
+      Object.assign(r, body.approve ? { status: 'scheduled', remove_after: later(30) } : { status: 'declined' }, { decided_by: uid, decided_at: NOW, decision_note: note || null });
+      if (body.approve) s.suspended.add(r.user_id);
+      audit(body.approve ? 'person.removal_approved' : 'person.removal_declined', 'user', r.user_id, { note: note || null }, 'people');
+      return json(null);
+    }
+    if (path === '/rest/v1/rpc/people_cancel_removal') {
+      const t = String(body.target);
+      if (!can(s, uid, aal, 'area', 'people', 'admin')) return err('42501', 'Only a people admin can do this.', 403);
+      if (String(body.why ?? '').trim().length < 3) return err('P0001', 'Give a reason (it goes in the audit log).');
+      const r = openRemoval(t);
+      if (!r) return err('P0001', 'Nothing to cancel: no removal is pending for this account.');
+      const was = r.status;
+      Object.assign(r, { status: 'restored', decided_by: uid, decided_at: NOW, decision_note: String(body.why).trim() });
+      if (was === 'scheduled') s.suspended.delete(t);
+      audit(was === 'scheduled' ? 'person.removal_cancelled' : 'person.removal_withdrawn', 'user', t, { reason: String(body.why).trim() }, 'people');
+      return json(null);
+    }
+    if (path === '/rest/v1/rpc/people_removals') {
+      if (!can(s, uid, aal, 'area', 'people', 'admin')) return err('42501', 'Only a people admin can see removals.', 403);
+      lapse();
+      const order = (x: { status: string }) => (x.status === 'requested' ? 0 : x.status === 'scheduled' ? 1 : 2);
+      return json(
+        s.removals
+          .filter((x) => isOwner() || x.requested_by === uid)
+          .sort((a, b) => order(a) - order(b))
+          .map((x) => ({ ...x, requested_by: emailOf(x.requested_by), decided_by: emailOf(x.decided_by) })),
+      );
+    }
+    if (path === '/functions/v1/account-removals') {
+      if (!isOwner()) return json({ error: 'Forbidden' }, 403);
+      let removed = 0;
+      for (const r of s.removals.filter((x) => x.status === 'scheduled' && (x.remove_after ?? '') <= NOW)) {
+        const u = userById(r.user_id);
+        if (u) for (const [k, v] of s.users) if (v === u) s.users.delete(k);
+        Object.assign(r, { status: 'done', done_at: NOW });
+        audit('person.removed', 'user', r.user_id, { email: r.email }, 'people');
+        removed++;
+      }
+      return json({ removed, failed: [] });
+    }
     if (path === '/rest/v1/rpc/staff_overview') {
       const r = active(s, uid);
       if (!r || aal !== 'aal2') return json({ code: '42501', message: 'Staff only.' }, 403);
@@ -630,6 +804,8 @@ export async function install(target: Page | BrowserContext, s: Server) {
       if (can(s, uid, aal, 'area', 'catalog')) out.catalog_drafts = s.catalog.filter((c) => c.status === 'draft').length;
       if (can(s, uid, aal, 'area', 'content')) out.announcements_live = s.announcements.filter((a) => a.status === 'published').length;
       if (can(s, uid, aal, 'area', 'people', 'admin')) Object.assign(out, { accounts: s.users.size, accounts_this_week: s.users.size, setup_unfinished: [...s.profiles.values()].filter((p) => !p.setup_complete).length });
+      if (can(s, uid, aal, 'area', 'people', 'admin')) out.removals_scheduled = s.removals.filter((x) => x.status === 'scheduled').length;
+      if (r.role === 'super_admin') out.removal_requests = s.removals.filter((x) => x.status === 'requested').length;
       return json(out);
     }
     // ---- Exam routines and offered sections (same rules as the 20261112 migration)

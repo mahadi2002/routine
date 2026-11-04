@@ -765,7 +765,7 @@ function AuditLog({ client }: { client: SupabaseClient }) {
     !a.actor ? 'System' : !names ? `${a.actor.slice(0, 8)}…` : (names.get(a.actor) ?? (a.action === 'feedback.reopened' ? 'A student' : 'A former staff member'));
   const where = (a: AuditEntry) => (a.scope && a.scope_kind ? scopeLabel({ kind: a.scope_kind, scope: a.scope } as StaffScope) : a.scope);
   const label = (a: AuditEntry) =>
-    ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role', 'staff.set': 'appointed or changed a staff member', 'staff.removed': 'removed a staff member', 'catalog.draft': 'started a catalog draft', 'catalog.edited': 'edited a catalog draft', 'catalog.deleted': 'deleted a catalog draft', 'catalog.published': 'published the catalog', 'announcement.draft': 'drafted an announcement', 'announcement.edited': 'edited an announcement', 'announcement.published': 'published an announcement', 'announcement.archived': 'took down an announcement', 'announcement.deleted': 'deleted an announcement draft', 'person.suspended': 'suspended an account', 'person.restored': 'restored an account', 'feedback.status': 'changed a report’s status', 'feedback.reply': 'replied to a report', 'feedback.assigned': 'assigned a report', 'feedback.note': 'added an internal note to a report', 'feedback.reopened': 'reopened their report' })[a.action] ?? a.action;
+    ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role', 'staff.set': 'appointed or changed a staff member', 'staff.removed': 'removed a staff member', 'catalog.draft': 'started a catalog draft', 'catalog.edited': 'edited a catalog draft', 'catalog.deleted': 'deleted a catalog draft', 'catalog.published': 'published the catalog', 'announcement.draft': 'drafted an announcement', 'announcement.edited': 'edited an announcement', 'announcement.published': 'published an announcement', 'announcement.archived': 'took down an announcement', 'announcement.deleted': 'deleted an announcement draft', 'person.suspended': 'suspended an account', 'person.restored': 'restored an account', 'person.viewed': 'opened an account’s details', 'person.removal_requested': 'asked for an account to be removed', 'person.removal_approved': 'approved a removal (30 days)', 'person.removal_declined': 'declined a removal request', 'person.removal_scheduled': 'scheduled an account’s removal (30 days)', 'person.removal_now': 'removed an account permanently', 'person.removal_cancelled': 'cancelled an account’s removal', 'person.removal_withdrawn': 'withdrew a removal request', 'person.removed': 'account deleted (removal finished)', 'feedback.status': 'changed a report’s status', 'feedback.reply': 'replied to a report', 'feedback.assigned': 'assigned a report', 'feedback.note': 'added an internal note to a report', 'feedback.reopened': 'reopened their report' })[a.action] ?? a.action;
   return (
     <section aria-labelledby="adm-audit" className="card pad flex min-w-0 flex-col gap-2">
       <h2 id="adm-audit" className="h2">
@@ -799,7 +799,7 @@ function AuditLog({ client }: { client: SupabaseClient }) {
   );
 }
 
-/** Appoint, change and remove staff. The super admin manages everyone; an admin manages reps in their own areas. */
+/** Appoint, change and remove staff. The super admin manages everyone; an admin manages reps, in any area. */
 function TeamPanel({ client }: { client: SupabaseClient }) {
   const account = useAccount();
   const toast = useToast();
@@ -889,7 +889,7 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
     <>
       <section aria-labelledby="team-h" className="card pad flex min-w-0 flex-col gap-2">
         <h2 id="team-h" className="h2">
-          {isOwner ? 'Team' : 'Your reps'}
+          {isOwner ? 'Team' : 'Reps'}
         </h2>
         {!team ? (
           <p className="muted">Loading…</p>
@@ -941,7 +941,7 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
                 ))}
               </div>
               <p className="small muted mt-1">
-                {role === 'admin' ? 'Admins publish calendars and appoint reps, only in the areas below.' : 'Reps draft calendar, exam routine and programme changes for an admin to publish, and verify section templates, in the areas below.'}
+                {role === 'admin' ? 'Admins publish in the areas below, and appoint and manage reps in any area. Only you appoint admins.' : 'Reps draft calendar, exam routine and programme changes for an admin to publish, and verify section templates, in the areas below.'}
               </p>
             </fieldset>
           )}

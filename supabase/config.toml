@@ -441,3 +441,7 @@ verify_jwt = false
 # Called by the database schedule with a shared secret (docs/PUSH.md), not by a signed-in user.
 [functions.push-send]
 verify_jwt = false
+
+# Called by the daily schedule (shared secret, docs/ADMIN.md) or by the super admin (checked inside).
+[functions.account-removals]
+verify_jwt = false

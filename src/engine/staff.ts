@@ -58,11 +58,13 @@ export function subjectOf(courseCode: string): string {
   return (/^[A-Za-z]+/.exec(courseCode)?.[0] ?? '').toUpperCase();
 }
 
-/** Areas a staff member can hand out: everything for the super admin, their own for an admin. */
+/**
+ * Areas a staff member can hand out (to reps; only the super admin appoints admins). Every area for the super admin and
+ * for admins (owner decision, 4 Nov 2026, mirrors private.staff_set); none for reps or without two-step sign-in.
+ */
 export function assignableScopes(staff: StaffInfo | null): StaffScope[] | 'any' {
   if (!staff?.mfaOk) return [];
-  if (staff.role === 'super_admin') return 'any';
-  return staff.role === 'admin' ? staff.scopes : [];
+  return staff.role === 'super_admin' || staff.role === 'admin' ? 'any' : [];
 }
 
 export function scopeLabel(s: StaffScope): string {
