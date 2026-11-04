@@ -218,22 +218,18 @@ describe('roles and the publish workflow', () => {
     await expect(pg.query(`insert into public.staff (user_id, role) values ($1, 'super_admin')`, [STUDENT])).rejects.toThrow(/duplicate key/);
   });
 
-  test('an admin manages reps only, only in their own areas, and only their own reps', async () => {
+  test('an admin manages reps in any area (owner decision, 4 Nov), but never appoints or changes admins', async () => {
     const GRAD = [{ kind: 'calendar', scope: 'graduate' }];
     await expect(as(GRAD_ADMIN, (q) => q(`select public.staff_set('student@example.com', 'admin', $1::jsonb)`, [JSON.stringify(GRAD)]))).rejects.toThrow(
-      /reps only/,
+      /only the super admin can appoint admins/,
     );
-    await expect(
-      as(GRAD_ADMIN, (q) => q(`select public.staff_set('student@example.com', 'rep', '[{"kind":"calendar","scope":"undergraduate"}]'::jsonb)`)),
-    ).rejects.toThrow(/areas you have yourself/);
+    // Any area, not just the admin's own.
+    await as(GRAD_ADMIN, (q) => q(`select public.staff_set('student@example.com', 'rep', '[{"kind":"calendar","scope":"undergraduate"}]'::jsonb)`));
     await as(GRAD_ADMIN, (q) => q(`select public.staff_set('student@example.com', 'rep', $1::jsonb)`, [JSON.stringify(GRAD)]));
-    // The undergraduate reps belong to someone else.
-    await expect(as(GRAD_ADMIN, (q) => q(`select public.staff_remove($1)`, [REP]))).rejects.toThrow(/cannot remove this person/);
-    await expect(as(GRAD_ADMIN, (q) => q(`select public.staff_set('rep@example.com', 'rep', $1::jsonb)`, [JSON.stringify(GRAD)]))).rejects.toThrow(
-      /managed by someone else/,
-    );
-    const team = await as(GRAD_ADMIN, (q) => q<{ email: string }>(`select email from public.staff_list()`));
-    expect(team.rows.map((r) => r.email).sort()).toEqual(['grad-admin@example.com', 'student@example.com']);
+    // Every rep is on their team, whoever appointed them; the super admin isn't, and nor is another admin.
+    const team = await as(GRAD_ADMIN, (q) => q<{ email: string; role: string }>(`select email, role from public.staff_list()`));
+    expect(team.rows.filter((r) => r.role !== 'rep').map((r) => r.email)).toEqual(['grad-admin@example.com']);
+    expect(team.rows.map((r) => r.email)).toContain('rep@example.com');
     // The admin reads the audit log of their own areas and actions, not the undergraduate calendar's.
     const log = await as(GRAD_ADMIN, (q) => q<{ scope: string | null; actor: string }>(`select scope, actor from public.audit_log`));
     expect(log.rows.every((r) => r.scope === 'graduate' || r.actor === GRAD_ADMIN)).toBe(true);
@@ -266,16 +262,14 @@ describe('roles and the publish workflow', () => {
     }
   });
 
-  test("the super admin's account can't be deleted; reps without areas belong to the super admin only", async () => {
+  test("the super admin's account can't be deleted; admins see reps left without areas", async () => {
     await expect(pg.query(`delete from auth.users where id = $1`, [ADMIN])).rejects.toThrow(/super admin cannot be deleted/);
     // OTHER_REP loses their areas: area admins can no longer see or change them.
     await pg.query(`delete from public.staff_scopes where user_id = $1`, [OTHER_REP]);
     await pg.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified')`, [OTHER_REP]);
-    await expect(as(GRAD_ADMIN, (q) => q(`select public.staff_set('rep2@example.com', 'rep', '[{"kind":"calendar","scope":"graduate"}]'::jsonb)`))).rejects.toThrow(
-      /managed by someone else/,
-    );
+    // Admins now manage every rep, including one left without areas.
     const seen = await as(GRAD_ADMIN, (q) => q<{ email: string }>(`select email from public.staff_list()`));
-    expect(seen.rows.map((r) => r.email)).not.toContain('rep2@example.com');
+    expect(seen.rows.map((r) => r.email)).toContain('rep2@example.com');
   });
 
   test('someone who authored a published version can still delete their account; the version stays as published', async () => {

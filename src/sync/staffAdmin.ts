@@ -159,6 +159,96 @@ export async function suspendPerson(c: SupabaseClient, target: string, suspend: 
   fail(error);
 }
 
+/** The user list (F1): account information only. `state` filters; `total` is the full count for paging. */
+export type PeopleState = 'all' | 'active' | 'suspended' | 'setup_unfinished' | 'removal' | 'staff';
+export interface ListedPerson extends Person {
+  removal: 'requested' | 'scheduled' | null;
+  remove_after: string | null;
+}
+export async function listPeople(
+  c: SupabaseClient,
+  opts: { q?: string; programme?: string | null; state?: PeopleState; offset?: number; size?: number },
+): Promise<{ rows: ListedPerson[]; total: number }> {
+  const { data, error } = await c.rpc('people_list', {
+    q: opts.q?.trim() || null,
+    programme: opts.programme || null,
+    state: opts.state ?? 'all',
+    page_size: opts.size ?? 50,
+    page_offset: opts.offset ?? 0,
+  });
+  fail(error);
+  const rows = (data ?? []) as (ListedPerson & { total: number })[];
+  return { rows, total: rows.length ? Number(rows[0]!.total) : 0 };
+}
+
+/** One person's account details (F2). Opening them is written to the audit log. */
+export interface PersonDetail extends Person {
+  two_step: boolean;
+  push_devices: number;
+  records: number;
+  reports: { id: string; type: string; status: string; created_at: string }[];
+  removal: { id: string; status: 'requested' | 'scheduled'; reason: string; requested_at: string; requested_by: string | null; remove_after: string | null } | null;
+  history: { at: string; action: string; actor: string | null; details: Record<string, unknown> }[];
+}
+export async function personDetail(c: SupabaseClient, target: string): Promise<PersonDetail> {
+  const { data, error } = await c.rpc('people_detail', { target });
+  fail(error);
+  return data as PersonDetail;
+}
+
+/** An admin asks the super admin to remove an account (F4). */
+export async function requestRemoval(c: SupabaseClient, target: string, why: string): Promise<void> {
+  const { error } = await c.rpc('people_request_removal', { target, why });
+  fail(error);
+}
+
+/**
+ * The super admin removes an account (F3): after 30 days (restorable until then), or now. "Now" asks the removal
+ * function to finish straight away; if that can't be reached, the daily run finishes it. Returns whether it's gone.
+ */
+export async function removePerson(c: SupabaseClient, target: string, why: string, permanent: boolean): Promise<{ removeAfter: string; removedNow: boolean }> {
+  const { data, error } = await c.rpc('people_remove', { target, why, permanent });
+  fail(error);
+  let removedNow = false;
+  if (permanent) {
+    const run = await c.functions.invoke('account-removals', { method: 'POST' }).catch(() => ({ error: true }));
+    removedNow = !run.error;
+  }
+  return { removeAfter: data as string, removedNow };
+}
+
+export async function decideRemoval(c: SupabaseClient, request: string, approve: boolean, note: string | null): Promise<void> {
+  const { error } = await c.rpc('people_decide_removal', { request, approve, note });
+  fail(error);
+}
+
+/** Stops a scheduled removal (or withdraws a request); the account can sign in again. */
+export async function cancelRemoval(c: SupabaseClient, target: string, why: string): Promise<void> {
+  const { error } = await c.rpc('people_cancel_removal', { target, why });
+  fail(error);
+}
+
+export interface Removal {
+  id: string;
+  user_id: string;
+  email: string;
+  status: 'requested' | 'declined' | 'expired' | 'scheduled' | 'restored' | 'done';
+  reason: string;
+  requested_by: string | null;
+  requested_at: string;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+  remove_after: string | null;
+  done_at: string | null;
+}
+/** Open requests and scheduled removals, and the last 30 days' outcomes: all for the super admin, own for an admin. */
+export async function listRemovals(c: SupabaseClient): Promise<Removal[]> {
+  const { data, error } = await c.rpc('people_removals');
+  fail(error);
+  return (data ?? []) as Removal[];
+}
+
 /** Counts of what needs attention; only the keys the caller's role and areas allow are present. */
 export interface Overview {
   reports_open?: number;

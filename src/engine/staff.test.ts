@@ -31,9 +31,9 @@ test('calendar series and subjects match the database helpers', () => {
   expect(subjectOf('cse4000B')).toBe('CSE');
 });
 
-test('who can hand out which areas', () => {
+test('who can hand out which areas: admins any area (to reps), like the super admin', () => {
   expect(assignableScopes(owner)).toBe('any');
-  expect(assignableScopes(admin)).toEqual(admin.scopes);
+  expect(assignableScopes(admin)).toBe('any');
   expect(assignableScopes(rep)).toEqual([]);
   expect(assignableScopes({ ...admin, mfaOk: false })).toEqual([]);
 });
