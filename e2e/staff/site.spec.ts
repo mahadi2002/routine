@@ -1,5 +1,5 @@
 import type { Browser, Page } from '@playwright/test';
-import { expect, test, unlockWhenAsked } from '../test';
+import { expect, test, throughKeyScreens, unlockWhenAsked } from '../test';
 import { addUser, install, newServer, type Server } from './staffMock';
 
 /**
@@ -54,6 +54,8 @@ async function studentPage(browser: Browser, s: Server): Promise<Page> {
   await page.getByLabel(/UIU email or username|^Email$/).first().fill(STUDENT.email);
   await page.getByLabel('Password', { exact: true }).fill(STUDENT.password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  // A page in a new browser context has none of the test fixture's handlers: save the new recovery code here.
+  await throughKeyScreens(page);
   await page.getByLabel('Full name').fill('Test Student');
   await page.getByLabel('Student ID').fill('999000320');
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -120,11 +122,11 @@ test('sign-ups and reserved names: pause, allow, block; reserve a name', async (
   await expect(signups.getByRole('list', { name: 'Allowed and blocked addresses' })).toHaveCount(0);
 
   const names = owner.getByRole('region', { name: 'Reserved usernames' });
-  await names.getByLabel('Username').fill('sitestudent');
+  await names.getByLabel('Username', { exact: true }).fill('sitestudent');
   await names.getByLabel('Reason').fill('TEST impersonation');
   await names.getByRole('button', { name: 'Reserve' }).click();
   await expect(names.getByRole('alert')).toHaveText('Someone uses that name now. Release it from their account first.');
-  await names.getByLabel('Username').fill('dean');
+  await names.getByLabel('Username', { exact: true }).fill('dean');
   await names.getByRole('button', { name: 'Reserve' }).click();
   await expect(owner.getByText('“dean” is reserved.')).toBeVisible();
   expect(s.reserved.has('dean')).toBe(true);

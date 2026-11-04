@@ -7,6 +7,8 @@ test('a new assessment takes the class time on its date, and warns about conflic
   await importSample(page);
   await page.goto('/#/courses');
   await page.getByRole('link', { name: 'CSE 1111' }).first().click();
+  // The course page, not the list (whose cards have their own Assessment buttons), before going on.
+  await expect(page.getByRole('heading', { name: 'CSE 1111', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Assessment', exact: true }).click();
   const dlg = page.getByRole('dialog', { name: 'Add assessment' });
 
