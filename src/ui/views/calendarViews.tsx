@@ -379,8 +379,8 @@ export function TrimesterView() {
                         <button
                           type="button"
                           onClick={() => actions.show({ kind: 'day', date: d })}
-                          title={[formatDate(d, { weekday: true }), off?.title, classes ? `${classes} classes` : '', makeup ? 'makeup day' : ''].filter(Boolean).join(' · ')}
-                          aria-label={[formatDate(d, { weekday: true }), off?.title, `${classes} classes`, exams.length ? `${exams.length} assessments` : '', makeup ? 'makeup day' : ''].filter(Boolean).join(', ')}
+                          title={[formatDate(d, { weekday: true }), off?.title, classes ? `${classes} ${classes === 1 ? 'class' : 'classes'}` : '', makeup ? 'makeup day' : ''].filter(Boolean).join(' · ')}
+                          aria-label={[formatDate(d, { weekday: true }), off?.title, `${classes} ${classes === 1 ? 'class' : 'classes'}`, exams.length ? `${exams.length} ${exams.length === 1 ? 'assessment' : 'assessments'}` : '', makeup ? 'makeup day' : ''].filter(Boolean).join(', ')}
                           className={`flex min-h-[var(--tap)] w-full flex-col items-center justify-center rounded text-[0.7rem] leading-tight ${d === data.today ? 'ring-2 ring-[var(--accent)]' : ''}`}
                           style={s ? tileStyle(s) : classes ? { background: 'var(--accent-soft)' } : { background: 'var(--surface-2)' }}
                         >

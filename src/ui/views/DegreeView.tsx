@@ -134,6 +134,13 @@ export default function DegreeView() {
         <p className="card pad muted wrap-safe">There’s no course list for your curriculum batch yet, so the audit and planner aren’t available.</p>
       ) : (
         <>
+          {s.earned - audit.earned >= 6 && (
+            // Credits from a CGPA entered by hand come without a course list, so the planner can't tell which courses those were.
+            <p role="note" className="wrap-safe rounded-[var(--radius)] bg-[var(--warn-bg)] p-3 text-[var(--warn-text)]">
+              You have {s.earned} credits, but only {audit.earned} are from courses marked passed here. Mark the courses youâ€™ve already finished in the audit below, or the
+              planner will suggest them again.
+            </p>
+          )}
           <Audit audit={audit} manual={manual} onMark={setManual} />
           <Planner courses={courses} record={record} inProgress={inProgress} level={level} onProbation={s.cgpa !== undefined && s.cgpa < 2} word={word} dept={dept} />
         </>

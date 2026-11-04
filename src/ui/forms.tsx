@@ -841,6 +841,7 @@ export function TaskForm({
   const carryDefault = useCarryOver().on;
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<TaskPatch | null>(null);
+  const [askDelete, setAskDelete] = useState(false);
   // A from – to task already covers many days, so only deadlines and time periods repeat.
   const repeats = mode !== 'span' && repeat !== 'none';
 
@@ -864,6 +865,18 @@ export function TaskForm({
     }
     toast(task ? 'Task saved' : 'Task added');
     onClose();
+  }
+
+  // Here as well as in the details panel: a task with no date is never on Today or the calendar, so this is the only place to delete it.
+  async function remove(t: Task, scope: EditScope) {
+    const removed = await applyTaskEdit(data.db, editTask(t, occurrenceDate ?? t.due ?? '', 'delete', scope, nowIso(), newId));
+    setAskDelete(false);
+    onClose();
+    const undo = async () => {
+      await data.db.tasks.put({ ...t, updatedAt: nowIso() });
+      await data.db.taskLogs.bulkPut(removed);
+    };
+    toast('Task deleted', { label: 'Undo', run: () => void undo() });
   }
 
   function submit(e: FormEvent) {
@@ -904,9 +917,16 @@ export function TaskForm({
       title={task ? 'Edit task' : 'Add task'}
       onClose={onClose}
       footer={
-        <button type="submit" form="task-form" className="btn btn-primary">
-          Save
-        </button>
+        <>
+          {task && (
+            <button type="button" className="btn btn-danger" onClick={() => (task.repeat ? setAskDelete(true) : void remove(task, 'all'))}>
+              Delete
+            </button>
+          )}
+          <button type="submit" form="task-form" className="btn btn-primary">
+            Save
+          </button>
+        </>
       }
     >
       <form id="task-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
@@ -1041,6 +1061,7 @@ export function TaskForm({
       </form>
     </Dialog>
     {pending && <ScopeDialog action="Change task" noun={TASK_NOUN} onClose={() => setPending(null)} onPick={(scope) => void save(pending, scope)} />}
+    {askDelete && task && <ScopeDialog action="Delete task" noun={TASK_NOUN} onClose={() => setAskDelete(false)} onPick={(scope) => void remove(task, scope)} />}
     </>
   );
 }

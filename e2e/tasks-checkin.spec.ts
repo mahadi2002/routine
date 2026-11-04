@@ -37,6 +37,23 @@ test('a task can be a deadline, a time period or a from–to span', async ({ pag
   await expect(page.getByRole('main').getByText('Term project')).toBeVisible();
 });
 
+test('a task with no date can be deleted from the Tasks page, and the delete undone', async ({ page }) => {
+  await importSample(page);
+  await page.goto('/#/tasks');
+  await page.getByRole('button', { name: 'Add task' }).first().click();
+  const dlg = page.getByRole('dialog');
+  await expect(dlg.getByRole('button', { name: 'Delete' })).toHaveCount(0);
+  await dlg.getByLabel('Task').fill('Undated chore');
+  await dlg.getByRole('button', { name: 'Save' }).click();
+  const main = page.getByRole('main');
+  await main.getByText('Undated chore').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(main.getByText('Undated chore')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(main.getByText('Undated chore')).toBeVisible();
+});
+
 test('missed tasks show on Today, gently', async ({ page }) => {
   await importSample(page);
   await page.goto('/#/today');
