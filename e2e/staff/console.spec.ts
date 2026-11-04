@@ -363,6 +363,7 @@ test('removals: an admin asks, the super admin approves (30 days) or removes now
   expect(s.audit.filter((a) => a.entity_id === victim.id).map((a) => a.action)).toEqual([
     'person.viewed',
     'person.removal_requested',
+    'person.viewed', // the admin's window shows the request (a fresh read, logged like any other)
     'person.removal_approved',
     'person.viewed',
     'person.removal_cancelled',
