@@ -124,3 +124,20 @@ test('A-05: the version list picks up another staff member’s draft when the ta
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(page.getByRole('button', { name: /Submitted by the rep/ })).toBeVisible();
 });
+
+test('B-01: staff whose end date passed are told so, not set up as a student (no data key, no planner)', async ({ page }) => {
+  const s = newServer();
+  seed(s);
+  await page.clock.setFixedTime(NOW);
+  await install(page, s);
+  await page.goto('/');
+  await page.getByLabel(/UIU email or username|^Email$/).first().fill(acct('rep-expired').email);
+  await page.getByLabel('Password', { exact: true }).fill(acct('rep-expired').password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Your staff access has ended', level: 1 })).toBeVisible();
+  await expect(page.getByText(/It ended on 1 November 2026/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Save your recovery code' })).toHaveCount(0);
+  await expect(page.getByLabel('Full name')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in', level: 2 })).toBeVisible();
+});

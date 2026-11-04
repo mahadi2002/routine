@@ -1,0 +1,26 @@
+{
+  "_comment": "What a curriculum group needs where its name doesn't say (names like '(13 credits)' or 'any two' are read by the app). Keyed programme → curriculum batch → group name exactly as in data/uiu/courses. credits: credits needed; courses: courses needed (0 = optional). Source: UIU_All_Programs_Curricula_FINAL.xlsx (Programs and Credit Summaries sheets), from the departments' pages. Groups not listed and named as electives, options or a minor are shown as a choice.",
+  "bba": {
+    "spring-2023-onwards": {
+      "B. General Education (GED)": { "credits": 35 },
+      "C. Major": { "credits": 21 }
+    }
+  },
+  "mba": {
+    "spring-2021-current": {
+      "B. Core": { "courses": 5 },
+      "E. Open Elective": { "courses": 0 }
+    }
+  },
+  "emba": {
+    "spring-2021-current": {
+      "B. Core": { "courses": 5 },
+      "E. Open Elective": { "courses": 0 }
+    }
+  },
+  "mseco": {
+    "current": {
+      "C. Thesis/Research Paper": { "courses": 1 }
+    }
+  }
+}

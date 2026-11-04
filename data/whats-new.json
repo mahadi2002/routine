@@ -2,6 +2,42 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-04c",
+      "title": "A more accurate degree page",
+      "items": [
+        {
+          "kind": "fix",
+          "text": "Your degree audit counts what your curriculum really asks for.",
+          "was": "Some groups said you needed every course listed in them: for example “Core 0 of 10” in EMBA, or “Elective (any one) 0 of 3” in B.Pharm.",
+          "now": "Each group shows what it needs (“1 of 2 courses”, “12 of 18 credits”). Elective lists with no stated number say “Choose from”, and optional ones say “Optional”. Requirements done replaces the course count at the top.",
+          "href": "#/degree",
+          "link": "Open your degree"
+        },
+        {
+          "kind": "fix",
+          "text": "Correct credit totals for older BSEEE batches.",
+          "was": "Batch 183 onward (Fall 2018) showed 140 credits to graduate; the Spring 2016 and 2014 curricula showed 140 too.",
+          "now": "They show 142 and 146.5 credits, as the department’s curriculum states."
+        },
+        {
+          "kind": "better",
+          "text": "Your chosen sections follow you.",
+          "now": "Sections you pick in the degree planner are saved with the rest of your encrypted data, so they’re on all your devices and only you can read them."
+        },
+        {
+          "kind": "better",
+          "text": "Your recovery code is safer.",
+          "now": "If you close রুটিন before confirming you’ve saved your recovery code, it’s kept locked on your device and shown again after you unlock with your password. Signing out and removing your data now also clears everything রুটিন kept for your account in this browser."
+        },
+        {
+          "kind": "fix",
+          "text": "Course names corrected.",
+          "was": "Two course titles had typos: “Human Recourses Analytics” (BBA) and “Financial Statements Analysis” (BBA in AIS).",
+          "now": "They read “Human Resources Analytics” and “Financial Statement Analysis”."
+        }
+      ]
+    },
+    {
       "id": "2026-11-04b",
       "title": "A clearer What’s new",
       "items": [

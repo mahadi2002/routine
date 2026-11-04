@@ -3,7 +3,7 @@ import Dexie from 'dexie';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { USER_TABLES, type RoutineDB } from '../db/db';
 import { staffCan, type StaffInfo, type StaffRole, type StaffScope } from '../engine/staff';
-import { newDataKey, newRecoveryCode, normalizeRecoveryCode, unwrapDataKey, wrapDataKey, WrongSecretError, type WrappedKey } from '../sync/crypto';
+import { newDataKey, newRecoveryCode, normalizeRecoveryCode, open as openSealed, seal, unwrapDataKey, wrapDataKey, WrongSecretError, type Sealed, type WrappedKey } from '../sync/crypto';
 import { deleteVault, LEGACY_DB, loadVault, saveVault } from '../sync/vault';
 import { refreshPublishedCatalog } from '../sync/publishedCatalog';
 import { uploadFeedIfOn } from '../sync/feedUpload';
@@ -71,6 +71,8 @@ export interface Account {
   student: boolean;
   /** False while the staff record of the signed-in user is still being read. */
   roleKnown: boolean;
+  /** When the signed-in account's staff access ended (its end date passed): it's neither staff nor a student's. */
+  staffEnded: string | null;
   /** Whether staff powers apply now (a staff record and a second factor on this session) for this area. */
   can: (kind: StaffScope['kind'], scope: string, minRole?: StaffRole) => boolean;
   /** Re-reads the staff record (after appointing someone or completing 2FA). */
@@ -161,7 +163,8 @@ const cachedKeys = (uid: string): Keys | null => {
 
 /**
  * A new recovery code waits on this device until the student says it's saved, so a reload (or a closed tab) before
- * then doesn't lose it. It's removed when they confirm, and on sign-out.
+ * then doesn't lose it. It's sealed with the data key, so it can only be read after unlocking (with the password),
+ * never by someone who just has the device. It's removed when they confirm, and on sign-out.
  */
 const PENDING_CODE = (uid: string) => `routine-pending-recovery-${uid}`;
 const readPendingCode = (uid: string) => {
@@ -171,12 +174,37 @@ const readPendingCode = (uid: string) => {
     return null;
   }
 };
-const writePendingCode = (uid: string, code: string | null) => {
+const writePendingCode = async (uid: string, code: string | null, key?: CryptoKey) => {
   try {
-    if (code) localStorage.setItem(PENDING_CODE(uid), code);
+    if (code && key) localStorage.setItem(PENDING_CODE(uid), JSON.stringify(await seal(key, code)));
     else localStorage.removeItem(PENDING_CODE(uid));
   } catch {
     // Storage blocked: the code is shown for this visit only.
+  }
+};
+/**
+ * "Sign out and remove data" and deleting the account: everything this device kept for the account goes, not only the
+ * routine: the locked keys, the waiting code, and its own notes (dismissed cards, prompts) that name the account.
+ */
+const forgetAccountOnDevice = (uid: string) => {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.includes(uid)) localStorage.removeItem(k);
+  } catch {
+    // Storage blocked: nothing was kept.
+  }
+};
+/** The waiting code, once the data key is open. One saved in plain text by an older version is sealed now. */
+const restorePendingCode = async (uid: string, key: CryptoKey): Promise<string | null> => {
+  const v = readPendingCode(uid);
+  if (!v) return null;
+  if (!v.startsWith('{')) {
+    await writePendingCode(uid, v, key);
+    return v;
+  }
+  try {
+    return await openSealed<string>(key, JSON.parse(v) as Sealed);
+  } catch {
+    return null;
   }
 };
 const INTERVAL = 60_000;
@@ -188,7 +216,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   const [recovering, setRecovering] = useState(false);
   const [staff, setStaff] = useState<StaffInfo | null>(null);
   /** Whose staff record `staff` is, and whether reading it failed (then the role is unknown for syncing). */
-  const [staffOf, setStaffOf] = useState<{ uid: string; failed: boolean } | null>(null);
+  const [staffOf, setStaffOf] = useState<{ uid: string; failed: boolean; endedAt?: string | null } | null>(null);
   const [staffTick, setStaffTick] = useState(0);
   const [sync, setSync] = useState<Account['sync']>({ state: 'idle', pending: 0 });
   const [sessionEnded, setSessionEnded] = useState(false);
@@ -259,16 +287,22 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     }
     let live = true;
     void getClient()
-      .then((client) => client.rpc('my_staff'))
-      .then(
-        ({ data, error }) => ({ data, failed: !!error }),
-        () => ({ data: null, failed: true }),
-      )
-      .then(({ data, failed }) => {
-        if (!live) return;
+      .then(async (client) => {
+        const { data, error } = await client.rpc('my_staff');
         const row = Array.isArray(data) ? (data[0] as { role: StaffRole; scopes: StaffScope[]; mfa_ok: boolean } | undefined) : undefined;
+        // No staff record now: was there one that ran out? Then this isn't a student's account either.
+        const ended = !error && !row ? await client.rpc('my_staff_ended') : null;
+        // If that check fails (an older server), carry on as before rather than block a student.
+        return { row, failed: !!error, endedAt: ended?.error ? null : ((ended?.data as string | null | undefined) ?? null) };
+      })
+      .then(
+        (r) => r,
+        () => ({ row: undefined, failed: true, endedAt: null }),
+      )
+      .then(({ row, failed, endedAt }) => {
+        if (!live) return;
         setStaff(row ? { role: row.role, scopes: row.scopes, mfaOk: row.mfa_ok } : null);
-        setStaffOf({ uid: user.id, failed });
+        setStaffOf({ uid: user.id, failed, endedAt });
       });
     // Offline at sign-in: read it again when the connection is back.
     const retry = () => setStaffTick((t) => t + 1);
@@ -303,7 +337,8 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   const roleKnown = !user || staffOf?.uid === user.id;
   // Sync only once the account is known to be a student's: a staff account must never receive this
   // device's student data.
-  const student = !user || (roleKnown && !staff && !staffOf?.failed);
+  const staffEnded = (roleKnown && !staff && staffOf?.endedAt) || null;
+  const student = !user || (roleKnown && !staff && !staffOf?.failed && !staffEnded);
 
   // The server takes planner data only after setup is finished (username, programme, intake).
   const setupPending = !!profile && !profile.setupComplete;
@@ -312,6 +347,8 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   const openWithKey = useCallback(
     async (uid: string, k: CryptoKey) => {
       dataKey.current = k;
+      // A recovery code the student hasn't confirmed yet is shown again now that the data is open.
+      void restorePendingCode(uid, k).then((code) => code && setRecoveryCode(code));
       // Official data (published calendars, terms) fetched before unlocking is newer than the vault's copy: keep it.
       const official = await Promise.all([db.institutions.toArray(), db.trimesters.toArray(), db.calendarVersions.toArray()]);
       if (await loadVault(uid, k, db))
@@ -337,8 +374,6 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     }
     if (dataKey.current) return setKeyState('ready');
     let live = true;
-    const pending = readPendingCode(user.id);
-    if (pending) setRecoveryCode(pending);
     setKeyState('loading');
     void (async () => {
       const client = await getClient();
@@ -371,7 +406,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       const { error: saveError } = await client.from('data_keys').insert(made);
       if (saveError) return void (live && setKeyState('error'));
       cacheKeys(user.id, made);
-      writePendingCode(user.id, code);
+      await writePendingCode(user.id, code, k);
       sessionKey.current = k;
       await openWithKey(user.id, k);
       pendingPassword.current = null;
@@ -493,6 +528,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       staff,
       student,
       roleKnown,
+      staffEnded,
       can: (kind, scope, minRole = 'rep') => staffCan(staff, kind, scope, minRole),
       refreshStaff: () => setStaffTick((t) => t + 1),
       sync,
@@ -502,7 +538,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       recoveryCode,
       retryKey: () => setKeyTick((t) => t + 1),
       recoveryCodeSaved: () => {
-        if (user) writePendingCode(user.id, null);
+        if (user) void writePendingCode(user.id, null);
         setRecoveryCode(null);
       },
       canRewrapKey: !!sessionKey.current,
@@ -628,9 +664,12 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         try {
           if (user && student) await run(); // push what is still pending first
           const client = await getClient();
-          if (user) writePendingCode(user.id, null);
+          if (user) void writePendingCode(user.id, null);
           await client.auth.signOut();
-          if (user && removeLocalData) await deleteVault(user.id);
+          if (user && removeLocalData) {
+            await deleteVault(user.id);
+            forgetAccountOnDevice(user.id);
+          }
           dataKey.current = sessionKey.current = pendingPassword.current = null;
           await resetSync(db, removeLocalData);
           setSync({ state: 'idle', pending: 0 });
@@ -654,14 +693,14 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         await client.auth.signOut({ scope: 'local' }).finally(() => (signingOut.current = false));
         if (user) {
           await deleteVault(user.id);
-          cacheKeys(user.id, null);
+          forgetAccountOnDevice(user.id);
         }
         dataKey.current = sessionKey.current = pendingPassword.current = null;
         await resetSync(db, true);
         setSync({ state: 'idle', pending: 0 });
       },
     };
-  }, [ready, user, sync, run, db, recovering, sessionEnded, linkFailed, staff, student, roleKnown, profile, authError, keyState, recoveryCode]);
+  }, [ready, user, sync, run, db, recovering, sessionEnded, linkFailed, staff, student, roleKnown, staffEnded, profile, authError, keyState, recoveryCode]);
 
   return <Ctx value={value}>{children}</Ctx>;
 }

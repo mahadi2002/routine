@@ -39,6 +39,10 @@ test('the server only holds sealed data; the password unlocks it on a new device
   await expect(heading).toBeVisible();
   const code = (await phone.getByTestId('recovery-code').textContent())!.trim();
   expect(code).toMatch(/^[0-9A-Z]{5}(-[0-9A-Z]{5}){4}$/);
+  // B-02: kept for the reload below, but sealed: nothing in the device's storage shows the code itself.
+  const stored = await phone.evaluate(() => Object.keys(localStorage).map((k) => localStorage.getItem(k) ?? '').join('\n'));
+  expect(stored).not.toContain(code);
+  expect(stored).not.toContain(code.replace(/-/g, ''));
   // It stays until the student says it's saved, also across a reload (which locks the data again: unlock first).
   await expect(phone.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await phone.reload();

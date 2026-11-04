@@ -24,6 +24,8 @@ export interface CurriculumRef {
   minCgpa?: number;
   /** The curriculum document the figures come from. */
   source?: string;
+  /** Not offered as a new choice (no course list, or not an intake batch); a student already on it keeps it. */
+  hidden?: boolean;
 }
 
 export interface DegreeRequirement {
@@ -138,7 +140,7 @@ export function batchRange(name: string, now: string): [number, number] | undefi
 /** The curriculum batch an intake falls under: the dated batch that covers it, else the programme's undated one. */
 export function curriculumForIntake(dept: Pick<Department, 'curricula'>, intake: string, now: string): string | undefined {
   const i = codeIndex(intake);
-  const dated = dept.curricula.map((c) => ({ c, r: batchRange(c.name, now) }));
+  const dated = dept.curricula.filter((c) => !c.hidden).map((c) => ({ c, r: batchRange(c.name, now) }));
   return (dated.find((d) => d.r && i >= d.r[0] && i <= d.r[1]) ?? dated.find((d) => !d.r))?.c.id;
 }
 

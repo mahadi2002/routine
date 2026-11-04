@@ -245,8 +245,12 @@ describe('roles and the publish workflow', () => {
       q(`select public.staff_set('student@example.com', 'rep', '[{"kind":"calendar","scope":"undergraduate"}]'::jsonb, now() + interval '1 day')`),
     );
     expect((await as(STUDENT, (q) => q(`select * from public.my_staff()`))).rows).toHaveLength(1);
+    expect((await as(STUDENT, (q) => q<{ e: string | null }>(`select public.my_staff_ended() as e`))).rows[0]!.e).toBeNull();
     await pg.query(`update public.staff set expires_at = now() - interval '1 minute' where user_id = $1`, [STUDENT]);
     expect((await as(STUDENT, (q) => q(`select * from public.my_staff()`))).rows).toHaveLength(0);
+    // The app can tell "staff access ended" from "never staff", so it doesn't set the account up as a student's.
+    expect((await as(STUDENT, (q) => q<{ e: string | null }>(`select public.my_staff_ended() as e`))).rows[0]!.e).not.toBeNull();
+    expect((await as(ADMIN, (q) => q<{ e: string | null }>(`select public.my_staff_ended() as e`))).rows[0]!.e).toBeNull();
     await as(ADMIN, (q) => q(`select public.staff_remove($1)`, [STUDENT]));
   });
 

@@ -226,6 +226,10 @@ export async function install(target: Page | BrowserContext, s: Server) {
     if (path.startsWith('/auth/v1/')) return json({});
 
     // ---- Staff
+    if (path === '/rest/v1/rpc/my_staff_ended') {
+      const r = uid ? s.staff.get(uid) : undefined;
+      return json(r?.expiresAt && r.expiresAt < NOW ? r.expiresAt : null);
+    }
     if (path === '/rest/v1/rpc/my_staff') {
       const r = active(s, uid);
       return json(r ? [{ role: r.role, scopes: r.scopes, mfa_ok: aal === 'aal2' }] : []);
