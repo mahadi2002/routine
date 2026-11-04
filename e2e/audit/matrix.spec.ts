@@ -1,6 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import catalog from '../../data/uiu/catalog.json';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { audit } from '../audit';
 import { NOW } from '../helpers';
 import { expect, test } from '../test';
@@ -12,6 +11,8 @@ import { expect, test } from '../test';
  * the report. Not part of the release suite.
  */
 const OUT = 'e2e-screenshots/audit';
+type Dept = { id: string; program: string; level: string; calendar?: string; degreeCredits?: number; curricula: { id: string; name: string; degreeCredits?: number }[] };
+const catalog = JSON.parse(readFileSync('data/uiu/catalog.json', 'utf8')) as { schools: { departments: Dept[] }[] };
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const SEAS: Record<string, number> = { spring: 1, summer: 2, fall: 3 };
 const NOW_IDX = 26 * 3 + 2;
@@ -30,7 +31,7 @@ function applicable(dept: { level: string; calendar?: string }, b: { id: string;
 }
 
 const ROWS = catalog.schools.flatMap((s) =>
-  s.departments.flatMap((d) => d.curricula.filter((b) => applicable(d, b)).map((b) => ({ dept: d.id, program: d.program, batch: b.id, batchName: b.name, catalogCredits: (b as { degreeCredits?: number }).degreeCredits ?? (d as { degreeCredits?: number }).degreeCredits }))),
+  s.departments.flatMap((d) => d.curricula.filter((b) => applicable(d, b)).map((b) => ({ dept: d.id, program: d.program, batch: b.id, batchName: b.name, catalogCredits: b.degreeCredits ?? d.degreeCredits }))),
 );
 
 test.describe.configure({ mode: 'parallel' });
