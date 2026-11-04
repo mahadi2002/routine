@@ -116,7 +116,9 @@ export function App() {
     // A moment's wait lets a field's save on leaving it land first.
     setTimeout(() => {
       const el = document.activeElement;
-      const typing = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || (el instanceof HTMLElement && el.isContentEditable);
+      // An empty field with the cursor in it (the sign-in screen puts it there) isn't typing: nothing would be lost.
+      const typing =
+        ((el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && el.value !== '') || el instanceof HTMLSelectElement || (el instanceof HTMLElement && el.isContentEditable);
       if (typing || document.querySelector('dialog[open]') || routeNow.current === 'calculator') return;
       try {
         sessionStorage.setItem(UPDATED_KEY, String(Date.now()));
