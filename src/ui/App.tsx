@@ -15,6 +15,7 @@ import { Dialog, useToast } from './components';
 import { ViewHeader } from './views/shared';
 import { FeedbackButton, ReportsView } from './feedback';
 import { PushScheduler } from './push';
+import { SiteNotice } from './site';
 import { useData } from './data';
 import { ItemDetail } from './details';
 import { go, isCalendarView, PUBLIC_ROUTES, useLayout, useRoute, type Route } from './hooks';
@@ -327,6 +328,7 @@ export function App() {
               className={`safe-x min-w-0 flex-1 py-[var(--space)] ${layout === 'phone' ? 'pb-36' : 'pb-24'} wide:max-w-[72rem] ${detail ? '' : 'wide:mx-auto'}`}
               tabIndex={-1}
             >
+              <SiteNotice />
               <CalendarNotice />
               <PushScheduler />
               {/* The page fades in on a route change; the calendar shell stays mounted so its view switcher keeps focus. */}

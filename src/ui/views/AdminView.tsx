@@ -6,11 +6,10 @@ import { validateVersion } from '../../engine/calendar';
 import { describeRule, diffCalendars, weekdayClassCounts } from '../../engine/calendarDiff';
 import { formatDate, formatRange, isISODate, WEEK, WEEKDAY_SHORT } from '../../engine/dates';
 import type { CalendarRule, CalendarVersion, OfficialEvent, RemovalRuleType, Weekday } from '../../engine/types';
-import { attachPdf, createDraft, deleteDraft, listAudit, listTeam, listVersions, pdfUrl, removeStaff, setStaff, updateVersion, type AuditEntry, type StaffMember } from '../../sync/calendarAdmin';
+import { attachPdf, createDraft, deleteDraft, listTeam, listVersions, pdfUrl, removeStaff, setStaff, updateVersion, type StaffMember } from '../../sync/calendarAdmin';
 import { CURRENT_TRIMESTER_CODE } from '../../db/repo';
 import { assignableScopes, CALENDAR_SERIES, ROLE_LABEL, scopeLabel, STAFF_AREAS, type StaffScope } from '../../engine/staff';
 import type { CalendarRow } from '../../sync/calendars';
-import { FEEDBACK_STATUS, type FeedbackStatus } from '../../sync/feedback';
 import { getClient, useAccount } from '../account';
 import { TwoFactorGate } from '../twoFactor';
 import { Dialog, Field, useTabs, useToast } from '../components';
@@ -21,7 +20,10 @@ import { CatalogPanel } from './staffCatalog';
 import { ExamRoutinePanel, OfferedPanel } from './staffRoutines';
 import { ContentPanel } from './staffContent';
 import { OverviewPanel, type ConsoleSection } from './staffOverview';
-import { AccountsPanel } from './staffPeople';
+import { AccountsPanel, ReasonDialog } from './staffPeople';
+import { resetTwoStep } from '../../sync/staffAdmin';
+import { DataRequestsPanel, SitePanel, UsagePanel } from './staffSite';
+import { AuditLog } from './staffAudit';
 
 type Content = CalendarRow['content'];
 
@@ -63,13 +65,18 @@ export default function AdminView() {
     ...(has('catalog') ? [{ id: 'catalog', label: 'Programmes and courses' }] : []),
     ...(has('catalog', 'admin') ? [{ id: 'offered', label: 'Offered sections' }] : []),
   ];
-  const people = [...(staff.role !== 'rep' ? [{ id: 'team', label: 'Team' }] : []), ...(has('people', 'admin') ? [{ id: 'accounts', label: 'Student accounts' }] : [])];
+  const people = [
+    ...(staff.role !== 'rep' ? [{ id: 'team', label: 'Team' }] : []),
+    ...(has('people', 'admin') ? [{ id: 'accounts', label: 'Student accounts' }] : []),
+    ...(staff.role === 'super_admin' ? [{ id: 'data', label: 'Data requests' }] : []),
+  ];
   const tabs = [
     { id: 'overview', label: 'Overview' },
     ...(academic.length ? [{ id: 'academic', label: 'Academic' }] : []),
     ...(staff.role !== 'rep' ? [{ id: 'inbox', label: 'Inbox' }] : []),
     ...(has('content') ? [{ id: 'content', label: 'Content' }] : []),
     ...(people.length ? [{ id: 'people', label: 'People' }] : []),
+    ...(staff.role === 'super_admin' ? [{ id: 'site', label: 'Site' }] : []),
     { id: 'audit', label: 'Audit log' },
   ] as { id: ConsoleSection; label: string }[];
   const [tab, setTab] = useState<ConsoleSection>('overview');
@@ -99,6 +106,7 @@ export default function AdminView() {
           </div>
           <div {...tabProps.panel} className="flex min-w-0 flex-col gap-[var(--space)] outline-none">
             {tab === 'overview' && client && <OverviewPanel client={client} onGo={go} />}
+            {tab === 'overview' && client && staff.role !== 'rep' && <UsagePanel client={client} />}
             {tab === 'academic' && (
               <>
                 <SubNav label="Academic" parts={academic} value={academicPart} onChange={setAcademicPart} />
@@ -137,8 +145,10 @@ export default function AdminView() {
                 {people.length > 1 && <SubNav label="People" parts={people} value={peoplePart} onChange={setPeoplePart} />}
                 {peoplePart === 'team' && client && <TeamPanel client={client} />}
                 {peoplePart === 'accounts' && client && <AccountsPanel client={client} />}
+                {peoplePart === 'data' && client && <DataRequestsPanel client={client} />}
               </>
             )}
+            {tab === 'site' && client && <SitePanel client={client} />}
             {tab === 'audit' && client && <AuditLog client={client} />}
           </div>
         </>
@@ -749,56 +759,6 @@ function EventForm({ event, onSave, onClose }: { event?: OfficialEvent; onSave: 
   );
 }
 
-function AuditLog({ client }: { client: SupabaseClient }) {
-  const [log, setLog] = useState<AuditEntry[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [names, setNames] = useState<Map<string, string> | null>(null);
-  useEffect(() => {
-    void listAudit(client).then(setLog, () => {
-      setFailed(true);
-      setLog([]);
-    });
-    // Staff by email; anyone else in the log (a student reopening their report) shows as "a student".
-    void listTeam(client).then((t) => setNames(new Map(t.map((m) => [m.user_id, m.is_you ? 'You' : m.email]))), () => {});
-  }, [client]);
-  const who = (a: AuditEntry) =>
-    !a.actor ? 'System' : !names ? `${a.actor.slice(0, 8)}…` : (names.get(a.actor) ?? (a.action === 'feedback.reopened' ? 'A student' : 'A former staff member'));
-  const where = (a: AuditEntry) => (a.scope && a.scope_kind ? scopeLabel({ kind: a.scope_kind, scope: a.scope } as StaffScope) : a.scope);
-  const label = (a: AuditEntry) =>
-    ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role', 'staff.set': 'appointed or changed a staff member', 'staff.removed': 'removed a staff member', 'catalog.draft': 'started a catalog draft', 'catalog.edited': 'edited a catalog draft', 'catalog.deleted': 'deleted a catalog draft', 'catalog.published': 'published the catalog', 'announcement.draft': 'drafted an announcement', 'announcement.edited': 'edited an announcement', 'announcement.published': 'published an announcement', 'announcement.archived': 'took down an announcement', 'announcement.deleted': 'deleted an announcement draft', 'person.suspended': 'suspended an account', 'person.restored': 'restored an account', 'person.viewed': 'opened an account’s details', 'person.removal_requested': 'asked for an account to be removed', 'person.removal_approved': 'approved a removal (30 days)', 'person.removal_declined': 'declined a removal request', 'person.removal_scheduled': 'scheduled an account’s removal (30 days)', 'person.removal_now': 'removed an account permanently', 'person.removal_cancelled': 'cancelled an account’s removal', 'person.removal_withdrawn': 'withdrew a removal request', 'person.removed': 'account deleted (removal finished)', 'feedback.status': 'changed a report’s status', 'feedback.reply': 'replied to a report', 'feedback.assigned': 'assigned a report', 'feedback.note': 'added an internal note to a report', 'feedback.reopened': 'reopened their report' })[a.action] ?? a.action;
-  return (
-    <section aria-labelledby="adm-audit" className="card pad flex min-w-0 flex-col gap-2">
-      <h2 id="adm-audit" className="h2">
-        Audit log
-      </h2>
-      {!log ? (
-        <p className="muted">Loading…</p>
-      ) : failed ? (
-        <p role="alert" className="text-[var(--danger)]">
-          The audit log couldn’t be loaded. Check your connection and open this page again.
-        </p>
-      ) : log.length === 0 ? (
-        <p className="muted">Nothing yet.</p>
-      ) : (
-        <ol className="small flex flex-col gap-1">
-          {log.map((a) => (
-            <li key={a.id} className="wrap-safe">
-              <span className="muted tabular-nums">{new Date(a.at).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'medium', timeStyle: 'short' })}</span> · {who(a)} {label(a)}
-              {typeof a.details.version === 'number' ? ` (v${a.details.version})` : ''}
-              {typeof a.details.role !== 'undefined' ? ` → ${a.details.role ? (ROLE_LABEL[a.details.role as keyof typeof ROLE_LABEL] ?? String(a.details.role)) : 'student'}` : ''}
-              {a.scope ? ` · ${where(a)}` : ''}
-              {typeof a.details.note === 'string' && a.details.note ? `: ${a.details.note}` : ''}
-              {typeof a.details.title === 'string' ? `: “${a.details.title}”` : ''}
-              {typeof a.details.reason === 'string' ? `. Reason: ${a.details.reason}` : ''}
-              {a.action.startsWith('feedback.') && typeof a.details.to === 'string' ? ` → ${FEEDBACK_STATUS[a.details.to as FeedbackStatus] ?? a.details.to}` : ''}
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
-  );
-}
-
 /** Appoint, change and remove staff. The super admin manages everyone; an admin manages reps, in any area. */
 function TeamPanel({ client }: { client: SupabaseClient }) {
   const account = useAccount();
@@ -815,6 +775,7 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
   const [until, setUntil] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [resetting, setResetting] = useState<StaffMember | null>(null);
 
   const load = useCallback(() => void listTeam(client).then(setTeam, (e: unknown) => setError(e instanceof Error ? e.message : String(e))), [client]);
   useEffect(load, [load]);
@@ -915,6 +876,11 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
                     <button type="button" className="btn btn-danger" onClick={() => void remove(m)}>
                       Remove
                     </button>
+                    {isOwner && (
+                      <button type="button" className="btn" aria-label={`Reset two-step sign-in for ${m.email}`} onClick={() => setResetting(m)}>
+                        Reset two-step
+                      </button>
+                    )}
                   </span>
                 )}
               </li>
@@ -923,6 +889,20 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
         )}
       </section>
 
+      {resetting && (
+        <ReasonDialog
+          title="Reset two-step sign-in?"
+          intro={`For a lost authenticator. ${resetting.email} is signed out everywhere and sets up two-step sign-in again the next time they sign in. Until then their staff tools are locked.`}
+          action="Reset two-step sign-in"
+          danger
+          onClose={() => setResetting(null)}
+          onDone={async (why) => {
+            await resetTwoStep(client, resetting.user_id, why);
+            toast(`${resetting.email} sets up two-step sign-in again at their next sign-in.`);
+            setResetting(null);
+          }}
+        />
+      )}
       <section aria-labelledby="appoint-h" className="card pad flex min-w-0 flex-col gap-3">
         <h2 id="appoint-h" className="h2">
           {isOwner ? 'Appoint an admin or rep' : 'Appoint a rep'}

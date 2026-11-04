@@ -2,6 +2,17 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-05b",
+      "title": "Notices from the রুটিন team",
+      "items": [
+        {
+          "kind": "new",
+          "text": "Important notices show at the top of every page.",
+          "now": "For example planned maintenance. During maintenance you can keep using রুটিন: your changes are saved on your device and sync as soon as it’s over."
+        }
+      ]
+    },
+    {
       "id": "2026-11-05",
       "title": "Deleting your account removes everything",
       "items": [

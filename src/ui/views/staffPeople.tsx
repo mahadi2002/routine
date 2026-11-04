@@ -9,8 +9,11 @@ import {
   listPeople,
   listRemovals,
   personDetail,
+  releaseUsername,
   removePerson,
   requestRemoval,
+  sendPasswordReset,
+  signOutPerson,
   suspendPerson,
   type ListedPerson,
   type PeopleState,
@@ -265,7 +268,7 @@ const REMOVAL_STATUS: Record<Removal['status'], (r: Removal) => string> = {
   done: (r) => `Removed on ${day(r.done_at)}`,
 };
 
-type Mode = 'view' | 'suspend' | 'remove' | 'request' | 'cancel';
+type Mode = 'view' | 'suspend' | 'remove' | 'request' | 'cancel' | 'signout' | 'release';
 
 /** One person's account details, and what staff can do to the account. */
 function PersonDialog({ client, id, onClose, onChanged }: { client: SupabaseClient; id: string; onClose: () => void; onChanged: () => void }) {
@@ -295,6 +298,31 @@ function PersonDialog({ client, id, onClose, onChanged }: { client: SupabaseClie
         onDone={async (why) => {
           await suspendPerson(client, p.user_id, !p.suspended, why);
           done(p.suspended ? `${p.email} can sign in again.` : `${p.email} is suspended and was signed out everywhere.`);
+        }}
+      />
+    );
+  if (mode === 'signout' && p)
+    return (
+      <ReasonDialog
+        title="Sign out everywhere?"
+        intro={`${p.email} is signed out on every device (a lost phone, a shared computer). They can sign in again straight away.`}
+        action="Sign out everywhere"
+        onClose={() => setMode('view')}
+        onDone={async (why) => {
+          await signOutPerson(client, p.user_id, why);
+          done(`${p.email} was signed out on every device.`);
+        }}
+      />
+    );
+  if (mode === 'release' && p)
+    return (
+      <ReleaseDialog
+        person={p}
+        canReserve={isOwner}
+        onClose={() => setMode('view')}
+        onDone={async (why, reserve) => {
+          await releaseUsername(client, p.user_id, why, reserve);
+          done(`@${p.username} was released${reserve ? ' and reserved' : ''}. They’ll choose a new username.`);
         }}
       />
     );
@@ -410,6 +438,31 @@ function PersonDialog({ client, id, onClose, onChanged }: { client: SupabaseClie
               )}
             </div>
           )}
+          {!isStaff && !p.removal && (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn" onClick={() => setMode('signout')}>
+                Sign out everywhere
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  if (!confirm(`Send ${p.email} the usual password reset email? After choosing a new password they need their recovery code (or their old password) to open their encrypted data.`)) return;
+                  void sendPasswordReset(client, p.user_id).then(
+                    (to) => done(`Password reset email sent to ${to}.`),
+                    (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
+                  );
+                }}
+              >
+                Send a password reset email
+              </button>
+              {p.username && (
+                <button type="button" className="btn" onClick={() => setMode('release')}>
+                  Release @{p.username}
+                </button>
+              )}
+            </div>
+          )}
           <details>
             <summary className="cursor-pointer font-semibold">Staff actions on this account ({p.history.length})</summary>
             {p.history.length ? (
@@ -431,8 +484,61 @@ function PersonDialog({ client, id, onClose, onChanged }: { client: SupabaseClie
   );
 }
 
+/** Frees a username (impersonation, abuse): the student picks a new one. The super admin can also reserve it. */
+function ReleaseDialog({ person, canReserve, onClose, onDone }: { person: PersonDetail; canReserve: boolean; onClose: () => void; onDone: (why: string, reserve: boolean) => Promise<void> }) {
+  const [why, setWhy] = useState('');
+  const [reserve, setReserve] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (why.trim().length < 3) return setError('Give a reason. It goes in the audit log.');
+    setBusy(true);
+    try {
+      await onDone(why.trim(), reserve);
+    } catch (e2) {
+      setError(e2 instanceof Error ? e2.message : String(e2));
+      setBusy(false);
+    }
+  }
+  return (
+    <Dialog
+      title={`Release @${person.username}?`}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" form="release-form" className="btn btn-danger" disabled={busy}>
+            Release
+          </button>
+        </>
+      }
+    >
+      <form id="release-form" onSubmit={submit} className="flex flex-col gap-3" noValidate>
+        <p className="wrap-safe">
+          {person.email} loses the username and is asked to choose a new one. They can still sign in with their email.
+        </p>
+        <Field label="Reason">{(id) => <input id={id} className="input" value={why} onChange={(e) => setWhy(e.target.value)} />}</Field>
+        {canReserve && (
+          <label className="flex min-h-[var(--tap)] items-center gap-2">
+            <input type="checkbox" checked={reserve} onChange={(e) => setReserve(e.target.checked)} />
+            <span>Reserve @{person.username} so nobody else can take it</span>
+          </label>
+        )}
+        {error && (
+          <p role="alert" className="font-semibold text-[var(--danger)]">
+            {error}
+          </p>
+        )}
+      </form>
+    </Dialog>
+  );
+}
+
 /** A confirm step that needs a reason (it goes in the audit log). */
-function ReasonDialog({
+export function ReasonDialog({
   title,
   intro,
   action,

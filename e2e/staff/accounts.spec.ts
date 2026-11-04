@@ -145,7 +145,8 @@ test('after an email-link or Google sign-in, the app offers to set a password; "
   await expect(dlg).toBeVisible();
   await dlg.getByRole('button', { name: 'Not now' }).click();
   await expect(dlg).toHaveCount(0);
-  await page.reload();
+  // A reload can race the app's own (service worker) reload; either way the page comes back.
+  await page.reload().catch(() => page.waitForLoadState());
   // Each open asks to unlock the data; without a password, the recovery code does it.
   await page.getByLabel('Password or recovery code').fill(code);
   await page.getByRole('button', { name: 'Unlock' }).click();

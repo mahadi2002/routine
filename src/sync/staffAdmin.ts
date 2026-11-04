@@ -259,10 +259,144 @@ export interface Overview {
   accounts?: number;
   accounts_this_week?: number;
   setup_unfinished?: number;
+  removals_scheduled?: number;
+  removal_requests?: number;
+  data_requests_open?: number;
+  data_requests_due?: number;
 }
 
 export async function staffOverview(c: SupabaseClient): Promise<Overview> {
   const { data, error } = await c.rpc('staff_overview');
   fail(error);
   return (data ?? {}) as Overview;
+}
+
+// ---------------------------------------------------------------------------
+// Admin releases 2 and 3: account actions, site settings, sign-ups, usernames, usage, audit export, data requests
+// ---------------------------------------------------------------------------
+
+/** F6: signs an account out on every device. */
+export async function signOutPerson(c: SupabaseClient, target: string, why: string): Promise<void> {
+  const { error } = await c.rpc('people_sign_out', { target, why });
+  fail(error);
+}
+
+/** F8: logs it, then asks Supabase Auth to send the normal password reset email. Staff never see or set passwords. */
+export async function sendPasswordReset(c: SupabaseClient, target: string): Promise<string> {
+  const { data, error } = await c.rpc('people_password_reset', { target });
+  fail(error);
+  const email = data as string;
+  const sent = await c.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/` });
+  fail(sent.error);
+  return email;
+}
+
+/** F9: frees an account's username; the super admin can reserve it so nobody else takes it. */
+export async function releaseUsername(c: SupabaseClient, target: string, why: string, reserve: boolean): Promise<void> {
+  const { error } = await c.rpc('people_release_username', { target, why, reserve });
+  fail(error);
+}
+export async function reserveUsername(c: SupabaseClient, name: string, reserved: boolean, why: string): Promise<void> {
+  const { error } = await c.rpc('username_reserve', { name, reserved, why });
+  fail(error);
+}
+export async function listReservedUsernames(c: SupabaseClient): Promise<string[]> {
+  const { data, error } = await c.rpc('reserved_usernames_list');
+  fail(error);
+  return ((data ?? []) as { name: string }[]).map((r) => r.name);
+}
+
+/** F7: clears a staff member's two-step sign-in (super admin). */
+export async function resetTwoStep(c: SupabaseClient, target: string, why: string): Promise<void> {
+  const { error } = await c.rpc('staff_reset_two_step', { target, why });
+  fail(error);
+}
+
+/** F10–F12: one site setting (super admin). */
+export async function setSiteSetting(c: SupabaseClient, k: 'notice' | 'maintenance' | 'signups' | 'features', v: Record<string, unknown>): Promise<void> {
+  const { error } = await c.rpc('site_set', { k, v });
+  fail(error);
+}
+
+/** F11: the allow and block lists for sign-ups (super admin). */
+export interface SignupEntry {
+  list: 'allowed' | 'blocked';
+  email: string;
+  note: string | null;
+  added_at: string;
+}
+export async function listSignupLists(c: SupabaseClient): Promise<SignupEntry[]> {
+  const { data, error } = await c.rpc('signup_lists');
+  fail(error);
+  return (data ?? []) as SignupEntry[];
+}
+export async function setSignupAllowed(c: SupabaseClient, email: string, allowed: boolean, why: string | null): Promise<void> {
+  const { error } = await c.rpc('signup_allow', { target_email: email, allowed, why });
+  fail(error);
+}
+export async function setSignupBlocked(c: SupabaseClient, email: string, blocked: boolean, why: string | null): Promise<void> {
+  const { error } = await c.rpc('signup_block', { target_email: email, blocked, why });
+  fail(error);
+}
+
+/** F13: counts only. */
+export interface Usage {
+  accounts: number;
+  students: number;
+  set_up: number;
+  active_7d: number;
+  active_30d: number;
+  new_7d: number;
+  by_programme: Record<string, number>;
+  by_intake: Record<string, number>;
+  push_devices: number;
+  push_students: number;
+  reports_open: number;
+  records: number;
+  storage_bytes: Record<string, number>;
+}
+export async function staffUsage(c: SupabaseClient): Promise<Usage> {
+  const { data, error } = await c.rpc('staff_usage');
+  fail(error);
+  return data as Usage;
+}
+
+/** F14: an export of the audit log is itself recorded. */
+export async function noteAuditExport(c: SupabaseClient, rows: number, filters: Record<string, unknown>): Promise<void> {
+  const { error } = await c.rpc('audit_note_export', { row_count: rows, filters });
+  fail(error);
+}
+
+/** F15: students' data requests (super admin). */
+export interface DataRequest {
+  id: string;
+  email: string;
+  kind: 'copy' | 'correct' | 'delete';
+  received_on: string;
+  due_on: string;
+  status: 'open' | 'done' | 'declined';
+  notes: string;
+  created_at: string;
+  done_at: string | null;
+}
+export async function listDataRequests(c: SupabaseClient): Promise<DataRequest[]> {
+  const { data, error } = await c.rpc('data_requests_list');
+  fail(error);
+  return (data ?? []) as DataRequest[];
+}
+export async function saveDataRequest(
+  c: SupabaseClient,
+  r: { id: string | null; email: string; kind: DataRequest['kind']; received_on: string; due_on: string | null; status: DataRequest['status']; notes: string },
+): Promise<string> {
+  const { data, error } = await c.rpc('data_request_save', {
+    request: r.id,
+    req_email: r.email,
+    req_kind: r.kind,
+    received: r.received_on,
+    due: r.due_on,
+    req_status: r.status,
+    req_notes: r.notes,
+  });
+  fail(error);
+  return data as string;
 }

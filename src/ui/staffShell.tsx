@@ -4,6 +4,7 @@ import { useAccount } from './account';
 import { useToast } from './components';
 import { useRoute } from './hooks';
 import { Icon } from './icons';
+import { SiteNotice } from './site';
 import { PasswordPrompts, PrivacyView } from './views/accountViews';
 
 const AdminView = lazy(() => import('./views/AdminView'));
@@ -52,6 +53,7 @@ export function StaffShell() {
         </button>
       </header>
       <main id="main" tabIndex={-1} className="safe-x mx-auto w-full max-w-[72rem] min-w-0 py-[var(--space)] pb-24">
+        <SiteNotice />
         {route === 'privacy' ? (
           <>
             <a href="#/admin" className="btn mb-4">

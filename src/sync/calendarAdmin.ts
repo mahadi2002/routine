@@ -85,8 +85,21 @@ export function pdfUrl(c: SupabaseClient, path: string): string {
   return c.storage.from('calendar-pdfs').getPublicUrl(path).data.publicUrl;
 }
 
-export async function listAudit(c: SupabaseClient, limit = 50): Promise<AuditEntry[]> {
-  const { data, error } = await c.from('audit_log').select('*').order('at', { ascending: false }).limit(limit);
+/** Filters for the audit log (F14): action prefixes like 'person.', one actor, a date range (YYYY-MM-DD, Dhaka days). */
+export interface AuditFilter {
+  prefixes?: string[];
+  actor?: string;
+  from?: string;
+  to?: string;
+}
+/** The newest entries the caller may see (RLS decides), filtered; `offset` pages back through older ones. */
+export async function listAudit(c: SupabaseClient, limit = 50, f: AuditFilter = {}, offset = 0): Promise<AuditEntry[]> {
+  let q = c.from('audit_log').select('*');
+  if (f.prefixes?.length) q = q.or(f.prefixes.map((p) => `action.like.${p}*`).join(','));
+  if (f.actor) q = q.eq('actor', f.actor);
+  if (f.from) q = q.gte('at', `${f.from}T00:00:00+06:00`);
+  if (f.to) q = q.lte('at', `${f.to}T23:59:59.999+06:00`);
+  const { data, error } = await q.order('at', { ascending: false }).range(offset, offset + limit - 1);
   fail(error);
   return data as AuditEntry[];
 }

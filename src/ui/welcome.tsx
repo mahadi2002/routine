@@ -19,6 +19,7 @@ import { exportBackup } from '../db/backup';
 import { downloadBlob } from './download';
 import { useData } from './data';
 import { Icon } from './icons';
+import { SiteNotice } from './site';
 import { SignInForm, type SignInMode } from './views/accountViews';
 
 /** What রুটিন does, each one something the app really has today. */
@@ -132,6 +133,9 @@ export function Welcome() {
       </header>
 
       <main id="main" className="safe-x mx-auto flex w-full max-w-[72rem] min-w-0 flex-col">
+        <div className="pt-[var(--space)]">
+          <SiteNotice />
+        </div>
         <section className="intro-hero" aria-labelledby="intro-title">
           <div className="flex min-w-0 flex-col gap-4">
             <p className="small font-semibold text-[var(--accent)]">For UIU students</p>
