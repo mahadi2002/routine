@@ -293,7 +293,8 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         // No staff record now: was there one that ran out? Then this isn't a student's account either.
         const ended = !error && !row ? await client.rpc('my_staff_ended') : null;
         // If that check fails (an older server), carry on as before rather than block a student.
-        return { row, failed: !!error, endedAt: ended?.error ? null : ((ended?.data as string | null | undefined) ?? null) };
+        // Only a date means it ended: an empty answer (or anything else an older server sends) means it didn't.
+        return { row, failed: !!error, endedAt: !ended?.error && typeof ended?.data === 'string' ? ended.data : null };
       })
       .then(
         (r) => r,

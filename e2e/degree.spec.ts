@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { audit } from './audit';
 import { NOW } from './helpers';
@@ -118,8 +119,9 @@ test.describe("what's new", () => {
     await page.reload();
     const card = page.getByRole('dialog', { name: 'What’s new in রুটিন' });
     await expect(card).toBeVisible();
-    await expect(card).toContainText('Plan your degree, and a safer রুটিন');
-    await expect(card.getByText('New', { exact: true }).first()).toBeVisible();
+    // The newest release leads (read from the data, so a new entry doesn't break this test).
+    const latest = (JSON.parse(readFileSync('data/whats-new.json', 'utf8')) as { entries: { title: string }[] }).entries[0]!;
+    await expect(card.getByRole('region').first()).toHaveAccessibleName(latest.title);
     await expect(card.getByText('Fixed', { exact: true }).first()).toBeVisible();
     // Its own solid page: nothing behind it shows through.
     expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toMatch(/rgba\(.*, 0\)|transparent/);
