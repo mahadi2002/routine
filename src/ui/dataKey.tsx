@@ -138,3 +138,21 @@ export function KeyWaitScreen({ failed, onRetry }: { failed: boolean; onRetry: (
     </main>
   );
 }
+
+/** A staff account whose end date has passed: it's not a student's account, so it gets no planner and no data key. */
+export function StaffEndedScreen({ ended }: { ended: string }) {
+  const account = useAccount();
+  const [busy, setBusy] = useState(false);
+  return (
+    <main id="main" className="safe-x mx-auto flex min-h-dvh w-full max-w-[30rem] min-w-0 flex-col justify-center gap-[var(--space)] py-8 text-center">
+      <h1 className="h1">Your staff access has ended</h1>
+      <p className="muted wrap-safe">
+        It ended on {new Date(ended).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'long' })}. If you still need it, ask the super admin to extend it. To use রুটিন as a
+        student, sign in with your student account.
+      </p>
+      <button type="button" className="btn btn-primary self-center" disabled={busy} onClick={() => (setBusy(true), void account.signOut(false).finally(() => setBusy(false)))}>
+        Sign out
+      </button>
+    </main>
+  );
+}

@@ -115,6 +115,8 @@ function YouFields({ draft, set, errors }: { draft: Draft; set: (p: Partial<Draf
 function ProgrammeFields({ draft, set, errors }: { draft: Draft; set: (p: Partial<Draft>) => void; errors: ProfileErrors }) {
   const dept = findDepartment(CATALOG, draft.departmentId);
   const word = termWord(dept);
+  // Hidden batches (no course list, or not an intake batch) aren't offered, unless it's the one already chosen.
+  const choices = (dept?.curricula ?? []).filter((c) => !c.hidden || c.id === draft.curriculumId);
   return (
     <>
       <Labelled label="Programme" error={errors.departmentId}>
@@ -152,16 +154,16 @@ function ProgrammeFields({ draft, set, errors }: { draft: Draft; set: (p: Partia
         )}
       </Labelled>
       {dept && <IntakeField dept={dept} draft={draft} set={set} />}
-      {dept && dept.curricula.length === 1 && (
+      {dept && choices.length === 1 && (
         <p className="small muted">
-          Curriculum: <span className="font-semibold text-[var(--text)]">{dept.curricula[0]!.name}</span>, the only one published for this programme.
+          Curriculum: <span className="font-semibold text-[var(--text)]">{choices[0]!.name}</span>, the only one published for this programme.
         </p>
       )}
-      {dept && dept.curricula.length > 1 && (
+      {dept && choices.length > 1 && (
         <Labelled label="Curriculum" error={errors.curriculumId} hint="The batch you were admitted under decides your course list. If unsure, keep the first one.">
           {(id, d) => (
             <select id={id} className="input" value={draft.curriculumId ?? ''} onChange={(e) => set({ curriculumId: e.target.value })} aria-invalid={!!errors.curriculumId} aria-describedby={d}>
-              {dept.curricula.map((c) => (
+              {choices.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>

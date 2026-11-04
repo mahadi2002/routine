@@ -304,6 +304,10 @@ export async function install(target: Page | BrowserContext, s: Server) {
       log(204, uid);
       return route.fulfill({ status: 204, body: '' });
     }
+    if (path === '/rest/v1/rpc/my_staff_ended') {
+      log(200, uid);
+      return route.fulfill({ json: null });
+    }
     if (path.startsWith('/rest/v1/rpc/my_staff')) {
       log(200, uid);
       return route.fulfill({ json: [] });

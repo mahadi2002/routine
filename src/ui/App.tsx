@@ -8,7 +8,7 @@ import { hasStoredSession, signingInFromLink, useAccount } from './account';
 import { Onboarding } from './profile';
 import { StaffShell } from './staffShell';
 import { Welcome } from './welcome';
-import { KeyWaitScreen, RecoveryCodeScreen, UnlockScreen } from './dataKey';
+import { KeyWaitScreen, RecoveryCodeScreen, StaffEndedScreen, UnlockScreen } from './dataKey';
 import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
 import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
 import { Dialog, useToast } from './components';
@@ -257,6 +257,7 @@ export function App() {
   if (account.configured && hasStoredSession() && (!account.ready || (account.user && !account.roleKnown)))
     return <p className="safe-x muted py-[var(--space)]">Loading…</p>;
   if (account.staff) return <StaffShell />;
+  if (account.staffEnded) return <StaffEndedScreen ended={account.staffEnded} />;
   // Then the profile: it picks the department's calendar and course list. A signed-in account also finishes setup
   // on the server (username, programme, intake) before using the app.
   // A password-reset link opened before setup still asks for the new password first.

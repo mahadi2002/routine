@@ -39,6 +39,13 @@ describe('curriculum batches by intake', () => {
     expect(curriculumForIntake(eee, '203', '263')).toBe('batch-183-onward-fall-2018-amended-211');
     expect(curriculumForIntake(findDepartment(catalog, 'english')!, '241', '263')).toBe('current-curriculum');
   });
+  test('hidden entries (no course list, or not an intake batch) are never picked; the real ones are', () => {
+    const eco = findDepartment(catalog, 'eco')!;
+    const hidden = eco.curricula.filter((c) => c.hidden).map((c) => c.id);
+    expect(hidden.sort()).toEqual(['course-summary-web', 'first-curriculum']);
+    for (const intake of ['113', '143', '173', '203', '233', '263']) expect(hidden).not.toContain(curriculumForIntake(eco, intake, '263'));
+    expect(findDepartment(catalog, 'cse')!.curricula.find((c) => c.id === 'spring-2016-to-summer-2018')!.hidden).toBe(true);
+  });
 });
 
 describe('UIU email addresses', () => {

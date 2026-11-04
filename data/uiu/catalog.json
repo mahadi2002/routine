@@ -97,11 +97,13 @@
             },
             {
               "id": "first-curriculum",
-              "name": "First Curriculum"
+              "name": "First Curriculum",
+              "hidden": true
             },
             {
               "id": "course-summary-web",
-              "name": "Course Summary (web)"
+              "name": "Course Summary (web)",
+              "hidden": true
             }
           ]
         },
@@ -237,7 +239,8 @@
               "name": "Spring 2016 to Summer 2018",
               "degreeCredits": 138,
               "minCgpa": 2.0,
-              "source": "http://cse.webarchive.uiu.ac.bd/ug-program/course-plan-old/"
+              "source": "http://cse.webarchive.uiu.ac.bd/ug-program/course-plan-old/",
+              "hidden": true
             }
           ]
         },
@@ -275,15 +278,18 @@
             },
             {
               "id": "batch-183-onward-fall-2018-amended-211",
-              "name": "Batch 183 onward (Fall 2018, amended 211)"
+              "name": "Batch 183 onward (Fall 2018, amended 211)",
+              "degreeCredits": 142
             },
             {
               "id": "spring-2016-curriculum",
-              "name": "Spring 2016 curriculum"
+              "name": "Spring 2016 curriculum",
+              "degreeCredits": 146.5
             },
             {
               "id": "spring-2014-curriculum",
-              "name": "Spring 2014 curriculum"
+              "name": "Spring 2014 curriculum",
+              "degreeCredits": 146.5
             }
           ]
         },

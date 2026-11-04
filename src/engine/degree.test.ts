@@ -81,6 +81,45 @@ describe('degree audit', () => {
     expect(a.failed.map((x) => x.code)).toEqual(['MATH 1151']);
     expect([a.earned, a.inProgress]).toEqual([6, 3]);
   });
+  test('"any N" counts courses, elective pools with no stated rule are a choice, and published rules fill the gaps', () => {
+    const list = [
+      c('GED 1001', 3, 'B. General Education – Elective (any one)'),
+      c('GED 1002', 3, 'B. General Education – Elective (any one)'),
+      c('GED 1003', 3, 'B. General Education – Elective (any one)'),
+      c('MKT 4101', 3, 'D. Second Major / Minor'),
+      c('MKT 4102', 3, 'D. Second Major / Minor'),
+      c('BUS 501', 3, 'B. Core'),
+      c('BUS 502', 3, 'B. Core'),
+      c('BUS 503', 3, 'B. Core'),
+      c('BUS 601', 3, 'E. Open Elective'),
+      c('EDS 4901', 6, 'Individual Research/ Practicum/Internship (Required: Choose either one)'),
+    ];
+    const rec = mergeRecord([{ code: 'GED 1002', letter: 'B', credits: 3, term: '241' }, { code: 'BUS 501', letter: 'A', credits: 3, term: '241' }], {});
+    const a = degreeAudit(list, rec, new Set(), { 'B. Core': { courses: 2 }, 'E. Open Elective': { courses: 0 } });
+    const g = (n: string) => a.groups.find((x) => x.name.startsWith(n))!;
+    expect([g('B. General').requiredCourses, g('B. General').complete]).toEqual([1, true]);
+    expect([g('D. Second').choice, g('D. Second').complete]).toEqual([true, true]);
+    expect([g('B. Core').requiredCourses, g('B. Core').complete]).toEqual([2, false]);
+    expect([g('E. Open').requiredCourses, g('E. Open').complete]).toEqual([0, true]);
+    expect(g('Individual').requiredCourses).toBe(1);
+    // Without the rule, a group not named as a choice still needs every course.
+    expect(degreeAudit(list, rec, new Set()).groups.find((x) => x.name === 'B. Core')!.requiredCourses).toBeUndefined();
+  });
+  test('the published requirements file only names groups that exist in its curriculum', async () => {
+    const req = (await import('../../data/uiu/requirements.json')).default as unknown as Record<string, Record<string, Record<string, unknown>> | string>;
+    const files = import.meta.glob<ProgrammeCourses>('../../data/uiu/courses/*.json', { eager: true, import: 'default' });
+    const byId = Object.fromEntries(Object.values(files).map((f) => [f.programme, f]));
+    const missing: string[] = [];
+    for (const [prog, batches] of Object.entries(req)) {
+      if (prog.startsWith('_') || typeof batches === 'string') continue;
+      for (const [batch, groups] of Object.entries(batches)) {
+        const cur = byId[prog]?.curricula.find((x) => x.id === batch);
+        const names = new Set(cur?.courses.map((x) => x.category?.trim()));
+        for (const name of Object.keys(groups)) if (!names.has(name)) missing.push(`${prog}/${batch}/${name}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
 });
 
 describe('next-term planner', () => {

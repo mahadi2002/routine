@@ -52,12 +52,34 @@ export function groupCredits(category: string | undefined): number | undefined {
   return m ? Number(m[1]) : undefined;
 }
 
+const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+
+/** How many courses a group asks for, from its name: "Elective (any one)", "Electives (any two)", "Choose either one". */
+export function groupCourses(category: string | undefined): number | undefined {
+  const m = /\bany\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/i.exec(category ?? '');
+  if (m) return NUMBER_WORDS[m[1]!.toLowerCase()] ?? Number(m[1]);
+  return /\beither\s+one\b/i.test(category ?? '') ? 1 : undefined;
+}
+
+/** A pool to choose from (electives, options, a minor), when its name doesn't say how much of it is needed. */
+const CHOICE = /elective|optional|\boption\b|minor|second major/i;
+
+/** A group's requirement where its name doesn't give it: from the curriculum's published rules (data/uiu/requirements.json). */
+export interface GroupRule {
+  credits?: number;
+  courses?: number;
+}
+
 export type AuditState = 'passed' | 'in_progress' | 'failed' | 'todo';
 
 export interface AuditGroup {
   name: string;
-  /** Credits the group asks for, when its name says; otherwise every course in it is needed. */
+  /** Credits the group asks for (its name or the curriculum's rules). */
   required?: number;
+  /** Courses the group asks for ("any two"), when it counts courses rather than credits. 0: optional. */
+  requiredCourses?: number;
+  /** A pool to choose from whose share of the degree isn't published here: never counted as missing. */
+  choice?: boolean;
   earned: number;
   inProgress: number;
   complete: boolean;
@@ -73,14 +95,24 @@ export interface DegreeAudit {
   failed: CatalogCourse[];
 }
 
-/** Where each curriculum course stands. `inProgress` holds `codeKey`s of this term's courses. */
-export function degreeAudit(courses: readonly CatalogCourse[], record: CourseRecord, inProgress: ReadonlySet<string>): DegreeAudit {
+/**
+ * Where each curriculum course stands. `inProgress` holds `codeKey`s of this term's courses. A group needs what its
+ * name says ("13 credits", "any two"), else what `rules` give for it; an elective pool with neither is a choice, not a
+ * list of musts; any other group needs every course in it.
+ */
+export function degreeAudit(courses: readonly CatalogCourse[], record: CourseRecord, inProgress: ReadonlySet<string>, rules: Readonly<Record<string, GroupRule>> = {}): DegreeAudit {
   const groups = new Map<string, AuditGroup>();
   const failed: CatalogCourse[] = [];
   for (const c of courses) {
     const name = c.category?.trim() || 'Courses';
-    const g = groups.get(name) ?? { name, required: groupCredits(name), earned: 0, inProgress: 0, complete: false, rows: [] };
-    groups.set(name, g);
+    let g = groups.get(name);
+    if (!g) {
+      const rule = rules[name];
+      const required = rule?.credits ?? groupCredits(name);
+      const requiredCourses = rule?.courses ?? (required === undefined ? groupCourses(name) : undefined);
+      g = { name, required, requiredCourses, choice: required === undefined && requiredCourses === undefined && CHOICE.test(name), earned: 0, inProgress: 0, complete: false, rows: [] };
+      groups.set(name, g);
+    }
     const e = record[codeKey(c.code)];
     const credits = c.credits ?? e?.credits ?? 0;
     const state: AuditState = passed(e) ? 'passed' : inProgress.has(codeKey(c.code)) ? 'in_progress' : e ? 'failed' : 'todo';
@@ -89,7 +121,11 @@ export function degreeAudit(courses: readonly CatalogCourse[], record: CourseRec
     if (state === 'failed') failed.push(c);
     g.rows.push({ course: c, state, letter: e?.letter });
   }
-  for (const g of groups.values()) g.complete = g.required !== undefined ? g.earned >= g.required : g.rows.every((r) => r.state === 'passed');
+  for (const g of groups.values()) {
+    const passedCount = g.rows.filter((r) => r.state === 'passed').length;
+    g.complete =
+      g.required !== undefined ? g.earned >= g.required : g.requiredCourses !== undefined ? passedCount >= g.requiredCourses : g.choice ? true : g.rows.every((r) => r.state === 'passed');
+  }
   const all = [...groups.values()];
   return { groups: all, earned: all.reduce((n, g) => n + g.earned, 0), inProgress: all.reduce((n, g) => n + g.inProgress, 0), failed };
 }

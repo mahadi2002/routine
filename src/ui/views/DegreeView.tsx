@@ -6,6 +6,7 @@ import { calendarIdFor, codeKey, curriculumCourses, type CatalogCourse, type Dep
 import { formatTime, WEEKDAY_SHORT } from '../../engine/dates';
 import { sectionClashes, type OfferedSection } from '../../engine/routines';
 import { offeredFor } from '../../sync/routines';
+import requirementsFile from '../../../data/uiu/requirements.json';
 import { getClient, useAccount } from '../account';
 import { Field } from '../components';
 import {
@@ -26,6 +27,7 @@ import { termWord, useProgrammeCourses } from '../catalogHooks';
 import type { TermCheckin } from '../checkin';
 import { useData } from '../data';
 import { Icon } from '../icons';
+import type { GroupRule } from '../../engine/degree';
 import { useStanding } from '../progress';
 import { ViewHeader } from './shared';
 
@@ -72,7 +74,9 @@ export default function DegreeView() {
   const courses = useMemo(() => curriculumCourses(file, data.profile?.curriculumId), [file, data.profile?.curriculumId]);
   const { record, manual, titles } = useCourseRecord();
   const inProgress = useMemo(() => new Set(data.courses.map((c) => codeKey(c.code))), [data.courses]);
-  const audit = useMemo(() => degreeAudit(courses, record, inProgress), [courses, record, inProgress]);
+  // What each group needs where its name doesn't say, from the curriculum's published rules.
+  const rules = (requirementsFile as unknown as Record<string, Record<string, Record<string, GroupRule>>>)[data.profile?.departmentId ?? '']?.[data.profile?.curriculumId ?? ''];
+  const audit = useMemo(() => degreeAudit(courses, record, inProgress, rules), [courses, record, inProgress, rules]);
   const word = termWord(dept);
   const level = dept?.level ?? 'undergraduate';
   const alerts = standingAlerts({
@@ -120,9 +124,10 @@ export default function DegreeView() {
             {s.earned}
             {credits ? ` of ${credits}` : ''}
           </dd>
-          <dt>Curriculum courses passed</dt>
+          {/* Groups, not courses: a curriculum lists every elective on offer, so "0 of 230 courses" would mislead. */}
+          <dt>Requirements done</dt>
           <dd className="num">
-            {audit.groups.flatMap((g) => g.rows).filter((r) => r.state === 'passed').length} of {courses.length}
+            {audit.groups.filter((g) => !g.choice && g.complete).length} of {audit.groups.filter((g) => !g.choice).length}
           </dd>
         </dl>
         <p className="small muted wrap-safe">
@@ -183,6 +188,16 @@ function Audit({ audit, manual, onMark }: { audit: ReturnType<typeof degreeAudit
 }
 
 /** One requirement group; its courses are only put on the page once it's opened (a curriculum has 100+). */
+/** "12 of 18 credits", "1 of 2 courses", "Optional", "Choose from 14 courses" or "Complete". */
+function groupProgress(g: ReturnType<typeof degreeAudit>['groups'][number]): string {
+  const passed = g.rows.filter((r) => r.state === 'passed').length;
+  if (g.choice) return passed ? `Choose from ${g.rows.length} courses · ${passed} passed` : `Choose from ${g.rows.length} courses; check your curriculum for how many`;
+  if (g.requiredCourses === 0) return passed ? `Optional · ${passed} passed` : 'Optional';
+  if (g.complete) return 'Complete';
+  if (g.required !== undefined) return `${g.earned} of ${g.required} credits`;
+  return `${passed} of ${g.requiredCourses ?? g.rows.length} ${(g.requiredCourses ?? g.rows.length) === 1 ? 'course' : 'courses'}`;
+}
+
 function AuditGroupRow({ g, manual, onMark }: { g: ReturnType<typeof degreeAudit>['groups'][number]; manual: CourseRecord; onMark: (c: CatalogCourse, v: string) => void }) {
   const [open, setOpen] = useState(false);
   return (
@@ -190,7 +205,7 @@ function AuditGroupRow({ g, manual, onMark }: { g: ReturnType<typeof degreeAudit
       <summary className="flex min-h-[var(--tap)] cursor-pointer flex-wrap items-center gap-x-2">
         <span className="font-semibold wrap-safe">{g.name}</span>
         <span className="small muted">
-          {g.complete ? 'Complete' : g.required !== undefined ? `${g.earned} of ${g.required} credits` : `${g.rows.filter((r) => r.state === 'passed').length} of ${g.rows.length} courses`}
+          {groupProgress(g)}
           {g.inProgress ? ` · ${g.inProgress} this term` : ''}
         </span>
       </summary>
@@ -358,20 +373,29 @@ function nextTerm(semester: boolean): string {
 
 /**
  * The planner's section finder: the offered sections of the picked courses for next term (once staff enter the
- * department's list), one chosen per course, with clashes named. Choices stay on this device.
+ * department's list), one chosen per course, with clashes named. Choices are kept with the student's (encrypted, synced)
+ * data, like the rest of the plan.
  */
 function SectionFinder({ dept, codes, word }: { dept: Department; codes: string[]; word: string }) {
   const account = useAccount();
+  const data = useData();
   const code = nextTerm(dept.calendar === 'pharmacy');
   const trimesterId = calendarIdFor(dept, code);
   const [offered, setOffered] = useState<OfferedSection[] | null>(null);
-  const [chosen, setChosen] = useState<Record<string, string>>(() => {
+  const settingKey = `sections:${trimesterId}`;
+  const saved = useLiveQuery(async () => ((await data.db.settings.get(settingKey))?.value as Record<string, string> | undefined) ?? null, [data.db, settingKey]);
+  const chosen = saved ?? {};
+  // Picks an older version kept in this browser only (unencrypted) move into the student's data, once.
+  useEffect(() => {
+    if (saved !== null) return;
+    const legacy = `routine-sections-${trimesterId}`;
     try {
-      return JSON.parse(localStorage.getItem(`routine-sections-${trimesterId}`) ?? '{}') as Record<string, string>;
+      const old = localStorage.getItem(legacy);
+      if (old) void setSetting(data.db, settingKey, JSON.parse(old) as Record<string, string>).then(() => localStorage.removeItem(legacy));
     } catch {
-      return {};
+      // Unreadable: nothing to move.
     }
-  });
+  }, [saved, trimesterId, settingKey, data.db]);
   const key = codes.join('|');
   useEffect(() => {
     if (!account.configured || !account.user || !codes.length) return setOffered(null);
@@ -389,13 +413,7 @@ function SectionFinder({ dept, codes, word }: { dept: Department; codes: string[
   if (!offered.length)
     return <p className="small muted wrap-safe">Sections for {intakeName(code)} appear here once the department’s offered-course list is out.</p>;
   const pick = (c: string, sec: string) => {
-    const next = { ...chosen, [c]: sec };
-    setChosen(next);
-    try {
-      localStorage.setItem(`routine-sections-${trimesterId}`, JSON.stringify(next));
-    } catch {
-      // Not remembered on this device.
-    }
+    void setSetting(data.db, settingKey, { ...chosen, [c]: sec });
   };
   const selected = codes.flatMap((c) => offered.filter((o) => o.code === c && o.section === chosen[c]));
   const clashes = sectionClashes(selected);
