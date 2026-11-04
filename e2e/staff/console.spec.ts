@@ -377,8 +377,8 @@ test('removals: an admin asks, the super admin approves (30 days) or removes now
 test('team: an admin appoints reps in any area and manages every rep, but never admins', async ({ browser }) => {
   const s = server();
   const admin = await staffPage(browser, s, CONTENT_ADMIN);
+  // Without Student accounts, People is just the team.
   await admin.getByRole('tab', { name: 'People' }).click();
-  await admin.getByRole('navigation', { name: 'People' }).getByRole('button', { name: 'Team' }).click();
   // Every rep is listed, including another admin's; no other admins, and no admin role to give.
   const team = admin.getByRole('region', { name: 'Reps' });
   await expect(team).toContainText(CAT_REP.email);

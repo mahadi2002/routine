@@ -344,15 +344,7 @@ function PersonDialog({ client, id, onClose, onChanged }: { client: SupabaseClie
 
   const isStaff = !!p?.staff_role;
   return (
-    <Dialog
-      title={p ? p.email : 'Account'}
-      onClose={onClose}
-      footer={
-        <button type="button" className="btn" onClick={onClose}>
-          Close
-        </button>
-      }
-    >
+    <Dialog title={p ? p.email : 'Account'} onClose={onClose}>
       {error && (
         <p role="alert" className="text-[var(--danger)]">
           {error}

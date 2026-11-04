@@ -120,14 +120,17 @@ test.describe("what's new", () => {
     const card = page.getByRole('dialog', { name: 'What’s new in রুটিন' });
     await expect(card).toBeVisible();
     // The newest release leads (read from the data, so a new entry doesn't break this test).
-    const latest = (JSON.parse(readFileSync('data/whats-new.json', 'utf8')) as { entries: { title: string }[] }).entries[0]!;
+    const entries = (JSON.parse(readFileSync('data/whats-new.json', 'utf8')) as { entries: { title: string; items: { kind: string; text: string; was?: string; now?: string }[] }[] }).entries;
+    const latest = entries[0]!;
     await expect(card.getByRole('region').first()).toHaveAccessibleName(latest.title);
     await expect(card.getByText('Fixed', { exact: true }).first()).toBeVisible();
     // Its own solid page: nothing behind it shows through.
     expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toMatch(/rgba\(.*, 0\)|transparent/);
     // A fix says what went wrong and how it works now.
-    const fix = card.getByRole('listitem').filter({ hasText: 'Tasks without a date can be deleted.' });
-    await expect(fix.getByRole('definition')).toHaveText([/no due date never shows/, /tap Delete/]);
+    // (The card shows the three newest releases: the newest fix in them, read from the data.)
+    const newestFix = entries.slice(0, 3).flatMap((e) => e.items).find((i) => i.kind === 'fix')!;
+    const fix = card.getByRole('listitem').filter({ hasText: newestFix.text });
+    await expect(fix.getByRole('definition')).toHaveText([newestFix.was!, newestFix.now!]);
     // Not modal: Today behind it still works.
     await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
     await card.getByRole('button', { name: 'Got it' }).click();
