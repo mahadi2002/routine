@@ -3,6 +3,7 @@ import { BadgeCheck, Flag, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { formatTime, WEEKDAY_SHORT } from '../../engine/dates';
 import { subjectOf, type StaffInfo } from '../../engine/staff';
+import { staffError } from '../../sync/calendarAdmin';
 import { verifyTemplate, type SectionTemplate } from '../../sync/templates';
 import { useToast } from '../components';
 import { Icon } from '../icons';
@@ -19,7 +20,7 @@ async function listTemplates(client: SupabaseClient, staff: StaffInfo): Promise<
     q = q.or(prefixes.map((p) => `course_code.ilike.${p}*`).join(','));
   }
   const { data, error } = await q;
-  if (error) throw new Error(error.message);
+  if (error) throw staffError(error);
   const rows = data as SectionTemplate[];
   // The prefix match also catches longer subjects (EE finds EEE); keep only the staff member's own.
   if (staff.role === 'super_admin') return rows;
@@ -29,8 +30,8 @@ async function listTemplates(client: SupabaseClient, staff: StaffInfo): Promise<
 
 async function deleteTemplate(client: SupabaseClient, id: string): Promise<void> {
   const { data, error } = await client.from('section_templates').delete().eq('id', id).select('id');
-  if (error) throw new Error(error.message);
-  if (!data?.length) throw new Error("You can't delete this template.");
+  if (error) throw staffError(error);
+  if (!data?.length) throw new Error('You can’t delete this template. It may already be gone; reload to check.');
 }
 
 /** Staff console: check the section templates students share, mark them verified, or remove wrong ones. */

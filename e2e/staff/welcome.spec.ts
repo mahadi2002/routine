@@ -72,6 +72,25 @@ test('a device keeping a sealed routine says so on the sign-in screen', async ({
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 });
 
+test('a visitor learns what রুটিন is before signing up, with sign-in right there', async ({ page }) => {
+  await mockServer(page);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Your whole trimester, ruled out for you.', level: 1 })).toBeVisible();
+  for (const name of ['What it does', 'How it works', 'Why you need it', 'Your routine stays yours', 'Questions']) await expect(page.getByRole('heading', { name, level: 2 })).toBeAttached();
+  await expect(page.getByRole('region', { name: 'What it does' }).getByRole('listitem')).toHaveCount(6);
+  // Sign-in is the default; "Create your account" switches the panel and puts the cursor in it.
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true }).last()).toBeVisible();
+  await page.getByRole('button', { name: 'Create your account' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Create your account', level: 2 })).toBeVisible();
+  await expect(page.getByLabel('UIU email')).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Create account', exact: true })).toBeVisible();
+  // The FAQ answers the questions a visitor has, without signing in.
+  await page.getByText('Is রুটিন made by UIU?').click();
+  await expect(page.getByText('It’s an unofficial student project')).toBeVisible();
+  await page.getByRole('button', { name: 'I already have one' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in', level: 2 })).toBeVisible();
+});
+
 test('the privacy page is readable before signing in', async ({ page }) => {
   await mockServer(page);
   await page.goto('/');

@@ -53,6 +53,30 @@ export function Dialog({
   const dirty = useRef(false);
   const close = useRef(onClose);
   close.current = onClose;
+  const body = useRef<HTMLDivElement>(null);
+  // Each field's value when it first appeared: the form is unsaved only while one differs, so typing and then
+  // deleting it again doesn't ask before closing.
+  const initial = useRef(new WeakMap<Element, string>());
+  const valueOf = (el: Element) => (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio') ? String(el.checked) : (el as HTMLInputElement).value);
+  useEffect(() => {
+    const root = body.current;
+    if (!root) return;
+    const note = () => root.querySelectorAll('input, select, textarea').forEach((el) => initial.current.has(el) || initial.current.set(el, valueOf(el)));
+    note();
+    // A message added after Save (a form's error under its last field) is scrolled into view, or nothing seems to happen.
+    const seen = new WeakSet<Element>();
+    const watch = new MutationObserver(() => {
+      note();
+      root.querySelectorAll('[role="alert"]').forEach((a) => {
+        if (seen.has(a)) return;
+        seen.add(a);
+        a.scrollIntoView({ block: 'nearest' });
+      });
+    });
+    root.querySelectorAll('[role="alert"]').forEach((a) => seen.add(a));
+    watch.observe(root, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, []);
   const requestClose = useCallback(() => {
     if (required) return false;
     if (dirty.current && !confirm('Discard what you typed?')) return false;
@@ -125,7 +149,10 @@ export function Dialog({
       onClick={(e) => {
         if (e.target === ref.current) requestClose();
       }}
-      onInput={() => (dirty.current = guard)}
+      onInput={() => {
+        if (!guard || !body.current) return;
+        dirty.current = [...body.current.querySelectorAll('input, select, textarea')].some((el) => initial.current.get(el) !== valueOf(el));
+      }}
     >
       <div className="flex shrink-0 items-center gap-2 border-b border-[var(--border)] px-4 py-2">
         <h2 id={id} className="h2 wrap-safe flex-1">
@@ -138,7 +165,9 @@ export function Dialog({
         )}
       </div>
       {/* Only the body scrolls, so the header and footer never cover a focused control. */}
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4">{children}</div>
+      <div ref={body} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4">
+        {children}
+      </div>
       {footer && (
         <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3">
           {footer}

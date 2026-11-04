@@ -10,6 +10,7 @@ import { attachPdf, createDraft, deleteDraft, listAudit, listTeam, listVersions,
 import { CURRENT_TRIMESTER_CODE } from '../../db/repo';
 import { assignableScopes, CALENDAR_SERIES, ROLE_LABEL, scopeLabel, STAFF_AREAS, type StaffScope } from '../../engine/staff';
 import type { CalendarRow } from '../../sync/calendars';
+import { FEEDBACK_STATUS, type FeedbackStatus } from '../../sync/feedback';
 import { getClient, useAccount } from '../account';
 import { TwoFactorGate } from '../twoFactor';
 import { Dialog, Field, useTabs, useToast } from '../components';
@@ -76,7 +77,10 @@ export default function AdminView() {
   const [peoplePart, setPeoplePart] = useState(people[0]?.id ?? 'team');
   const [seriesId, setSeriesId] = useState<string>(series[0]?.id ?? 'undergraduate');
   const tabProps = useTabs(tabs.map((t) => t.id), tab, setTab);
-  const go = (s: ConsoleSection) => setTab(tabs.some((t) => t.id === s) ? s : 'overview');
+  const go = (s: ConsoleSection, part?: string) => {
+    setTab(tabs.some((t) => t.id === s) ? s : 'overview');
+    if (s === 'people' && part && people.some((p) => p.id === part)) setPeoplePart(part);
+  };
 
   const areas = staff.role === 'super_admin' ? 'every area' : staff.scopes.map(scopeLabel).join(', ') || 'no areas yet';
   return (
@@ -192,6 +196,11 @@ function CalendarPanel({ client, trimesterId, canPublish }: { client: SupabaseCl
 
   const latestPublished = rows?.filter((r) => r.status === 'published').sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
   const current = rows?.find((r) => r.id === selected) ?? null;
+  // A published version is compared with the one it replaced; a draft with what students have now.
+  const baseOf = (r: CalendarRow) =>
+    r.status === 'published'
+      ? rows?.filter((x) => x.status === 'published' && (x.version ?? 0) < (r.version ?? 0)).sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0]
+      : latestPublished;
 
   async function newDraft() {
     if (!latestPublished) return;
@@ -247,7 +256,7 @@ function CalendarPanel({ client, trimesterId, canPublish }: { client: SupabaseCl
                     {r.note ? ` · ${r.note}` : ''}
                   </span>
                   <span className="small shrink-0">
-                    <StatusLabel status={r.status} />
+                    {r.status === 'published' && r !== latestPublished ? 'Replaced' : <StatusLabel status={r.status} />}
                   </span>
                 </button>
               </li>
@@ -257,7 +266,7 @@ function CalendarPanel({ client, trimesterId, canPublish }: { client: SupabaseCl
       </section>
 
       {current && latestPublished && (
-        <VersionEditor key={current.id} row={current} published={latestPublished} client={client} isAdmin={canPublish} onChanged={reload} onDeleted={() => setSelected(null)} onDirty={setUnsaved} />
+        <VersionEditor key={current.id} row={current} published={latestPublished} base={baseOf(current)} client={client} isAdmin={canPublish} onChanged={reload} onDeleted={() => setSelected(null)} onDirty={setUnsaved} />
       )}
     </>
   );
@@ -266,6 +275,7 @@ function CalendarPanel({ client, trimesterId, canPublish }: { client: SupabaseCl
 function VersionEditor({
   row,
   published,
+  base: baseRow,
   client,
   isAdmin,
   onChanged,
@@ -274,6 +284,8 @@ function VersionEditor({
 }: {
   row: CalendarRow;
   published: CalendarRow;
+  /** What this version is compared with: for a published one, the version it replaced (none for the first). */
+  base: CalendarRow | undefined;
   client: SupabaseClient;
   isAdmin: boolean;
   onChanged: () => Promise<void>;
@@ -302,9 +314,9 @@ function VersionEditor({
   }, [dirty, onDirty]);
 
   const problems = validateVersion(content);
-  const preview = asVersion(content, (published.version ?? 0) + 1, row.trimester_id);
-  const base = asVersion(published.content, published.version ?? 0, row.trimester_id);
-  const changes = useMemo(() => diffCalendars(base, preview), [base, preview]);
+  const preview = asVersion(content, row.status === 'published' ? (row.version ?? 0) : (published.version ?? 0) + 1, row.trimester_id);
+  const base = baseRow && asVersion(baseRow.content, baseRow.version ?? 0, row.trimester_id);
+  const changes = useMemo(() => (base ? diffCalendars(base, preview) : []), [base, preview]);
   const counts = useMemo(() => (problems.length ? null : weekdayClassCounts(preview)), [preview, problems.length]);
 
   const act = async (label: string, fn: () => Promise<unknown>) => {
@@ -429,8 +441,10 @@ function VersionEditor({
             </div>
           </>
         )}
-        <p className="small font-semibold">{row.status === 'published' ? 'Changes in this version:' : `Changes compared with published version ${published.version}:`}</p>
-        {changes.length === 0 ? (
+        <p className="small font-semibold">
+          {!base ? 'The first version in রুটিন.' : row.status === 'published' ? `Changes from version ${base.version}:` : `Changes compared with published version ${base.version}:`}
+        </p>
+        {!base ? null : changes.length === 0 ? (
           <p className="small muted">No changes.</p>
         ) : (
           <ul className="small flex flex-col gap-0.5">
@@ -737,9 +751,19 @@ function EventForm({ event, onSave, onClose }: { event?: OfficialEvent; onSave: 
 
 function AuditLog({ client }: { client: SupabaseClient }) {
   const [log, setLog] = useState<AuditEntry[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [names, setNames] = useState<Map<string, string> | null>(null);
   useEffect(() => {
-    void listAudit(client).then(setLog, () => setLog([]));
+    void listAudit(client).then(setLog, () => {
+      setFailed(true);
+      setLog([]);
+    });
+    // Staff by email; anyone else in the log (a student reopening their report) shows as "a student".
+    void listTeam(client).then((t) => setNames(new Map(t.map((m) => [m.user_id, m.is_you ? 'You' : m.email]))), () => {});
   }, [client]);
+  const who = (a: AuditEntry) =>
+    !a.actor ? 'System' : !names ? `${a.actor.slice(0, 8)}…` : (names.get(a.actor) ?? (a.action === 'feedback.reopened' ? 'A student' : 'A former staff member'));
+  const where = (a: AuditEntry) => (a.scope && a.scope_kind ? scopeLabel({ kind: a.scope_kind, scope: a.scope } as StaffScope) : a.scope);
   const label = (a: AuditEntry) =>
     ({ 'draft.created': 'created a draft', 'draft.edited': 'edited a draft', 'draft.deleted': 'deleted a draft', 'status.submitted': 'submitted for approval', 'status.published': 'published', 'status.rejected': 'rejected', 'status.draft': 'reopened a draft', 'role.set': 'changed a role', 'staff.set': 'appointed or changed a staff member', 'staff.removed': 'removed a staff member', 'catalog.draft': 'started a catalog draft', 'catalog.edited': 'edited a catalog draft', 'catalog.deleted': 'deleted a catalog draft', 'catalog.published': 'published the catalog', 'announcement.draft': 'drafted an announcement', 'announcement.edited': 'edited an announcement', 'announcement.published': 'published an announcement', 'announcement.archived': 'took down an announcement', 'announcement.deleted': 'deleted an announcement draft', 'person.suspended': 'suspended an account', 'person.restored': 'restored an account', 'feedback.status': 'changed a report’s status', 'feedback.reply': 'replied to a report', 'feedback.assigned': 'assigned a report', 'feedback.note': 'added an internal note to a report', 'feedback.reopened': 'reopened their report' })[a.action] ?? a.action;
   return (
@@ -749,20 +773,24 @@ function AuditLog({ client }: { client: SupabaseClient }) {
       </h2>
       {!log ? (
         <p className="muted">Loading…</p>
+      ) : failed ? (
+        <p role="alert" className="text-[var(--danger)]">
+          The audit log couldn’t be loaded. Check your connection and open this page again.
+        </p>
       ) : log.length === 0 ? (
         <p className="muted">Nothing yet.</p>
       ) : (
         <ol className="small flex flex-col gap-1">
           {log.map((a) => (
             <li key={a.id} className="wrap-safe">
-              <span className="muted tabular-nums">{new Date(a.at).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'medium', timeStyle: 'short' })}</span> · {a.actor ? `${a.actor.slice(0, 8)}…` : 'system'} {label(a)}
+              <span className="muted tabular-nums">{new Date(a.at).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'medium', timeStyle: 'short' })}</span> · {who(a)} {label(a)}
               {typeof a.details.version === 'number' ? ` (v${a.details.version})` : ''}
-              {typeof a.details.role !== 'undefined' ? ` → ${String(a.details.role ?? 'student')}` : ''}
-              {a.scope ? ` · ${a.scope}` : ''}
+              {typeof a.details.role !== 'undefined' ? ` → ${a.details.role ? (ROLE_LABEL[a.details.role as keyof typeof ROLE_LABEL] ?? String(a.details.role)) : 'student'}` : ''}
+              {a.scope ? ` · ${where(a)}` : ''}
               {typeof a.details.note === 'string' && a.details.note ? `: ${a.details.note}` : ''}
               {typeof a.details.title === 'string' ? `: “${a.details.title}”` : ''}
               {typeof a.details.reason === 'string' ? `. Reason: ${a.details.reason}` : ''}
-              {a.action.startsWith('feedback.') && typeof a.details.to === 'string' ? ` → ${a.details.to}` : ''}
+              {a.action.startsWith('feedback.') && typeof a.details.to === 'string' ? ` → ${FEEDBACK_STATUS[a.details.to as FeedbackStatus] ?? a.details.to}` : ''}
             </li>
           ))}
         </ol>
@@ -822,6 +850,8 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
       ...areaIds.map((scope) => ({ kind: 'area' as const, scope })),
     ];
     if (!scopes.length) return setError('Choose at least one area.');
+    // The database allows it, but a rep never sees Student accounts: that area is for admins.
+    if (areaIds.includes('people') && !(isOwner && role === 'admin')) return setError('Student accounts is for admins only. Make them an admin, or leave Student accounts out.');
     const today = new Date(Date.now() + 6 * 3_600_000).toISOString().slice(0, 10);
     if (until && until < today) return setError('That end date has passed, so they would have no access at all. Pick today or later, or leave it empty.');
     if (saving) return;
@@ -911,7 +941,7 @@ function TeamPanel({ client }: { client: SupabaseClient }) {
                 ))}
               </div>
               <p className="small muted mt-1">
-                {role === 'admin' ? 'Admins publish calendars and appoint reps, only in the areas below.' : 'Reps draft calendar changes and verify section templates in the areas below.'}
+                {role === 'admin' ? 'Admins publish calendars and appoint reps, only in the areas below.' : 'Reps draft calendar, exam routine and programme changes for an admin to publish, and verify section templates, in the areas below.'}
               </p>
             </fieldset>
           )}

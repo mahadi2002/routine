@@ -5,7 +5,12 @@ export type ChangeKind = 'new' | 'better' | 'fix';
 
 export interface WhatsNewItem {
   kind: ChangeKind;
+  /** The headline: what changed, in one sentence. */
   text: string;
+  /** A fix: what went wrong before, as the student saw it. Required for fixes. */
+  was?: string;
+  /** How it works now: for a fix, the corrected behaviour (required); for a new feature or improvement, how to use it. */
+  now?: string;
   /** An in-app link (#/…) to the feature, with its label. */
   href?: string;
   link?: string;
@@ -40,6 +45,10 @@ export function whatsNewProblems(entries: readonly WhatsNewEntry[]): string[] {
     for (const i of e.items ?? []) {
       if (!['new', 'better', 'fix'].includes(i.kind)) out.push(`${e.id}: "${i.text}" has an unknown kind.`);
       if (!i.text?.trim()) out.push(`${e.id}: an item has no text.`);
+      if (i.kind === 'fix' && (!i.was?.trim() || !i.now?.trim())) out.push(`${e.id}: the fix "${i.text}" needs "was" (what went wrong) and "now" (how it works now).`);
+      if (i.kind !== 'fix' && i.was) out.push(`${e.id}: "${i.text}" isn’t a fix, so it has no "was".`);
+      // Text saved through the wrong encoding (’ read as â€™) must never reach students again.
+      if (/â€|Ã./.test([e.title, i.text, i.was, i.now].join(' '))) out.push(`${e.id}: "${i.text}" has garbled characters; save the file as UTF-8.`);
       if (i.href && !/^#\/[a-z-]+$/.test(i.href)) out.push(`${e.id}: "${i.href}" must be an in-app link like #/degree.`);
       if (!!i.href !== !!i.link) out.push(`${e.id}: a link needs both href and its label.`);
     }

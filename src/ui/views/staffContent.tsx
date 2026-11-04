@@ -92,12 +92,24 @@ export function ContentPanel({ client }: { client: SupabaseClient }) {
                   </button>
                 )}
                 {canPublish && a.status !== 'published' && (
-                  <button type="button" className="btn btn-primary" onClick={() => void act(() => updateAnnouncement(client, a.id, { status: 'published' }), `“${a.title}” is published.`)}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() =>
+                      confirm(`Publish “${a.title}”? Shown to: ${audienceOf(a)}.`) &&
+                      // Shown from now unless a later start was chosen; a draft's start isn't the time it was written.
+                      void act(() => updateAnnouncement(client, a.id, { status: 'published', starts_at: Date.parse(a.starts_at) > Date.now() ? a.starts_at : new Date().toISOString() }), `“${a.title}” is published.`)
+                    }
+                  >
                     Publish
                   </button>
                 )}
                 {canPublish && a.status === 'published' && (
-                  <button type="button" className="btn" onClick={() => void act(() => updateAnnouncement(client, a.id, { status: 'archived' }), `“${a.title}” was taken down.`)}>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => confirm(`Take down “${a.title}”? Students stop seeing it.`) && void act(() => updateAnnouncement(client, a.id, { status: 'archived' }), `“${a.title}” was taken down.`)}
+                  >
                     Take down
                   </button>
                 )}
@@ -163,6 +175,7 @@ function AnnouncementForm({ client, a, onClose, onSaved }: { client: SupabaseCli
     const bad = intakeList.find((i) => !/^\d\d[123]$/.test(i));
     if (bad) return setError(`"${bad}" is not an intake code. Use codes like 241 (Spring 2024), 242 (Summer), 243 (Fall).`);
     if (starts && ends && ends <= starts) return setError('The end time must be after the start time.');
+    if (ends && Date.parse(dhakaInputToIso(ends)) <= Date.now()) return setError('The end time has already passed. Pick a later one, or leave it empty.');
     const draft: AnnouncementDraft = {
       title: title.trim(),
       body: body.trim(),

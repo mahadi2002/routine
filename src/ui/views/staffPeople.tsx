@@ -70,7 +70,8 @@ export function AccountsPanel({ client }: { client: SupabaseClient }) {
                   </span>
                   <span className="small muted block wrap-safe">
                     {[
-                      p.programme_id ? (findDepartment(CATALOG, p.programme_id)?.program ?? p.programme_id) : 'no programme',
+                      // Accounts from before profiles were added fill in their programme the next time the student opens রুটিন.
+                      p.programme_id ? (findDepartment(CATALOG, p.programme_id)?.program ?? p.programme_id) : 'programme not on file yet',
                       p.intake ? `intake ${intakeName(p.intake)}` : null,
                       p.setup_complete ? 'set up' : 'setup not finished',
                       `joined ${day(p.created_at)}`,
@@ -83,7 +84,7 @@ export function AccountsPanel({ client }: { client: SupabaseClient }) {
                   {p.staff_role && <span className="small block">Staff account: change it on the Team page.</span>}
                 </span>
                 {!p.staff_role && (
-                  <button type="button" className={`btn ${p.suspended ? '' : 'btn-danger'}`} onClick={() => setActing(p)}>
+                  <button type="button" className={`btn ${p.suspended ? '' : 'btn-danger'}`} aria-label={`${p.suspended ? 'Restore' : 'Suspend'} ${p.email}`} onClick={() => setActing(p)}>
                     {p.suspended ? 'Restore' : 'Suspend'}
                   </button>
                 )}
@@ -128,9 +129,14 @@ function SuspendDialog({ person, onClose, onDone }: { person: Person; onClose: (
       title={suspend ? 'Suspend this account?' : 'Restore this account?'}
       onClose={onClose}
       footer={
-        <button type="submit" form="suspend-form" className={`btn ${suspend ? 'btn-danger' : 'btn-primary'}`} disabled={busy}>
-          {suspend ? 'Suspend' : 'Restore'}
-        </button>
+        <>
+          <button type="button" className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" form="suspend-form" className={`btn ${suspend ? 'btn-danger' : 'btn-primary'}`} disabled={busy}>
+            {suspend ? 'Suspend' : 'Restore'}
+          </button>
+        </>
       }
     >
       <form id="suspend-form" onSubmit={submit} className="flex flex-col gap-3" noValidate>

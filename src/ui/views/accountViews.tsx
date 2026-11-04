@@ -42,7 +42,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Google sign-in shows only once the provider is set up in Supabase (VITE_AUTH_GOOGLE=1). */
 const googleEnabled = import.meta.env.VITE_AUTH_GOOGLE === '1';
 
-type Mode = 'signin' | 'signup' | 'link' | 'forgot';
+export type SignInMode = 'signin' | 'signup' | 'link' | 'forgot';
+type Mode = SignInMode;
 
 /** A password input with show/hide and, for new passwords, a strength hint. */
 export function PasswordField({ label, value, onChange, isNew = false, email = '' }: { label: string; value: string; onChange: (v: string) => void; isNew?: boolean; email?: string }) {
@@ -92,9 +93,9 @@ export function PasswordField({ label, value, onChange, isNew = false, email = '
 }
 
 /** Email + password (sign in or create an account), an email link as fallback, Google when enabled, and "Forgot password?". */
-export function SignInForm({ autoFocusEmail = false }: { autoFocusEmail?: boolean }) {
+export function SignInForm({ autoFocusEmail = false, startIn = 'signin' }: { autoFocusEmail?: boolean; startIn?: Mode }) {
   const a = useAccount();
-  const [mode, setMode] = useState<Mode>('signin');
+  const [mode, setMode] = useState<Mode>(startIn);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [sent, setSent] = useState<{ to: string; what: 'link' | 'confirm' | 'reset' } | null>(null);

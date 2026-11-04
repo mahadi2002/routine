@@ -310,11 +310,13 @@ function DraftEditor({ client, row, live, canPublish, onClose }: { client: Supab
   );
 }
 
-const num = (v: string): number | undefined => (v.trim() === '' ? undefined : Number(v));
+// Anything that isn't a number (letters typed into a credits field) counts as empty, never NaN.
+const num = (v: string): number | undefined => (v.trim() === '' || !Number.isFinite(Number(v)) ? undefined : Number(v));
 
 function ProgrammeForm({ dept, onChange }: { dept: Department; onChange: (d: Department) => void }) {
   const set = (patch: Partial<Department>) => onChange({ ...dept, ...patch });
   const [newBatch, setNewBatch] = useState('');
+  const [batchError, setBatchError] = useState<string | null>(null);
   return (
     <fieldset className="flex min-w-0 flex-col gap-3 rounded-lg border border-[var(--border)] p-3">
       <legend className="label px-1">Programme details</legend>
@@ -359,7 +361,18 @@ function ProgrammeForm({ dept, onChange }: { dept: Department; onChange: (d: Dep
       <div className="flex min-w-0 flex-wrap items-end gap-2">
         <div className="min-w-0 flex-1 basis-56">
           <Field label="New batch" hint="Added as the current batch, e.g. “Spring 2027 onwards”.">
-            {(id) => <input id={id} className="input" value={newBatch} onChange={(e) => setNewBatch(e.target.value)} />}
+            {(id) => (
+              <input
+                id={id}
+                className="input"
+                value={newBatch}
+                aria-invalid={!!batchError}
+                onChange={(e) => {
+                  setNewBatch(e.target.value);
+                  setBatchError(null);
+                }}
+              />
+            )}
           </Field>
         </div>
         <button
@@ -368,7 +381,8 @@ function ProgrammeForm({ dept, onChange }: { dept: Department; onChange: (d: Dep
           onClick={() => {
             const name = newBatch.trim();
             const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
-            if (id.length < 2 || dept.curricula.some((c) => c.id === id)) return;
+            if (id.length < 2) return setBatchError('Give the batch a name, e.g. “Spring 2027 onwards”.');
+            if (dept.curricula.some((c) => c.id === id)) return setBatchError('This programme already has that batch.');
             set({ curricula: [{ id, name }, ...dept.curricula] });
             setNewBatch('');
           }}
@@ -376,6 +390,11 @@ function ProgrammeForm({ dept, onChange }: { dept: Department; onChange: (d: Dep
           Add batch
         </button>
       </div>
+      {batchError && (
+        <p role="alert" className="small font-semibold text-[var(--danger)]">
+          {batchError}
+        </p>
+      )}
     </fieldset>
   );
 }

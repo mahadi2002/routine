@@ -5,6 +5,8 @@ import { course } from './test-helpers';
 describe('reading what staff paste', () => {
   test('dates and times in the usual forms', () => {
     expect([parseDate('2026-12-06'), parseDate('06/12/2026'), parseDate('6-12-2026'), parseDate('31/13/2026'), parseDate('Dec 6')]).toEqual(['2026-12-06', '2026-12-06', '2026-12-06', null, null]);
+    // Days that don't exist are refused, in either form.
+    expect([parseDate('31/02/2026'), parseDate('2026-13-45'), parseDate('2026-02-29'), parseDate('29/02/2028')]).toEqual([null, null, null, '2028-02-29']);
     expect([parseTime('9:00'), parseTime('9:00 AM'), parseTime('2:30 pm'), parseTime('12:15 AM'), parseTime('25:00')]).toEqual(['09:00', '09:00', '14:30', '00:15', null]);
   });
   test('the exam routine: commas, tabs or bars; headers skipped; problems named by line; "All" sections', () => {
@@ -14,6 +16,11 @@ describe('reading what staff paste', () => {
       { code: 'CSE 1111', section: '', date: '2026-12-07', start: '14:00', end: '16:00', room: undefined },
     ]);
     expect(r.errors).toEqual(['Line 4: “someday” isn’t a date (use 2026-12-06 or 06/12/2026).', 'Line 5: the end time is before the start.']);
+  });
+  test('the exam routine: a course and section listed twice is refused, not silently ignored', () => {
+    const r = parseExamRows('CSE 3421, A, 2026-12-06, 9:00, 11:00\nCSE 3421, B, 2026-12-06, 9:00, 11:00\nCSE 3421, a, 2026-12-09, 9:00, 11:00\nCSE 1111, All, 2026-12-07, 9:00, 11:00\nCSE 1111, , 2026-12-08, 9:00, 11:00');
+    expect(r.rows.map((x) => `${x.code} ${x.section}`)).toEqual(['CSE 3421 A', 'CSE 3421 B', 'CSE 1111 ']);
+    expect(r.errors).toEqual(['Line 3: CSE 3421 section A is listed twice.', 'Line 5: CSE 1111 (all sections) is listed twice.']);
   });
   test('offered sections: several sessions, labs by title, duplicates refused', () => {
     const r = parseOfferedRows(
