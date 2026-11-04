@@ -8,23 +8,27 @@ interface Item {
   key: keyof Overview;
   label: (n: number) => string;
   go: ConsoleSection;
+  /** The part of the section to open, e.g. Student accounts under People. */
+  part?: string;
+  /** Where Open goes, for screen readers: "Open the inbox". */
+  where: string;
   /** Shown as needing attention when above zero. */
   urgent?: boolean;
 }
 
 const ITEMS: Item[] = [
-  { key: 'reports_new', label: (n) => `${n} new ${n === 1 ? 'report' : 'reports'} nobody has opened`, go: 'inbox', urgent: true },
-  { key: 'reports_open', label: (n) => `${n} open ${n === 1 ? 'report' : 'reports'} in all`, go: 'inbox' },
-  { key: 'calendar_drafts', label: (n) => `${n} calendar ${n === 1 ? 'draft' : 'drafts'} in progress or waiting for approval`, go: 'academic', urgent: true },
-  { key: 'catalog_drafts', label: (n) => `${n} programme and course ${n === 1 ? 'draft' : 'drafts'} not published`, go: 'academic' },
-  { key: 'announcements_live', label: (n) => `${n} ${n === 1 ? 'announcement' : 'announcements'} showing to students now`, go: 'content' },
-  { key: 'accounts_this_week', label: (n) => `${n} new student ${n === 1 ? 'account' : 'accounts'} this week`, go: 'people' },
-  { key: 'setup_unfinished', label: (n) => `${n} ${n === 1 ? 'account hasn’t' : 'accounts haven’t'} finished setting up`, go: 'people' },
-  { key: 'accounts', label: (n) => `${n} student ${n === 1 ? 'account' : 'accounts'} in all`, go: 'people' },
+  { key: 'reports_new', label: (n) => `${n} new ${n === 1 ? 'report' : 'reports'} not handled yet`, go: 'inbox', where: 'the inbox', urgent: true },
+  { key: 'reports_open', label: (n) => `${n} open ${n === 1 ? 'report' : 'reports'} in all`, go: 'inbox', where: 'the inbox' },
+  { key: 'calendar_drafts', label: (n) => `${n} calendar ${n === 1 ? 'draft' : 'drafts'} in progress or waiting for approval`, go: 'academic', where: 'calendars', urgent: true },
+  { key: 'catalog_drafts', label: (n) => `${n} programme and course ${n === 1 ? 'draft' : 'drafts'} not published`, go: 'academic', where: 'programmes and courses' },
+  { key: 'announcements_live', label: (n) => `${n} ${n === 1 ? 'announcement' : 'announcements'} showing to students now`, go: 'content', where: 'announcements' },
+  { key: 'accounts_this_week', label: (n) => `${n} new student ${n === 1 ? 'account' : 'accounts'} this week`, go: 'people', part: 'accounts', where: 'student accounts' },
+  { key: 'setup_unfinished', label: (n) => `${n} ${n === 1 ? 'account hasn’t' : 'accounts haven’t'} finished setting up`, go: 'people', part: 'accounts', where: 'student accounts' },
+  { key: 'accounts', label: (n) => `${n} student ${n === 1 ? 'account' : 'accounts'} in all`, go: 'people', part: 'accounts', where: 'student accounts' },
 ];
 
 /** Staff console › Overview: what needs attention, counted for the areas this staff member works on. */
-export function OverviewPanel({ client, onGo }: { client: SupabaseClient; onGo: (s: ConsoleSection) => void }) {
+export function OverviewPanel({ client, onGo }: { client: SupabaseClient; onGo: (s: ConsoleSection, part?: string) => void }) {
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -60,7 +64,7 @@ export function OverviewPanel({ client, onGo }: { client: SupabaseClient; onGo: 
                     {i.urgent && n > 0 && <span className="sr-only">Needs attention: </span>}
                     {i.label(n)}
                   </span>
-                  <button type="button" className="btn" onClick={() => onGo(i.go)}>
+                  <button type="button" className="btn" aria-label={`Open ${i.where}`} onClick={() => onGo(i.go, i.part)}>
                     Open
                   </button>
                 </li>

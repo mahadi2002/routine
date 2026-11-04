@@ -31,6 +31,12 @@ export function staffError(e: { message: string; code?: string }): Error {
     return new Error('You can’t change this. It may belong to someone else, or your staff access may have changed. Reload to check.');
   if (/^permission denied|row-level security/i.test(m)) return new Error('You don’t have permission to do that. Your staff access may have changed; reload to check.');
   if (e.code === 'XX000' || /^server error$|internal/i.test(m)) return new Error('Something went wrong on the server. Nothing was lost on this screen; try again.');
+  if (e.code === '23505' || /duplicate key/i.test(m)) return new Error('That already exists. Reload to see it, then change that one instead.');
+  // Postgres's own wording (a check, a missing value, a bad number or date) means nothing to staff. 22023 is ours.
+  if (/^(22(?!023)|23)/.test(e.code ?? '') || /violates|invalid input syntax|null value in column|relation "|column "/i.test(m)) {
+    console.warn('Refused by the database:', e);
+    return new Error('The server didn’t accept some of what was entered. Check the fields and try again.');
+  }
   return new Error(m.charAt(0).toUpperCase() + m.slice(1));
 }
 

@@ -9,6 +9,9 @@ import { Field, useToast } from '../components';
 
 const EXAM_LABEL: Record<ExamKind, string> = { mid: 'Mid-term', final: 'Final' };
 
+/** Pasted text not saved yet, by calendar and exam: switching Mid-term/Final, calendar or section keeps it. */
+const UNSAVED_EXAMS = new Map<string, string>();
+
 function Problems({ errors }: { errors: string[] }) {
   if (!errors.length) return null;
   return (
@@ -34,23 +37,32 @@ export function ExamRoutinePanel({ client, trimesterId, canPublish }: { client: 
   const toast = useToast();
   const [exam, setExam] = useState<ExamKind>('mid');
   const [list, setList] = useState<ExamRoutineRow[] | null>(null);
-  const [text, setText] = useState('');
+  const [, redraw] = useState(0);
   const [busy, setBusy] = useState(false);
   const current = list?.find((r) => r.exam === exam);
+  const draftKey = `${trimesterId}|${exam}`;
+  const saved = current ? current.rows.map((x) => [x.code, x.section || 'All', x.date, x.start, x.end, x.room ?? ''].join(', ')).join('\n') : '';
+  const unsaved = UNSAVED_EXAMS.get(draftKey);
+  const text = unsaved ?? saved;
+  const setText = (t: string) => {
+    if (t === saved) UNSAVED_EXAMS.delete(draftKey);
+    else UNSAVED_EXAMS.set(draftKey, t);
+    redraw((n) => n + 1);
+  };
   const parsed = useMemo(() => parseExamRows(text), [text]);
+  const published = current?.status === 'published';
+  // The database lets only the series admin change a published routine.
+  const canSave = !published || canPublish;
 
   const load = useCallback(() => void examRoutines(client, trimesterId).then(setList, (e: unknown) => toast(e instanceof Error ? e.message : String(e))), [client, trimesterId, toast]);
   useEffect(load, [load]);
-  useEffect(() => {
-    const r = list?.find((x) => x.exam === exam);
-    setText(r ? r.rows.map((x) => [x.code, x.section || 'All', x.date, x.start, x.end, x.room ?? ''].join(', ')).join('\n') : '');
-  }, [list, exam]);
 
-  const act = async (fn: () => Promise<unknown>, done: string) => {
-    if (busy) return;
+  const act = async (fn: () => Promise<unknown>, done: string, ask?: string) => {
+    if (busy || (ask && !confirm(ask))) return;
     setBusy(true);
     try {
       await fn();
+      UNSAVED_EXAMS.delete(draftKey);
       toast(done);
       load();
     } catch (e) {
@@ -73,9 +85,11 @@ export function ExamRoutinePanel({ client, trimesterId, canPublish }: { client: 
         ))}
       </nav>
       <p className="small muted wrap-safe">
-        {current ? (current.status === 'published' ? `Published ${formatDate(current.published_at!.slice(0, 10), { year: true })}. Students see it.` : 'Draft: students don’t see it yet.') : 'Nothing entered yet.'}{' '}
+        {current ? (published ? `Published ${formatDate(current.published_at!.slice(0, 10), { year: true })}. Students see it.` : 'Draft: students don’t see it yet.') : 'Nothing entered yet.'}{' '}
         One line per course (or per section): code, section (or All), date, start, end, room. Copy the rows from UIU’s sheet; commas, tabs or | between them.
       </p>
+      {unsaved !== undefined && <p className="small font-semibold">Not saved yet.</p>}
+      {!canSave && <p className="small muted">Only an admin of this calendar can change a published routine.</p>}
       <Field label={`${EXAM_LABEL[exam]} routine`} hint="For example: CSE 3421, A, 06/12/2026, 9:00 AM, 11:00 AM, 330">
         {(id) => <textarea id={id} className="input min-h-48 font-mono text-sm" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} />}
       </Field>
@@ -96,19 +110,38 @@ export function ExamRoutinePanel({ client, trimesterId, canPublish }: { client: 
         </details>
       )}
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          className="btn"
-          disabled={busy || !!parsed.errors.length || !parsed.rows.length}
-          onClick={() => void act(() => saveExamRoutine(client, trimesterId, exam, parsed.rows, '', current), current?.status === 'published' ? 'Saved. Students see the change.' : 'Draft saved.')}
-        >
-          Save
-        </button>
-        {canPublish && current && current.status !== 'published' && (
-          <button type="button" className="btn btn-primary" disabled={busy || !!parsed.errors.length} onClick={() => void act(async () => {
-            await saveExamRoutine(client, trimesterId, exam, parsed.rows, '', current);
-            await publishExamRoutine(client, current.id);
-          }, `${EXAM_LABEL[exam]} routine published. Students can add their exams now.`)}>
+        {canSave && (
+          <button
+            type="button"
+            className="btn"
+            disabled={busy || !!parsed.errors.length || !parsed.rows.length}
+            onClick={() =>
+              void act(
+                () => saveExamRoutine(client, trimesterId, exam, parsed.rows, '', current),
+                published ? 'Saved. Students see the change.' : 'Draft saved.',
+                published ? `Students already have this ${EXAM_LABEL[exam].toLowerCase()} routine. Change it for everyone now?` : undefined,
+              )
+            }
+          >
+            Save
+          </button>
+        )}
+        {canPublish && current && !published && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy || !!parsed.errors.length || !parsed.rows.length}
+            onClick={() =>
+              void act(
+                async () => {
+                  await saveExamRoutine(client, trimesterId, exam, parsed.rows, '', current);
+                  await publishExamRoutine(client, current.id);
+                },
+                `${EXAM_LABEL[exam]} routine published. Students can add their exams now.`,
+                `Publish the ${EXAM_LABEL[exam].toLowerCase()} routine (${parsed.rows.length} ${parsed.rows.length === 1 ? 'exam' : 'exams'}) to every student on this calendar?`,
+              )
+            }
+          >
             Publish to students
           </button>
         )}
@@ -133,6 +166,7 @@ export function OfferedPanel({ client }: { client: SupabaseClient }) {
 
   async function run() {
     if (busy || parsed.errors.length || !parsed.rows.length) return;
+    if (!confirm(`Save ${parsed.rows.length} sections for ${intakeName(code)}? Students see them right away.`)) return;
     setBusy(true);
     try {
       const n = await importOffered(client, trimesterId, parsed.rows);

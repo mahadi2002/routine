@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CATALOG } from '../../db/repo';
 import { allDepartments, findDepartment } from '../../engine/catalog';
 import {
@@ -37,12 +37,16 @@ export function ReportsPanel({ client }: { client: SupabaseClient }) {
     void feedbackHandlers(client).then(setHandlers, () => setHandlers([]));
   }, [client]);
 
+  // Read when the list reloads, not a reason to reload: opening a report doesn't download the inbox again.
+  const openRef = useRef(openId);
+  openRef.current = openId;
   const load = useCallback(() => {
     void inbox(client, filter)
       .then(async (r) => {
         // The report being worked on stays in view after its status changes, even if the filter no longer matches.
-        if (openId && !r.some((x) => x.id === openId)) {
-          const still = (await inbox(client, {})).find((x) => x.id === openId);
+        const open = openRef.current;
+        if (open && !r.some((x) => x.id === open)) {
+          const still = (await inbox(client, {})).find((x) => x.id === open);
           if (still) r = [still, ...r];
         }
         return r;
@@ -54,7 +58,7 @@ export function ReportsPanel({ client }: { client: SupabaseClient }) {
         },
         (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
       );
-  }, [client, filter, openId]);
+  }, [client, filter]);
   useEffect(() => {
     load();
     const again = () => document.visibilityState === 'visible' && load();

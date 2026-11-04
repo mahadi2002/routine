@@ -56,6 +56,8 @@ async function asStudent(page: Page, s: Server) {
 
 async function staffPage(browser: Browser, s: Server, who: { email: string; password: string }): Promise<Page> {
   const page = await (await browser.newContext({ baseURL: test.info().project.use.baseURL, serviceWorkers: 'block' })).newPage();
+  // Publishing and live changes ask first; these tests mean them.
+  page.on('dialog', (d) => void d.accept());
   await signIn(page, s, who);
   await page.getByLabel('6-digit code').fill('123456');
   await page.getByRole('button', { name: /^(Continue|Turn on)$/ }).click();
@@ -168,7 +170,7 @@ test('the super admin: overview, student accounts (suspend with a reason), and c
   await expect(owner.getByRole('tab')).toHaveText(['Overview', 'Academic', 'Inbox', 'Content', 'People', 'Audit log']);
   const overview = owner.getByTestId('overview');
   await expect(owner.getByText('Needs attention', { exact: true })).toBeVisible();
-  await expect(overview).toContainText('1 new report nobody has opened');
+  await expect(overview).toContainText('1 new report not handled yet');
   await overview.getByRole('listitem').filter({ hasText: 'new report' }).getByRole('button', { name: 'Open' }).click();
   await expect(owner.getByRole('tab', { name: 'Inbox', selected: true })).toBeVisible();
 

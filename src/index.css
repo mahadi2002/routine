@@ -374,7 +374,8 @@ dialog.sheet::backdrop {
   background: var(--surface);
 }
 .dark dialog.sheet,
-.dark .theme-menu {
+.dark .theme-menu,
+.dark .whats-new {
   border: 1px solid var(--rule);
   box-shadow: none;
 }
@@ -490,24 +491,41 @@ dialog.sheet::backdrop {
     transform: translateY(0.5rem);
   }
 }
-/* What's new: a floating card above the phone's tab bar (and the add button), bottom right on wider screens. */
+/* What's new: a floating sheet of its own paper (never see-through, so Today's text can't show through it), above
+   the phone's tab bar and the add button, bottom right on wider screens. Like every overlay: a shadow on paper, a
+   hairline on the blackboard. */
 .whats-new {
   right: 1rem;
   left: 1rem;
   bottom: calc(9rem + env(safe-area-inset-bottom));
-  max-height: min(32rem, calc(100dvh - 12rem));
+  max-height: min(36rem, calc(100dvh - 12rem));
+  padding: 0;
+  background: var(--bg);
+  border-radius: 0.75rem;
   box-shadow: var(--shadow);
+  overflow: hidden;
   animation: toast-in 220ms var(--ease-out);
 }
+.whats-new-head {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.75rem 1rem;
+}
 .whats-new-body {
-  max-height: min(22rem, calc(100dvh - 20rem));
+  padding: 0.75rem 1rem;
+  overscroll-behavior: contain;
+}
+.whats-new-foot {
+  border-top: 1px solid var(--rule);
+  padding: 0.75rem 1rem;
+  background: var(--surface);
 }
 @media (min-width: 640px) {
   .whats-new {
     left: auto;
     right: 1.5rem;
     bottom: 1.5rem;
-    width: min(26rem, calc(100vw - 3rem));
+    width: min(28rem, calc(100vw - 3rem));
+    max-height: min(40rem, calc(100dvh - 3rem));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -515,20 +533,201 @@ dialog.sheet::backdrop {
     animation: none;
   }
 }
-/* A word, not a colour alone, says what kind of change it is. */
+/* One change: a word for its kind (never colour alone), the headline, then what it means for the student. */
+.whats-new-item + .whats-new-item {
+  border-top: 1px solid var(--rule);
+}
 .whats-new-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   font-size: var(--step--1);
   font-weight: 700;
+  line-height: 1.6;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 0 0.4rem;
+  color: var(--muted);
 }
 .whats-new-kind.is-new {
   color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
-.whats-new-kind.is-fix {
+.whats-new-kind.is-better {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+/* A fixed bug: what went wrong, then how it works now, as a two-line ledger. */
+.whats-new-fix {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.125rem 0.5rem;
+}
+.whats-new-fix dt {
+  font-weight: 600;
   color: var(--muted);
 }
+
+/* ---------- Introduction (signed out) ---------- */
+/* The first page a visitor sees: what রুটিন is, with sign-in beside it. Same khata: paper, rules, ink-blue. */
+.intro-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--bar);
+  padding-top: env(safe-area-inset-top);
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+}
+.intro-hero {
+  display: grid;
+  gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+  align-items: start;
+  padding-block: clamp(1.5rem, 1rem + 3vw, 4rem);
+}
+@media (min-width: 1024px) {
+  .intro-hero {
+    grid-template-columns: minmax(0, 1fr) 26rem;
+    align-items: center;
+  }
+}
+.intro-title {
+  font-size: clamp(2rem, 1.4rem + 3vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.intro-lead {
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 36rem;
+}
+/* The sign-in panel is a raised sheet of the same paper: the one place on the page that's a form. */
+.intro-panel {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+  padding: clamp(1rem, 0.8rem + 1vw, 1.5rem);
+  scroll-margin-top: calc(var(--bar) + 1rem);
+}
+.intro-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(1.75rem, 1.2rem + 2.5vw, 3.5rem);
+  scroll-margin-top: var(--bar);
+}
+.intro-h2 {
+  font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.intro-features {
+  display: grid;
+  gap: 1.25rem 2rem;
+}
+@media (min-width: 640px) {
+  .intro-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .intro-features {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.intro-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.intro-steps {
+  display: grid;
+  gap: 1.25rem 2rem;
+}
+@media (min-width: 768px) {
+  .intro-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.intro-step {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.intro-why {
+  display: grid;
+  gap: 1rem 2rem;
+}
+@media (min-width: 768px) {
+  .intro-why {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.intro-why > div {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.75rem;
+}
+.intro-faq {
+  max-width: 48rem;
+}
+.intro-faq details {
+  border-top: 1px solid var(--rule);
+}
+.intro-faq details:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.intro-faq summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  padding-block: 0.5rem;
+  list-style: none;
+}
+.intro-faq summary::-webkit-details-marker {
+  display: none;
+}
+.intro-chevron {
+  transition: transform 160ms var(--ease-out);
+}
+.intro-faq details[open] .intro-chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-chevron {
+    transition: none;
+  }
+}
+.intro-faq details p {
+  padding-bottom: 0.75rem;
+}
+.intro-end {
+  align-items: center;
+  text-align: center;
+}
+
 /* The stack sits above the phone's tab bar and the round add button. */
 .toasts {
   bottom: calc(9rem + env(safe-area-inset-bottom));
@@ -623,15 +822,15 @@ dialog.sheet::backdrop {
 details[open] > .disclosure .disclosure-icon {
   transform: rotate(90deg);
 }
-
+
 /* On paper the congratulations tick is ink-blue (the toast's tick is pale, for its dark slip). */
 .congrats-tick path {
   stroke: var(--accent);
-}
+}
 /* A missed row carries its own rule under the action buttons too. */
 .missed-row .item-row::before {
   display: none;
-}
+}
 /* The routine sheet: ruled like the printed UIU routine; classes are inked into their slots. */
 .routine-sheet {
   table-layout: fixed;
@@ -691,7 +890,7 @@ details[open] > .disclosure .disclosure-icon {
   .sheet-class:hover {
     background: var(--accent-soft);
   }
-}
+}
 /* Degree progress: an ink line filling a hairline track, like a ruled margin being filled in. */
 .degree-bar {
   position: relative;

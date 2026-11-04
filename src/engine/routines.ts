@@ -5,6 +5,7 @@
  */
 import { codeKey } from './catalog';
 import { classClashes } from './conflicts';
+import { isISODate } from './dates';
 import type { Assessment, Course, HM, ISODate, Weekday } from './types';
 
 export type ExamKind = 'mid' | 'final';
@@ -32,15 +33,11 @@ const normCode = (s: string) => {
   return m ? `${m[1]!.toUpperCase()} ${m[2]!.toUpperCase()}` : null;
 };
 
-/** "2026-12-06", "06/12/2026" or "6-12-2026" (day first, as in Bangladesh). */
+/** "2026-12-06", "06/12/2026" or "6-12-2026" (day first, as in Bangladesh). Only days that exist (no 31/02). */
 export function parseDate(s: string): ISODate | null {
-  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
-  if (m) return `${m[1]}-${m[2]}-${m[3]}` as ISODate;
-  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s.trim());
-  if (!m) return null;
-  const [d, mo, y] = [Number(m[1]), Number(m[2]), m[3]!];
-  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}` as ISODate;
+  const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s.trim());
+  const iso = m ? `${m[3]}-${m[2]!.padStart(2, '0')}-${m[1]!.padStart(2, '0')}` : s.trim();
+  return isISODate(iso) ? iso : null;
 }
 
 /** "09:00", "9:00", "9:00 AM", "2:30 pm" → "HH:MM". */
@@ -60,16 +57,31 @@ export function parseTime(s: string): HM | null {
 export function parseExamRows(text: string): ParseResult<ExamRow> {
   const rows: ExamRow[] = [];
   const errors: string[] = [];
+  const seen = new Set<string>();
   text.split(/\r?\n/).forEach((raw, i) => {
     if (!raw.trim() || /^\s*(code|course)\b/i.test(raw)) return;
     const [c = '', sec = '', d = '', s = '', e = '', room = ''] = split(raw);
     const code = normCode(c);
+    const section = /^(all|\*|-)?$/i.test(sec) ? '' : sec.toUpperCase().slice(0, 10);
     const date = parseDate(d);
     const start = parseTime(s);
     const end = parseTime(e);
-    const problem = !code ? `“${c}” isn’t a course code` : !date ? `“${d}” isn’t a date (use 2026-12-06 or 06/12/2026)` : !start || !end ? 'the times need to look like 9:00 AM or 14:30' : end <= start ? 'the end time is before the start' : null;
+    // One exam per course and section: students would silently get only the first of two lines.
+    const key = `${code} ${section}`;
+    const problem = !code
+      ? `“${c}” isn’t a course code`
+      : seen.has(key)
+        ? `${code}${section ? ` section ${section}` : ' (all sections)'} is listed twice`
+        : !date
+          ? `“${d}” isn’t a date (use 2026-12-06 or 06/12/2026)`
+          : !start || !end
+            ? 'the times need to look like 9:00 AM or 14:30'
+            : end <= start
+              ? 'the end time is before the start'
+              : null;
+    if (code) seen.add(key);
     if (problem) errors.push(`Line ${i + 1}: ${problem}.`);
-    else rows.push({ code: code!, section: /^(all|\*|-)?$/i.test(sec) ? '' : sec.toUpperCase().slice(0, 10), date: date!, start: start!, end: end!, room: room || undefined });
+    else rows.push({ code: code!, section, date: date!, start: start!, end: end!, room: room || undefined });
   });
   return { rows, errors };
 }

@@ -27,4 +27,11 @@ describe("what's new", () => {
       '2026-01-01: used twice.',
     ]);
   });
+  test('every fix says what went wrong and how it works now', () => {
+    const fix = (i: Partial<WhatsNewEntry['items'][number]>): WhatsNewEntry => ({ id: '2026-01-02', title: 'TEST', items: [{ kind: 'fix', text: 'TEST fix', ...i }] });
+    expect(whatsNewProblems([fix({})])).toEqual(['2026-01-02: the fix "TEST fix" needs "was" (what went wrong) and "now" (how it works now).']);
+    expect(whatsNewProblems([fix({ was: 'It broke.', now: 'It works.' })])).toEqual([]);
+    expect(whatsNewProblems([{ id: '2026-01-03', title: 'TEST', items: [{ kind: 'new', text: 'TEST', was: 'x' }] }])).toEqual(['2026-01-03: "TEST" isn’t a fix, so it has no "was".']);
+    expect(whatsNewProblems([{ id: '2026-01-04', title: 'TEST', items: [{ kind: 'new', text: 'The degree pageâ€™s list' }] }])).toEqual(['2026-01-04: "The degree pageâ€™s list" has garbled characters; save the file as UTF-8.']);
+  });
 });

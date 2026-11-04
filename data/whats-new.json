@@ -1,29 +1,63 @@
 {
-  "_comment": "Shown to every student once, newest first, as the What's new dialog on Today. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Plain text; href is an in-app link like #/degree.",
+  "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
+    {
+      "id": "2026-11-04b",
+      "title": "A clearer What’s new",
+      "items": [
+        {
+          "kind": "better",
+          "text": "This card is easier to read.",
+          "now": "It sits on its own solid page above Today, and each change says what it means for you. A fix tells you what went wrong and how it works now.",
+          "href": "#/settings",
+          "link": "Every update, in Settings"
+        },
+        {
+          "kind": "fix",
+          "text": "Some update notes showed garbled characters.",
+          "was": "In the last update note and on your degree page, apostrophes (as in “page’s”) showed as a string of odd symbols.",
+          "now": "They read normally, and the app now checks every note before it’s published."
+        },
+        {
+          "kind": "fix",
+          "text": "Exam routines are checked more carefully.",
+          "was": "If a course and section appeared twice in the routine the team pasted, you could be given the wrong exam date, and a date that doesn’t exist (like 31 February) was accepted.",
+          "now": "The routine can’t be published until every course and section appears once, on a real date. The exam you add is the right one.",
+          "href": "#/today",
+          "link": "Open Today"
+        }
+      ]
+    },
     {
       "id": "2026-11-04",
       "title": "Small fixes",
       "items": [
         {
           "kind": "fix",
-          "text": "Tasks without a date can now be deleted: open one on the Tasks page and tap Delete. You can undo it.",
+          "text": "Tasks without a date can be deleted.",
+          "was": "A task with no due date never shows on Today or the calendar, and the Tasks page had no Delete, so it couldn’t be removed.",
+          "now": "Open the task on the Tasks page and tap Delete. Undo brings it back.",
           "href": "#/tasks",
           "link": "Open Tasks"
         },
         {
           "kind": "fix",
-          "text": "Your degree pageâ€™s graduation checklist no longer counts Project Management as your final-year project."
+          "text": "The graduation checklist finds your real final-year project.",
+          "was": "Courses like Project Management were counted as your final-year project or internship.",
+          "now": "Only final-year and capstone projects, internships and theses count."
         },
         {
           "kind": "better",
-          "text": "If you entered your CGPA and credits by hand, your degree page reminds you to mark the courses youâ€™ve finished, so the planner stops suggesting them.",
+          "text": "The degree planner stops suggesting courses you’ve already done.",
+          "now": "If you entered your CGPA and credits by hand, your degree page reminds you to mark the courses you’ve finished. After that, the planner leaves them out.",
           "href": "#/degree",
           "link": "Open your degree"
         },
         {
           "kind": "fix",
-          "text": "The CGPA calculator now fills in your CGPA and credits so far every time you open it."
+          "text": "The CGPA calculator remembers your record.",
+          "was": "Opening the CGPA tab straight after starting রুটিন could show empty boxes.",
+          "now": "It fills in your CGPA and credits so far every time you open it."
         }
       ]
     },
@@ -33,53 +67,66 @@
       "items": [
         {
           "kind": "new",
-          "text": "Your degree page: what’s left to graduate, next trimester’s courses with their prerequisites, and the retakes that would raise your CGPA most.",
+          "text": "Your degree page.",
+          "now": "See what’s left to graduate, next trimester’s courses with their prerequisites, and the retakes that would raise your CGPA most.",
           "href": "#/degree",
           "link": "Open your degree"
         },
         {
           "kind": "new",
-          "text": "Deadlines on Today: advising, drop, withdrawal and payment dates for the next two weeks, with reminders in your calendar app."
+          "text": "Deadlines on Today.",
+          "now": "Advising, drop, withdrawal and payment dates for the next two weeks, with reminders in your calendar app."
         },
         {
           "kind": "new",
-          "text": "Phone notifications: reminders for classes, CTs, tasks and deadlines, even when রুটিন is closed. They’re encrypted on your phone, so the রুটিন server can’t read them.",
+          "text": "Phone notifications.",
+          "now": "Reminders for classes, CTs, tasks and deadlines, even when রুটিন is closed. They’re encrypted on your phone, so the রুটিন server can’t read them.",
           "href": "#/settings",
           "link": "Turn them on in Settings"
         },
         {
           "kind": "new",
-          "text": "Exam routine: once the mid-term or final routine is out, add all your exams to your calendar in one tap. Next trimester’s sections show in your degree plan, with any clashes."
+          "text": "The exam routine, in one tap.",
+          "now": "Once the mid-term or final routine is out, add all your exams to your calendar at once. Next trimester’s sections show in your degree plan, with any clashes."
         },
         {
           "kind": "better",
-          "text": "On iPhone, a tip to add রুটিন to your Home Screen, so Safari doesn’t clear your data and notifications work."
+          "text": "A tip for iPhone.",
+          "now": "Add রুটিন to your Home Screen, so Safari doesn’t clear your data and notifications work."
         },
         {
           "kind": "new",
-          "text": "Sign in with your UIU email or a username. Your routine is now encrypted so that only you can read it."
+          "text": "Accounts, usernames and encryption.",
+          "now": "Sign in with your UIU email or a username. Your routine is encrypted so that only you can read it."
         },
         {
           "kind": "new",
-          "text": "Announcements from the রুটিন team now appear at the top of Today."
+          "text": "Announcements on Today.",
+          "now": "News from the রুটিন team appears at the top of Today."
         },
         {
           "kind": "better",
-          "text": "My reports: add a message to a report, or reopen it if the problem comes back.",
+          "text": "Follow up on your reports.",
+          "now": "Add a message to a report, or reopen it if the problem comes back.",
           "href": "#/reports",
           "link": "My reports"
         },
         {
           "kind": "better",
-          "text": "A warning if your CGPA falls near or below 2.00, following UIU’s probation policy."
+          "text": "A warning near probation.",
+          "now": "You’re told if your CGPA falls near or below 2.00, following UIU’s probation policy."
         },
         {
           "kind": "fix",
-          "text": "Class clashes are flagged when you add a course, and setup isn’t lost if the page reloads halfway."
+          "text": "Class clashes and setup.",
+          "was": "Two courses at the same time weren’t flagged, and reloading the page halfway through setup lost what you’d entered.",
+          "now": "Clashes are flagged when you add a course, and setup asks before the page closes."
         },
         {
           "kind": "fix",
-          "text": "Corrected credits for BBA, Economics and Data Science, the B.Pharm Durga Puja holiday, and course lists for older BSCSE batches."
+          "text": "Corrected course data.",
+          "was": "Some credit totals, the B.Pharm Durga Puja holiday and older BSCSE course lists were wrong or missing.",
+          "now": "Credits for BBA, Economics and Data Science, the B.Pharm calendar and the older BSCSE batches match UIU’s published figures."
         }
       ]
     }

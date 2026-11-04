@@ -121,6 +121,11 @@ test.describe("what's new", () => {
     await expect(card).toContainText('Plan your degree, and a safer রুটিন');
     await expect(card.getByText('New', { exact: true }).first()).toBeVisible();
     await expect(card.getByText('Fixed', { exact: true }).first()).toBeVisible();
+    // Its own solid page: nothing behind it shows through.
+    expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toMatch(/rgba\(.*, 0\)|transparent/);
+    // A fix says what went wrong and how it works now.
+    const fix = card.getByRole('listitem').filter({ hasText: 'Tasks without a date can be deleted.' });
+    await expect(fix.getByRole('definition')).toHaveText([/no due date never shows/, /tap Delete/]);
     // Not modal: Today behind it still works.
     await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
     await card.getByRole('button', { name: 'Got it' }).click();

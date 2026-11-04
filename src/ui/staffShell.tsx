@@ -32,10 +32,11 @@ export function StaffShell() {
           </span>
           <span className="small muted">staff console</span>
         </span>
-        <span className="small muted ml-auto truncate-safe min-w-0">{account.user?.email}</span>
+        {/* Hidden on phones so the bar stays one row: a taller bar would cover focused fields when they scroll into view. */}
+        <span className="small muted ml-auto truncate-safe min-w-0 max-sm:hidden">{account.user?.email}</span>
         <button
           type="button"
-          className="btn"
+          className="btn max-sm:ml-auto"
           disabled={busy}
           onClick={() => {
             setBusy(true);
