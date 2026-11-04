@@ -167,7 +167,7 @@ test('the super admin: overview, student accounts (suspend with a reason), and c
   const s = server();
   s.reports.push({ id: 'r1', user_id: 'x', type: 'bug', message: 'TEST report', page: '#/today', context: {}, programme: null, batch: null, screenshot_path: null, status: 'new', created_at: NOW.toISOString(), updated_at: NOW.toISOString(), last_reply_at: null, seen_reply_at: null });
   const owner = await staffPage(browser, s, OWNER);
-  await expect(owner.getByRole('tab')).toHaveText(['Overview', 'Academic', 'Inbox', 'Content', 'People', 'Audit log']);
+  await expect(owner.getByRole('tab')).toHaveText(['Overview', 'Academic', 'Inbox', 'Content', 'People', 'Site', 'Audit log']);
   const overview = owner.getByTestId('overview');
   await expect(owner.getByText('Needs attention', { exact: true })).toBeVisible();
   await expect(overview).toContainText('1 new report not handled yet');

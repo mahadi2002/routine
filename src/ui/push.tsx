@@ -8,6 +8,7 @@ import { useToast } from './components';
 import { useData } from './data';
 import { Icon } from './icons';
 import { useReminders } from './reminders';
+import { useSite } from './site';
 import { useItems } from './views/shared';
 
 const DAYS = 7;
@@ -23,7 +24,9 @@ export function PushScheduler() {
   const data = useData();
   const prefs = useReminders();
   const uid = account.user?.id;
-  const active = account.configured && !!uid && account.student && account.keyState === 'ready' && !!savedPush(uid);
+  // Off (staff console › Site › Feature switches): nothing new is scheduled; already-sent ones still arrive.
+  const switchedOn = useSite().features.push;
+  const active = switchedOn && account.configured && !!uid && account.student && account.keyState === 'ready' && !!savedPush(uid);
   const items = useItems(data.today, addDays(data.today, DAYS));
   const [tick, setTick] = useState(0);
   const notes = useMemo(() => (active ? planPush(items, data.courses, prefs, Date.now(), Date.now() + DAYS * 86_400_000) : []), [active, items, data.courses, prefs, tick]);
@@ -69,7 +72,8 @@ export function PushControl() {
   const [on, setOn] = useState(() => !!savedPush(uid));
   const [busy, setBusy] = useState(false);
   const support = pushSupport();
-  if (!account.configured || !uid || !account.student || support === 'no-key') return null;
+  const switchedOn = useSite().features.push;
+  if (!switchedOn || !account.configured || !uid || !account.student || support === 'no-key') return null;
 
   const toggle = async () => {
     if (busy) return;

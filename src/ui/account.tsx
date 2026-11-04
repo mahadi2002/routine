@@ -6,6 +6,7 @@ import { staffCan, type StaffInfo, type StaffRole, type StaffScope } from '../en
 import { newDataKey, newRecoveryCode, normalizeRecoveryCode, open as openSealed, seal, unwrapDataKey, wrapDataKey, WrongSecretError, type Sealed, type WrappedKey } from '../sync/crypto';
 import { deleteVault, LEGACY_DB, loadVault, saveVault } from '../sync/vault';
 import { refreshPublishedCatalog } from '../sync/publishedCatalog';
+import { loadSite, siteNow, useSite } from './site';
 import { uploadFeedIfOn } from '../sync/feedUpload';
 import { sealedBackend } from '../sync/sealedBackend';
 import { supabaseBackend } from '../sync/supabaseBackend';
@@ -43,7 +44,7 @@ export function hasStoredSession(): boolean {
 /** A sign-in link is being completed (PKCE code in the URL). */
 export const signingInFromLink = () => new URLSearchParams(location.search).has('code');
 
-export type SyncState = 'idle' | 'syncing' | 'offline' | 'error' | 'otherAccount';
+export type SyncState = 'idle' | 'syncing' | 'offline' | 'error' | 'otherAccount' | 'paused';
 
 /** The account's row in public.profiles: what the server knows besides the sign-in. */
 export interface ServerProfile {
@@ -275,8 +276,14 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       // A newer published catalog is fetched for the next open. Only now: an earlier use of the client would renew (or
       // drop) the saved sign-in before the check above, and an expired sign-in would go unexplained.
       void refreshPublishedCatalog(client).catch(() => false);
+      // Site notice, maintenance and feature switches: now, and every 10 minutes while open.
+      void loadSite(client).catch(() => {});
     });
-    return () => unsub?.();
+    const site = setInterval(() => void getClient().then(loadSite).catch(() => {}), 10 * 60_000);
+    return () => {
+      unsub?.();
+      clearInterval(site);
+    };
   }, []);
 
   // Staff record: read from the database (roles are not in the token), refreshed when the session changes.
@@ -458,6 +465,11 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       setSync((s) => ({ ...s, state: 'offline' }));
       return;
     }
+    // Maintenance (staff console › Site): nothing goes to or from the server; changes wait on this device.
+    if (siteNow().maintenance.on) {
+      setSync({ state: 'paused', pending: await pendingCount(db) });
+      return;
+    }
     running.current = true;
     setSync((s) => ({ ...s, state: 'syncing', error: undefined }));
     try {
@@ -486,6 +498,14 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       }
     }
   }, [db, user, setupPending, keyReady]);
+
+  // When maintenance ends, what waited on this device syncs straight away.
+  const maintenance = useSite().maintenance.on;
+  useEffect(() => {
+    if (!maintenance && user && student) void run();
+    // run() is stable for a given user; only the switch matters here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [maintenance]);
 
   // Background sync: on sign-in, reconnect, tab focus, a timer, and shortly after local edits.
   useEffect(() => {

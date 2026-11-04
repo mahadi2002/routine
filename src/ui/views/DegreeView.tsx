@@ -27,6 +27,7 @@ import { termWord, useProgrammeCourses } from '../catalogHooks';
 import type { TermCheckin } from '../checkin';
 import { useData } from '../data';
 import { Icon } from '../icons';
+import { useSite } from '../site';
 import type { GroupRule } from '../../engine/degree';
 import { useStanding } from '../progress';
 import { ViewHeader } from './shared';
@@ -298,7 +299,7 @@ function Planner({
         {picked.length ? `${picked.length} ${picked.length === 1 ? 'course' : 'courses'}, ${total} credits` : 'Nothing picked yet'}
       </p>
       {problem && <p className="wrap-safe rounded-[var(--radius)] bg-[var(--warn-bg)] p-3 text-[var(--warn-text)]">{problem}</p>}
-      <SectionFinder dept={dept} codes={picked.map((o) => o.course.code)} word={word} />
+      <SectionFinderSwitch dept={dept} codes={picked.map((o) => o.course.code)} word={word} />
       <ul className="flex flex-col" aria-label="Courses for next term">
         {shown.map((o) => {
           const on = saved.includes(o.course.code);
@@ -376,6 +377,11 @@ function nextTerm(semester: boolean): string {
  * department's list), one chosen per course, with clashes named. Choices are kept with the student's (encrypted, synced)
  * data, like the rest of the plan.
  */
+/** Offered sections can be switched off by the super admin (staff console › Site › Feature switches). */
+function SectionFinderSwitch(props: { dept: Department; codes: string[]; word: string }) {
+  return useSite().features.offered_sections ? <SectionFinder {...props} /> : null;
+}
+
 function SectionFinder({ dept, codes, word }: { dept: Department; codes: string[]; word: string }) {
   const account = useAccount();
   const data = useData();

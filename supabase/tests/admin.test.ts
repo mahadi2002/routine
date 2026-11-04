@@ -157,7 +157,7 @@ describe('people', () => {
 describe('overview', () => {
   test('counts only what the caller may see; students get nothing', async () => {
     const owner = await as(OWNER, (q) => q<{ o: Record<string, number> }>(`select public.staff_overview() as o`));
-    expect(Object.keys(owner.rows[0]!.o).sort()).toEqual(['accounts', 'accounts_this_week', 'announcements_live', 'calendar_drafts', 'catalog_drafts', 'removal_requests', 'removals_scheduled', 'reports_new', 'reports_open', 'setup_unfinished']);
+    expect(Object.keys(owner.rows[0]!.o).sort()).toEqual(['accounts', 'accounts_this_week', 'announcements_live', 'calendar_drafts', 'catalog_drafts', 'data_requests_due', 'data_requests_open', 'removal_requests', 'removals_scheduled', 'reports_new', 'reports_open', 'setup_unfinished']);
     const cal = await as(CAL_ADMIN, (q) => q<{ o: Record<string, number> }>(`select public.staff_overview() as o`));
     expect(Object.keys(cal.rows[0]!.o).sort()).toEqual(['calendar_drafts', 'reports_new', 'reports_open']);
     await expect(as(CSE_241, (q) => q(`select public.staff_overview()`))).rejects.toThrow(/Staff only/);

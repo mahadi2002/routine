@@ -17,6 +17,7 @@ function syncLine(a: ReturnType<typeof useAccount>): string {
   if (s.state === 'offline') return `Offline. ${s.pending ? `${s.pending} change${s.pending === 1 ? '' : 's'} will sync when you reconnect.` : 'Changes will sync when you reconnect.'}`;
   if (s.state === 'error') return /failed to fetch|network|timed? ?out/i.test(s.error ?? '') ? 'Couldn’t reach the server. It will retry automatically.' : 'Sync failed. It will retry automatically.';
   if (s.state === 'otherAccount') return 'Not syncing: this device has another student’s data.';
+  if (s.state === 'paused') return `Syncing is paused for maintenance.${s.pending ? ` ${s.pending} change${s.pending === 1 ? '' : 's'} will sync afterwards.` : ''}`;
   if (!s.lastSyncedAt) return 'Not synced yet.';
   const d = new Date(s.lastSyncedAt);
   const dhaka = new Date(d.getTime() + 6 * 3_600_000).toISOString();
@@ -27,7 +28,7 @@ function syncLine(a: ReturnType<typeof useAccount>): string {
 export function SyncStatus() {
   const a = useAccount();
   if (!a.configured || !a.user) return null;
-  const icon = { idle: Cloud, syncing: RefreshCw, offline: CloudOff, error: TriangleAlert, otherAccount: TriangleAlert }[a.sync.state];
+  const icon = { idle: Cloud, syncing: RefreshCw, offline: CloudOff, error: TriangleAlert, otherAccount: TriangleAlert, paused: CloudOff }[a.sync.state];
   return (
     <a href="#/settings" className="small muted flex min-h-[var(--tap)] min-w-0 items-center gap-2 px-3" aria-live="polite">
       <Icon icon={icon} size={16} />

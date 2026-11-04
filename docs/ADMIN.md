@@ -13,6 +13,12 @@ Owner decisions of 4 Nov 2026 (AUDIT-PLAN §7.5). Migration `20261114000000_peop
 | Cancel a scheduled removal, withdraw a request | Yes | Yes | No |
 | Appoint, change, remove reps (any area) | Yes | Yes (every admin) | No |
 | Appoint, change, remove admins | Yes | No | No |
+| Sign an account out everywhere; send a password reset email; release a username | Yes | Yes (student accounts) | No |
+| Reserve usernames; reset a staff member's two-step sign-in | Yes | No | No |
+| Site notice, maintenance mode, feature switches, pause sign-ups, allow/block addresses (Site tab) | Yes | No | No |
+| Usage counts (Overview) | Yes | Yes (all admins) | No |
+| Audit log filters and CSV export (the export is logged) | Yes | Yes | Yes (what they may see) |
+| Data requests (copy, correction, deletion), due in 30 days (People › Data requests) | Yes | No | No |
 
 Opening an account's details, and every action, is written to the audit log. Staff accounts are never removed
 here: take them off the team first.
@@ -50,3 +56,16 @@ select cron.schedule(
 ```
 
 To pause removals: `select cron.unschedule('account-removals');` (scheduled accounts stay signed out).
+
+## Site settings (releases 2 and 3, migration `20261115000000_admin_releases_2_3.sql`)
+
+- **Notice:** shown at the top of every page (signed out, students, staff) within 10 minutes.
+- **Maintenance mode:** students keep using the app; nothing syncs. Their changes wait on the device and sync when
+  it's turned off. Turn it on before changing the database by hand, and off afterwards.
+- **Feature switches:** phone notifications, report screenshots, offered sections. Off hides the feature; nothing is
+  deleted.
+- **Sign-ups:** pausing stops new accounts; allowed addresses can still sign up (and without a UIU address, for staff);
+  blocked addresses never can. The UIU domain rule itself changes when CITS confirms the student domains.
+- **Password reset:** staff never see or set passwords. After a reset, the student needs their recovery code (or old
+  password) to open their encrypted data; the confirm step says so.
+

@@ -92,6 +92,14 @@ export interface Server {
   announcements: { id: string; status: 'draft' | 'published' | 'archived'; title: string; body: string; programmes: string[] | null; intakes: string[] | null; starts_at: string; ends_at: string | null; created_by: string; created_at: string; updated_at: string; published_at: string | null }[];
   suspended: Set<string>;
   /** Removal requests and scheduled removals (account_removals). */
+  /** Releases 2 and 3: site settings, sign-up lists, reserved names, data requests, reset emails sent. */
+  site: Record<string, Record<string, unknown>>;
+  signupLists: { list: 'allowed' | 'blocked'; email: string; note: string | null; added_at: string }[];
+  reserved: Set<string>;
+  dataRequests: { id: string; email: string; kind: string; received_on: string; due_on: string; status: string; notes: string; created_at: string; done_at: string | null }[];
+  resetEmails: string[];
+  signedOut: string[];
+  twoStepReset: string[];
   removals: { id: string; user_id: string; email: string; status: string; reason: string; requested_by: string; requested_at: string; decided_by: string | null; decided_at: string | null; decision_note: string | null; remove_after: string | null; done_at: string | null }[];
   /** Phone notifications: registered devices and what each last scheduled (encrypted bodies). */
   pushSubs: Map<string, { user: string; endpoint: string }>;
@@ -129,7 +137,7 @@ function bundled(file: string, id: string, by: string): Version {
 }
 
 export function newServer(): Server {
-  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], notes: [], objects: new Map(), dataKeys: new Map(), catalog: [], courseFiles: [], announcements: [], suspended: new Set(), removals: [], profiles: new Map(), pushSubs: new Map(), pushScheduled: new Map(), exams: [] };
+  const s: Server = { users: new Map(), staff: new Map(), versions: [], templates: [], audit: [], denied: [], calls: [], reports: [], replies: [], notes: [], objects: new Map(), dataKeys: new Map(), catalog: [], courseFiles: [], announcements: [], suspended: new Set(), removals: [], site: { notice: { text: '', starts_at: null, ends_at: null }, maintenance: { on: false, message: '' }, signups: { paused: false }, features: { push: true, feedback_screenshots: true, offered_sections: true } }, signupLists: [], reserved: new Set(['admin', 'staff']), dataRequests: [], resetEmails: [], signedOut: [], twoStepReset: [], profiles: new Map(), pushSubs: new Map(), pushScheduled: new Map(), exams: [] };
   s.versions = [bundled('uiu-263.json', 'v-ug', 'system'), bundled('uiu-263-graduate.json', 'v-grad', 'system'), bundled('uiu-263-pharmacy.json', 'v-pharm', 'system')];
   s.templates = [
     { id: 't1', trimester_id: 'uiu-263', course_code: 'CSE 3421', section: 'A', kind: 'theory', title: 'Software Engineering', teacher: 'Dr. X', sessions: [{ days: ['SAT', 'TUE'], start: '08:30', end: '09:50', room: '330' }], verified: false, report_count: 2, author_name: null, updated_at: NOW },
@@ -225,6 +233,10 @@ export async function install(target: Page | BrowserContext, s: Server) {
       me.factor = true;
       return json(session(me, 'aal2'));
     }
+    if (path === '/auth/v1/recover') {
+      s.resetEmails.push(String(body.email ?? ''));
+      return json({});
+    }
     if (path.startsWith('/auth/v1/')) return json({});
 
     // ---- Staff
@@ -295,7 +307,19 @@ export async function install(target: Page | BrowserContext, s: Server) {
     }
     if (path === '/rest/v1/audit_log') {
       if (!active(s, uid) || aal !== 'aal2') return json([]);
-      return json([...s.audit].reverse());
+      // The audit log tools' filters: action prefixes (or=), one actor, a time range, and paging.
+      const prefixes = [...(url.searchParams.get('or') ?? '').matchAll(/action\.like\.([a-z_.]+)\*/g)].map((m) => m[1]!);
+      const actor = url.searchParams.get('actor')?.replace('eq.', '');
+      const at = url.searchParams.getAll('at');
+      const from = at.find((x) => x.startsWith('gte.'))?.slice(4);
+      const to = at.find((x) => x.startsWith('lte.'))?.slice(4);
+      const rows = [...s.audit]
+        .reverse()
+        .filter((a) => !prefixes.length || prefixes.some((p) => a.action.startsWith(p)))
+        .filter((a) => !actor || a.actor === actor)
+        .filter((a) => (!from || Date.parse(a.at) >= Date.parse(from)) && (!to || Date.parse(a.at) <= Date.parse(to)));
+      const offset = Number(url.searchParams.get('offset') ?? 0);
+      return json(rows.slice(offset, offset + Number(url.searchParams.get('limit') ?? 1000)));
     }
     if (path === '/rest/v1/rpc/staff_list') {
       const r = active(s, uid);
@@ -795,6 +819,149 @@ export async function install(target: Page | BrowserContext, s: Server) {
       }
       return json({ removed, failed: [] });
     }
+    // ---- Releases 2 and 3 (same rules as the 20261115 migration)
+    if (path === '/rest/v1/site_settings' && method === 'GET') return json(Object.entries(s.site).map(([key, value]) => ({ key, value })));
+    if (path === '/rest/v1/rpc/site_set') {
+      if (!isOwner()) return err('42501', 'Only the super admin changes site settings.', 403);
+      const k = String(body.k);
+      const v = (body.v ?? {}) as Record<string, unknown>;
+      if (!(k in s.site)) return err('22023', 'Unknown setting.');
+      if (k === 'notice' && String(v.text ?? '').length > 300) return err('P0001', 'Keep the notice to 300 characters.');
+      s.site[k] = k === 'features' ? { ...s.site.features, ...v } : k === 'notice' ? { text: String(v.text ?? '').trim(), starts_at: v.starts_at ?? null, ends_at: v.ends_at ?? null } : v;
+      audit(`site.${k}`, 'site', k, s.site[k]!, 'site');
+      return json(null);
+    }
+    if (path === '/rest/v1/rpc/signup_lists') {
+      if (!isOwner()) return err('42501', 'Only the super admin sees these lists.', 403);
+      return json(s.signupLists);
+    }
+    if (path === '/rest/v1/rpc/signup_allow' || path === '/rest/v1/rpc/signup_block') {
+      const list = path.endsWith('allow') ? 'allowed' : 'blocked';
+      if (!isOwner()) return err('42501', 'Only the super admin can do this.', 403);
+      const e = String(body.target_email ?? '').trim().toLowerCase();
+      const on = list === 'allowed' ? !!body.allowed : !!body.blocked;
+      if (list === 'blocked' && on && String(body.why ?? '').trim().length < 3) return err('P0001', 'Give a reason (it goes in the audit log).');
+      s.signupLists = s.signupLists.filter((x) => !(x.list === list && x.email === e));
+      if (on) s.signupLists.push({ list, email: e, note: (body.why as string | null) ?? null, added_at: NOW });
+      audit(`signup.${on ? list : list === 'allowed' ? 'unallowed' : 'unblocked'}`, 'email', e, { reason: body.why ?? null }, 'site');
+      return json(null);
+    }
+    const actionable = (t: string) => {
+      const u = userById(t);
+      if (!u) return err('P0001', 'No such account.');
+      if (t === uid) return err('42501', 'Not on your own account.', 403);
+      const role = s.staff.get(t)?.role;
+      if (role === 'super_admin') return err('42501', 'Not on the super admin’s account.', 403);
+      if (role && !isOwner()) return err('42501', 'That is a staff account: only the super admin can do this.', 403);
+      return null;
+    };
+    if (path === '/rest/v1/rpc/people_sign_out') {
+      const t = String(body.target);
+      if (!can(s, uid, aal, 'area', 'people', 'admin')) return err('42501', 'Only a people admin can do this.', 403);
+      if (String(body.why ?? '').trim().length < 3) return err('P0001', 'Give a reason (it goes in the audit log).');
+      const bad = actionable(t);
+      if (bad) return bad;
+      s.signedOut.push(t);
+      audit('person.signed_out', 'user', t, { reason: String(body.why).trim() }, 'people');
+      return json(null);
+    }
+    if (path === '/rest/v1/rpc/people_password_reset') {
+      const t = String(body.target);
+      if (!can(s, uid, aal, 'area', 'people', 'admin')) return err('42501', 'Only a people admin can do this.', 403);
+      const bad = actionable(t);
+      if (bad) return bad;
+      audit('person.password_reset_sent', 'user', t, {}, 'people');
+      return json(userById(t)!.email);
+    }
+    if (path === '/rest/v1/rpc/people_release_username') {
+      const t = String(body.target);
+      if (!can(s, uid, aal, 'area', 'people', 'admin')) return err('42501', 'Only a people admin can do this.', 403);
+      if (String(body.why ?? '').trim().length < 3) return err('P0001', 'Give a reason (it goes in the audit log).');
+      if (body.reserve && !isOwner()) return err('42501', 'Only the super admin reserves names.', 403);
+      const bad = actionable(t);
+      if (bad) return bad;
+      const p = s.profiles.get(t);
+      if (!p?.username) return err('P0001', 'This account has no username.');
+      const old = p.username;
+      p.username = null;
+      if (body.reserve) s.reserved.add(old);
+      audit('person.username_released', 'user', t, { reason: String(body.why).trim(), username: old, reserved: !!body.reserve }, 'people');
+      return json(null);
+    }
+    if (path === '/rest/v1/rpc/username_reserve') {
+      if (!isOwner()) return err('42501', 'Only the super admin reserves names.', 403);
+      if (String(body.why ?? '').trim().length < 3) return err('P0001', 'Give a reason (it goes in the audit log).');
+      const n = String(body.name ?? '').trim().toLowerCase();
+      if (!/^[a-z][a-z0-9._]{2,29}$/.test(n)) return err('P0001', 'That isn’t a possible username.');
+      if (body.reserved && [...s.profiles.values()].some((x) => x.username === n)) return err('P0001', 'Someone uses that name now. Release it from their account first.');
+      if (body.reserved) s.reserved.add(n);
+      else s.reserved.delete(n);
+      audit(body.reserved ? 'username.reserved' : 'username.freed', 'username', n, { reason: String(body.why).trim() }, 'site');
+      return json(null);
+    }
+    if (path === '/rest/v1/rpc/reserved_usernames_list') {
+      if (!isOwner()) return err('42501', 'Only the super admin sees reserved names.', 403);
+      return json([...s.reserved].sort().map((name) => ({ name })));
+    }
+    if (path === '/rest/v1/rpc/staff_reset_two_step') {
+      const t = String(body.target);
+      if (!isOwner()) return err('42501', 'Only the super admin resets two-step sign-in.', 403);
+      if (String(body.why ?? '').trim().length < 3) return err('P0001', 'Give a reason (it goes in the audit log).');
+      if (!s.staff.has(t)) return err('P0001', 'That isn’t a staff account.');
+      const u = userById(t);
+      if (u) u.factor = false;
+      s.twoStepReset.push(t);
+      audit('staff.two_step_reset', 'user', t, { reason: String(body.why).trim() }, 'people');
+      return json(null);
+    }
+    if (path === '/rest/v1/rpc/staff_usage') {
+      const r0 = active(s, uid);
+      if (!r0 || aal !== 'aal2' || r0.role === 'rep') return err('42501', 'Only admins see usage.', 403);
+      const students = [...s.users.values()].filter((u) => !s.staff.has(u.id)).length;
+      const by = (f: 'programme_id' | 'intake') =>
+        [...s.profiles.values()].reduce<Record<string, number>>((o, p) => ((o[p[f] ?? 'unknown'] = (o[p[f] ?? 'unknown'] ?? 0) + 1), o), {});
+      return json({
+        accounts: s.users.size,
+        students,
+        set_up: [...s.profiles.values()].filter((p) => p.setup_complete).length,
+        active_7d: s.users.size,
+        active_30d: s.users.size,
+        new_7d: 1,
+        by_programme: by('programme_id'),
+        by_intake: by('intake'),
+        push_devices: s.pushSubs.size,
+        push_students: new Set([...s.pushSubs.values()].map((x) => x.user)).size,
+        reports_open: s.reports.filter((x) => x.status === 'new' || x.status === 'in_progress').length,
+        records: 0,
+        storage_bytes: { avatars: 2048 },
+      });
+    }
+    if (path === '/rest/v1/rpc/audit_note_export') {
+      if (!active(s, uid) || aal !== 'aal2') return err('42501', 'Staff only.', 403);
+      audit('audit.exported', 'audit_log', '', { rows: body.row_count, filters: body.filters }, '');
+      return json(null);
+    }
+    if (path === '/rest/v1/rpc/data_requests_list') {
+      if (!isOwner()) return err('42501', 'Only the super admin handles data requests.', 403);
+      return json([...s.dataRequests].sort((a, b) => Number(b.status === 'open') - Number(a.status === 'open') || a.due_on.localeCompare(b.due_on)));
+    }
+    if (path === '/rest/v1/rpc/data_request_save') {
+      if (!isOwner()) return err('42501', 'Only the super admin handles data requests.', 403);
+      const email = String(body.req_email ?? '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('P0001', 'Enter the email address the request came from.');
+      if (body.req_status === 'declined' && String(body.req_notes ?? '').trim().length < 3) return err('P0001', 'Note why it was declined.');
+      const received = String(body.received);
+      const due = (body.due as string | null) ?? new Date(Date.parse(`${received}T00:00:00Z`) + 30 * 86_400_000).toISOString().slice(0, 10);
+      const row = { email, kind: String(body.req_kind), received_on: received, due_on: due, status: String(body.req_status), notes: String(body.req_notes ?? '').trim(), done_at: body.req_status === 'open' ? null : NOW };
+      let id = body.request as string | null;
+      if (id) Object.assign(s.dataRequests.find((x) => x.id === id)!, row);
+      else {
+        id = `dr-${s.dataRequests.length + 1}`;
+        s.dataRequests.push({ id, created_at: NOW, ...row });
+      }
+      audit(body.request ? `data_request.${row.status}` : 'data_request.added', 'data_request', id, { kind: row.kind, email }, '');
+      return json(id);
+    }
     if (path === '/rest/v1/rpc/staff_overview') {
       const r = active(s, uid);
       if (!r || aal !== 'aal2') return json({ code: '42501', message: 'Staff only.' }, 403);
@@ -806,6 +973,7 @@ export async function install(target: Page | BrowserContext, s: Server) {
       if (can(s, uid, aal, 'area', 'people', 'admin')) Object.assign(out, { accounts: s.users.size, accounts_this_week: s.users.size, setup_unfinished: [...s.profiles.values()].filter((p) => !p.setup_complete).length });
       if (can(s, uid, aal, 'area', 'people', 'admin')) out.removals_scheduled = s.removals.filter((x) => x.status === 'scheduled').length;
       if (r.role === 'super_admin') out.removal_requests = s.removals.filter((x) => x.status === 'requested').length;
+      if (r.role === 'super_admin') Object.assign(out, { data_requests_open: s.dataRequests.filter((x) => x.status === 'open').length, data_requests_due: 0 });
       return json(out);
     }
     // ---- Exam routines and offered sections (same rules as the 20261112 migration)

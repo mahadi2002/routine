@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { staffOverview, type Overview } from '../../sync/staffAdmin';
 
-export type ConsoleSection = 'overview' | 'academic' | 'inbox' | 'content' | 'people' | 'audit';
+export type ConsoleSection = 'overview' | 'academic' | 'inbox' | 'content' | 'people' | 'site' | 'audit';
 
 interface Item {
   key: keyof Overview;
@@ -17,6 +17,10 @@ interface Item {
 }
 
 const ITEMS: Item[] = [
+  { key: 'removal_requests', label: (n) => `${n} removal ${n === 1 ? 'request' : 'requests'} waiting for you`, go: 'people', part: 'accounts', where: 'removal requests', urgent: true },
+  { key: 'data_requests_due', label: (n) => `${n} data ${n === 1 ? 'request' : 'requests'} due within a week`, go: 'people', part: 'data', where: 'data requests', urgent: true },
+  { key: 'data_requests_open', label: (n) => `${n} open data ${n === 1 ? 'request' : 'requests'}`, go: 'people', part: 'data', where: 'data requests' },
+  { key: 'removals_scheduled', label: (n) => `${n} ${n === 1 ? 'account' : 'accounts'} being removed`, go: 'people', part: 'accounts', where: 'student accounts' },
   { key: 'reports_new', label: (n) => `${n} new ${n === 1 ? 'report' : 'reports'} not handled yet`, go: 'inbox', where: 'the inbox', urgent: true },
   { key: 'reports_open', label: (n) => `${n} open ${n === 1 ? 'report' : 'reports'} in all`, go: 'inbox', where: 'the inbox' },
   { key: 'calendar_drafts', label: (n) => `${n} calendar ${n === 1 ? 'draft' : 'drafts'} in progress or waiting for approval`, go: 'academic', where: 'calendars', urgent: true },

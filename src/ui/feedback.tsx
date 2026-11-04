@@ -23,6 +23,7 @@ import { getClient, useAccount } from './account';
 import { Dialog, Field, useToast } from './components';
 import { useData } from './data';
 import { Icon } from './icons';
+import { useSite } from './site';
 import { ViewHeader } from './views/shared';
 
 /** The signed-in student's reports, refreshed when the app comes back into view. */
@@ -100,6 +101,7 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
   const [message, setMessage] = useState('');
   const [shot, setShot] = useState<Blob | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const screenshots = useSite().features.feedback_screenshots;
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -206,30 +208,32 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
             </>
           )}
         </Field>
-        <div className="flex flex-col gap-2">
-          <span className="label">Screenshot (optional)</span>
-          {preview ? (
-            <div className="flex items-start gap-2">
-              <img src={preview} alt="Your screenshot" className="max-h-40 max-w-[60%] rounded-lg border border-[var(--border)] object-contain" />
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => {
-                  setShot(null);
-                  setPreview(null);
-                }}
-              >
-                <Icon icon={X} size={16} /> Remove
-              </button>
-            </div>
-          ) : (
-            <label className="btn self-start">
-              <Icon icon={ImagePlus} size={16} /> Add a screenshot
-              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => void pick(e.target.files?.[0])} />
-            </label>
-          )}
-          <span className="small muted">PNG, JPEG or WebP, up to 2 MB. It’s redrawn on your device, which removes location and camera details.</span>
-        </div>
+        {screenshots && (
+          <div className="flex flex-col gap-2">
+            <span className="label">Screenshot (optional)</span>
+            {preview ? (
+              <div className="flex items-start gap-2">
+                <img src={preview} alt="Your screenshot" className="max-h-40 max-w-[60%] rounded-lg border border-[var(--border)] object-contain" />
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    setShot(null);
+                    setPreview(null);
+                  }}
+                >
+                  <Icon icon={X} size={16} /> Remove
+                </button>
+              </div>
+            ) : (
+              <label className="btn self-start">
+                <Icon icon={ImagePlus} size={16} /> Add a screenshot
+                <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => void pick(e.target.files?.[0])} />
+              </label>
+            )}
+            <span className="small muted">PNG, JPEG or WebP, up to 2 MB. It’s redrawn on your device, which removes location and camera details.</span>
+          </div>
+        )}
         <details open className="small">
           <summary className="min-h-[var(--tap)] cursor-pointer content-center font-semibold">What we’ll send with it</summary>
           <dl className="glance ruled mt-1">
