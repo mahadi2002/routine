@@ -17,12 +17,14 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+      # Screenshots are a convenience: a full artifact store must never fail the build (and so block the deploy).
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: responsive-screenshots
           path: e2e-screenshots/
-          retention-days: 14
+          retention-days: 3
   iphone-webkit:
     # Safari's engine with an iPhone 15 profile (WebKit downloads are blocked in some dev environments).
     runs-on: ubuntu-latest
