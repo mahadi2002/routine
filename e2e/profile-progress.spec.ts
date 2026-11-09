@@ -3,7 +3,7 @@ import { expect, test } from './test';
 
 test('Profile has its own page with your degree; a record before রুটিন sets the CGPA and progress', async ({ page }) => {
   await start(page, 'settings');
-  await page.getByRole('link', { name: /^Profile/ }).click();
+  await page.getByRole('link', { name: /Profile/ }).first().click();
   await expect(page).toHaveURL(/#\/profile$/);
   await expect(page.getByRole('region', { name: 'Your details' })).toBeVisible();
   const degree = page.getByRole('region', { name: 'Your degree' });
