@@ -597,7 +597,8 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   }, [user, student, run]);
 
   const value = useMemo<Account>(() => {
-    const redirect = `${location.origin}${location.pathname}#/settings`;
+    const redirect = `${location.origin}${location.pathname}#/today`;
+    const settingsRedirect = `${location.origin}${location.pathname}#/settings`;
     return {
       configured: accountsConfigured,
       ready,
@@ -748,7 +749,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       },
       async changeEmail(email) {
         const client = await getClient();
-        const { error } = await client.auth.updateUser({ email }, { emailRedirectTo: redirect });
+        const { error } = await client.auth.updateUser({ email }, { emailRedirectTo: settingsRedirect });
         if (error) throw new Error(error.message);
       },
       recovering,

@@ -102,6 +102,10 @@ export function Welcome() {
   const [sealed, setSealed] = useState(false);
   const [mode, setMode] = useState<SignInMode>('signin');
   const panel = useRef<HTMLElement>(null);
+  // Signing in always starts on Today, not on whatever page the last session ended (usually Settings).
+  useEffect(() => {
+    if (location.hash && location.hash !== '#/today') location.replace('#/today');
+  }, []);
   useEffect(() => {
     if (!hasLocal) void hasAnyVault().then(setSealed, () => setSealed(false));
   }, [hasLocal]);
