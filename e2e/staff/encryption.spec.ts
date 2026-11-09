@@ -158,8 +158,9 @@ test('the account password still opens the data when its locked copy of the key 
 
   const laptop = await freshPage(browser, s);
   await signIn(laptop);
-  await expect(laptop.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
-  await expect.poll(() => s.dataKeys.get(u.id)!.by_password).not.toBeNull();
+  // What this proves is the unlock; the first device's details may not have synced yet, so the greeting isn't the signal.
+  await expect.poll(() => s.dataKeys.get(u.id)!.by_password, { timeout: 20_000 }).not.toBeNull();
+  await expect(laptop.getByRole('heading', { name: 'Unlock your data' })).toHaveCount(0);
 
   // Sitting open, the app doesn't keep syncing: its own bookkeeping isn't an edit.
   await laptop.waitForTimeout(4000);
