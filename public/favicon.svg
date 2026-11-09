@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="রুটিন">
-  <style>@media (prefers-color-scheme: dark) { .tile { fill: #ff9650 } .ink { stroke: #1f1006 } }</style>
-  <rect class="tile" width="64" height="64" rx="13" fill="#c2410c"/>
-  <g class="ink" stroke="#fffaf6" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M16 0v64" stroke-width="2" opacity=".55" stroke-linecap="butt"/>
-    <path d="M0 21h64M0 32h64M0 43h64" stroke-width="2" opacity=".28" stroke-linecap="butt"/>
-    <path d="M26 32.5l8.5 9L51 22.5" stroke-width="7.5"/>
+  <style>@media (prefers-color-scheme: dark) { .tile { fill: #ff9650 } .ink { fill: #1f1006 } }</style>
+  <rect class="tile" width="64" height="64" rx="14" fill="#c2410c"/>
+  <g class="ink" fill="#fffaf6">
+    <rect x="6" y="31.7" width="9.8" height="9.8" rx="1.5"/>
+    <rect x="16.6" y="42.3" width="9.8" height="9.8" rx="1.5"/>
+    <rect x="27.2" y="31.7" width="9.8" height="9.8" rx="1.5"/>
+    <rect x="37.8" y="21.1" width="9.8" height="9.8" rx="1.5"/>
+    <rect x="48.4" y="10.5" width="9.8" height="9.8" rx="1.5"/>
   </g>
 </svg>
