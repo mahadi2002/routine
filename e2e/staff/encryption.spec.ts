@@ -160,4 +160,13 @@ test('the account password still opens the data when its locked copy of the key 
   await signIn(laptop);
   await expect(laptop.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
   await expect.poll(() => s.dataKeys.get(u.id)!.by_password).not.toBeNull();
+
+  // Sitting open, the app doesn't keep syncing: its own bookkeeping isn't an edit.
+  await laptop.waitForTimeout(4000);
+  let pulls = 0;
+  laptop.on('request', (r) => {
+    if (r.url().includes('/rest/v1/records')) pulls++;
+  });
+  await laptop.waitForTimeout(7000);
+  expect(pulls).toBeLessThanOrEqual(1);
 });

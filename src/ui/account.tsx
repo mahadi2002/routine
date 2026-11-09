@@ -556,12 +556,11 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     const onVisible = () => document.visibilityState === 'visible' && void run();
     const onOffline = () => setSync((s) => ({ ...s, state: 'offline' }));
     const onMutated = (parts: Record<string, unknown>) => {
-      // During a sync this may be the sync's own writes or the student's edit; sync again afterwards to be sure.
-      if (running.current) {
-        dirty.current = true;
-        return;
-      }
-      if (Object.keys(parts).some((k) => SYNCED.has(k.split('/')[3] ?? ''))) kick();
+      // Only the student's tables count. Sync records its own progress on every run, and treating that as an edit
+      // made the app sync again every two seconds, for as long as it stayed open.
+      if (!Object.keys(parts).some((k) => SYNCED.has(k.split('/')[3] ?? ''))) return;
+      if (running.current) dirty.current = true;
+      else kick();
     };
     addEventListener('online', run);
     addEventListener('offline', onOffline);
@@ -736,7 +735,8 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
           if (user && student) await run(); // push what is still pending first
           const client = await getClient();
           if (user) void writePendingCode(user.id, null);
-          await client.auth.signOut();
+          // This device only: signing out on a phone must not sign the student out of their laptop.
+          await client.auth.signOut({ scope: 'local' });
           if (user) await forgetDeviceKey(user.id).catch(() => {});
           if (user && removeLocalData) {
             await deleteVault(user.id);
