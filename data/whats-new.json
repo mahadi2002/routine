@@ -23,9 +23,9 @@
           "now": "Change it in Settings, under your account.",
           "href": "#/settings",
           "link": "Open Settings"
-          }
-        ]
-      },
+        }
+      ]
+    },
     {
       "id": "2026-11-09",
       "title": "No more unlocking every time",
@@ -41,6 +41,12 @@
           "kind": "better",
           "text": "রুটিন stays open and signed in on your device.",
           "now": "You unlock your data once on each device, and it stays open until you sign out. Your routine is still encrypted, so keep your phone or laptop locked."
+        },
+        {
+          "kind": "fix",
+          "text": "Deadlines on Today line up properly.",
+          "was": "Some deadlines showed how long was left above the title and others beside it.",
+          "now": "Every deadline has the same layout, with the time left in its own column."
         }
       ]
     },
