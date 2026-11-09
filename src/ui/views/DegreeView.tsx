@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CircleCheck, CircleDashed, CircleHelp, TriangleAlert } from 'lucide-react';
+import { ChevronRight, CircleCheck, CircleDashed, CircleHelp, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { CURRENT_TRIMESTER_CODE, setSetting } from '../../db/repo';
 import { calendarIdFor, codeKey, curriculumCourses, type CatalogCourse, type Department } from '../../engine/catalog';
@@ -117,7 +117,9 @@ export default function DegreeView() {
         <h2 id="dg-standing" className="h2">
           Where you stand
         </h2>
-        <dl className="glance">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3">
+        {credits ? <DegreeRing earned={s.earned} total={credits} /> : null}
+        <dl className="glance min-w-0 flex-1 basis-[12rem]">
           <dt>CGPA</dt>
           <dd className="num font-semibold">{s.cgpa !== undefined ? s.cgpa.toFixed(2) : 'Not yet'}</dd>
           <dt>Credits earned</dt>
@@ -131,6 +133,7 @@ export default function DegreeView() {
             {audit.groups.filter((g) => !g.choice && g.complete).length} of {audit.groups.filter((g) => !g.choice).length}
           </dd>
         </dl>
+        </div>
         <p className="small muted wrap-safe">
           Grades come from your end-of-{word} check-ins. Mark courses you finished before রুটিন in the list below. Your record and plan stay in your encrypted data.
         </p>
@@ -174,16 +177,61 @@ export default function DegreeView() {
   );
 }
 
+/** Share of the degree earned, as a ring. */
+function DegreeRing({ earned, total }: { earned: number; total: number }) {
+  const pct = Math.min(100, Math.round((earned / total) * 100));
+  const r = 42;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="relative h-28 w-28 shrink-0" role="img" aria-label={`${pct}% of your degree credits earned`}>
+      <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
+        <circle className="ring-track" cx="50" cy="50" r={r} fill="none" strokeWidth="11" />
+        <circle className="ring-value" cx="50" cy="50" r={r} fill="none" strokeWidth="11" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} />
+      </svg>
+      <span aria-hidden="true" className="num absolute inset-0 grid place-items-center text-2xl font-bold">
+        {pct}%
+      </span>
+    </div>
+  );
+}
+
+/** "(F) Core Courses (65 credits) – Hardware (11 credits)" reads as "Hardware". */
+function shortGroupName(name: string): string {
+  const tail = name.split(/\s[–-]\s/).pop()!;
+  return tail.replace(/^\([A-Z]\)\s*/, '').replace(/\s*\([^()]*\bcredits?\)\s*$/i, '').trim() || name;
+}
+
+/** How far through a requirement the student is, or null where a bar would mean nothing (open choices, optional). */
+function groupPct(g: ReturnType<typeof degreeAudit>['groups'][number]): number | null {
+  if (g.choice || g.requiredCourses === 0) return null;
+  if (g.complete) return 100;
+  if (g.required) return Math.min(100, (g.earned / g.required) * 100);
+  const need = g.requiredCourses ?? g.rows.length;
+  return need ? Math.min(100, (g.rows.filter((r) => r.state === 'passed').length / need) * 100) : null;
+}
+
 function Audit({ audit, manual, onMark }: { audit: ReturnType<typeof degreeAudit>; manual: CourseRecord; onMark: (c: CatalogCourse, v: string) => void }) {
+  const finished = audit.groups.filter((g) => g.complete);
+  const left = audit.groups.filter((g) => !g.complete);
   return (
     <section className="card pad flex min-w-0 flex-col gap-2" aria-labelledby="dg-audit">
       <h2 id="dg-audit" className="h2">
         Degree audit
       </h2>
       <p className="small muted">For each requirement: what you’ve passed, what you’re taking now, and what’s left.</p>
-      {audit.groups.map((g) => (
+      {left.map((g) => (
         <AuditGroupRow key={g.name} g={g} manual={manual} onMark={onMark} />
       ))}
+      {finished.length > 0 && (
+        <details className="min-w-0 border-t border-[var(--rule)] pt-2">
+          <summary className="flex min-h-[var(--tap)] cursor-pointer items-center gap-2 font-semibold">
+            <Icon icon={CircleCheck} /> {finished.length} {finished.length === 1 ? 'requirement' : 'requirements'} finished
+          </summary>
+          {finished.map((g) => (
+            <AuditGroupRow key={g.name} g={g} manual={manual} onMark={onMark} />
+          ))}
+        </details>
+      )}
     </section>
   );
 }
@@ -201,14 +249,26 @@ function groupProgress(g: ReturnType<typeof degreeAudit>['groups'][number]): str
 
 function AuditGroupRow({ g, manual, onMark }: { g: ReturnType<typeof degreeAudit>['groups'][number]; manual: CourseRecord; onMark: (c: CatalogCourse, v: string) => void }) {
   const [open, setOpen] = useState(false);
+  const pct = groupPct(g);
   return (
-    <details className="min-w-0 border-t border-[var(--rule)] pt-2" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary className="flex min-h-[var(--tap)] cursor-pointer flex-wrap items-center gap-x-2">
-        <span className="font-semibold wrap-safe">{g.name}</span>
-        <span className="small muted">
-          {groupProgress(g)}
-          {g.inProgress ? ` · ${g.inProgress} this term` : ''}
+    <details className="group min-w-0 border-t border-[var(--rule)] pt-2" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="disclosure min-h-[var(--tap)] cursor-pointer list-none">
+        <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2">
+          <span className="font-semibold wrap-safe">
+            <Icon icon={ChevronRight} size={16} className="mr-1 inline align-[-2px] transition-transform group-open:rotate-90" />
+            <span className="sr-only">{g.name}: </span>
+            <span aria-hidden="true">{shortGroupName(g.name)}</span>
+          </span>
+          <span className="small muted">
+            {groupProgress(g)}
+            {g.inProgress ? ` · ${g.inProgress} this term` : ''}
+          </span>
         </span>
+        {pct !== null && (
+          <span className="meter mt-1 mb-1.5 block" aria-hidden="true">
+            <i style={{ width: `${pct}%` }} />
+          </span>
+        )}
       </summary>
       {open && (
         <ul className="flex flex-col">

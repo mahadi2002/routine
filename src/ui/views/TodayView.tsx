@@ -46,10 +46,12 @@ function Deadlines() {
       </h2>
       <ul className="flex flex-col gap-1">
         {list.map((d) => (
-          <li key={d.id} className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-            <span className={`small shrink-0 font-semibold ${d.daysLeft <= 2 ? 'text-[var(--danger)]' : ''}`}>{whenLeft(d.daysLeft)}</span>
-            <span className="min-w-0 wrap-safe">{d.title}</span>
-            <span className="small muted">{formatDate(d.date, { weekday: true })}</span>
+          <li key={d.id} className="flex min-w-0 items-baseline gap-x-2.5 border-t border-[var(--rule)] py-2 first:border-t-0">
+            <span className={`due-pill ${d.daysLeft <= 2 ? 'is-soon' : ''}`}>{whenLeft(d.daysLeft)}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block wrap-safe">{d.title}</span>
+              <span className="small muted block">{formatDate(d.date, { weekday: true })}</span>
+            </span>
           </li>
         ))}
       </ul>
@@ -252,20 +254,28 @@ function NextClassCard({ next, now, data }: { next: NonNullable<ReturnType<typeo
       ? `Starts ${countdown(now, o.start)}`
       : `${formatDate(o.date, { weekday: true })} · ${daysAway(data.today, o.date)}`;
   const item = toItem(o, course.code, course.title);
+  const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const left = next.inProgress ? Math.max(0, minutes(o.end) - minutes(now)) : null;
+  const span = minutes(o.end) - minutes(o.start);
+  const progress = left !== null && span > 0 ? Math.min(100, Math.max(0, ((span - left) / span) * 100)) : null;
   return (
-    <section aria-labelledby="next-h" className="card pad flex min-w-0 flex-col gap-1">
-      <h2 id="next-h" className="font-semibold text-[var(--muted)]">
+    <section aria-labelledby="next-h" className="hero-card">
+      <h2 id="next-h" className="small font-semibold uppercase tracking-wide">
         {next.inProgress ? 'Class now' : 'Next class'}
       </h2>
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="h2 wrap-safe flex items-baseline gap-2">
-          <span aria-hidden="true" className="swatch-edge h-3 w-3 shrink-0 mt-[0.4em] self-start rounded-[2px]" style={{ background: courseColor(course, data) }} />
-          <span className="min-w-0">
-            {course.code} <span className="font-normal">{course.title}</span>
-          </span>
+        <p className="wrap-safe">
+          <span className="hero-title block">{course.code}</span>
+          <span className="block">{course.title}</span>
         </p>
-        <p className="font-semibold text-[var(--accent)]">
+        {progress !== null && (
+          <div className="hero-meter" aria-hidden="true">
+            <i style={{ width: `${progress}%` }} />
+          </div>
+        )}
+        <p className="font-semibold">
           {when}
+          {left !== null && ` · ${left} min left`}
         </p>
         <p className="flex flex-wrap gap-x-4 gap-y-1">
           <span>

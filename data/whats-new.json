@@ -2,6 +2,31 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-09",
+      "title": "A fresh look for রুটিন",
+      "items": [
+        {
+          "kind": "better",
+          "text": "Today now puts your current class front and centre.",
+          "now": "A bold card shows the class, its room and how many minutes are left."
+        },
+        {
+          "kind": "better",
+          "text": "The degree audit shows your progress at a glance.",
+          "now": "A ring shows how much of your degree is done, and each requirement has its own bar.",
+          "href": "#/degree",
+          "link": "Open your degree"
+        },
+        {
+          "kind": "new",
+          "text": "You can choose whether to get announcements by email.",
+          "now": "Change it in Settings, under your account.",
+          "href": "#/settings",
+          "link": "Open Settings"
+        }
+      ]
+    },
+    {
       "id": "2026-11-05b",
       "title": "Notices from the রুটিন team",
       "items": [

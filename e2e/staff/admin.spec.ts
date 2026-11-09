@@ -350,8 +350,8 @@ test('subject staff verify shared section templates in the staff console', async
   // Tabs follow the ARIA pattern: arrow keys move and select, and the panel is labelled by its tab.
   await page.getByRole('tab', { name: 'Academic' }).click();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab', { name: 'Audit log' })).toBeFocused();
-  await expect(page.getByRole('tabpanel', { name: 'Audit log' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Email' })).toBeFocused();
+  await expect(page.getByRole('tabpanel', { name: 'Email' })).toBeVisible();
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('tab', { name: 'Academic', selected: true })).toBeFocused();
   const row = page.getByRole('listitem').filter({ hasText: 'CSE 3421' });

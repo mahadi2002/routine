@@ -52,7 +52,8 @@ test('the degree page: mark results, audit by requirement, plan next term with p
   await page.getByLabel('Your result for ENG 1011').selectOption('C');
   await expect(language.locator('summary')).toContainText('3 of 6 credits');
   await page.getByLabel('Your result for ENG 1013').selectOption('done');
-  await expect(language.locator('summary')).toContainText('Complete');
+  // Finished requirements move under one fold, so name this requirement's own summary.
+  await expect(auditSection.locator('summary').filter({ hasText: '(A) Language (6 credits)' }).last()).toContainText('Complete');
 
   // The planner: MATH 2183 needs MATH 1151 first, so it's hidden until asked for.
   const plan = page.getByRole('region', { name: 'Plan next trimester' });
@@ -84,6 +85,7 @@ test('the degree page: mark results, audit by requirement, plan next term with p
   // Everything is kept: after a reload the marks and the plan are still there.
   await page.reload();
   // Groups start closed (their courses are only put on the page when opened).
+  await page.getByRole('region', { name: 'Degree audit' }).locator('summary').filter({ hasText: 'finished' }).click();
   await page.getByRole('region', { name: 'Degree audit' }).locator('summary').filter({ hasText: '(A) Language (6 credits)' }).click();
   await expect(page.getByLabel('Your result for ENG 1011')).toHaveValue('C');
   await expect(page.getByRole('region', { name: 'Plan next trimester' }).getByRole('status')).toHaveText('3 courses, 6 credits');
