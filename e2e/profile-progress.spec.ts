@@ -27,9 +27,10 @@ test('the developer page: contact, socials and copyable payment details', async 
   await page.getByRole('link', { name: /Made by Mahadi/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Made by Mahadi', level: 1 })).toBeVisible();
   for (const s of ['GitHub', 'LinkedIn', 'X', 'Instagram', 'Threads', 'Facebook']) await expect(page.getByRole('link', { name: s, exact: true })).toBeVisible();
-  await expect(page.getByText('01708081599')).toBeVisible();
+  await expect(page.getByRole('img', { name: /Bangla QR code/ })).toBeVisible();
+  await expect(page.getByText('01708081599')).toHaveCount(0);
   await expect(page.getByText(/Nobody from রুটিন will ever call/)).toBeVisible();
-  await page.getByRole('button', { name: 'Copy Eastern Bank Ltd. account number' }).click();
+  await page.getByRole('button', { name: 'Copy Eastern Bank PLC. account number' }).click();
   await expect(page.getByRole('status')).toContainText('account number copied');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('1171240000282');
 });
