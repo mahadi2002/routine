@@ -2,6 +2,17 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-09g",
+      "title": "Easier to find things",
+      "items": [
+        {
+          "kind": "better",
+          "text": "The More menu is grouped by what you came for.",
+          "now": "Tuition fees, your next term plan, reminders and importing your slip are each one tap away."
+        }
+      ]
+    },
+    {
       "id": "2026-11-09f",
       "title": "A new look, in orange",
       "items": [

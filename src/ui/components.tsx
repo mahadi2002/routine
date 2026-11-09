@@ -1,3 +1,4 @@
+import { routeSection } from './hooks';
 import { Check, ChevronDown, ChevronRight, Dot, type LucideIcon, X } from 'lucide-react';
 import {
   createContext,
@@ -502,7 +503,7 @@ export function Fold({ id, title, summary, children }: { id: string; title: stri
   const key = `routine-fold-${id}`;
   const [open, setOpen] = useState(() => {
     try {
-      return sessionStorage.getItem(key) === '1';
+      return routeSection() === id || sessionStorage.getItem(key) === '1';
     } catch {
       return false;
     }

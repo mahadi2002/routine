@@ -1,5 +1,5 @@
-import { BookOpen, Calculator, CalendarDays, Gauge, GraduationCap, CalendarPlus, ClipboardPen, Coffee, House, ListChecks, Lock, type LucideIcon, Menu, MessageSquare, Plus, Search, Settings } from 'lucide-react';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Bell, BookOpen, Calculator, CalendarDays, Gauge, GraduationCap, CalendarPlus, ClipboardPen, Coffee, CreditCard, Download, FileUp, House, ListChecks, Lock, type LucideIcon, Menu, MessageSquare, Plus, Search, Settings } from 'lucide-react';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AgendaItem } from '../engine/agenda';
 import { formatDate } from '../engine/dates';
@@ -18,7 +18,7 @@ import { PushScheduler } from './push';
 import { SiteNotice } from './site';
 import { useData } from './data';
 import { ItemDetail } from './details';
-import { go, isCalendarView, PUBLIC_ROUTES, useLayout, useRoute, type Route } from './hooks';
+import { go, isCalendarView, PUBLIC_ROUTES, useLayout, useRoute, useSection, type Route } from './hooks';
 import { Icon, Logo } from './icons';
 import { ThemeChoice, ThemeToggle } from './themeToggle';
 import { CalendarShell } from './calendarShell';
@@ -68,6 +68,8 @@ const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
   { key: 'calculator', label: 'Calculator', icon: Calculator },
   { key: 'settings', label: 'Settings', icon: Settings },
 ];
+/** Sidebar headings: each names the group that starts at that item. */
+const NAV_GROUP_START: Partial<Record<NavKey, string>> = { today: 'Plan', marks: 'Progress', settings: 'Account' };
 /** The phone's bottom bar: the daily pages and Marks; Tasks, Calculator and Settings are in More. */
 const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'marks'];
 /** The nav item a route belongs to: every calendar view lights up "Calendar". */
@@ -84,6 +86,18 @@ export function App() {
   const data = useData();
   const account = useAccount();
   const route = useRoute();
+  const section = useSection();
+  // A link to part of a page: wait for the page to draw, then bring that part into view.
+  useEffect(() => {
+    if (!section) return;
+    let tries = 0;
+    const id = setInterval(() => {
+      const el = document.getElementById(section);
+      if (el) el.scrollIntoView({ block: 'start' });
+      if (el || ++tries > 20) clearInterval(id);
+    }, 100);
+    return () => clearInterval(id);
+  }, [route, section]);
   useCalendarRefresh();
   const layout = useLayout();
   const toast = useToast();
@@ -296,8 +310,9 @@ export function App() {
           >
             {/* The tablet rail is too narrow for words: icons only, with the name as tooltip and accessible name. */}
             {nav.map((n) => (
+              <Fragment key={n.key}>
+              {layout === 'desktop' && NAV_GROUP_START[n.key] && <p className="label-mono small muted mt-3 px-3 uppercase">{NAV_GROUP_START[n.key]}</p>}
               <a
-                key={n.key}
                 href={`#/${n.key}`}
                 aria-current={current === n.key ? 'page' : undefined}
                 title={layout === 'tablet' ? n.label : undefined}
@@ -306,6 +321,7 @@ export function App() {
                 <Icon icon={n.icon} size={layout === 'tablet' ? 22 : 18} />
                 <span className={layout === 'tablet' ? 'sr-only' : 'truncate-safe max-w-full'}>{n.label}</span>
               </a>
+              </Fragment>
             ))}
             {layout === 'desktop' && (
               <div className="mt-auto border-t border-[var(--rule)] pt-3">
@@ -399,23 +415,8 @@ export function App() {
 
       {moreOpen && (
         <Dialog title="More" onClose={() => setMoreOpen(false)}>
-          <div className="grid grid-cols-2 gap-2">
-            {nav.filter((n) => !PHONE_TABS.includes(n.key)).map((n) => (
-              <a key={n.key} href={`#/${n.key}`} className="btn justify-start" onClick={() => setMoreOpen(false)} aria-current={current === n.key ? 'page' : undefined}>
-                <Icon icon={n.icon} /> {n.label}
-              </a>
-            ))}
-          </div>
+          <MoreSheet close={() => setMoreOpen(false)} current={current} nav={nav} importSlip={() => actions.show({ kind: 'importSlip' })} />
           <SyncStatus />
-          <a href="#/reports" className="btn justify-start" onClick={() => setMoreOpen(false)}>
-            <Icon icon={MessageSquare} /> My reports
-          </a>
-          <a href="#/privacy" className="btn justify-start" onClick={() => setMoreOpen(false)}>
-            <Icon icon={Lock} /> Privacy
-          </a>
-          <a href="#/developer" className="btn justify-start" onClick={() => setMoreOpen(false)}>
-            <Icon icon={Coffee} /> About
-          </a>
           <ThemeChoice />
         </Dialog>
       )}
@@ -475,6 +476,37 @@ function TopBar({ layout, searching }: { layout: ReturnType<typeof useLayout>; s
         {layout !== 'phone' && <ThemeToggle />}
       </div>
     </header>
+  );
+}
+
+/** The phone's More sheet: everything not in the tab bar, by what students come for, one tap from anywhere. */
+function MoreSheet({ close, current, nav, importSlip }: { close: () => void; current: NavKey | null; nav: readonly { key: NavKey; label: string; icon: LucideIcon }[]; importSlip: () => void }) {
+  const has = (k: NavKey) => nav.some((n) => n.key === k);
+  const link = (href: string, icon: LucideIcon, label: string, key?: NavKey) => (
+    <a key={label} href={href} className="btn justify-start" onClick={close} aria-current={key && current === key ? 'page' : undefined}>
+      <Icon icon={icon} /> {label}
+    </a>
+  );
+  const group = (title: string, items: ReactNode[]) => (
+    <section aria-label={title} className="flex flex-col gap-1.5">
+      <h3 className="label-mono small muted uppercase">{title}</h3>
+      <div className="grid grid-cols-2 gap-2">{items}</div>
+    </section>
+  );
+  return (
+    <>
+      {group('Plan', [has('tasks') && link('#/tasks', ListChecks, 'Tasks', 'tasks'), has('degree') && link('#/degree', GraduationCap, 'Degree', 'degree'), link('#/degree@dg-plan', ClipboardPen, 'Next term plan')].filter(Boolean))}
+      {group('Numbers', [has('calculator') && link('#/calculator', Calculator, 'Calculator', 'calculator'), link('#/calculator@fees', CreditCard, 'Tuition fees')].filter(Boolean))}
+      {group('Set up', [
+        <button key="slip" type="button" className="btn justify-start" onClick={() => (close(), importSlip())}>
+          <Icon icon={FileUp} /> Import slip
+        </button>,
+        link('#/settings@s-reminders', Bell, 'Reminders'),
+        link('#/export', Download, 'Export'),
+        has('settings') && link('#/settings', Settings, 'Settings', 'settings'),
+      ].filter(Boolean))}
+      {group('Help', [link('#/reports', MessageSquare, 'My reports'), link('#/privacy', Lock, 'Privacy'), link('#/developer', Coffee, 'About')])}
+    </>
   );
 }
 

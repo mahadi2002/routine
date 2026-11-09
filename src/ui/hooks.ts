@@ -72,7 +72,7 @@ export function rememberCalendarView(v: CalendarView) {
 }
 
 function readHash(): Route {
-  const h = location.hash.replace(/^#\/?/, '');
+  const h = location.hash.replace(/^#\/?/, '').split('@')[0]!;
   // Older links: #/downloads is now Export; Day and Agenda became the Week sheet; #/calendar opens the last-used view.
   if (h === 'downloads') return 'export';
   if (h === 'day' || h === 'agenda') return 'week';
@@ -101,6 +101,14 @@ export function useCourseId(): string | undefined {
 }
 
 export const courseHref = (id: string) => `#/courses/${encodeURIComponent(id)}`;
+
+/** The part of a page a link points at: `#/degree@dg-plan`. */
+export function routeSection(): string | undefined {
+  return location.hash.split('@')[1] || undefined;
+}
+export function useSection(): string | undefined {
+  return useSyncExternalStore(subscribeHash, routeSection, () => undefined);
+}
 
 export function go(route: Route) {
   location.hash = `#/${route}`;

@@ -60,7 +60,8 @@ test('phone: bottom tabs are Today, Calendar, Courses, Marks and More', async ({
   await expect(tabs.getByRole('link', { name: 'Tasks', exact: true })).toHaveCount(0);
   await tabs.getByRole('button', { name: 'More' }).click();
   const more = page.getByRole('dialog', { name: 'More' });
-  await expect(more.getByRole('link', { name: 'Export' })).toHaveCount(0);
+  await expect(more.getByRole('link', { name: 'Tuition fees' })).toHaveAttribute('href', '#/calculator@fees');
+  await expect(more.getByRole('link', { name: 'Export' })).toBeVisible();
   for (const label of ['Tasks', 'Calculator', 'Settings']) await expect(more.getByRole('link', { name: label, exact: true })).toBeVisible();
 });
 

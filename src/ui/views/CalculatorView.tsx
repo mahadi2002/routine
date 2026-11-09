@@ -20,6 +20,7 @@ import { calculate, neededGpa, type CalcRow } from '../../engine/gradeCalc';
 import { GRADES, type Letter } from '../../engine/grades';
 import { termWord, useCourseCredits } from '../catalogHooks';
 import { Field, Toggle, useTabs } from '../components';
+import { useSection } from '../hooks';
 import { useData } from '../data';
 import { Icon } from '../icons';
 import { useStanding } from '../progress';
@@ -47,7 +48,11 @@ const num = (s: string) => (s.trim() === '' ? undefined : Number(s));
 export function CalculatorView() {
   const data = useData();
   const credits = useCourseCredits();
-  const [tab, setTab] = useState<Tab>('gpa');
+  const section = useSection();
+  const [tab, setTab] = useState<Tab>(section === 'fees' || section === 'cgpa' ? section : 'gpa');
+  useEffect(() => {
+    if (section === 'fees' || section === 'cgpa') setTab(section);
+  }, [section]);
   const tabs = useTabs(
     TABS.map((t) => t.id),
     tab,
