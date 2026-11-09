@@ -17,7 +17,10 @@ const KEYS_STORE = 'keys';
 export const LEGACY_DB = 'routine';
 
 interface VaultRow {
-  sealed: Sealed;
+  /** Written by older versions. */
+  sealed?: Sealed;
+  /** The copy a student chose to keep on this device. */
+  plain?: Record<string, unknown[]>;
   savedAt: string;
 }
 
@@ -72,8 +75,22 @@ export async function saveVault(userId: string, key: CryptoKey, db: Dexie): Prom
 /** Opens this account's vault into `db`. False when there is none; throws when the key doesn't open it. */
 export async function loadVault(userId: string, key: CryptoKey, db: Dexie): Promise<boolean> {
   const row = await run<VaultRow | undefined>('readonly', (s) => s.get(userId) as IDBRequest<VaultRow | undefined>);
-  if (!row) return false;
+  if (!row?.sealed) return false;
   await restore(db, await open<Record<string, unknown[]>>(key, row.sealed));
+  return true;
+}
+
+/** Keeps this account's data on this device, for students who asked for that in Settings. */
+export async function saveLocalCopy(userId: string, db: Dexie): Promise<void> {
+  const row: VaultRow = { plain: await snapshot(db), savedAt: new Date().toISOString() };
+  await run('readwrite', (s) => s.put(row, userId));
+}
+
+/** Puts the copy kept on this device back into `db`. False when there is none. */
+export async function loadLocalCopy(userId: string, db: Dexie): Promise<boolean> {
+  const row = await run<VaultRow | undefined>('readonly', (s) => s.get(userId) as IDBRequest<VaultRow | undefined>);
+  if (!row?.plain) return false;
+  await restore(db, row.plain);
   return true;
 }
 

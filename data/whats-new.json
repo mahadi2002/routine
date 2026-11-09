@@ -2,6 +2,35 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-09i",
+      "title": "Your data now lives with your account",
+      "items": [
+        {
+          "kind": "better",
+          "text": "Sign in on any device and your routine comes back.",
+          "now": "It saves to your account every few seconds. Signing out removes it from that device, unless you choose to keep a copy in Settings."
+        },
+        {
+          "kind": "better",
+          "text": "No more unlocking your data.",
+          "now": "Your routine is no longer encrypted with a separate key. Other students can't see it; the রুটিন super admin can download it when needed, and each time is logged.",
+          "href": "#/privacy",
+          "link": "Read the privacy page"
+        },
+        {
+          "kind": "new",
+          "text": "You're signed out of a device after a day without using it.",
+          "now": "Sign in again and everything is there."
+        },
+        {
+          "kind": "fix",
+          "text": "Forgetting your password no longer risks your routine.",
+          "was": "A lost password and recovery code could lock you out of your own data.",
+          "now": "Reset your password from the sign-in page and your data is still there."
+        }
+      ]
+    },
+    {
       "id": "2026-11-09h",
       "title": "Lighter on your data",
       "items": [
