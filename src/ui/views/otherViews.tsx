@@ -255,7 +255,7 @@ function SettingsHero() {
   ] as const;
   return (
     <section className="settings-hero" aria-label="Your profile">
-      <a href="#/profile" className="settings-hero-who" aria-label={`Profile: ${name || 'your details'}`}>
+      <a href="#/profile" className="settings-hero-who">
         <span className="settings-monogram" aria-hidden="true">
           {(name || account.user?.email || 'র').charAt(0).toUpperCase()}
         </span>
