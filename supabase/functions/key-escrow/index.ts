@@ -99,9 +99,8 @@ const handler = async (req: Request): Promise<Response> => {
     if (!body.user_id) return fail('No student chosen.');
     const { data: row, error: rowError } = await admin.from('key_escrow').select('sealed').eq('user_id', body.user_id).maybeSingle();
     if (rowError) return fail('Could not read the saved copy.');
-    if (!row) return fail('No protected copy has been saved for this student yet. It is saved the next time they open their data.');
-    const raw = unb64(await open(body.user_id, row.sealed));
-    const dataKey = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    // Only accounts not yet converted to plain data still have a key.
+    const dataKey = row ? await crypto.subtle.importKey('raw', unb64(await open(body.user_id, row.sealed)), 'AES-GCM', false, ['decrypt']) : null;
     // Written before anything is returned: no unlogged access.
     const { error: logError } = await admin
       .from('audit_log')
@@ -115,6 +114,7 @@ const handler = async (req: Request): Promise<Response> => {
         const d = r.data as { e?: number; iv?: string; ct?: string };
         let value: unknown = d;
         if (d?.e === 1 && d.iv && d.ct) {
+          if (!dataKey) continue;
           const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(d.iv) }, dataKey, unb64(d.ct));
           value = JSON.parse(new TextDecoder().decode(plain));
         }

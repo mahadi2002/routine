@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test, unlockWhenAsked } from '../test';
+import { expect, test, unlockWhenAsked, keepDeviceCopy } from '../test';
 import { addUser, install, jwt, newServer, type Server } from './supabaseMock';
 
 /** Regressions from the Phase 2 user-side pass, against the stateful Supabase stand-in (U-01, U-03, U-07, U-09–U-12, U-14). */
@@ -48,23 +48,13 @@ test('U-01: a second student on a shared device never receives the first student
 
   await page.goto('/#/settings');
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await page.getByRole('button', { name: 'Sign out, keep data on this device' }).click();
-  // Signed out: sign-in is required, and the kept routine is waiting on this device.
-  await expect(page.getByRole('heading', { name: 'Your routine is still on this device' })).toBeVisible();
+  await page.getByRole('dialog', { name: 'Sign out' }).getByRole('button', { name: 'Sign out' }).click();
+  // Signed out: sign-in is required, and nothing of the first student's is left on this device.
+  await expect(page.getByRole('heading', { name: 'Your routine is still on this device' })).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
 
   await signIn(page, B);
-  const prompt = page.getByRole('dialog', { name: 'This device has another student’s data' });
-  await expect(prompt).toBeVisible();
-  expect(s.rows.filter((r) => r.owner === ownerOf(s, B.email))).toEqual([]);
-  // A choice B has to make: Escape, Back and a stray tap leave it open.
-  await page.keyboard.press('Escape');
-  await page.goBack();
-  await page.mouse.click(4, 4);
-  await expect(prompt).toBeVisible();
-  await expect(prompt.getByRole('button', { name: 'Close' })).toHaveCount(0);
-
-  await prompt.getByRole('button', { name: 'Remove their data and load mine' }).click();
+  await expect(page.getByRole('dialog', { name: 'This device has another student’s data' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: /set up your term/ })).toBeVisible();
   expect(s.rows.some((r) => r.owner === ownerOf(s, B.email) && JSON.stringify(r.data).includes('Test Student A'))).toBe(false);
 });
@@ -112,6 +102,7 @@ test('U-11: an expired sign-in says so, asks to sign in again, and keeps the rou
   const s = await ready(page);
   await signIn(page, A);
   await setUp(page, 'Test Student A');
+  await expect.poll(() => s.rows.some((r) => r.owner === ownerOf(s, A.email) && r.id === 'profile'), { timeout: 15_000 }).toBe(true);
   const uid = ownerOf(s, A.email);
   await page.evaluate((tok) => {
     const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token'))!;
@@ -119,12 +110,12 @@ test('U-11: an expired sign-in says so, asks to sign in again, and keeps the rou
   }, jwt(uid, 1));
   await page.reload();
   await expect(page.getByText(/Your sign-in ran out/).first()).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Your routine is still on this device' })).toBeVisible();
   await signIn(page, A);
   await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), Test/, level: 1 })).toBeVisible();
 });
 
 test('U-09: offline before the forms are saved, opening one explains why', async ({ page, context }) => {
+  await keepDeviceCopy(page);
   await ready(page);
   await signIn(page, A);
   await setUp(page, 'Test Student A');

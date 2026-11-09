@@ -135,7 +135,7 @@ export default function DegreeView() {
         </dl>
         </div>
         <p className="small muted wrap-safe">
-          Grades come from your end-of-{word} check-ins. Mark courses you finished before রুটিন in the list below. Your record and plan stay in your encrypted data.
+          Grades come from your end-of-{word} check-ins. Mark courses you finished before রুটিন in the list below. Your record and plan are saved with your account.
         </p>
       </section>
 

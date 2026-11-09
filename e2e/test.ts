@@ -124,3 +124,13 @@ export const test = base.extend<{ cspViolations: void; autoProfile: boolean; pro
 });
 
 export { expect };
+
+/** For tests that reload without a server copy: the student has turned on "Keep a copy on this device". */
+export async function keepDeviceCopy(page: Page) {
+  await page.addInitScript(() => {
+    const read = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key: string) {
+      return key.startsWith('routine-local-copy-') ? '1' : read.call(this, key);
+    };
+  });
+}

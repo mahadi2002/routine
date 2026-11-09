@@ -1,5 +1,5 @@
 import type { Browser, Page } from '@playwright/test';
-import { expect, test, unlockWhenAsked } from '../test';
+import { expect, test, unlockWhenAsked, keepDeviceCopy } from '../test';
 import { addUser, install, newServer, type Server } from './staffMock';
 
 /**
@@ -66,6 +66,7 @@ async function staffPage(browser: Browser, s: Server, who: { email: string; pass
 }
 
 test('programmes and courses: a rep drafts, an admin previews and publishes, students get it on their next open', async ({ page, browser }) => {
+  await keepDeviceCopy(page);
   const s = server();
   const rep = await staffPage(browser, s, CAT_REP);
   // A catalog rep has only the sections their area needs.
@@ -115,6 +116,7 @@ test('programmes and courses: a rep drafts, an admin previews and publishes, stu
 });
 
 test('announcements: drafted by a rep, published by an admin, shown to the right students, dismissible', async ({ page, browser }) => {
+  await keepDeviceCopy(page);
   const s = server();
   const rep = await staffPage(browser, s, CONTENT_REP);
   await expect(rep.getByRole('tab')).toHaveText(['Overview', 'Content', 'Email', 'Audit log']);

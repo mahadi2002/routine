@@ -86,7 +86,7 @@ export function AccountsPanel({ client }: { client: SupabaseClient }) {
         <h2 id="people-h" className="h2">
           Student accounts
         </h2>
-        <p className="small muted">Account details only. Students’ routines are encrypted; only the super admin can open one, from the account page. Opening an account is noted in the audit log.</p>
+        <p className="small muted">Account details only. Only the super admin can open a student’s routine, from the account page. Opening an account is noted in the audit log.</p>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
@@ -405,7 +405,7 @@ function PersonDialog({ client, id, onClose, onChanged }: { client: SupabaseClie
             <dd>{p.two_step ? 'on' : 'off'}</dd>
             <dt className="muted">Phones getting reminders</dt>
             <dd>{p.push_devices}</dd>
-            <dt className="muted">Saved items (encrypted)</dt>
+            <dt className="muted">Saved items</dt>
             <dd>{p.records}</dd>
             <dt className="muted">Reports sent</dt>
             <dd>{p.reports.length ? p.reports.map((r) => `${r.type === 'bug' ? 'Bug' : 'Feedback'} (${r.status.replace('_', ' ')}, ${day(r.created_at)})`).join('; ') : 'none'}</dd>
@@ -448,7 +448,7 @@ function PersonDialog({ client, id, onClose, onChanged }: { client: SupabaseClie
                 type="button"
                 className="btn"
                 onClick={() => {
-                  if (!confirm(`Send ${p.email} the usual password reset email? The link also lets them back into their encrypted data.`)) return;
+                  if (!confirm(`Send ${p.email} the usual password reset email? Their data stays with their account.`)) return;
                   void sendPasswordReset(client, p.user_id).then(
                     (to) => done(`Password reset email sent to ${to}.`),
                     (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
@@ -654,7 +654,7 @@ function RemoveDialog({ person, onClose, onDone }: { person: PersonDetail; onClo
     >
       <form id="remove-form" onSubmit={submit} className="flex flex-col gap-3" noValidate>
         <p className="wrap-safe">
-          {person.email} is signed out on every device and can’t sign in. Their account, encrypted routine, reports, screenshots and phone reminders are deleted.
+          {person.email} is signed out on every device and can’t sign in. Their account, routine, reports, screenshots and phone reminders are deleted.
         </p>
         <fieldset className="flex min-w-0 flex-col gap-2">
           <legend className="label">When</legend>
