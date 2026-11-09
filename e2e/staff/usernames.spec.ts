@@ -45,6 +45,35 @@ test('a new UIU account picks a username, and the programme and intake batch fil
   expect(s.profiles.get(u.id)).toMatchObject({ username: 't.rahman', programme_id: 'cse', intake: '241', setup_complete: true });
 });
 
+async function reachProgrammeStep(page: Page, s: Server, email: string, programme: string | null) {
+  const u = addUser(s, email, 'test only setup river');
+  addProfile(s, u, { programme_id: programme });
+  await signIn(page, s, u.email, u.password);
+  await page.getByLabel('Username').fill('t.sample');
+  await page.getByLabel('Full name').fill('TEST Sample');
+  await page.getByLabel('Student ID').fill('999000402');
+  await page.getByRole('button', { name: 'Continue' }).click();
+}
+
+test('setup reads the programme and the batch from a UIU address', async ({ page }) => {
+  await reachProgrammeStep(page, newServer(), 'tsample2410001@bscse.uiu.ac.bd', 'cse');
+  await expect(page.getByLabel('Programme', { exact: true })).toHaveValue('cse');
+  await expect(page.getByLabel(/Intake batch/)).toHaveValue('241');
+  await expect(page.getByLabel('Curriculum', { exact: true })).toHaveValue('spring-2023-to-spring-2026');
+  await expect(page.getByLabel('Which trimester are you in now?')).toHaveValue('9');
+});
+
+test('a domain that is not the degree short name still names the programme', async ({ page }) => {
+  await reachProgrammeStep(page, newServer(), 'tsample2430001@baeng.uiu.ac.bd', 'english');
+  await expect(page.getByLabel('Programme', { exact: true })).toHaveValue('english');
+  await expect(page.getByLabel(/Intake batch/)).toHaveValue('243');
+});
+
+test('MBA and EMBA share a domain, so the student chooses the programme', async ({ page }) => {
+  await reachProgrammeStep(page, newServer(), 'tsample2630001@mba.uiu.ac.bd', 'mba');
+  await expect(page.getByLabel('Programme', { exact: true })).toHaveValue('');
+});
+
 test('sign in with a username, in any case; a wrong password and an unknown name get the same answer', async ({ page }) => {
   const s = newServer();
   const u = addUser(s, 'bkhan231044@bseee.uiu.ac.bd', 'test only username river');

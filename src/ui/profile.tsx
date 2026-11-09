@@ -2,7 +2,7 @@ import { markWhatsNewSeen } from './whatsNew';
 import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CATALOG, CURRENT_TRIMESTER_CODE, DEFAULT_TRIMESTER_ID, latestCalendar, nowIso, saveProfile } from '../db/repo';
-import { allDepartments, calendarIdFor, curriculumForIntake, findDepartment, programmeForEmail, termPlan, type Department } from '../engine/catalog';
+import { allDepartments, calendarIdFor, curriculumForIntake, findDepartment, intakeForEmail, programmeForEmail, termPlan, type Department } from '../engine/catalog';
 import { formatRange } from '../engine/dates';
 import { ordinal, termGlance, type TermGlance } from '../engine/encourage';
 import { greetName, intakeForTerm, intakeName, intakeOptions, maxTerm, normalizeStudentId, startedBeforeBatch, termsSince, validateProfile, type Profile, type ProfileErrors } from '../engine/profile';
@@ -44,16 +44,27 @@ function Labelled({ label, error, hint, optional, children }: { label: string; e
 
 type Draft = Pick<Profile, 'name' | 'greetingName' | 'departmentId' | 'curriculumId' | 'termNumber' | 'studentId' | 'intake'>;
 
+/** The batch a student address gives, with what it decides; nothing when this programme doesn't offer that batch. */
+function batchFromEmail(dept: Department, email: string) {
+  const intake = intakeForEmail(CATALOG, email);
+  const semester = dept.calendar === 'pharmacy';
+  if (!intake || !intakeOptions(CURRENT_TRIMESTER_CODE, semester, maxTerm(dept)).includes(intake)) return undefined;
+  return { intake, termNumber: termsSince(intake, CURRENT_TRIMESTER_CODE, semester), curriculumId: curriculumForIntake(dept, intake, CURRENT_TRIMESTER_CODE) ?? dept.curricula[0]?.id };
+}
+
 function useDraft(p: Profile | null | undefined, email?: string) {
-  // A UIU student address names the programme (@bscse.uiu.ac.bd → BSCSE); its current curriculum comes with it.
-  const fromEmail = !p && email ? findDepartment(CATALOG, programmeForEmail(CATALOG, email)?.id ?? '') : undefined;
+  // A UIU student address names the programme (@bscse.uiu.ac.bd → BSCSE) and the batch, which picks the curriculum and
+  // the current term. A domain two programmes share (@mba: MBA and EMBA) is left for the student to choose.
+  const found = !p && email ? programmeForEmail(CATALOG, email) : undefined;
+  const fromEmail = found && !found.shared ? findDepartment(CATALOG, found.id) : undefined;
+  const batch = fromEmail && email ? batchFromEmail(fromEmail, email) : undefined;
   return useState<Draft>({
     name: p?.name ?? '',
     greetingName: p?.greetingName ?? '',
     departmentId: p?.departmentId ?? fromEmail?.id ?? '',
-    intake: p?.intake,
-    curriculumId: p?.curriculumId ?? fromEmail?.curricula[0]?.id,
-    termNumber: p?.termNumber,
+    intake: p?.intake ?? batch?.intake,
+    curriculumId: p?.curriculumId ?? batch?.curriculumId ?? fromEmail?.curricula[0]?.id,
+    termNumber: p?.termNumber ?? batch?.termNumber,
     studentId: p?.studentId ?? '',
   });
 }

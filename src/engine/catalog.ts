@@ -144,19 +144,34 @@ export function curriculumForIntake(dept: Pick<Department, 'curricula'>, intake:
   return (dated.find((d) => d.r && i >= d.r[0] && i <= d.r[1]) ?? dated.find((d) => !d.r))?.c.id;
 }
 
-/** Student email domains confirmed on UIU's IT pages; the rest follow the same rule but aren't confirmed. */
-const CONFIRMED_DOMAINS = new Set(['bscse', 'bsds', 'bsce']);
+/** Student email domains seen on real UIU addresses or IT pages; the rest follow the same rule but aren't confirmed. */
+const CONFIRMED_DOMAINS = new Set(['bscse', 'bsds', 'bsce', 'bba', 'bba-ais', 'baeng', 'bseco', 'bseee', 'bsseds', 'bssmsj', 'bpharm', 'bsbge', 'mba', 'mscse', 'mseco']);
+/** Domains that aren't the degree's short name. */
+const DOMAIN_PROGRAMMES: Record<string, string> = { 'bba-ais': 'bba-ais', baeng: 'english' };
+/** Domains more than one programme uses: EMBA students have @mba addresses too, so the student has to say which. */
+const SHARED_DOMAINS = new Set(['mba']);
 
 /**
  * The programme a UIU student address points to: <name><digits>@<degree abbreviation>.uiu.ac.bd, e.g.
- * "@bscse.uiu.ac.bd" → BSCSE. Faculty addresses (@cse.uiu.ac.bd) and unknown domains give undefined.
+ * "@bscse.uiu.ac.bd" → BSCSE. Faculty addresses (@cse.uiu.ac.bd) and unknown domains give undefined. `shared` means
+ * the domain also serves another programme, so `id` is only the likeliest one.
  */
-export function programmeForEmail(c: Catalog, email: string): { id: string; confirmed: boolean } | undefined {
+export function programmeForEmail(c: Catalog, email: string): { id: string; confirmed: boolean; shared?: true } | undefined {
   const m = /@([a-z0-9-]+)\.uiu\.ac\.bd$/i.exec(email.trim());
   if (!m) return undefined;
   const domain = m[1]!.toLowerCase();
-  const dept = allDepartments(c).find((d) => d.program && !/\s/.test(d.program) && d.program.toLowerCase().replace(/[^a-z]/g, '') === domain);
-  return dept ? { id: dept.id, confirmed: CONFIRMED_DOMAINS.has(domain) } : undefined;
+  const alias = DOMAIN_PROGRAMMES[domain];
+  const dept = allDepartments(c).find((d) => (alias ? d.id === alias : d.program && !/\s/.test(d.program) && d.program.toLowerCase().replace(/[^a-z]/g, '') === domain));
+  return dept ? { id: dept.id, confirmed: CONFIRMED_DOMAINS.has(domain), ...(SHARED_DOMAINS.has(domain) ? { shared: true as const } : {}) } : undefined;
+}
+
+/**
+ * The intake batch in a UIU student address. The digits are the batch (3) then the serial: 4 digits on recent addresses,
+ * 3 on older ones ("name241001@…" and "name2410001@…" are both Spring 2024). Not the "last 6 ID digits", as was assumed.
+ */
+export function intakeForEmail(c: Catalog, email: string): string | undefined {
+  if (!programmeForEmail(c, email)) return undefined;
+  return /^[a-z.]+(\d{2}[1-3])\d{3,4}@/i.exec(email.trim())?.[1];
 }
 
 /** Whether an address is a UIU one (uiu.ac.bd or any of its subdomains). */
