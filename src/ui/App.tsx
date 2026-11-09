@@ -182,6 +182,13 @@ export function App() {
   useEffect(() => setDesktopDay(null), [route]);
   // A new page (or the app right after first-run setup) opens at its top.
   const hasProfile = !!data.profile;
+  // The opened data reaches the screen a moment after the key is ready: without this the setup screen flashes on every open.
+  const [keySettled, setKeySettled] = useState(false);
+  useEffect(() => {
+    if (account.keyState !== 'ready') return setKeySettled(false);
+    const t = setTimeout(() => setKeySettled(true), 500);
+    return () => clearTimeout(t);
+  }, [account.keyState]);
   useEffect(() => {
     scrollTo(0, 0);
   }, [route, hasProfile]);
@@ -285,6 +292,8 @@ export function App() {
   const keyPending = account.keyState === 'loading' || account.keyState === 'unlock' || account.keyState === 'error' || (account.keyState === 'none' && !(account.profile && !account.profile.setupComplete));
   if (account.configured && account.user && account.student && keyPending && !isPublic)
     return account.keyState === 'unlock' ? <UnlockScreen /> : <KeyWaitScreen failed={account.keyState === 'error'} onRetry={account.retryKey} />;
+  if (account.configured && account.user && account.student && account.keyState === 'ready' && !data.profile && !keySettled && !isPublic)
+    return <KeyWaitScreen failed={false} onRetry={account.retryKey} />;
   // A new data key's recovery code, once (a device holding another student's data asks about that first).
   if (account.recoveryCode && account.keyState === 'ready' && account.sync.state !== 'otherAccount' && !isPublic) return <RecoveryCodeScreen />;
   if (needsSetup && !isPublic)
