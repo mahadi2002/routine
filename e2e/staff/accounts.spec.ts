@@ -95,6 +95,16 @@ test('sign in with email and password; a wrong password says so', async ({ page 
   await expect(page.getByRole('dialog', { name: 'Set a password' })).toHaveCount(0);
 });
 
+test('signing in opens Today, even when the last session ended on Settings', async ({ page }) => {
+  await mockAuth(page);
+  await page.goto('/#/settings');
+  await page.getByLabel('Email').fill('student@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('blue river stone');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/#\/today$/);
+});
+
 test('create an account: a UIU email, at least 10 characters with a strength hint, then confirm by email', async ({ page }) => {
   const calls = await mockAuth(page);
   await page.goto('/');
