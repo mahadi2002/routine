@@ -2,6 +2,20 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-09m",
+      "title": "Your offline changes are safe",
+      "items": [
+        {
+          "kind": "fix",
+          "text": "Changes you make offline are no longer lost when a device signs out by itself.",
+          "was": "A device left unused for a day could sign out before your offline changes were saved.",
+          "now": "রুটিন saves them first, and stays signed in until it can.",
+          "href": "#/tasks",
+          "link": "Open Tasks"
+        }
+      ]
+    },
+    {
       "id": "2026-11-09l",
       "title": "Signing in opens Today",
       "items": [
