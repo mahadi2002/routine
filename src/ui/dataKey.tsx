@@ -14,6 +14,18 @@ export function UnlockScreen() {
   const [secret, setSecret] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [emailed, setEmailed] = useState(false);
+  async function sendLink() {
+    const email = a.user?.email;
+    if (!email) return;
+    setError(null);
+    try {
+      await a.sendPasswordReset(email);
+      setEmailed(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!secret.trim()) return setError('Enter your password or your recovery code.');
@@ -34,7 +46,7 @@ export function UnlockScreen() {
         <Icon icon={LockKeyhole} size={40} />
         <h1 className="h1">Unlock your data</h1>
         <p className="muted wrap-safe">
-          Your routine is encrypted so that only you can read it, not even রুটিন’s server. On this device, unlock it once with your password or the recovery code you
+          Your routine is encrypted before it’s saved. On this device, unlock it once with your password or the recovery code you
           saved.
         </p>
       </header>
@@ -50,10 +62,16 @@ export function UnlockScreen() {
         <button type="submit" className="btn btn-primary self-start" disabled={busy}>
           <Icon icon={KeyRound} /> {busy ? 'Unlocking…' : 'Unlock'}
         </button>
-        <p className="small muted wrap-safe">
-          Signed in with Google or an email link? Set a password in Settings, so you can unlock with it instead of the code. Lost both? Your encrypted data can’t be
-          recovered by anyone.
-        </p>
+        <p className="small muted wrap-safe">Forgot your password and lost your recovery code? We’ll email you a link that opens your data and lets you choose a new password.</p>
+        {emailed ? (
+          <p role="status" className="small wrap-safe">
+            Check your email and open the link on this device.
+          </p>
+        ) : (
+          <button type="button" className="btn self-start" onClick={() => void sendLink()}>
+            Email me a recovery link
+          </button>
+        )}
       </form>
     </main>
   );
@@ -72,8 +90,8 @@ export function RecoveryCodeScreen() {
         <Icon icon={KeyRound} size={40} />
         <h1 className="h1">Save your recovery code</h1>
         <p className="muted wrap-safe">
-          Your data is now encrypted so that only you can read it. If you forget your password, or sign in with Google or an email link on a new device, this code
-          unlocks it. Nobody else can recover it for you, not even রুটিন.
+          Your data is now encrypted. If you forget your password, or sign in with Google on a new device, this code unlocks it. You can also get back in with a link
+          sent to your email.
         </p>
       </header>
       <section className="card pad flex flex-col gap-3" aria-label="Your recovery code">
