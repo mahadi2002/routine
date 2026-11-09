@@ -43,12 +43,9 @@ test('the server only holds sealed data; the password unlocks it on a new device
   const kept = await phone.evaluate(() => Object.keys(localStorage).map((k) => localStorage.getItem(k) ?? '').join('\n'));
   expect(kept).not.toContain(code);
   expect(kept).not.toContain(code.replace(/-/g, ''));
-  // It stays until the student says it's saved, also across a reload (which locks the data again: unlock first).
+  // It stays until the student says it's saved, also across a reload.
   await expect(phone.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await phone.reload();
-  await expect(phone.getByRole('heading', { name: 'Unlock your data' })).toBeVisible();
-  await phone.getByLabel('Password or recovery code').fill(PASSWORD);
-  await phone.getByRole('button', { name: 'Unlock' }).click();
   await expect(phone.getByTestId('recovery-code')).toHaveText(code);
   await phone.getByRole('checkbox', { name: /saved my recovery code/ }).check();
   await phone.getByRole('button', { name: 'Continue' }).click();
@@ -76,12 +73,9 @@ test('the server only holds sealed data; the password unlocks it on a new device
   await expect(laptop.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible();
   await expect(laptop.getByRole('heading', { name: 'Unlock your data' })).toHaveCount(0);
 
-  // Unlock on each open: a reload locks the data on this device again; the password opens it.
+  // Unlocked once per device: coming back doesn't ask again.
   await laptop.reload();
-  await expect(laptop.getByRole('heading', { name: 'Unlock your data' })).toBeVisible();
-  await expect(laptop.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
-  await laptop.getByLabel('Password or recovery code').fill(PASSWORD);
-  await laptop.getByRole('button', { name: 'Unlock' }).click();
+  await expect(laptop.getByRole('heading', { name: 'Unlock your data' })).toHaveCount(0);
   await expect(laptop.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible();
   // Nothing readable is kept in the browser's storage: the old database is gone and the vault is sealed.
   const stored = await laptop.evaluate(async () => {
@@ -96,10 +90,46 @@ test('the server only holds sealed data; the password unlocks it on a new device
   await lab.addInitScript((ses) => localStorage.setItem('sb-127-auth-token', JSON.stringify(ses)), session(s, u));
   await lab.goto('/');
   await expect(lab.getByRole('heading', { name: 'Unlock your data' })).toBeVisible();
+  // Lost both? A link to the account's email is offered.
+  await lab.getByRole('button', { name: 'Email me a recovery link' }).click();
+  await expect(lab.getByText('Check your email and open the link on this device.')).toBeVisible();
   await lab.getByLabel('Password or recovery code').fill('AAAAA-BBBBB-CCCCC-DDDDD-EEEEE');
   await lab.getByRole('button', { name: 'Unlock' }).click();
   await expect(lab.getByText('That password or recovery code doesn’t unlock your data.')).toBeVisible();
   await lab.getByLabel('Password or recovery code').fill(code.toLowerCase().replace(/-/g, ' '));
   await lab.getByRole('button', { name: 'Unlock' }).click();
   await expect(lab.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible();
+
+  // It stays open on this device until the student signs out, and signing out removes the kept key.
+  await lab.reload();
+  await expect(lab.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible();
+  const keptKeys = () =>
+    lab.evaluate(
+      () =>
+        new Promise<number>((resolve, reject) => {
+          const r = indexedDB.open('routine-device-keys', 1);
+          r.onerror = () => reject(r.error);
+          r.onsuccess = () => {
+            const c = r.result.transaction('keys').objectStore('keys').count();
+            c.onerror = () => reject(c.error);
+            c.onsuccess = () => {
+              r.result.close();
+              resolve(c.result);
+            };
+          };
+        }),
+    );
+  expect(await keptKeys()).toBe(1);
+  await lab.goto('/#/settings');
+  await lab.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await lab.getByRole('button', { name: 'Sign out, keep data on this device' }).click();
+  await expect.poll(keptKeys).toBe(0);
+
+  // A session from a link in the account's email opens the data with no password or code.
+  s.emailProof = true;
+  const home = await freshPage(browser, s);
+  await home.addInitScript((ses) => localStorage.setItem('sb-127-auth-token', JSON.stringify(ses)), session(s, u));
+  await home.goto('/');
+  await expect(home.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible();
+  await expect(home.getByRole('heading', { name: 'Unlock your data' })).toHaveCount(0);
 });

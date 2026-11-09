@@ -26,6 +26,12 @@ async function as<T>(user: string, fn: (q: PGlite['query']) => Promise<T>): Prom
     return fn(tx.query.bind(tx) as PGlite['query']);
   });
 }
+test('no signed-in student can read or write the recovery copies', async () => {
+  await db.query(`insert into public.key_escrow (user_id, sealed) values ($1, 'x')`, [ALICE]);
+  await expect(as(ALICE, (q) => q(`select * from public.key_escrow`))).rejects.toThrow(/permission denied/);
+  await expect(as(BOB, (q) => q(`insert into public.key_escrow (user_id, sealed) values ($1, 'y')`, [BOB]))).rejects.toThrow(/permission denied/);
+});
+
 const push = (q: PGlite['query'], data: unknown, at = '2026-11-08T10:00:00Z') =>
   q(`select * from public.push_records($1::jsonb)`, [JSON.stringify([{ tbl: 'tasks', id: 't1', data, deleted: false, updated_at: at }])]);
 

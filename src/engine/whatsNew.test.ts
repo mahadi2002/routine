@@ -8,7 +8,7 @@ const e = (id: string): WhatsNewEntry => ({ id, title: `TEST ${id}`, items: [{ k
 describe("what's new", () => {
   test('the shipped list is valid, and every in-app link goes to a real page', () => {
     expect(whatsNewProblems(ENTRIES)).toEqual([]);
-    const routes = ['today', 'week', 'month', 'trimester', 'courses', 'tasks', 'profile', 'calculator', 'marks', 'export', 'settings', 'reports', 'degree'];
+    const routes = ['today', 'week', 'month', 'trimester', 'courses', 'tasks', 'profile', 'calculator', 'marks', 'export', 'settings', 'reports', 'degree', 'privacy'];
     for (const i of ENTRIES.flatMap((x) => x.items)) if (i.href) expect(routes).toContain(i.href.slice(2));
   });
   test('only entries newer than the last seen, newest first; nothing seen means all', () => {
