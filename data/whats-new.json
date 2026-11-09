@@ -2,7 +2,7 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
-      "id": "2026-11-09c",
+      "id": "2026-11-09e",
       "title": "Your data is safer if you forget your password",
       "items": [
         {
@@ -26,6 +26,42 @@
       ]
     },
     {
+      "id": "2026-11-09d",
+      "title": "Quicker setup",
+      "items": [
+        {
+          "kind": "better",
+          "text": "Setup now reads your programme and batch from your UIU email.",
+          "now": "Check that they're right and change them if not. MBA and EMBA students choose their programme, since both use the same email address."
+        }
+      ]
+    },
+    {
+      "id": "2026-11-09b",
+      "title": "A fresh look for রুটিন",
+      "items": [
+        {
+          "kind": "better",
+          "text": "Today now puts your current class front and centre.",
+          "now": "A bold card shows the class, its room and how many minutes are left."
+        },
+        {
+          "kind": "better",
+          "text": "The degree audit shows your progress at a glance.",
+          "now": "A ring shows how much of your degree is done, and each requirement has its own bar.",
+          "href": "#/degree",
+          "link": "Open your degree"
+        },
+        {
+          "kind": "new",
+          "text": "You can choose whether to get announcements by email.",
+          "now": "Change it in Settings, under your account.",
+          "href": "#/settings",
+          "link": "Open Settings"
+        }
+      ]
+    },
+    {
       "id": "2026-11-09",
       "title": "No more unlocking every time",
       "items": [
@@ -40,6 +76,12 @@
           "kind": "better",
           "text": "রুটিন stays open and signed in on your device.",
           "now": "You unlock your data once on each device, and it stays open until you sign out. Your routine is still encrypted, so keep your phone or laptop locked."
+        },
+        {
+          "kind": "fix",
+          "text": "Deadlines on Today line up properly.",
+          "was": "Some deadlines showed how long was left above the title and others beside it.",
+          "now": "Every deadline has the same layout, with the time left in its own column."
         }
       ]
     },

@@ -15,6 +15,7 @@ import { TwoFactorGate } from '../twoFactor';
 import { Dialog, Field, useTabs, useToast } from '../components';
 import { ViewHeader } from './shared';
 import { TemplatesPanel } from './staffTemplates';
+import { EmailPanel } from './staffEmail';
 import { ReportsPanel } from './staffReports';
 import { CatalogPanel } from './staffCatalog';
 import { ExamRoutinePanel, OfferedPanel } from './staffRoutines';
@@ -76,6 +77,7 @@ export default function AdminView() {
     ...(staff.role !== 'rep' ? [{ id: 'inbox', label: 'Inbox' }] : []),
     ...(has('content') ? [{ id: 'content', label: 'Content' }] : []),
     ...(people.length ? [{ id: 'people', label: 'People' }] : []),
+    { id: 'email', label: 'Email' },
     ...(staff.role === 'super_admin' ? [{ id: 'site', label: 'Site' }] : []),
     { id: 'audit', label: 'Audit log' },
   ] as { id: ConsoleSection; label: string }[];
@@ -97,14 +99,16 @@ export default function AdminView() {
         client && <TwoFactorGate client={client} onVerified={account.refreshStaff} reason="staff" />
       ) : (
         <>
-          <div {...tabProps.list} aria-label="Staff sections" className="flex flex-wrap gap-1.5">
+          <div className="staff-layout">
+          <div {...tabProps.list} aria-label="Staff sections" className="staff-tabs no-print">
             {tabs.map((t) => (
-              <button key={t.id} type="button" {...tabProps.tab(t.id)} className={`btn ${tab === t.id ? 'btn-primary' : ''}`} onClick={() => setTab(t.id)}>
+              <button key={t.id} type="button" {...tabProps.tab(t.id)} className="staff-tab" onClick={() => setTab(t.id)}>
                 {t.label}
               </button>
             ))}
           </div>
           <div {...tabProps.panel} className="flex min-w-0 flex-col gap-[var(--space)] outline-none">
+            {tab === 'email' && client && <EmailPanel client={client} role={staff.role} />}
             {tab === 'overview' && client && <OverviewPanel client={client} onGo={go} />}
             {tab === 'overview' && client && staff.role !== 'rep' && <UsagePanel client={client} />}
             {tab === 'academic' && (
@@ -150,6 +154,7 @@ export default function AdminView() {
             )}
             {tab === 'site' && client && <SitePanel client={client} />}
             {tab === 'audit' && client && <AuditLog client={client} />}
+          </div>
           </div>
         </>
       )}

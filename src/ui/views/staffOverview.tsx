@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { staffOverview, type Overview } from '../../sync/staffAdmin';
 
-export type ConsoleSection = 'overview' | 'academic' | 'inbox' | 'content' | 'people' | 'site' | 'audit';
+export type ConsoleSection = 'overview' | 'academic' | 'inbox' | 'content' | 'people' | 'email' | 'site' | 'audit';
 
 interface Item {
   key: keyof Overview;

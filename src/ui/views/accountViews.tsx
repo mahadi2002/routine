@@ -521,6 +521,7 @@ export function AccountSection() {
 
   return (
     <section className="card pad flex flex-col gap-3" aria-labelledby="s-account">
+      <EmailChoice />
       <h2 id="s-account" className="h2">
         Account and sync
       </h2>
@@ -753,5 +754,30 @@ function TwoFactorSection() {
         </>
       )}
     </section>
+  );
+}
+
+/** Whether this student gets announcements from রুটিন's staff by email. Account emails (sign-in, reset) always go. */
+function EmailChoice() {
+  const a = useAccount();
+  const uid = a.user?.id;
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!uid || a.staff) return;
+    void getClient()
+      .then((c) => c.from('email_opt_outs').select('user_id').eq('user_id', uid).maybeSingle())
+      .then(({ data, error }) => setOn(error ? null : !data), () => setOn(null));
+  }, [uid, a.staff]);
+  if (!uid || a.staff || on === null) return null;
+  const change = async (next: boolean) => {
+    const c = await getClient();
+    const { error } = next ? await c.from('email_opt_outs').delete().eq('user_id', uid) : await c.from('email_opt_outs').insert({ user_id: uid });
+    if (!error) setOn(next);
+  };
+  return (
+    <label className="flex min-h-[var(--tap)] items-center gap-2">
+      <input type="checkbox" checked={on} onChange={(e) => void change(e.target.checked)} />
+      Send me announcements by email
+    </label>
   );
 }

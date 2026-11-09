@@ -184,7 +184,7 @@ function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISOD
         setTouchX(null);
       }}
     >
-      <ViewHeader title="Week" sub={weekLabel(shownDays(days, items))}>
+      <ViewHeader title="Week" quietTitle sub={weekLabel(shownDays(days, items))}>
         <button type="button" className="btn" aria-label="Previous week" onClick={() => setAnchor(addDays(anchor, -7))}>
           <Icon icon={ChevronLeft} />
         </button>
