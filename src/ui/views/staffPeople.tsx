@@ -21,6 +21,7 @@ import {
   type Removal,
 } from '../../sync/staffAdmin';
 import { useAccount } from '../account';
+import { downloadBlob } from '../download';
 import { Dialog, Field, useToast } from '../components';
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'medium' }) : 'never');
@@ -85,7 +86,7 @@ export function AccountsPanel({ client }: { client: SupabaseClient }) {
         <h2 id="people-h" className="h2">
           Student accounts
         </h2>
-        <p className="small muted">Account details only. Students’ routines are encrypted with their own key, so nobody on staff can read them. Opening an account is noted in the audit log.</p>
+        <p className="small muted">Account details only. Students’ routines are encrypted; only the super admin can open one, from the account page. Opening an account is noted in the audit log.</p>
         <form
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
@@ -447,7 +448,7 @@ function PersonDialog({ client, id, onClose, onChanged }: { client: SupabaseClie
                 type="button"
                 className="btn"
                 onClick={() => {
-                  if (!confirm(`Send ${p.email} the usual password reset email? After choosing a new password they need their recovery code (or their old password) to open their encrypted data.`)) return;
+                  if (!confirm(`Send ${p.email} the usual password reset email? The link also lets them back into their encrypted data.`)) return;
                   void sendPasswordReset(client, p.user_id).then(
                     (to) => done(`Password reset email sent to ${to}.`),
                     (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
@@ -456,6 +457,24 @@ function PersonDialog({ client, id, onClose, onChanged }: { client: SupabaseClie
               >
                 Send a password reset email
               </button>
+              {isOwner && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    const reason = prompt(`Why do you need ${p.email}'s data? This is written to the audit log.`);
+                    if (!reason) return;
+                    setError(null);
+                    void client.functions.invoke<{ tables?: unknown; error?: string }>('key-escrow', { body: { action: 'staff_export', user_id: p.user_id, reason } }).then(({ data, error: e }) => {
+                      if (e || !data?.tables) return setError(data?.error ?? 'Couldn’t open this student’s data.');
+                      downloadBlob(new Blob([JSON.stringify(data.tables, null, 2)], { type: 'application/json' }), `routine-data-${p.user_id}.json`);
+                      done('Downloaded. This was written to the audit log.');
+                    });
+                  }}
+                >
+                  Download this student’s data
+                </button>
+              )}
               {p.username && (
                 <button type="button" className="btn" onClick={() => setMode('release')}>
                   Release @{p.username}

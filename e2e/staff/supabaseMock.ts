@@ -39,6 +39,8 @@ export interface Server {
   dataKeys: Map<string, { by_password: unknown; by_recovery: unknown }>;
   /** The key-escrow function's copies by user id, and whether the session counts as proven by an email link. */
   escrow: Map<string, string>;
+  /** A password sign-in counts as proof for recovering the key, like an email link. */
+  passwordProof?: boolean;
   emailProof: boolean;
 }
 export interface Profile {
@@ -163,6 +165,7 @@ export async function install(target: Page | BrowserContext, s: Server) {
           log(400);
           return err(route, 400, 'email_not_confirmed', 'Email not confirmed');
         }
+        s.passwordProof = true;
         log(200, u.id);
         return route.fulfill({ json: session(s, u) });
       }
@@ -345,7 +348,7 @@ export async function install(target: Page | BrowserContext, s: Server) {
         return route.fulfill({ json: { saved: true } });
       }
       const key = s.escrow.get(uid);
-      if (!s.emailProof || !key) {
+      if (!(s.emailProof || s.passwordProof) || !key) {
         log(403, uid);
         return route.fulfill({ status: 403, json: { error: 'open the link in your email first' } });
       }

@@ -431,11 +431,13 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
             // The password was changed elsewhere without re-locking: ask for the recovery code.
           }
         }
-        // Signed in from a link in their email: that proves who they are, so no password or code is needed.
+        // Just signed in with their password or a link in their email: that proves who they are, so no code is needed.
         const byEmail = await recoverByEmail(client);
         if (byEmail) {
           sessionKey.current = byEmail;
           await openWithKey(user.id, byEmail);
+          // Signed in with a password that no longer had a locked copy of the key: it opens the data from now on.
+          if (pw) await client.from('data_keys').update({ by_password: await wrapDataKey(byEmail, pw), updated_at: new Date().toISOString() }).eq('user_id', user.id);
           pendingPassword.current = null;
           if (live) setKeyState('ready');
           return;
@@ -610,8 +612,18 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         let byCode = false;
         if (keys.by_password) k = await unwrapDataKey(keys.by_password, secret, true).catch(() => null);
         if (!k) {
-          k = await unwrapDataKey(keys.by_recovery, normalizeRecoveryCode(secret), true);
-          byCode = true;
+          try {
+            k = await unwrapDataKey(keys.by_recovery, normalizeRecoveryCode(secret), true);
+            byCode = true;
+          } catch (wrong) {
+            // Not the locked copies: it may still be the current account password. One password opens both.
+            if (!user.email) throw wrong;
+            const { error: signInError } = await client.auth.signInWithPassword({ email: user.email, password: secret });
+            if (signInError) throw wrong;
+            k = await recoverByEmail(client);
+            if (!k) throw wrong;
+            await client.from('data_keys').update({ by_password: await wrapDataKey(k, secret), updated_at: new Date().toISOString() }).eq('user_id', user.id);
+          }
         }
         sessionKey.current = k;
         await openWithKey(user.id, k);
