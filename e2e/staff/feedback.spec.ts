@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, saveRecoveryCodeWhenAsked, test, unlockWhenAsked } from '../test';
+import { expect, saveRecoveryCodeWhenAsked, test, unlockWhenAsked, keepDeviceCopy } from '../test';
 import { addUser, install, newServer, type Server } from './staffMock';
 
 /**
@@ -56,6 +56,7 @@ async function asStaff(page: Page, s: Server, who: { email: string; password: st
 }
 
 test('a student reports a bug with a screenshot; an admin replies and resolves it; the student sees it', async ({ page, browser }) => {
+  await keepDeviceCopy(page);
   const s = server();
   let alerts = 0;
   page.on('dialog', (d) => {

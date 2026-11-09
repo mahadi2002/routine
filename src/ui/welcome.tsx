@@ -74,7 +74,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: 'Is রুটিন made by UIU?', a: 'No. It’s an unofficial student project and isn’t affiliated with the university. It uses UIU’s published academic calendar and curricula.' },
   { q: 'Does it cost anything?', a: 'No. It’s free to use.' },
   { q: 'Who can use it?', a: 'UIU students: undergraduate and graduate (trimesters) and B.Pharm (semesters). You sign up with your UIU email.' },
-  { q: 'Can anyone else see my routine?', a: 'Your routine is encrypted on your device before it’s saved. A protected copy of your key is kept so you never lose your data if you forget your password, and only you and the রুটিন super admin can open it. Every time the super admin does, it’s logged. The privacy page explains how.' },
+  { q: 'Can anyone else see my routine?', a: 'Your routine is stored with your account so it’s there on every device. Other students can’t see it. The রুটিন super admin can download it when needed, and each time is logged. The privacy page explains how.' },
   { q: 'Do I need to install anything?', a: 'No. It works in your browser on any phone or laptop. You can also add it to your home screen to open it like an app.' },
 ];
 
@@ -163,7 +163,7 @@ export function Welcome() {
                 <h2 id="welcome-local" className="h2">
                   Your routine is still on this device
                 </h2>
-                <p className="small wrap-safe">It’s encrypted. Sign in, then unlock it with your password or recovery code.</p>
+                <p className="small wrap-safe">Sign in and it opens.</p>
               </section>
             )}
             {hasLocal && (
@@ -256,8 +256,8 @@ export function Welcome() {
                 <Icon icon={LockKeyhole} size={20} />
               </span>
               <span className="small muted wrap-safe">
-                <span className="block font-semibold text-[var(--text)]">Encrypted on your device</span>
-                Your courses, tasks and marks are encrypted before they’re saved. Forget your password? A link to your email gets you back in.
+                <span className="block font-semibold text-[var(--text)]">Saved with your account</span>
+                Your courses, tasks and marks come back when you sign in, on any device. Forget your password? A link to your email gets you back in.
               </span>
             </li>
             <li className="flex min-w-0 gap-3">

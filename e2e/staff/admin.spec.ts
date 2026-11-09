@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test';
-import { completeProfileWhenAsked, expect, saveRecoveryCodeWhenAsked, test, unlockWithSavedCodeWhenAsked } from '../test';
+import { completeProfileWhenAsked, expect, saveRecoveryCodeWhenAsked, test, unlockWithSavedCodeWhenAsked, keepDeviceCopy } from '../test';
 import { readFileSync } from 'node:fs';
 import { audit } from '../audit';
 
@@ -179,6 +179,7 @@ test('a draft is revised, approved by the super admin, and the app picks up the 
   const { rows } = mockSupabase(page, { ...OWNER });
   // A student signed in on another device already has the current version.
   const studentPage = await (await browser.newContext({ baseURL: test.info().project.use.baseURL })).newPage();
+  await keepDeviceCopy(studentPage);
   await saveRecoveryCodeWhenAsked(studentPage);
   await unlockWithSavedCodeWhenAsked(studentPage);
   await studentPage.clock.setFixedTime(NOW);

@@ -1,60 +1,41 @@
-import 'fake-indexeddb/auto';
 import { describe, expect, test } from 'vitest';
-import { RoutineDB } from '../db/db';
-import { saveCourse, seed } from '../db/repo';
-import { course } from '../engine/test-helpers';
-import { isSealed, newDataKey } from './crypto';
-import { MemoryServer } from './memoryBackend';
+import { newDataKey, seal } from './crypto';
 import { sealedBackend } from './sealedBackend';
-import { syncOnce } from './sync';
+import type { PushRow, RemoteRow, SyncBackend } from './sync';
 
-const U = 'user-1';
-let n = 0;
-async function device() {
-  const db = new RoutineDB(`sealed-${++n}-${Math.random()}`);
-  await seed(db);
-  return db;
+const row = (id: string, data: unknown): RemoteRow => ({ tbl: 'tasks', id, data, deleted: false, updated_at: '2026-11-01T00:00:00.000Z', rev: 1 });
+
+function server(rows: RemoteRow[]) {
+  const pushed: PushRow[] = [];
+  const inner: SyncBackend = {
+    push: async (r) => (pushed.push(...r), r.map((x) => ({ ...x, rev: 2 }))),
+    pull: async () => rows,
+  };
+  return { inner, pushed };
 }
 
-describe('end-to-end encrypted sync', () => {
-  test("the server only ever holds sealed bodies, and the student's other device reads them", async () => {
-    const server = new MemoryServer();
-    const key = await newDataKey();
-    const phone = await device();
-    const laptop = await device();
-    await saveCourse(phone, course({ id: 'c1', code: 'CSE 1111', title: 'TEST Structured Programming' }));
-    await syncOnce(phone, sealedBackend(server.backendFor(U), key), U);
-
-    const stored = server.rowsOf(U).filter((r) => !r.deleted);
-    expect(stored.length).toBeGreaterThan(0);
-    expect(stored.every((r) => isSealed(r.data))).toBe(true);
-    expect(JSON.stringify(stored)).not.toContain('Structured Programming');
-
-    await syncOnce(laptop, sealedBackend(server.backendFor(U), key), U);
-    expect((await laptop.courses.get('c1'))?.title).toBe('TEST Structured Programming');
+describe('moving off encryption', () => {
+  test('new data is sent as it is', async () => {
+    const { inner, pushed } = server([]);
+    await sealedBackend(inner, null).push([{ tbl: 'tasks', id: 'a', data: { title: 'TEST' }, deleted: false, updated_at: 'now' }]);
+    expect(pushed[0]!.data).toEqual({ title: 'TEST' });
   });
 
-  test('rows saved before encryption are read as they are, then re-saved sealed', async () => {
-    const server = new MemoryServer();
-    const before = await device();
-    await saveCourse(before, course({ id: 'c2', code: 'EEE 2101', title: 'TEST Circuits' }));
-    // An older app version: plain sync.
-    await syncOnce(before, server.backendFor(U), U);
-    expect(server.rowsOf(U).some((r) => JSON.stringify(r.data).includes('TEST Circuits'))).toBe(true);
-
+  test('old sealed rows are opened and saved back plain', async () => {
     const key = await newDataKey();
-    const after = await device();
-    const api = sealedBackend(server.backendFor(U), key);
-    await syncOnce(after, api, U);
-    expect((await after.courses.get('c2'))?.title).toBe('TEST Circuits');
-    expect(api.plain.size).toBeGreaterThan(0);
-    const resealed = await api.resealPlain(new Date(Date.now() + 60_000).toISOString());
-    expect(resealed).toBeGreaterThan(0);
-    expect(server.rowsOf(U).filter((r) => !r.deleted).every((r) => isSealed(r.data))).toBe(true);
-    expect(JSON.stringify(server.rowsOf(U))).not.toContain('TEST Circuits');
-    // And it still reads back.
-    const third = await device();
-    await syncOnce(third, sealedBackend(server.backendFor(U), key), U);
-    expect((await third.courses.get('c2'))?.title).toBe('TEST Circuits');
+    const { inner, pushed } = server([row('a', await seal(key, { title: 'TEST' })), row('b', { title: 'already plain' })]);
+    const api = sealedBackend(inner, key);
+    const got = await api.pull(0, 100);
+    expect(got.map((r) => r.data)).toEqual([{ title: 'TEST' }, { title: 'already plain' }]);
+    expect(api.converted.size).toBe(1);
+    expect(await api.convert('2026-11-09T00:00:00.000Z')).toBe(1);
+    expect(pushed).toEqual([{ tbl: 'tasks', id: 'a', data: { title: 'TEST' }, deleted: false, updated_at: '2026-11-09T00:00:00.000Z' }]);
+    expect(api.converted.size).toBe(0);
+  });
+
+  test('a sealed row without its key is an error, not data loss', async () => {
+    const key = await newDataKey();
+    const { inner } = server([row('a', await seal(key, { title: 'TEST' }))]);
+    await expect(sealedBackend(inner, null).pull(0, 100)).rejects.toThrow(/password or recovery code/);
   });
 });
