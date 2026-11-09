@@ -71,6 +71,30 @@ test('signing out removes the data from this device; it comes back after signing
   await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible({ timeout: 20_000 });
 });
 
+test('a device with unsaved offline edits stays signed in until they are saved', async ({ browser }) => {
+  const { s } = account();
+  const page = await freshPage(browser, s);
+  await signIn(page);
+  await setUp(page);
+  await expect.poll(() => s.rows.length).toBeGreaterThan(0);
+  await page.evaluate(() => (location.hash = '#/tasks'));
+  await page.getByRole('button', { name: 'Add task' }).first().click();
+  await page.getByRole('dialog').getByLabel('Task').fill('TEST offline edit');
+  await page.context().setOffline(true);
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('TEST offline edit').first()).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('routine-last-active', String(Date.now() - 25 * 60 * 60_000)));
+  await page.clock.setFixedTime(new Date(NOW.getTime() + 5 * 60_000));
+  await page.mouse.click(5, 5);
+  await page.waitForTimeout(1500);
+  await expect(page.getByText('TEST offline edit').first()).toBeVisible();
+  expect(JSON.stringify(s.rows)).not.toContain('TEST offline edit');
+
+  // The tap above counts as use, so the device stays signed in; back online the edit reaches the server.
+  await page.context().setOffline(false);
+  await expect.poll(() => JSON.stringify(s.rows), { timeout: 20_000 }).toContain('TEST offline edit');
+});
+
 test('a device unused for more than a day is signed out', async ({ browser }) => {
   const { s } = account();
   const page = await freshPage(browser, s);

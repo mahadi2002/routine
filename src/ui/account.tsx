@@ -10,7 +10,7 @@ import { loadSite, siteNow, useSite } from './site';
 import { uploadFeedIfOn } from '../sync/feedUpload';
 import { sealedBackend } from '../sync/sealedBackend';
 import { supabaseBackend } from '../sync/supabaseBackend';
-import { OtherAccountDataError, pendingCount, resetSync, syncOnce } from '../sync/sync';
+import { hasUnsavedEdits, OtherAccountDataError, pendingCount, resetSync, syncOnce } from '../sync/sync';
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
@@ -464,10 +464,28 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     };
   }, [keyState, user, db, localTick]);
 
-  // Signed out on this device after a day without being opened or used. The data stays safe on the server.
+  const runRef = useRef<() => Promise<void>>(async () => {});
+  // Signed out on this device after a day without being opened or used. The data stays safe on the server. Edits the
+  // server doesn't have yet are saved first; until they can be, the device stays signed in rather than lose them.
   useEffect(() => {
     if (!user) return;
+    let expiring = false;
     const expire = async () => {
+      if (expiring) return;
+      expiring = true;
+      try {
+        if (await hasUnsavedEdits(db)) {
+          // A sync already under way (say, on coming back online) has to finish first, or this one would do nothing.
+          while (running.current) await new Promise((r) => setTimeout(r, 200));
+          await runRef.current();
+          if (await hasUnsavedEdits(db)) return;
+        }
+        await signOutHere();
+      } finally {
+        expiring = false;
+      }
+    };
+    const signOutHere = async () => {
       const client = await getClient();
       signingOut.current = true;
       await client.auth.signOut({ scope: 'local' }).finally(() => (signingOut.current = false));
@@ -490,11 +508,13 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       markActive();
     };
     const id = setInterval(check, 60 * 60_000);
+    addEventListener('online', check);
     addEventListener('pointerdown', onUse);
     addEventListener('keydown', onUse);
     document.addEventListener('visibilitychange', onUse);
     return () => {
       clearInterval(id);
+      removeEventListener('online', check);
       removeEventListener('pointerdown', onUse);
       removeEventListener('keydown', onUse);
       document.removeEventListener('visibilitychange', onUse);
@@ -555,6 +575,10 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       }
     }
   }, [db, user, setupPending, keyReady]);
+
+  useEffect(() => {
+    runRef.current = run;
+  }, [run]);
 
   // When maintenance ends, what waited on this device syncs straight away.
   const maintenance = useSite().maintenance.on;
