@@ -1,4 +1,4 @@
-import { Copy, Globe, Mail, ShieldCheck } from 'lucide-react';
+import { Copy, Download, Globe, Mail, ShieldCheck } from 'lucide-react';
 import { useToast } from '../components';
 import { Icon } from '../icons';
 import { ViewHeader } from './shared';
@@ -16,25 +16,15 @@ const DEVELOPER = {
     { label: 'Threads', href: 'https://www.threads.com/@therealmahadi2002' },
     { label: 'Facebook', href: 'https://facebook.com/therealmahadi2002' },
   ],
-  mobile: { number: '01708081599', services: 'bKash, Nagad or Rocket' },
-  banks: [
-    {
-      bank: 'Eastern Bank Ltd.',
-      name: 'MAHADI HASAN TANMAY',
-      account: '1171240000282',
-      branch: 'Moghbazar',
-      district: 'Dhaka South',
-      routing: '095274188',
-    },
-    {
-      bank: 'BRAC Bank Ltd.',
-      name: 'MAHADI HASAN TANMAY',
-      account: '1056749010001',
-      branch: 'Shantinagar SME Service Center',
-      district: 'Dhaka South',
-      routing: '060274289',
-    },
-  ],
+  bank: {
+    bank: 'Eastern Bank PLC.',
+    name: 'MAHADI HASAN TANMAY',
+    account: '1171240000282',
+    branch: 'Moghbazar',
+    district: 'Dhaka South',
+    routing: '095274188',
+  },
+  qr: '/bangla-qr.png',
 };
 
 function CopyButton({ value, label }: { value: string; label: string }) {
@@ -60,26 +50,33 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 /** Who made রুটিন, how to reach him, and an optional "buy a coffee". */
 export function DeveloperView() {
   const d = DEVELOPER;
+  const b = d.bank;
   return (
-    <div className="flex min-w-0 flex-col gap-[var(--space)]">
+    <div className="dev-page flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title="Made by Mahadi" sub="রুটিন is a free, unofficial planner, built by a UIU student for UIU students." />
 
-      <section aria-labelledby="dev-h" className="card pad flex min-w-0 flex-col gap-3">
-        <h2 id="dev-h" className="h2">
-          {d.name}
-        </h2>
-        <p className="wrap-safe">
-          If রুটিন saved you a missed CT or a lost evening, that's what it's for. Ideas, bugs and kind words are always welcome.
-        </p>
-        <ul className="flex flex-col">
-          <li className="flex min-h-[var(--tap)] items-center gap-2 border-t border-[var(--rule)]">
-            <Icon icon={Globe} className="text-[var(--muted)]" />
+      <section aria-labelledby="dev-h" className="dev-panel flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="settings-monogram" aria-hidden="true">
+            M
+          </span>
+          <div className="min-w-0">
+            <h2 id="dev-h" className="h2 wrap-safe">
+              {d.name}
+            </h2>
+            <p className="small muted">Developer of রুটিন</p>
+          </div>
+        </div>
+        <p className="wrap-safe">If রুটিন saved you a missed CT or a lost evening, that's what it's for. Ideas, bugs and kind words are always welcome.</p>
+        <ul className="grid gap-x-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
+          <li className="flex min-h-[var(--tap)] min-w-0 items-center gap-2">
+            <Icon icon={Globe} className="shrink-0 text-[var(--muted)]" />
             <a className="wrap-safe font-semibold text-[var(--accent)] underline" href={d.portfolio} target="_blank" rel="noopener noreferrer">
               mahadihasantanmay.com
             </a>
           </li>
-          <li className="flex min-h-[var(--tap)] items-center gap-2 border-t border-[var(--rule)]">
-            <Icon icon={Mail} className="text-[var(--muted)]" />
+          <li className="flex min-h-[var(--tap)] min-w-0 items-center gap-2">
+            <Icon icon={Mail} className="shrink-0 text-[var(--muted)]" />
             <a className="wrap-safe font-semibold text-[var(--accent)] underline" href={`mailto:${d.email}`}>
               {d.email}
             </a>
@@ -94,52 +91,54 @@ export function DeveloperView() {
         </div>
       </section>
 
-      <section aria-labelledby="coffee-h" className="card pad flex min-w-0 flex-col gap-3">
-        <h2 id="coffee-h" className="h2">
-          Buy me a coffee
-        </h2>
-        <p className="wrap-safe">রুটিন is free and always will be. If you'd like to say thanks, any amount helps keep it running.</p>
-        <p className="small flex items-start gap-2 border-y border-[var(--rule)] py-2">
+      <section aria-labelledby="coffee-h" className="dev-panel flex min-w-0 flex-col gap-4">
+        <div>
+          <h2 id="coffee-h" className="h2">
+            Buy me a coffee
+          </h2>
+          <p className="wrap-safe">রুটিন is free and always will be. If you'd like to say thanks, any amount helps keep it running.</p>
+        </div>
+        <div className="dev-support">
+          <figure className="dev-qr">
+            <img src={d.qr} width={720} height={1244} loading="lazy" alt={`Bangla QR code to pay ${b.name} at ${b.bank} with any bank or mobile banking app`} />
+            <a className="btn w-full" href={d.qr} download="mahadi-bangla-qr.png">
+              <Icon icon={Download} /> Save QR
+            </a>
+          </figure>
+          <div className="flex min-w-0 flex-col gap-3">
+            <div>
+              <h3 className="font-semibold">Scan with any bank or mobile banking app</h3>
+              <p className="small muted wrap-safe">On a phone, save the QR and choose it from your gallery in your bank or mobile banking app.</p>
+            </div>
+            <div className="flex min-w-0 flex-col">
+              <h3 className="font-semibold">Or send to {b.bank}</h3>
+              <dl className="glance ruled">
+                <dt>Account name</dt>
+                <dd className="wrap-safe">{b.name}</dd>
+                <dt>Account no.</dt>
+                <dd className="flex items-center gap-1">
+                  <span className="num font-semibold">{b.account}</span>
+                  <CopyButton value={b.account} label={`${b.bank} account number`} />
+                </dd>
+                <dt>Branch</dt>
+                <dd className="wrap-safe">
+                  {b.branch}, {b.district}
+                </dd>
+                <dt>Routing no.</dt>
+                <dd className="flex items-center gap-1">
+                  <span className="num">{b.routing}</span>
+                  <CopyButton value={b.routing} label={`${b.bank} routing number`} />
+                </dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <p className="small flex items-start gap-2 border-t border-[var(--rule)] pt-3">
           <Icon icon={ShieldCheck} size={18} className="mt-0.5 shrink-0 text-[var(--accent)]" />
           <span className="wrap-safe">
             Support is always voluntary. Nobody from রুটিন will ever call, text or message you asking for money or an OTP. Send only to the details on this page.
           </span>
         </p>
-
-        <h3 className="mt-2 font-semibold">Mobile banking</h3>
-        <dl className="glance ruled">
-          <dt>Number</dt>
-          <dd className="gap-1">
-            <span className="num text-lg font-bold">{d.mobile.number}</span>
-            <CopyButton value={d.mobile.number} label="Mobile number" />
-          </dd>
-          <dt>Send Money via</dt>
-          <dd>{d.mobile.services}</dd>
-        </dl>
-
-        {d.banks.map((b) => (
-          <div key={b.account} className="flex min-w-0 flex-col">
-            <h3 className="mt-2 font-semibold">{b.bank}</h3>
-            <dl className="glance ruled">
-              <dt>Account name</dt>
-              <dd className="wrap-safe">{b.name}</dd>
-              <dt>Account no.</dt>
-              <dd className="flex items-center gap-1">
-                <span className="num font-semibold">{b.account}</span>
-                <CopyButton value={b.account} label={`${b.bank} account number`} />
-              </dd>
-              <dt>Branch</dt>
-              <dd className="wrap-safe">
-                {b.branch}, {b.district}
-              </dd>
-              <dt>Routing no.</dt>
-              <dd className="flex items-center gap-1">
-                <span className="num">{b.routing}</span>
-                <CopyButton value={b.routing} label={`${b.bank} routing number`} />
-              </dd>
-            </dl>
-          </div>
-        ))}
       </section>
     </div>
   );

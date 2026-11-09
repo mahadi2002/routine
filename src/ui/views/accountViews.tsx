@@ -1,4 +1,4 @@
-import { Cloud, CloudOff, Eye, EyeOff, KeyRound, LogIn, Mail, RefreshCw, TriangleAlert } from 'lucide-react';
+import { Cloud, CloudOff, Eye, EyeOff, HardDriveDownload, KeyRound, LogIn, Mail, RefreshCw, TriangleAlert } from 'lucide-react';
 import { Icon } from '../icons';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useId, useState, type FormEvent } from 'react';
@@ -499,6 +499,50 @@ function SecurityControls() {
   );
 }
 
+/** Settings › Your data: the one choice about where a student's routine is kept, made easy to find. */
+export function DeviceCopyCard() {
+  const a = useAccount();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  if (!a.configured || !a.user || a.staff) return null;
+  return (
+    <section id="s-device" className="device-card" aria-labelledby="s-device-title">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="device-card-icon" aria-hidden="true">
+          <Icon icon={HardDriveDownload} size={22} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 id="s-device-title" className="h2">
+            Save your routine on this device
+          </h3>
+          <p className="small wrap-safe">
+            {a.localCopy ? 'Saved here. রুটিন opens even without internet.' : 'Right now it needs internet to open. Turn this on to carry your routine with you.'}
+          </p>
+        </div>
+        <span className={`device-card-state ${a.localCopy ? 'is-on' : ''}`}>{a.localCopy ? 'On' : 'Off'}</span>
+      </div>
+      <label className="device-card-toggle">
+        <input
+          type="checkbox"
+          checked={a.localCopy}
+          disabled={busy}
+          onChange={(e) => {
+            const on = e.target.checked;
+            setBusy(true);
+            void a
+              .setLocalCopy(on)
+              .then(() => toast(on ? 'Saved on this device.' : 'Removed from this device.'))
+              .catch((err: unknown) => toast(err instanceof Error ? err.message : String(err)))
+              .finally(() => setBusy(false));
+          }}
+        />
+        <span className="font-semibold">Keep a copy on this device</span>
+      </label>
+      <p className="small wrap-safe">Your account always keeps your routine too. Leave this off on a shared computer.</p>
+    </section>
+  );
+}
+
 export function AccountSection() {
   const a = useAccount();
   const toast = useToast();
@@ -553,16 +597,6 @@ export function AccountSection() {
           <SecurityControls />
           <TwoFactorSection />
           <EmailChoice />
-          {!a.staff && (
-            <div>
-              <h3 className="font-semibold">This device</h3>
-              <label className="flex min-h-[var(--tap)] items-center gap-2">
-                <input type="checkbox" checked={a.localCopy} onChange={(e) => void guard(() => a.setLocalCopy(e.target.checked))} />
-                Keep a copy on this device
-              </label>
-              <p className="small muted">Lets it open without internet. Leave it off on a shared computer.</p>
-            </div>
-          )}
           <div className="mt-2 flex flex-col gap-2 border-t border-[var(--rule)] pt-4">
             <h3 className="font-semibold text-[var(--danger)]">Danger zone</h3>
             <p className="small muted">Deleting your account removes your routine and everything saved with it.</p>
@@ -661,6 +695,7 @@ export function PrivacyView() {
             whenever you sign in, on any device. They are not encrypted with a key of their own, so <strong>the রুটিন super admin and anyone running its database can technically read them</strong>.
             When the super admin downloads a student’s data, it needs two-step sign-in and a stated reason, and it is recorded in the audit log.
           </li>
+          <li>So a refresh is quick, an open tab keeps a temporary copy of your data. It goes when you close the tab or sign out.</li>
           <li>Your data is removed from a device when you sign out, and you’re signed out automatically after a day without using it. It only stays on a device if you turn on “Keep a copy on this device” in Settings.</li>
           <li>Database rules also ensure that, apart from the super admin access described above, only your signed-in account can read or change your data.</li>
           <li>

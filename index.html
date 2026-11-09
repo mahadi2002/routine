@@ -10,6 +10,8 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>রুটিন · Routine</title>
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
+    <link rel="stylesheet" href="/boot.css" />
     <script>
       try {
         var t = localStorage.getItem('routine-theme');
@@ -28,6 +30,15 @@
       FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
     -->
     <div id="root"></div>
+    <div id="boot" role="status" aria-label="Opening রুটিন">
+      <svg class="boot-figure" viewBox="0 0 124 124" aria-hidden="true">
+        <rect class="boot-cell boot-c0" x="14" y="14" width="26" height="26" rx="5" /><rect class="boot-cell boot-c1" x="46" y="14" width="26" height="26" rx="5" /><rect class="boot-cell boot-c2" x="78" y="14" width="26" height="26" rx="5" /><rect class="boot-cell boot-c3" x="14" y="46" width="26" height="26" rx="5" /><rect class="boot-cell boot-c4" x="46" y="46" width="26" height="26" rx="5" /><rect class="boot-cell boot-c5" x="78" y="46" width="26" height="26" rx="5" /><rect class="boot-cell boot-c6" x="14" y="78" width="26" height="26" rx="5" /><rect class="boot-cell boot-c7" x="46" y="78" width="26" height="26" rx="5" /><rect class="boot-cell boot-c8" x="78" y="78" width="26" height="26" rx="5" />
+        <polyline class="boot-tick" points="30,66 52,90 96,36" />
+      </svg>
+      <p class="boot-name">রুটিন</p>
+      <p class="boot-quips" aria-hidden="true"><span class="boot-quip boot-q0">Sharpening your pencils…</span><span class="boot-quip boot-q1">Ruling today’s page…</span><span class="boot-quip boot-q2">Counting the classes you can still miss…</span><span class="boot-quip boot-q3">Asking the CT to move to next week…</span><span class="boot-quip boot-q4">Finding you a seat near the fan…</span><span class="boot-quip boot-q5">চা শেষ, রুটিন আসছে…</span></p>
+      <div class="boot-line" aria-hidden="true"><span class="boot-pencil"></span></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

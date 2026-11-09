@@ -1,12 +1,16 @@
 import { ENTRIES as WHATS_NEW, WhatsNewEntries } from '../whatsNew';
 import { Glyph } from '../glyph';
-import { BookOpen, Check, ChevronRight, CircleAlert, Coffee, Download, FileUp, ListChecks, Plus, Upload } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Circle, CircleAlert, CircleCheck, Coffee, Download, FileUp, ListChecks, type LucideIcon, MessageSquare, Plus, Upload } from 'lucide-react';
 import { useToggleDone } from '../rewards';
 import { ProgressSection } from '../progress';
 import { THEME_ICON, THEME_LABEL } from '../themeToggle';
 import { useTheme } from '../theme';
 import { Icon } from '../icons';
-import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useSection } from '../hooks';
+import { platformInfo } from '../../lib/platform';
+import { savedPush } from '../../sync/push';
+import { useAccount } from '../account';
 import { exportBackup, importBackup, parseBackup, BackupError } from '../../db/backup';
 import { assignColor, CATALOG, newId, nowIso, ownersOf, setSetting } from '../../db/repo';
 import { findDepartment } from '../../engine/catalog';
@@ -23,7 +27,7 @@ import { useData } from '../data';
 import { downloadBlob } from '../download';
 import { StorageStatus } from '../dataSafety';
 import { CourseCard } from '../details';
-import { AccountSection } from './accountViews';
+import { AccountSection, DeviceCopyCard } from './accountViews';
 import { ProfileForm } from '../profile';
 import { termWord } from '../catalogHooks';
 import { ordinal } from '../../engine/encourage';
@@ -201,6 +205,129 @@ export function SearchView({ query, setQuery }: { query: string; setQuery: (q: s
 
 // ---------- Settings ----------
 
+/** One heading of the settings page, with the panels under it. */
+function SettingsGroup({ id, title, hint, children }: { id: string; title: string; hint: string; children: ReactNode }) {
+  return (
+    <section id={id} className="settings-group" aria-labelledby={`${id}-title`}>
+      <header>
+        <h2 id={`${id}-title`} className="settings-group-title">
+          {title}
+        </h2>
+        <p className="small muted">{hint}</p>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function SettingsRow({ href, icon, title, hint }: { href: string; icon: LucideIcon; title: string; hint: string }) {
+  return (
+    <a href={href} className="settings-row">
+      <Icon icon={icon} className="text-[var(--muted)]" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{title}</span>
+        <span className="small muted block">{hint}</span>
+      </span>
+      <Icon icon={ChevronRight} className="text-[var(--muted)]" />
+    </a>
+  );
+}
+
+const SETTINGS_GROUPS = [
+  ['set-data', 'Your data'],
+  ['set-look', 'Look and feel'],
+  ['set-plan', 'Reminders and tasks'],
+  ['set-account', 'Account'],
+  ['set-app', 'App and help'],
+] as const;
+
+/** Who is signed in and what they have done this trimester, counted from their own data. */
+function SettingsHero() {
+  const data = useData();
+  const account = useAccount();
+  const name = data.profile?.name?.trim();
+  const attended = [...data.logs.values()].filter((l) => l.status === 'present').length;
+  const done = data.tasks.filter((t) => t.done).length + [...data.taskLogs.values()].filter((l) => l.done).length;
+  const stats = [
+    ['Courses', data.courses.length],
+    ['Classes attended', attended],
+    ['Tasks done', done],
+  ] as const;
+  return (
+    <section className="settings-hero" aria-label="Your profile">
+      <a href="#/profile" className="settings-hero-who">
+        <span className="settings-monogram" aria-hidden="true">
+          {(name || account.user?.email || 'র').charAt(0).toUpperCase()}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="h2 truncate-safe block">{name || 'Your profile'}</span>
+          <span className="small muted truncate-safe block">{account.user?.email ?? 'Name, programme, trimester and student ID'}</span>
+        </span>
+        <span className="small flex items-center gap-1 font-semibold whitespace-nowrap text-[var(--accent)]">
+          Profile <Icon icon={ChevronRight} size={16} />
+        </span>
+      </a>
+      <dl className="settings-stats">
+        {stats.map(([label, value]) => (
+          <div key={label}>
+            <dd className="num">{value}</dd>
+            <dt className="small muted">{label}</dt>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/** A short list of what makes the app more useful. It goes away once everything on it is done. */
+function SettingsChecklist() {
+  const data = useData();
+  const account = useAccount();
+  const student = !!account.user && !account.staff;
+  const push = !!savedPush(account.user?.id);
+  const items = [
+    { done: data.courses.length > 0, label: 'Add your courses', href: '#/courses' },
+    ...(student ? [{ done: account.localCopy, label: 'Keep a copy on this device', href: '#/settings@set-data' }] : []),
+    ...(student ? [{ done: push, label: 'Turn on phone reminders', href: '#/settings@s-reminders' }] : []),
+    { done: platformInfo().standalone, label: 'Install the app', href: '#/settings@s-install' },
+  ];
+  const finished = items.filter((i) => i.done).length;
+  if (finished === items.length) return null;
+  return (
+    <section className="settings-panel" aria-labelledby="set-next">
+      <div className="pad flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="set-next" className="h2">
+            Get more from রুটিন
+          </h2>
+          <span className="small muted num whitespace-nowrap">
+            {finished} of {items.length} done
+          </span>
+        </div>
+        <div className="settings-progress" aria-hidden="true">
+          <span style={{ width: `${(finished / items.length) * 100}%` }} />
+        </div>
+        <ul className="grid gap-x-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))]">
+          {items.map((i) => (
+            <li key={i.label}>
+              {i.done ? (
+                <span className="muted flex min-h-[var(--tap)] items-center gap-2">
+                  <Icon icon={CircleCheck} className="text-[var(--accent)]" /> {i.label}
+                  <span className="sr-only">, done</span>
+                </span>
+              ) : (
+                <a href={i.href} className="flex min-h-[var(--tap)] items-center gap-2 font-semibold underline">
+                  <Icon icon={Circle} /> {i.label}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export function SettingsView({ installPrompt }: { installPrompt: (() => void) | null }) {
   const data = useData();
   const toast = useToast();
@@ -209,168 +336,186 @@ export function SettingsView({ installPrompt }: { installPrompt: (() => void) | 
   const [editCat, setEditCat] = useState<Category | 'new' | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const section = useSection();
+  useEffect(() => {
+    if (section) document.getElementById(section)?.scrollIntoView({ block: 'start' });
+  }, [section]);
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 
   return (
-    <div className="flex min-w-0 flex-col gap-[var(--space)]">
-      <ViewHeader title="Settings" />
-      <a href="#/profile" className="card pad flex min-w-0 items-center gap-3 hover:bg-[var(--surface-2)]">
-        <span className="min-w-0 flex-1">
-          <span className="h2 block">Profile</span>
-          <span className="small muted block">Your name, programme, trimester and student ID, your CGPA and degree progress.</span>
-        </span>
-        <Icon icon={ChevronRight} className="text-[var(--muted)]" />
-      </a>
-      <AccountSection />
-      <details className="card pad min-w-0" onToggle={(e) => setWhatsNewOpen(e.currentTarget.open)}>
-        <summary className="flex min-h-[var(--tap)] cursor-pointer items-center">
-          <span className="min-w-0 flex-1">
-            <span className="h2 block">What’s new</span>
-            <span className="small muted block">New features, improvements and fixes in each update.</span>
-          </span>
-        </summary>
-        {/* Only once opened: a closed section's contents still take up layout space in some browsers. */}
-        {whatsNewOpen && (
-          <div className="mt-2">
-            <WhatsNewEntries entries={WHATS_NEW} />
-          </div>
-        )}
-      </details>
-      <a href="#/reports" className="card pad flex min-w-0 items-center gap-3 hover:bg-[var(--surface-2)]">
-        <span className="min-w-0 flex-1">
-          <span className="h2 block">My reports</span>
-          <span className="small muted block">Bugs and feedback you sent, their status, and the team’s replies.</span>
-        </span>
-        <Icon icon={ChevronRight} className="text-[var(--muted)]" />
-      </a>
-
-      <section className="card pad flex flex-col gap-2" aria-labelledby="s-theme">
-        <h2 id="s-theme" className="h2">
-          Appearance
-        </h2>
-        <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))]" role="group" aria-label="Theme">
-          {(['system', 'light', 'dark'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={theme === t}
-              className={`btn ${theme === t ? 'btn-primary' : ''}`}
-              onClick={() => setTheme(t)}
-            >
-              <Icon icon={THEME_ICON[t]} />
-              {THEME_LABEL[t]}
+    <div className="settings-page flex min-w-0 flex-col gap-[var(--space)]">
+      <ViewHeader title="Settings" sub="Your data, your account and how রুটিন works for you." />
+      <SettingsHero />
+      <SettingsChecklist />
+      <div className="settings-layout">
+        <nav className="settings-nav" aria-label="Settings sections">
+          {SETTINGS_GROUPS.map(([id, label]) => (
+            <button key={id} type="button" onClick={() => jump(id)}>
+              {label}
             </button>
           ))}
-        </div>
-      </section>
+        </nav>
+        <div className="flex min-w-0 flex-col gap-[calc(var(--space)*2)]">
+          <SettingsGroup id="set-data" title="Your data" hint="Where your routine is kept, and how to take a copy of it.">
+            <DeviceCopyCard />
+            <div className="settings-panel">
+              <section className="card pad flex flex-col gap-3" aria-labelledby="s-backup">
+                <div>
+                  <h3 id="s-backup" className="font-semibold">
+                    Backup file
+                  </h3>
+                  <p className="small muted">Save everything to one file, or bring it back from one.</p>
+                </div>
+                <StorageStatus />
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={async () => {
+                      const b = await exportBackup(data.db);
+                      downloadBlob(new Blob([JSON.stringify(b, null, 2)], { type: 'application/json' }), `routine-backup-${data.today}.json`);
+                    }}
+                  >
+                    <Icon icon={Download} /> Export JSON backup
+                  </button>
+                  <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
+                    <Icon icon={Upload} /> Import backup
+                  </button>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="application/json,.json"
+                    className="sr-only"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!f) return;
+                      try {
+                        const b = parseBackup(JSON.parse(await f.text()));
+                        if (!confirm(`Replace all your data with this backup (${b.data.courses.length} courses)?`)) return;
+                        await importBackup(data.db, b);
+                        toast('Backup imported');
+                      } catch (err) {
+                        toast(err instanceof BackupError ? err.message : 'That file is not valid JSON.');
+                      }
+                    }}
+                  />
+                </div>
+              </section>
+            </div>
+          </SettingsGroup>
 
-      <Fold id="s-layers" title="Layers" summary="Which courses and categories appear on your calendar.">
-        <p className="small muted">Choose which courses and categories appear on your calendar.</p>
-        <LayerToggles />
-      </Fold>
-
-      <RemindersSection />
-
-      <CarryOverSection />
-
-      <Fold id="s-types" title="Event types" summary="The colour and icon of CTs, assignments, mids and the rest.">
-        <p className="small muted">Each type has its own colour and icon. No two items can share a colour.</p>
-        <ul className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))]">
-          {data.types
-            .filter((t) => t.id !== 'class')
-            .map((t) => (
-              <li key={t.id}>
-                <button type="button" className="btn w-full justify-start" onClick={() => setEditType(t)}>
-                  <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md" style={{ background: t.color, color: textOn(t.color) }}>
-                    <Glyph icon={t.icon} />
-                  </span>
-                  <span className="truncate-safe">{t.label}</span>
+          <SettingsGroup id="set-look" title="Look and feel" hint="Theme, colours and what shows on your calendar.">
+            <div className="settings-panel">
+              <section className="card pad flex flex-col gap-2" aria-labelledby="s-theme">
+                <h2 id="s-theme" className="h2">
+                  Appearance
+                </h2>
+                <div className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))]" role="group" aria-label="Theme">
+                  {(['system', 'light', 'dark'] as const).map((t) => (
+                    <button key={t} type="button" aria-pressed={theme === t} className={`btn ${theme === t ? 'btn-primary' : ''}`} onClick={() => setTheme(t)}>
+                      <Icon icon={THEME_ICON[t]} />
+                      {THEME_LABEL[t]}
+                    </button>
+                  ))}
+                </div>
+              </section>
+              <Fold id="s-layers" title="Layers" summary="Which courses and categories appear on your calendar.">
+                <p className="small muted">Choose which courses and categories appear on your calendar.</p>
+                <LayerToggles />
+              </Fold>
+              <Fold id="s-types" title="Event types" summary="The colour and icon of CTs, assignments, mids and the rest.">
+                <p className="small muted">Each type has its own colour and icon. No two items can share a colour.</p>
+                <ul className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))]">
+                  {data.types
+                    .filter((t) => t.id !== 'class')
+                    .map((t) => (
+                      <li key={t.id}>
+                        <button type="button" className="btn w-full justify-start" onClick={() => setEditType(t)}>
+                          <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md" style={{ background: t.color, color: textOn(t.color) }}>
+                            <Glyph icon={t.icon} />
+                          </span>
+                          <span className="truncate-safe">{t.label}</span>
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              </Fold>
+              <Fold id="s-cats" title="Categories" summary="Groups for your own events and tasks, like Club or Personal.">
+                <ul className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))]">
+                  {data.categories.map((c) => (
+                    <li key={c.id}>
+                      <button type="button" className="btn w-full justify-start" onClick={() => setEditCat(c)}>
+                        <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md" style={{ background: c.color, color: textOn(c.color) }}>
+                          <Glyph icon={c.icon} />
+                        </span>
+                        <span className="truncate-safe">{c.name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" className="btn self-start" onClick={() => setEditCat('new')}>
+                  <Icon icon={Plus} /> Category
                 </button>
-              </li>
-            ))}
-        </ul>
-      </Fold>
+              </Fold>
+            </div>
+          </SettingsGroup>
 
-      <Fold id="s-cats" title="Categories" summary="Groups for your own events and tasks, like Club or Personal.">
-        <ul className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))]">
-          {data.categories.map((c) => (
-            <li key={c.id}>
-              <button type="button" className="btn w-full justify-start" onClick={() => setEditCat(c)}>
-                <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md" style={{ background: c.color, color: textOn(c.color) }}>
-                  <Glyph icon={c.icon} />
-                </span>
-                <span className="truncate-safe">{c.name}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="btn self-start" onClick={() => setEditCat('new')}>
-          <Icon icon={Plus} /> Category
-        </button>
-      </Fold>
+          <SettingsGroup id="set-plan" title="Reminders and tasks" hint="What reminds you, and what happens to unfinished tasks.">
+            <div className="settings-panel">
+              <RemindersSection />
+              <CarryOverSection />
+            </div>
+          </SettingsGroup>
 
-      <InstallSection installPrompt={installPrompt} />
+          <SettingsGroup id="set-account" title="Account" hint="Sign-in, security and your synced routine.">
+            <div className="settings-panel">
+              <AccountSection />
+            </div>
+          </SettingsGroup>
 
-      <section className="card pad flex flex-col gap-2" aria-labelledby="s-data">
-        <h2 id="s-data" className="h2">
-          Your data
-        </h2>
-        <StorageStatus />
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="btn"
-            onClick={async () => {
-              const b = await exportBackup(data.db);
-              downloadBlob(new Blob([JSON.stringify(b, null, 2)], { type: 'application/json' }), `routine-backup-${data.today}.json`);
-            }}
-          >
-            <Icon icon={Download} /> Export JSON backup
-          </button>
-          <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
-            <Icon icon={Upload} /> Import backup
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            className="sr-only"
-            tabIndex={-1}
-            aria-hidden="true"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              e.target.value = '';
-              if (!f) return;
-              try {
-                const b = parseBackup(JSON.parse(await f.text()));
-                if (!confirm(`Replace all your data with this backup (${b.data.courses.length} courses)?`)) return;
-                await importBackup(data.db, b);
-                toast('Backup imported');
-              } catch (err) {
-                toast(err instanceof BackupError ? err.message : 'That file is not valid JSON.');
-              }
-            }}
-          />
+          <SettingsGroup id="set-app" title="App and help" hint="Install রুটিন, see what changed and get help.">
+            <div className="settings-panel">
+              <InstallSection installPrompt={installPrompt} />
+              <details className="card pad min-w-0" onToggle={(e) => setWhatsNewOpen(e.currentTarget.open)}>
+                <summary className="flex min-h-[var(--tap)] cursor-pointer items-center">
+                  <span className="min-w-0 flex-1">
+                    <span className="h2 block">What’s new</span>
+                    <span className="small muted block">New features, improvements and fixes in each update.</span>
+                  </span>
+                </summary>
+                {/* Only once opened: a closed section's contents still take up layout space in some browsers. */}
+                {whatsNewOpen && (
+                  <div className="mt-2">
+                    <WhatsNewEntries entries={WHATS_NEW} />
+                  </div>
+                )}
+              </details>
+              <SettingsRow href="#/reports" icon={MessageSquare} title="My reports" hint="Bugs and feedback you sent, their status, and the team’s replies." />
+              <section className="card pad flex flex-col gap-2" aria-labelledby="s-about">
+                <h2 id="s-about" className="h2">
+                  About
+                </h2>
+                <p className="wrap-safe">
+                  রুটিন (Routine) is an <strong>unofficial</strong> trimester planner made by students. It is not affiliated with or endorsed by any university. Always
+                  check official notices from your department.
+                </p>
+                <p className="small muted">
+                  Calendar: {data.trimesterName}, version {data.calendar.version} ({data.calendar.source ?? 'hand-entered'}). Works offline.{' '}
+                  <a href="#/privacy" className="underline">
+                    Privacy
+                  </a>
+                </p>
+                <a href="#/developer" className="btn self-start">
+                  <Icon icon={Coffee} /> Made by Mahadi · buy him a coffee
+                </a>
+              </section>
+            </div>
+          </SettingsGroup>
         </div>
-      </section>
-
-      <section className="card pad flex flex-col gap-2" aria-labelledby="s-about">
-        <h2 id="s-about" className="h2">
-          About
-        </h2>
-        <p className="wrap-safe">
-          রুটিন (Routine) is an <strong>unofficial</strong> trimester planner made by students. It is not affiliated with or endorsed by any university. Always check
-          official notices from your department.
-        </p>
-        <p className="small muted">
-          Calendar: {data.trimesterName}, version {data.calendar.version} ({data.calendar.source ?? 'hand-entered'}). Works offline.{' '}
-          <a href="#/privacy" className="underline">
-            Privacy
-          </a>
-        </p>
-        <a href="#/developer" className="btn self-start">
-          <Icon icon={Coffee} /> Made by Mahadi · buy him a coffee
-        </a>
-      </section>
+      </div>
 
       {editType && <TypeEditor type={editType} onClose={() => setEditType(null)} />}
       {editCat && <CategoryEditor category={editCat === 'new' ? undefined : editCat} onClose={() => setEditCat(null)} />}

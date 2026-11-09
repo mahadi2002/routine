@@ -2,6 +2,30 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-09o",
+      "title": "Opens much faster",
+      "items": [
+        {
+          "kind": "better",
+          "text": "Refreshing রুটিন is now much quicker.",
+          "now": "Your routine comes back straight away, and there’s a new loading screen while it opens."
+        }
+      ]
+    },
+    {
+      "id": "2026-11-09n",
+      "title": "A clearer Settings page",
+      "items": [
+        {
+          "kind": "better",
+          "text": "Settings is now grouped, so everything is easier to find.",
+          "now": "Saving your routine on this device is right at the top, under Your data.",
+          "href": "#/settings",
+          "link": "Open Settings"
+        }
+      ]
+    },
+    {
       "id": "2026-11-09m",
       "title": "Your offline changes are safe",
       "items": [

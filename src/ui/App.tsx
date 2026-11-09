@@ -278,7 +278,7 @@ export function App() {
   // Staff accounts get the staff console only. With a saved sign-in, wait for the session and the role so
   // neither the planner nor the staff console flashes up for the wrong account (offline, the role read fails fast).
   if (account.configured && hasStoredSession() && (!account.ready || (account.user && !account.roleKnown)))
-    return <p className="safe-x muted py-[var(--space)]">Loading…</p>;
+    return null;
   if (account.staff) return <StaffShell />;
   if (account.staffEnded) return <StaffEndedScreen ended={account.staffEnded} />;
   // Then the profile: it picks the department's calendar and course list. A signed-in account also finishes setup
