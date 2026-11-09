@@ -123,7 +123,7 @@ export function WhatsNew() {
           <Icon icon={X} />
         </button>
       </div>
-      <div className="whats-new-body min-h-0 min-w-0 flex-1 overflow-y-auto" tabIndex={0} role="region" aria-label="Latest updates">
+      <div className="whats-new-body min-h-0 min-w-0 flex-1 overflow-y-auto" tabIndex={0}>
         <WhatsNewEntries entries={unseen} onLink={close} />
       </div>
       <div className="whats-new-foot flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">

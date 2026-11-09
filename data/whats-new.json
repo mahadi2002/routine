@@ -9,7 +9,9 @@
           "kind": "fix",
           "text": "Changes you make offline are no longer lost when a device signs out by itself.",
           "was": "A device left unused for a day could sign out before your offline changes were saved.",
-          "now": "রুটিন saves them first, and stays signed in until it can."
+          "now": "রুটিন saves them first, and stays signed in until it can.",
+          "href": "#/tasks",
+          "link": "Open Tasks"
         }
       ]
     },
