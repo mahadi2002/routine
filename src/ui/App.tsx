@@ -1,4 +1,4 @@
-import { BookOpen, Calculator, CalendarDays, Gauge, CalendarPlus, ClipboardPen, Coffee, House, ListChecks, Lock, type LucideIcon, Menu, MessageSquare, Plus, Search, Settings } from 'lucide-react';
+import { BookOpen, Calculator, CalendarDays, Gauge, GraduationCap, CalendarPlus, ClipboardPen, Coffee, House, ListChecks, Lock, type LucideIcon, Menu, MessageSquare, Plus, Search, Settings } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import type { AgendaItem } from '../engine/agenda';
@@ -19,8 +19,8 @@ import { SiteNotice } from './site';
 import { useData } from './data';
 import { ItemDetail } from './details';
 import { go, isCalendarView, PUBLIC_ROUTES, useLayout, useRoute, type Route } from './hooks';
-import { Icon } from './icons';
-import { ThemeToggle } from './themeToggle';
+import { Icon, Logo } from './icons';
+import { ThemeChoice, ThemeToggle } from './themeToggle';
 import { CalendarShell } from './calendarShell';
 import { DaySheetBody, MonthView, TrimesterView, WeekView } from './views/calendarViews';
 import { TodayView } from './views/TodayView';
@@ -57,13 +57,14 @@ const AssessmentForm = formOrNotice('AssessmentForm');
 const EventForm = formOrNotice('EventForm');
 const TaskForm = formOrNotice('TaskForm');
 
-type NavKey = 'today' | 'calendar' | 'courses' | 'tasks' | 'marks' | 'calculator' | 'settings';
+type NavKey = 'today' | 'calendar' | 'courses' | 'tasks' | 'marks' | 'degree' | 'calculator' | 'settings';
 const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
   { key: 'today', label: 'Today', icon: House },
   { key: 'calendar', label: 'Calendar', icon: CalendarDays },
   { key: 'courses', label: 'Courses', icon: BookOpen },
   { key: 'tasks', label: 'Tasks', icon: ListChecks },
   { key: 'marks', label: 'Marks', icon: Gauge },
+  { key: 'degree', label: 'Degree', icon: GraduationCap },
   { key: 'calculator', label: 'Calculator', icon: Calculator },
   { key: 'settings', label: 'Settings', icon: Settings },
 ];
@@ -71,7 +72,7 @@ const NAV: { key: NavKey; label: string; icon: LucideIcon }[] = [
 const PHONE_TABS: NavKey[] = ['today', 'calendar', 'courses', 'marks'];
 /** The nav item a route belongs to: every calendar view lights up "Calendar". */
 const navKeyOf = (r: Route): NavKey | null =>
-  isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' || r === 'reports' || r === 'degree' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null;
+  isCalendarView(r) ? 'calendar' : r === 'course' ? 'courses' : r === 'profile' || r === 'reports' ? 'settings' : NAV.some((n) => n.key === r) ? (r as NavKey) : null;
 
 const UPDATED_KEY = 'routine-updated';
 
@@ -313,9 +314,8 @@ export function App() {
                   Privacy
                 </a>
                 <a href="#/developer" className="small flex min-h-[var(--tap)] items-center px-3 underline">
-                  Made by Mahadi
+                  About
                 </a>
-                <p className="small muted px-3">Unofficial · not affiliated with any university</p>
               </div>
             )}
           </nav>
@@ -368,7 +368,7 @@ export function App() {
       </div>
 
       {layout === 'phone' && (
-        <nav aria-label="Main" className="no-print safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[var(--border)] bg-[var(--surface)]">
+        <nav aria-label="Main" className="no-print safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[var(--border)] material">
           {PHONE_TABS.map((k) => {
             const n = NAV.find((x) => x.key === k)!;
             return (
@@ -394,8 +394,8 @@ export function App() {
           </button>
         </nav>
       )}
-      {/* Courses and Tasks have their own labelled Add button; the round one would repeat it there. */}
-      {route !== 'courses' && route !== 'tasks' && fab}
+      {/* Only where adding is what you came for; elsewhere it would cover the page. */}
+      {(route === 'today' || isCalendarView(route)) && fab}
 
       {moreOpen && (
         <Dialog title="More" onClose={() => setMoreOpen(false)}>
@@ -414,9 +414,9 @@ export function App() {
             <Icon icon={Lock} /> Privacy
           </a>
           <a href="#/developer" className="btn justify-start" onClick={() => setMoreOpen(false)}>
-            <Icon icon={Coffee} /> Made by Mahadi
+            <Icon icon={Coffee} /> About
           </a>
-          <p className="small muted">Unofficial · not affiliated with any university</p>
+          <ThemeChoice />
         </Dialog>
       )}
 
@@ -453,7 +453,7 @@ function PublicPage({ children }: { children: ReactNode }) {
 /** The bar across the top on every screen: the name on the left; search and the theme on the right. */
 function TopBar({ layout, searching }: { layout: ReturnType<typeof useLayout>; searching: boolean }) {
   return (
-    <header data-top-bar className="no-print safe-x sticky top-0 z-30 flex h-[var(--bar)] items-center gap-1 border-b border-[var(--rule)] bg-[var(--bg)] pt-[env(safe-area-inset-top)]">
+    <header data-top-bar className="no-print safe-x sticky top-0 material z-30 flex h-[var(--bar)] items-center gap-1 border-b border-[var(--rule)] pt-[env(safe-area-inset-top)]">
       <Brand />
       <div className="ml-auto flex items-center gap-1">
         {layout === 'phone' ? (
@@ -472,7 +472,7 @@ function TopBar({ layout, searching }: { layout: ReturnType<typeof useLayout>; s
           </button>
         )}
         <FeedbackButton compact={layout === 'phone'} />
-        <ThemeToggle />
+        {layout !== 'phone' && <ThemeToggle />}
       </div>
     </header>
   );
@@ -481,11 +481,10 @@ function TopBar({ layout, searching }: { layout: ReturnType<typeof useLayout>; s
 function Brand() {
   return (
     <a href="#/today" className="flex min-h-[var(--tap)] min-w-0 items-center gap-2 rounded-[var(--radius)] pr-2">
-      <img src="/favicon.svg" alt="" width="28" height="28" className="shrink-0" />
+      <Logo />
       <span className="text-xl leading-none font-bold" lang="bn">
         রুটিন
       </span>
-      <span className="small muted pt-0.5">unofficial</span>
     </a>
   );
 }

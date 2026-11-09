@@ -2,6 +2,35 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-09f",
+      "title": "A new look, in orange",
+      "items": [
+        {
+          "kind": "better",
+          "text": "রুটিন has a new logo and new colours for light and dark.",
+          "now": "Exams are now marked in blue, so they stand out from deadlines."
+        },
+        {
+          "kind": "better",
+          "text": "Today shows everything coming up in one list.",
+          "now": "Each deadline, CT and task appears once, soonest first."
+        },
+        {
+          "kind": "new",
+          "text": "Your degree page is now in the menu.",
+          "now": "Find it in the sidebar, or under More on your phone.",
+          "href": "#/degree",
+          "link": "Open your degree"
+        },
+        {
+          "kind": "fix",
+          "text": "The Add button no longer covers pages.",
+          "was": "The round + button sat on top of content on pages where it wasn't useful.",
+          "now": "It shows only on Today and Calendar."
+        }
+      ]
+    },
+    {
       "id": "2026-11-09e",
       "title": "Your data is safer if you forget your password",
       "items": [

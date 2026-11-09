@@ -47,7 +47,7 @@ test('first run: three steps, each checked; the term at a glance; the greeting a
   await expect(glance).toContainText('27 Oct – 20 Jan · 13 weeks');
   await expect(glance).toContainText('Mid-terms');
   await expect(page.getByRole('region', { name: 'Usually in your 3rd trimester' })).toContainText('CSE 2215');
-  await page.getByRole('radio', { name: 'Blackboard' }).click();
+  await page.getByRole('radio', { name: 'Dark' }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   await page.getByRole('button', { name: 'Start my term' }).click();
 

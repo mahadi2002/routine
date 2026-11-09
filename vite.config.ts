@@ -20,17 +20,17 @@ export default defineConfig(({ mode }) => ({
       registerType: 'prompt',
       // The service worker must sit next to index.html in the deployed assets.
       outDir: forCloudflare ? getWorkerAssetsDir(process.cwd()) : undefined,
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'logo-light.svg', 'logo-dark.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'রুটিন — Routine',
         short_name: 'রুটিন',
-        description: 'Unofficial trimester planner for university students. Works offline.',
+        description: 'Trimester planner for university students. Works offline.',
         lang: 'en',
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#f7f8f4',
-        theme_color: '#f7f8f4',
+        background_color: '#fbfbfb',
+        theme_color: '#fbfbfb',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },

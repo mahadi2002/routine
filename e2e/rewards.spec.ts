@@ -19,7 +19,7 @@ test('finishing work earns a warm note that says how early it was', async ({ pag
 test('marking a CT done names the course', async ({ page }) => {
   await importSample(page);
   await page.goto('/#/today');
-  await page.getByRole('region', { name: 'Due soon' }).getByRole('button', { name: /^CT/ }).first().click();
+  await page.getByRole('region', { name: 'Coming up' }).getByRole('button', { name: /^CT/ }).first().click();
   await page.getByRole('button', { name: 'Mark done', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: /CT.* for CSE 1111/ })).toContainText('days early');
 });

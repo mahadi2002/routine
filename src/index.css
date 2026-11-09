@@ -3,6 +3,14 @@
 @import '@fontsource/hind-siliguri/600.css';
 @import '@fontsource/hind-siliguri/700.css';
 
+/* The Today greeting only: it has no Bangla and its 1 looks like an I, so never for data. Free for non-commercial use. */
+@font-face {
+  font-family: 'KG Miss Kindergarten';
+  src: url('./assets/fonts/KGMissKindergarten.ttf') format('truetype');
+  font-display: swap;
+  unicode-range: U+0020-007E, U+2019;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -12,31 +20,34 @@
 }
 
 /*
- * Khata: the student's ruled exercise book. Paper and ink, hairline rules instead of boxes, one ink-blue
- * accent for actions, and red kept for exams (CT, mid, final) the way a teacher marks them.
- * Dark is the classroom blackboard: chalk on slate, not an inverted page.
+ * Two palettes, one idea: colour is used only where it means something.
+ * Light is a technical manual: neutral paper, black text, burnt orange as the single ink.
+ * Dark is a lit instrument: warm graphite with a brighter orange.
+ * Orange's opposite on the colour wheel is blue, so exams are blue and stay distinct from deadlines. Red is for danger only.
  */
 :root {
   color-scheme: light;
-  --bg: #f7f8f4; /* paper */
-  --surface: #fbfcf8;
-  --surface-2: #eef0e9;
-  --border: #d6d9cf; /* hairline rule */
-  --rule: #d6d9cf;
-  --margin-rule: #a9b6ea; /* the exercise book's blue margin line */
-  --line-strong: #7d837c; /* field edges: 3:1 or more on paper */
-  --text: #16181d; /* ink */
-  --muted: #555b64;
-  --accent: #2347d5; /* ink blue */
-  --accent-text: #ffffff;
-  --accent-soft: #e3e8fb;
-  --exam: #d7263d; /* CT, mid and final only */
-  --exam-soft: #fbe4e7;
-  --exam-text: #ae1a30; /* exam red deep enough for small text on --exam-soft */
+  --bg: #fbfbfb;
+  --surface: #fefefe;
+  --surface-2: #f0f0ef;
+  --border: #e0e0de;
+  --rule: #e0e0de;
+  --margin-rule: #ecc4ae; /* the exercise book's margin line, in the accent's tint */
+  --grid: #ececea; /* the dot grid behind the main card */
+  --line-strong: #85857f; /* field edges: 3:1 or more on paper */
+  --text: #171717;
+  --muted: #5e5e5e;
+  --accent: #c2410c;
+  --accent-text: #fffaf6;
+  --accent-soft: #fdeee5;
+  --exam: #1d4fd7; /* CT, mid and final only */
+  --exam-soft: #e7edfd;
+  --exam-text: #1a44b8;
   --danger: #b3261e;
-  --warn-bg: #fbf0d0;
-  --warn-text: #5f4200;
-  --shadow: 0 1px 2px rgb(22 24 29 / 0.06), 0 12px 32px -8px rgb(22 24 29 / 0.18);
+  --warn-bg: #fdeee5;
+  --warn-text: #8a2f07;
+  --shadow: 0 1px 2px rgb(23 23 23 / 0.06), 0 12px 32px -8px rgb(23 23 23 / 0.16);
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
   /* Fluid type and spacing (PLAN.md: clamp() for type and spacing). */
   --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
   --step-0: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
@@ -45,30 +56,32 @@
   --space: clamp(0.75rem, 0.6rem + 0.6vw, 1.25rem);
   --tap: 2.75rem; /* 44px */
   --bar: calc(3.5rem + env(safe-area-inset-top)); /* top bar height */
-  --radius: 0.625rem;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius: 0.25rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #141b19; /* blackboard */
-  --surface: #1a2421;
-  --surface-2: #22302b;
-  --border: #2f3e38;
-  --rule: #2f3e38;
-  --margin-rule: #4f639f; /* blue chalk */
-  --line-strong: #74867e;
-  --text: #e8ece4; /* chalk */
-  --muted: #a8b3ac;
-  --accent: #9db2ff; /* blue chalk */
-  --accent-text: #0e1530;
-  --accent-soft: #263257;
-  --exam: #ff8a95; /* red chalk */
-  --exam-soft: #47232a;
-  --exam-text: #ff8a95;
+  --bg: #131211;
+  --surface: #1b1917;
+  --surface-2: #262320;
+  --border: #38332e;
+  --rule: #38332e;
+  --margin-rule: #6b4a33;
+  --grid: #211e1b;
+  --line-strong: #85807a;
+  --text: #f2efe9;
+  --muted: #a8a29a;
+  --accent: #ff8a3d;
+  --accent-text: #1c0f05;
+  --accent-soft: #3a2415;
+  --exam: #8fb0ff;
+  --exam-soft: #1e2a47;
+  --exam-text: #a9c2ff;
   --danger: #ff8a80;
-  --warn-bg: #3a3115;
-  --warn-text: #f3d98b;
+  --warn-bg: #3a2415;
+  --warn-text: #ffb27e;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -8px rgb(0 0 0 / 0.55);
 }
 
@@ -191,12 +204,14 @@ time,
       border-color 160ms var(--ease-out),
       transform 120ms var(--ease-out);
   }
-  .btn:hover {
-    background: var(--surface-2);
-    border-color: var(--line-strong);
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+      background: var(--surface-2);
+      border-color: var(--line-strong);
+    }
   }
   .btn:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: scale(0.97);
   }
   .btn:disabled {
     opacity: 0.5;
@@ -308,7 +323,7 @@ dialog.sheet {
 dialog.sheet[open] {
   display: flex;
   flex-direction: column;
-  animation: sheet-in 220ms var(--ease-out);
+  animation: sheet-in 200ms var(--ease-out);
 }
 dialog.sheet::backdrop {
   background: rgb(22 24 29 / 0.45);
@@ -380,51 +395,70 @@ dialog.sheet::backdrop {
 /* The page's heading sits on the book's double rule. */
 .view-head {
   padding-bottom: 0.6rem;
-  border-bottom: 3px double var(--margin-rule);
+  border-bottom: 1px solid var(--rule);
 }
 
-/* The one thing that matters right now: printed solid, in the book's ink. */
+/* Translucent bars: content scrolls softly underneath. Solid when transparency is reduced. */
+.material {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .material {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.greeting-font {
+  font-family: 'KG Miss Kindergarten', var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Short English labels (dates, status) read like a manual's captions. Never Bangla. */
+.label-mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+/* The one thing that matters right now: ruled off in the accent, on graph paper. */
 .hero-card {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 0.25rem;
   padding: clamp(1rem, 0.8rem + 1vw, 1.5rem);
-  border-radius: 1rem;
-  background: var(--accent);
-  color: var(--accent-text);
-  box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--accent) 75%, transparent);
-  animation: hero-in 320ms var(--ease-out);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  background-image: radial-gradient(var(--grid) 1px, transparent 1px);
+  background-size: 9px 9px;
+  animation: hero-in 220ms var(--ease-out);
+}
+.hero-card .hero-label {
+  color: var(--accent);
 }
 .hero-card .hero-title {
+  color: var(--accent);
   font-size: clamp(2rem, 1.6rem + 2vw, 3rem);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
 .hero-card .hero-meter {
-  height: 0.45rem;
+  height: 3px;
   margin: 0.5rem 0 0.25rem;
   overflow: hidden;
-  border-radius: 1rem;
-  background: color-mix(in srgb, var(--accent-text) 28%, transparent);
+  background: var(--border);
 }
 .hero-card .hero-meter > i {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--accent-text);
-  transition: width 400ms var(--ease-out);
-}
-.hero-card .btn {
-  border-color: transparent;
-  background: var(--accent-text);
-  color: var(--accent);
-}
-.hero-card .btn:hover {
-  border-color: transparent;
-  background: var(--accent-text);
-  filter: brightness(0.94);
+  background: var(--accent);
+  transition: width 240ms var(--ease-out);
 }
 @keyframes hero-in {
   from {
@@ -436,11 +470,12 @@ dialog.sheet::backdrop {
 /* "In 3 days": one fixed column, so every deadline lines up. */
 .due-pill {
   flex: none;
-  min-width: 4.75rem;
-  padding: 0.05rem 0.5rem;
-  border-radius: 1rem;
+  min-width: 5rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
   background: var(--surface-2);
-  font-size: var(--step--1);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   font-weight: 700;
   text-align: center;
   white-space: nowrap;
@@ -448,6 +483,10 @@ dialog.sheet::backdrop {
 .due-pill.is-soon {
   background: var(--warn-bg);
   color: var(--warn-text);
+}
+.due-pill.is-exam {
+  background: var(--exam-soft);
+  color: var(--exam-text);
 }
 
 /* Progress through a requirement. */
@@ -481,7 +520,7 @@ dialog.sheet::backdrop {
     padding-bottom: env(safe-area-inset-bottom);
   }
   dialog.sheet[open] {
-    animation: sheet-up 280ms var(--ease-out);
+    animation: sheet-up 280ms var(--ease-drawer);
   }
   /* The exercise book's margin line, down the left of every phone page. */
   .khata-page {

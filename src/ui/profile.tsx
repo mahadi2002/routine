@@ -10,7 +10,7 @@ import { useAccount } from './account';
 import { termWord, useProgrammeCourses } from './catalogHooks';
 import { useToast } from './components';
 import { useData } from './data';
-import { Icon } from './icons';
+import { Icon, Logo } from './icons';
 import { useTheme } from './theme';
 import { THEME_ICON, THEME_LABEL } from './themeToggle';
 
@@ -402,7 +402,7 @@ export function Onboarding() {
   return (
     <main id="main" className="safe-x mx-auto flex min-h-dvh w-full max-w-[34rem] min-w-0 flex-col gap-[var(--space)] py-[max(1.5rem,6vh)]">
       <div className="flex items-center gap-2">
-        <img src="/favicon.svg" alt="" width="28" height="28" />
+        <Logo />
         <span className="text-xl font-bold" lang="bn">
           রুটিন
         </span>

@@ -18,7 +18,7 @@ import { hasAnyVault } from '../sync/vault';
 import { exportBackup } from '../db/backup';
 import { downloadBlob } from './download';
 import { useData } from './data';
-import { Icon } from './icons';
+import { Icon, Logo } from './icons';
 import { SiteNotice } from './site';
 import { SignInForm, type SignInMode } from './views/accountViews';
 
@@ -120,7 +120,7 @@ export function Welcome() {
     <div className="intro">
       <header className="intro-bar safe-x">
         <span className="flex items-center gap-2">
-          <img src="/favicon.svg" alt="" width="28" height="28" />
+          <Logo />
           <span className="text-lg font-bold" lang="bn">
             রুটিন
           </span>

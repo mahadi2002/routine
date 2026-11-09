@@ -24,8 +24,8 @@ async function setUp(page: Page) {
 
 test('Today lists the official deadlines of the next two weeks, soonest first, and not the teachers’ ones', async ({ page }) => {
   await setUp(page);
-  const card = page.getByRole('region', { name: 'Deadlines coming up' });
-  await expect(card.getByRole('listitem')).toHaveText([/^Tomorrow\s*Last day to apply for grade change/, /^In 6 days\s*Last day of advising and registration/, /^In 6 days\s*Last day to drop with 50%/]);
+  const card = page.getByRole('region', { name: 'Coming up' });
+  await expect(card.getByRole('listitem')).toHaveText([/^Tomorrow.*Last day to apply for grade change/, /^In 6 days.*Last day of advising and registration/, /^In 6 days.*Last day to drop with 50%/]);
   await expect(card).not.toContainText('grade submission');
   await expect(card).not.toContainText('installment');
 });

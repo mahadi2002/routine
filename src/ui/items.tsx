@@ -106,9 +106,12 @@ export function styleOf(it: AgendaItem, data: AppData): ItemStyle {
   const icon = it.kind === 'event' && cat ? cat.icon : (type?.icon ?? '📌');
   const color = type?.color ?? '#64748b';
   const stripe = course ? courseColor(course, data) : (cat?.color ?? type?.color ?? '#64748b');
+  // Exams and CTs are always the palette's exam colour, in both themes.
+  const exam = it.kind === 'assessment';
   return {
     icon,
-    color,
+    color: exam ? 'var(--exam-soft)' : color,
+    fg: exam ? 'var(--exam-text)' : undefined,
     stripe,
     print: { icon, color, stripe },
     typeLabel: it.kind === 'event' && cat ? cat.name : typeLabel,
