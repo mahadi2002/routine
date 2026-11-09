@@ -227,6 +227,14 @@ export async function pendingCount(db: RoutineDB): Promise<number> {
 }
 
 /**
+ * Whether this device holds edits the server doesn't have. Only after a sync on this device: before the first one, what's
+ * here is just the defaults, waiting for the student's data to arrive.
+ */
+export async function hasUnsavedEdits(db: RoutineDB): Promise<boolean> {
+  return !!(await db.syncMeta.get('state')) && (await pendingCount(db)) > 0;
+}
+
+/**
  * Forget sync state (on sign-out). With `wipe`, also remove the student's data from this device and restore defaults;
  * without it, remember whose data stays here so a different account signing in later can't sync it as its own.
  */

@@ -1,4 +1,4 @@
-import { routeSection } from './hooks';
+import { routeSection, useSection } from './hooks';
 import { Check, ChevronDown, ChevronRight, Dot, type LucideIcon, X } from 'lucide-react';
 import {
   createContext,
@@ -508,6 +508,10 @@ export function Fold({ id, title, summary, children }: { id: string; title: stri
       return false;
     }
   });
+  const section = useSection();
+  useEffect(() => {
+    if (section === id) setOpen(true);
+  }, [section, id]);
   const toggle = () => {
     setOpen((o) => {
       try {
