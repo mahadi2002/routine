@@ -262,7 +262,7 @@ export function App() {
     <button
       type="button"
       onClick={() => actions.show({ kind: 'new' })}
-      className="no-print btn btn-primary fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 h-14 w-14 rounded-full text-2xl shadow-lg sm:bottom-6"
+      className="no-print btn btn-primary fab-ink fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 h-14 w-14 rounded-full text-2xl shadow-lg sm:bottom-6"
       aria-label="Add"
     >
       <Icon icon={Plus} size={26} />
