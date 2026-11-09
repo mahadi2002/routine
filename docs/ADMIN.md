@@ -6,7 +6,7 @@ Owner decisions of 4 Nov 2026 (AUDIT-PLAN §7.5). Migration `20261114000000_peop
 
 | Action | Super admin | Admin with Student accounts | Other admins, reps |
 |---|---|---|---|
-| See the user list and an account's details (account information only; the routine is encrypted) | Yes | Yes | No |
+| See the user list and an account's details (account information only; only the super admin can open a routine, and that is logged) | Yes | Yes | No |
 | Suspend or restore an account | Yes | Yes | No |
 | Remove an account | Yes: after 30 days, or permanently now | Ask the super admin | No |
 | Decide a removal request (lapses after 14 days) | Yes | No | No |
@@ -66,6 +66,6 @@ To pause removals: `select cron.unschedule('account-removals');` (scheduled acco
   deleted.
 - **Sign-ups:** pausing stops new accounts; allowed addresses can still sign up (and without a UIU address, for staff);
   blocked addresses never can. The UIU domain rule itself changes when CITS confirms the student domains.
-- **Password reset:** staff never see or set passwords. After a reset, the student needs their recovery code (or old
-  password) to open their encrypted data; the confirm step says so.
+- **Password reset:** staff never see or set passwords. A reset link also opens any older encrypted data the
+  student has not converted yet.
 

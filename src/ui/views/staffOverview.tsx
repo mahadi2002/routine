@@ -26,9 +26,9 @@ const ITEMS: Item[] = [
   { key: 'calendar_drafts', label: (n) => `${n} calendar ${n === 1 ? 'draft' : 'drafts'} in progress or waiting for approval`, go: 'academic', where: 'calendars', urgent: true },
   { key: 'catalog_drafts', label: (n) => `${n} programme and course ${n === 1 ? 'draft' : 'drafts'} not published`, go: 'academic', where: 'programmes and courses' },
   { key: 'announcements_live', label: (n) => `${n} ${n === 1 ? 'announcement' : 'announcements'} showing to students now`, go: 'content', where: 'announcements' },
-  { key: 'accounts_this_week', label: (n) => `${n} new student ${n === 1 ? 'account' : 'accounts'} this week`, go: 'people', part: 'accounts', where: 'student accounts' },
+  { key: 'accounts_this_week', label: (n) => `${n} new ${n === 1 ? 'account' : 'accounts'} this week`, go: 'people', part: 'accounts', where: 'student accounts' },
   { key: 'setup_unfinished', label: (n) => `${n} ${n === 1 ? 'account hasn’t' : 'accounts haven’t'} finished setting up`, go: 'people', part: 'accounts', where: 'student accounts' },
-  { key: 'accounts', label: (n) => `${n} student ${n === 1 ? 'account' : 'accounts'} in all`, go: 'people', part: 'accounts', where: 'student accounts' },
+  { key: 'accounts', label: (n) => `${n} ${n === 1 ? 'account' : 'accounts'} in all, staff included`, go: 'people', part: 'accounts', where: 'student accounts' },
 ];
 
 /** Staff console › Overview: what needs attention, counted for the areas this staff member works on. */

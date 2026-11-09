@@ -285,8 +285,7 @@ export function App() {
   // on the server (username, programme, intake) before using the app.
   // A password-reset link opened before setup still asks for the new password first.
   const needsSetup = !data.profile || (!!account.user && account.student && !!account.profile && !account.profile.setupComplete);
-  // Encrypted data: a signed-in student's data opens with their key first (password or recovery code each time the
-  // app opens), before setup or anything else.
+  // Older encrypted data: a student who still has some unlocks it once, before setup or anything else.
   // Until the key is settled, wait on "Opening your data…" (no setup screen flashing up first); only an account the
   // server says hasn't finished setup goes to setup before its key exists.
   const keyPending = account.keyState === 'loading' || account.keyState === 'unlock' || account.keyState === 'error' || (account.keyState === 'none' && !(account.profile && !account.profile.setupComplete));
