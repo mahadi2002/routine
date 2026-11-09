@@ -325,7 +325,7 @@ export function App() {
           <div className={`flex min-w-0 flex-1 ${layout === 'desktop' ? 'gap-0' : ''}`}>
             <main
               id="main"
-              className={`safe-x min-w-0 flex-1 py-[var(--space)] ${layout === 'phone' ? 'pb-36' : 'pb-24'} wide:max-w-[72rem] ${detail ? '' : 'wide:mx-auto'}`}
+              className={`khata-page safe-x min-w-0 flex-1 py-[var(--space)] ${layout === 'phone' ? 'pb-36' : 'pb-24'} wide:max-w-[72rem] ${detail ? '' : 'wide:mx-auto'}`}
               tabIndex={-1}
             >
               <SiteNotice />
