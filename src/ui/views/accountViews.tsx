@@ -553,6 +553,16 @@ export function AccountSection() {
           <SecurityControls />
           <TwoFactorSection />
           <EmailChoice />
+          {!a.staff && (
+            <div>
+              <h3 className="font-semibold">This device</h3>
+              <label className="flex min-h-[var(--tap)] items-center gap-2">
+                <input type="checkbox" checked={a.localCopy} onChange={(e) => void guard(() => a.setLocalCopy(e.target.checked))} />
+                Keep a copy on this device
+              </label>
+              <p className="small muted">Lets it open without internet. Leave it off on a shared computer.</p>
+            </div>
+          )}
           <div className="mt-2 flex flex-col gap-2 border-t border-[var(--rule)] pt-4">
             <h3 className="font-semibold text-[var(--danger)]">Danger zone</h3>
             <p className="small muted">Deleting your account removes your routine and everything saved with it.</p>
@@ -565,7 +575,7 @@ export function AccountSection() {
         <>
           {a.sessionEnded && (
             <p role="status" className="small wrap-safe rounded-lg bg-[var(--accent-soft)] p-3">
-              Your sign-in ran out, so syncing stopped. Your data is still on this device. Sign in again to keep it backed up.
+              Your sign-in ran out. Sign in again and your routine comes back.
             </p>
           )}
           <p className="small muted">
@@ -580,35 +590,20 @@ export function AccountSection() {
 
       {signingOut && (
         <Dialog title="Sign out" onClose={() => setSigningOut(false)}>
-          <p>Your data is saved to your account first. Keep a copy on this device?</p>
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              className="btn justify-start"
-              onClick={() =>
-                void guard(async () => {
-                  await a.signOut(false);
-                  setSigningOut(false);
-                  toast('Signed out. Your data is still on this device.');
-                })
-              }
-            >
-              Sign out, keep data on this device
-            </button>
-            <button
-              type="button"
-              className="btn btn-danger justify-start"
-              onClick={() =>
-                void guard(async () => {
-                  await a.signOut(true);
-                  setSigningOut(false);
-                  toast('Signed out and removed your data from this device.');
-                })
-              }
-            >
-              Sign out and remove data from this device (shared computer)
-            </button>
-          </div>
+          <p>Your data is saved to your account and comes back when you sign in again. {a.localCopy ? 'The copy you chose to keep stays on this device.' : 'It is removed from this device.'}</p>
+          <button
+            type="button"
+            className="btn btn-primary self-start"
+            onClick={() =>
+              void guard(async () => {
+                await a.signOut();
+                setSigningOut(false);
+                toast('Signed out.');
+              })
+            }
+          >
+            Sign out
+          </button>
         </Dialog>
       )}
 
@@ -662,13 +657,12 @@ export function PrivacyView() {
         <ul className="list-inside list-disc">
           <li>We store your email address (or Google account email) to sign you in. If you set a password, only a secure hash of it is stored by our sign-in provider.</li>
           <li>
-            Your profile, courses, assessments, attendance, notes, events, tasks and settings are <strong>encrypted on your device</strong> before they are copied to our
-            database, so your devices stay in step. The same password opens your account and your data. Our database, and anyone who could read
-            it, sees only scrambled data. So that you never lose your routine, a protected copy of your key is kept, itself encrypted with a separate secret. If you forget your
-            password, a link sent to your email gets you back in. <strong>The রুটিন super admin can also use that copy to open your data</strong>, only with two-step sign-in and a stated reason, and every time is recorded in the audit log. No other staff can.
+            Your profile, courses, assessments, attendance, notes, events, tasks and settings are <strong>stored on our server, linked to your account</strong>, so they come back
+            whenever you sign in, on any device. They are not encrypted with a key of their own, so <strong>the রুটিন super admin and anyone running its database can technically read them</strong>.
+            When the super admin downloads a student’s data, it needs two-step sign-in and a stated reason, and it is recorded in the audit log.
           </li>
-          <li>On each device you use, the unlocked key is kept in the browser in a form that can't be copied out, and it stays there until you sign out, so keep your device locked.</li>
-          <li>Database rules also ensure that, apart from the super admin access described above, only your signed-in account can read or change your (encrypted) data.</li>
+          <li>Your data is removed from a device when you sign out, and you’re signed out automatically after a day without using it. It only stays on a device if you turn on “Keep a copy on this device” in Settings.</li>
+          <li>Database rules also ensure that, apart from the super admin access described above, only your signed-in account can read or change your data.</li>
           <li>
             If you turn on the calendar link, your app uploads the calendar file it makes (your classes, CTs and tasks) to a private folder, so calendar apps can follow
             it. That file is not encrypted: it has to be readable by your calendar app.
@@ -690,7 +684,7 @@ export function PrivacyView() {
           <li>
             The রুটিন super admin and the admins who look after accounts can see your account details: your email, username, programme and intake, when you joined and last signed in,
             whether setup is finished and two-step sign-in is on, how many phones get your reminders and how many items you&apos;ve saved, and the reports you sent. Admins can&apos;t see
-            your routine, courses, tasks or marks: those are encrypted with your key, and only the super admin can open them, as described above. Every time a staff member opens your account details, or suspends or removes an account, it&apos;s
+            your routine, courses, tasks or marks in the console: only the super admin can download them, as described above. Every time a staff member opens your account details, or suspends or removes an account, it&apos;s
             recorded in an audit log.
           </li>
         </ul>
