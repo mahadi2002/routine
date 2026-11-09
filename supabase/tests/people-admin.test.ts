@@ -99,6 +99,7 @@ describe('removal (F3, F4)', () => {
     await db.query(`insert into auth.sessions (user_id) values ($1)`, [S1]);
     await as(OWNER, (q) => q(`select public.people_decide_removal($1, true, 'TEST agreed')`, [mine.rows[0]!.id]));
     expect(await banned(S1)).toBe(true);
+    expect((await db.query<{ v: string }>(`select banned_until::text as v from auth.users where id = $1`, [S1])).rows[0]!.v).not.toBe('infinity'); // Supabase Auth can't read it
     expect((await db.query(`select 1 from auth.sessions where user_id = $1`, [S1])).rows).toEqual([]);
     const after = await db.query<{ status: string; days: number }>(`select status, round(extract(epoch from remove_after - now()) / 86400) as days from public.account_removals where user_id = $1`, [S1]);
     expect(after.rows[0]).toMatchObject({ status: 'scheduled' });
