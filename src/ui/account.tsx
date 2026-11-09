@@ -3,8 +3,8 @@ import Dexie from 'dexie';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { USER_TABLES, type RoutineDB } from '../db/db';
 import { staffCan, type StaffInfo, type StaffRole, type StaffScope } from '../engine/staff';
-import { importDataKey, normalizeRecoveryCode, seal, unwrapDataKey, wrapDataKey, WrongSecretError, type WrappedKey } from '../sync/crypto';
-import { deleteVault, forgetDeviceKey, LEGACY_DB, loadDeviceKey, loadLocalCopy, loadVault, saveLocalCopy } from '../sync/vault';
+import { exportDataKey, importDataKey, newDataKey, newRecoveryCode, normalizeRecoveryCode, open as openSealed, seal, unwrapDataKey, wrapDataKey, WrongSecretError, type Sealed, type WrappedKey } from '../sync/crypto';
+import { deleteVault, forgetDeviceKey, keepDeviceKey, LEGACY_DB, loadDeviceKey, loadVault, saveVault } from '../sync/vault';
 import { refreshPublishedCatalog } from '../sync/publishedCatalog';
 import { loadSite, siteNow, useSite } from './site';
 import { uploadFeedIfOn } from '../sync/feedUpload';
@@ -123,11 +123,7 @@ export interface Account {
   /** Signed in (Google or email link) and no password set yet. */
   needsPassword: boolean;
   signInWithGoogle: () => Promise<void>;
-  /** Sends what's pending, signs out of this device and clears its data (unless the student keeps a copy here). */
-  signOut: (removeLocalData?: boolean) => Promise<void>;
-  /** Whether the student keeps a copy of their data on this device. */
-  localCopy: boolean;
-  setLocalCopy: (on: boolean) => Promise<void>;
+  signOut: (removeLocalData: boolean) => Promise<void>;
   /** Another account's data is on this device: remove it, then load this account's. */
   replaceDeviceData: () => Promise<void>;
   syncNow: () => void;
@@ -149,6 +145,14 @@ const SYNCED = new Set<string>(USER_TABLES);
  */
 type Keys = { by_password: WrappedKey | null; by_recovery: WrappedKey };
 const WRAPPED = (uid: string) => `routine-wrapped-key-${uid}`;
+const cacheKeys = (uid: string, keys: Keys | null) => {
+  try {
+    if (keys) localStorage.setItem(WRAPPED(uid), JSON.stringify(keys));
+    else localStorage.removeItem(WRAPPED(uid));
+  } catch {
+    // Storage blocked: unlocking needs a connection.
+  }
+};
 const cachedKeys = (uid: string): Keys | null => {
   try {
     const v = localStorage.getItem(WRAPPED(uid));
@@ -164,6 +168,13 @@ const cachedKeys = (uid: string): Keys | null => {
  * never by someone who just has the device. It's removed when they confirm, and on sign-out.
  */
 const PENDING_CODE = (uid: string) => `routine-pending-recovery-${uid}`;
+const readPendingCode = (uid: string) => {
+  try {
+    return localStorage.getItem(PENDING_CODE(uid));
+  } catch {
+    return null;
+  }
+};
 const writePendingCode = async (uid: string, code: string | null, key?: CryptoKey) => {
   try {
     if (code && key) localStorage.setItem(PENDING_CODE(uid), JSON.stringify(await seal(key, code)));
@@ -189,33 +200,21 @@ const forgetAccountOnDevice = (uid: string) => {
     // Storage blocked: nothing was kept.
   }
 };
-/** While the app is open and on screen, it checks for changes this often. */
-const INTERVAL = 15_000;
-/** Signed out of this device after this long without opening or using the app. */
-const IDLE_LIMIT = 24 * 60 * 60_000;
-const LAST_ACTIVE = 'routine-last-active';
-const lastActive = () => {
+/** The waiting code, once the data key is open. One saved in plain text by an older version is sealed now. */
+const restorePendingCode = async (uid: string, key: CryptoKey): Promise<string | null> => {
+  const v = readPendingCode(uid);
+  if (!v) return null;
+  if (!v.startsWith('{')) {
+    await writePendingCode(uid, v, key);
+    return v;
+  }
   try {
-    return Number(localStorage.getItem(LAST_ACTIVE)) || Date.now();
+    return await openSealed<string>(key, JSON.parse(v) as Sealed);
   } catch {
-    return Date.now();
+    return null;
   }
 };
-const markActive = () => {
-  try {
-    localStorage.setItem(LAST_ACTIVE, String(Date.now()));
-  } catch {
-    // Storage blocked: this visit still works.
-  }
-};
-const LOCAL_COPY = (uid: string) => `routine-local-copy-${uid}`;
-export const localCopyOn = (uid: string) => {
-  try {
-    return localStorage.getItem(LOCAL_COPY(uid)) === '1';
-  } catch {
-    return false;
-  }
-};
+const INTERVAL = 60_000;
 const DEBOUNCE = 2_000;
 
 export function AccountProvider({ db, children }: { db: RoutineDB; children: ReactNode }) {
@@ -241,9 +240,6 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   /** The password just used to sign in, kept in memory only until the data key is unlocked or made. */
   const pendingPassword = useRef<string | null>(null);
   const signingOut = useRef(false);
-  const openedFor = useRef<string | null>(null);
-  const lastFeed = useRef(0);
-  const [localTick, setLocalTick] = useState(0);
   const running = useRef(false);
   const again = useRef(false);
   /** A local edit landed while a sync was running; it gets its own sync once that one ends. */
@@ -361,87 +357,119 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   // The server takes planner data only after setup is finished (username, programme, intake).
   const setupPending = !!profile && !profile.setupComplete;
 
-  /** Older accounts only: opens this account's encrypted data so it can be converted to plain data on the next sync. */
+  /** The vault opens with the key: this account's sealed data, or the device's data from before encryption. */
   const openWithKey = useCallback(
     async (uid: string, k: CryptoKey) => {
       dataKey.current = k;
-      // Encrypted data kept on this device by an older version may hold edits that never reached the server.
-      if (await loadVault(uid, k, db)) await db.syncMeta.update('state', { cursor: 0 });
+      // A recovery code the student hasn't confirmed yet is shown again now that the data is open.
+      void restorePendingCode(uid, k).then((code) => code && setRecoveryCode(code));
+      // Official data (published calendars, terms) fetched before unlocking is newer than the vault's copy: keep it.
+      const official = await Promise.all([db.institutions.toArray(), db.trimesters.toArray(), db.calendarVersions.toArray()]);
+      if (await loadVault(uid, k, db))
+        await db.transaction('rw', [db.institutions, db.trimesters, db.calendarVersions], async () => {
+          await db.institutions.bulkPut(official[0]);
+          await db.trimesters.bulkPut(official[1]);
+          await db.calendarVersions.bulkPut(official[2]);
+        });
+      else await saveVault(uid, k, db);
+      // Data from before encryption was copied in at start-up; once it's sealed in the vault, the old copy goes.
       if (await Dexie.exists(LEGACY_DB)) await Dexie.delete(LEGACY_DB);
+      // It opened, so a copy is kept for recovery by email, and this device needn't ask again until the student signs
+      // out. Only an extractable key can be copied, so until the copy is saved the next open still asks.
+      if (k.extractable) {
+        const client = await getClient();
+        const { error } = await client.functions.invoke('key-escrow', { method: 'POST', body: { action: 'deposit', key: await exportDataKey(k) } });
+        if (error) return;
+        await keepDeviceKey(uid, k).catch(() => {});
+      }
     },
     [db],
   );
 
-  // A student's data comes from the server after sign-in. Only accounts from before encryption was removed still have a
-  // key: it opens their old data once, on this device, and is then deleted.
+  // The data key: the copy kept on this device, or unlocked with the sign-in password, or typed in once per device
+  // (password or recovery code), or made the first time (shown as a recovery code).
   useEffect(() => {
     if (!user || !student || !roleKnown || setupPending) {
       if (!user) dataKey.current = sessionKey.current = null;
-      if (!user) openedFor.current = null;
       setKeyState('none');
       return;
     }
-    if (openedFor.current === user.id) return setKeyState('ready');
+    if (dataKey.current) return setKeyState('ready');
     let live = true;
-    const done = () => {
-      openedFor.current = user.id;
-      pendingPassword.current = null;
-      if (live) setKeyState('ready');
-    };
     setKeyState('loading');
     void (async () => {
-      if (localCopyOn(user.id)) {
-        // Official data (published calendars, terms) fetched at start-up is newer than the copy: keep it.
-        const official = await Promise.all([db.institutions.toArray(), db.trimesters.toArray(), db.calendarVersions.toArray()]);
-        if (await loadLocalCopy(user.id, db).catch(() => false))
-          await db.transaction('rw', [db.institutions, db.trimesters, db.calendarVersions], async () => {
-            await db.institutions.bulkPut(official[0]);
-            await db.trimesters.bulkPut(official[1]);
-            await db.calendarVersions.bulkPut(official[2]);
-          });
-      }
-      const client = await getClient();
-      const fetched = await client.from('data_keys').select('by_password, by_recovery').eq('user_id', user.id).maybeSingle();
-      if (fetched.error) return void (live && (localCopyOn(user.id) ? done() : setKeyState('error')));
-      const keys = fetched.data as Keys | null;
-      if (!keys) return done();
       const kept = await loadDeviceKey(user.id).catch(() => null);
       if (kept) {
         try {
           await openWithKey(user.id, kept);
-          return done();
+          pendingPassword.current = null;
+          if (live) setKeyState('ready');
+          return;
         } catch {
+          // It doesn't open this account's data any more: drop it and unlock the usual way.
           dataKey.current = null;
           await forgetDeviceKey(user.id).catch(() => {});
         }
       }
+      const client = await getClient();
+      const fetched = await client.from('data_keys').select('by_password, by_recovery').eq('user_id', user.id).maybeSingle();
+      // Offline: the locked keys cached on this device still unlock the vault.
+      const keys = fetched.error ? cachedKeys(user.id) : (fetched.data as Keys | null);
+      if (fetched.error && !keys) return void (live && setKeyState('error'));
+      if (!fetched.error) cacheKeys(user.id, keys);
       const pw = pendingPassword.current;
-      if (pw && keys.by_password) {
-        try {
-          const k = await unwrapDataKey(keys.by_password, pw, true);
-          sessionKey.current = k;
-          await openWithKey(user.id, k);
-          return done();
-        } catch {
-          // The password was changed elsewhere: try the saved copy of the key.
+      if (keys) {
+        if (pw && keys.by_password) {
+          try {
+            const k = await unwrapDataKey(keys.by_password, pw, true);
+            sessionKey.current = k;
+            await openWithKey(user.id, k);
+            pendingPassword.current = null;
+            if (live) setKeyState('ready');
+            return;
+          } catch {
+            // The password was changed elsewhere without re-locking: ask for the recovery code.
+          }
         }
+        // Just signed in with their password or a link in their email: that proves who they are, so no code is needed.
+        const byEmail = await recoverByEmail(client);
+        if (byEmail) {
+          sessionKey.current = byEmail;
+          await openWithKey(user.id, byEmail);
+          // Signed in with a password that no longer had a locked copy of the key: it opens the data from now on.
+          if (pw) await client.from('data_keys').update({ by_password: await wrapDataKey(byEmail, pw), updated_at: new Date().toISOString() }).eq('user_id', user.id);
+          pendingPassword.current = null;
+          if (live) setKeyState('ready');
+          return;
+        }
+        if (live) setKeyState('unlock');
+        return;
       }
-      const recovered = await recoverByEmail(client);
-      if (recovered) {
-        sessionKey.current = recovered;
-        await openWithKey(user.id, recovered);
-        return done();
+      // First time on any device: make the key and lock it with a new recovery code (and the password, if known).
+      const k = await newDataKey();
+      const code = newRecoveryCode();
+      const made = { user_id: user.id, by_recovery: await wrapDataKey(k, code), by_password: pw ? await wrapDataKey(k, pw) : null };
+      const { error: saveError } = await client.from('data_keys').insert(made);
+      if (saveError) return void (live && setKeyState('error'));
+      cacheKeys(user.id, made);
+      await writePendingCode(user.id, code, k);
+      sessionKey.current = k;
+      await openWithKey(user.id, k);
+      pendingPassword.current = null;
+      if (live) {
+        setRecoveryCode(code);
+        setKeyState('ready');
       }
-      if (live) setKeyState('unlock');
     })().catch(() => live && setKeyState('error'));
     return () => {
       live = false;
     };
-  }, [user, student, roleKnown, setupPending, keyTick, openWithKey, db]);
+  }, [user, student, roleKnown, setupPending, keyTick, openWithKey]);
 
-  // Only for students who asked to keep a copy on this device (Settings).
+  // While unlocked, every change is sealed back into the vault straight away (one save at a time; changes made during
+  // a save are sealed right after it), so closing the tab loses at most the very last edit.
   useEffect(() => {
-    if (keyState !== 'ready' || !user || !localCopyOn(user.id)) return;
+    if (keyState !== 'ready' || !user) return;
     let saving = false;
     let again = false;
     const save = async () => {
@@ -450,7 +478,8 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       try {
         do {
           again = false;
-          await saveLocalCopy(user.id, db).catch(() => {});
+          const k = dataKey.current;
+          if (k) await saveVault(user.id, k, db).catch(() => {});
         } while (again);
       } finally {
         saving = false;
@@ -462,47 +491,10 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     return () => {
       Dexie.on('storagemutated').unsubscribe(onMutated);
     };
-  }, [keyState, user, db, localTick]);
-
-  // Signed out on this device after a day without being opened or used. The data stays safe on the server.
-  useEffect(() => {
-    if (!user) return;
-    const expire = async () => {
-      const client = await getClient();
-      signingOut.current = true;
-      await client.auth.signOut({ scope: 'local' }).finally(() => (signingOut.current = false));
-      if (!localCopyOn(user.id)) await deleteVault(user.id).catch(() => {});
-      dataKey.current = sessionKey.current = pendingPassword.current = null;
-      await resetSync(db, !localCopyOn(user.id));
-      setSync({ state: 'idle', pending: 0 });
-      setSessionEnded(true);
-    };
-    const check = () => {
-      if (Date.now() - lastActive() > IDLE_LIMIT) void expire();
-    };
-    check();
-    if (Date.now() - lastActive() <= IDLE_LIMIT) markActive();
-    let last = 0;
-    const onUse = () => {
-      if (Date.now() - last < 60_000) return;
-      last = Date.now();
-      check();
-      markActive();
-    };
-    const id = setInterval(check, 60 * 60_000);
-    addEventListener('pointerdown', onUse);
-    addEventListener('keydown', onUse);
-    document.addEventListener('visibilitychange', onUse);
-    return () => {
-      clearInterval(id);
-      removeEventListener('pointerdown', onUse);
-      removeEventListener('keydown', onUse);
-      document.removeEventListener('visibilitychange', onUse);
-    };
-  }, [user, db]);
+  }, [keyState, user, db]);
   const keyReady = keyState === 'ready';
   const run = useCallback(async () => {
-    if (!user || setupPending || !keyReady) return;
+    if (!user || setupPending || !keyReady || !dataKey.current) return;
     if (running.current) {
       again.current = true;
       return;
@@ -520,23 +512,12 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     setSync((s) => ({ ...s, state: 'syncing', error: undefined }));
     try {
       const client = await getClient();
-      // Rows still encrypted by an older version are opened here and saved back plain.
+      // Records leave sealed with the student's data key; ones saved before encryption are re-saved sealed.
       const api = sealedBackend(supabaseBackend(client), dataKey.current);
       await syncOnce(db, api, user.id);
-      if (api.converted.size) await api.convert();
-      if (dataKey.current) {
-        const { data: finished } = await client.rpc('finish_decrypt');
-        if (finished === true) {
-          dataKey.current = sessionKey.current = null;
-          await forgetDeviceKey(user.id).catch(() => {});
-          if (!localCopyOn(user.id)) await deleteVault(user.id).catch(() => {});
-        }
-      }
-      // Not on every sync: at most once every ten minutes, and only uploaded when the calendar changed.
-      if (Date.now() - lastFeed.current > 10 * 60_000) {
-        lastFeed.current = Date.now();
-        await uploadFeedIfOn(client, db, user.id).catch(() => {});
-      }
+      if (api.plain.size) await api.resealPlain();
+      // The calendar feed is built here now (the server can't read the records); a failure only delays it.
+      await uploadFeedIfOn(client, db, user.id).catch(() => {});
       const meta = await db.syncMeta.get('state');
       setSync({ state: 'idle', lastSyncedAt: meta?.lastSyncedAt, pending: await pendingCount(db) });
     } catch (e) {
@@ -585,7 +566,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     addEventListener('offline', onOffline);
     document.addEventListener('visibilitychange', onVisible);
     Dexie.on('storagemutated', onMutated);
-    const id = setInterval(() => document.visibilityState === 'visible' && void run(), INTERVAL);
+    const id = setInterval(() => void run(), INTERVAL);
     return () => {
       removeEventListener('online', run);
       removeEventListener('offline', onOffline);
@@ -618,20 +599,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         if (user) void writePendingCode(user.id, null);
         setRecoveryCode(null);
       },
-      canRewrapKey: !dataKey.current || !!sessionKey.current,
-      localCopy: !!user && localCopyOn(user.id),
-      async setLocalCopy(on) {
-        if (!user) return;
-        try {
-          if (on) localStorage.setItem(LOCAL_COPY(user.id), '1');
-          else localStorage.removeItem(LOCAL_COPY(user.id));
-        } catch {
-          // Storage blocked: nothing can be kept here.
-        }
-        if (on) await saveLocalCopy(user.id, db);
-        else await deleteVault(user.id);
-        setLocalTick((t) => t + 1);
-      },
+      canRewrapKey: !!sessionKey.current,
       async unlockData(secret) {
         if (!user) return;
         const client = await getClient();
@@ -761,21 +729,21 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirect } });
         if (error) throw new Error(error.message);
       },
-      async signOut() {
+      async signOut(removeLocalData) {
         signingOut.current = true;
-        const keep = !!user && localCopyOn(user.id);
         try {
           if (user && student) await run(); // push what is still pending first
           const client = await getClient();
+          if (user) void writePendingCode(user.id, null);
           // This device only: signing out on a phone must not sign the student out of their laptop.
           await client.auth.signOut({ scope: 'local' });
           if (user) await forgetDeviceKey(user.id).catch(() => {});
-          if (user && !keep) {
-            await deleteVault(user.id).catch(() => {});
+          if (user && removeLocalData) {
+            await deleteVault(user.id);
             forgetAccountOnDevice(user.id);
           }
           dataKey.current = sessionKey.current = pendingPassword.current = null;
-          await resetSync(db, true);
+          await resetSync(db, removeLocalData);
           setSync({ state: 'idle', pending: 0 });
         } finally {
           signingOut.current = false;

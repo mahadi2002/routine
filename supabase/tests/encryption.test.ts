@@ -48,11 +48,11 @@ describe('data keys', () => {
 });
 
 describe('record bodies', () => {
-  test('with an old key still present, plain bodies are accepted so the data can be converted', async () => {
-    const ok = await as(ALICE, (q) => push(q, { title: 'TEST plain' }));
-    expect(ok).toBeTruthy();
+  test('with a key, only sealed bodies (and tombstones) are accepted', async () => {
+    await expect(as(ALICE, (q) => push(q, { title: 'TEST plain' }))).rejects.toThrow(/row-level security/);
+    const ok = await as(ALICE, (q) => push(q, SEALED));
+    expect(ok.rows).toHaveLength(1);
   });
-
   test('without a key yet (moving over), plain bodies still sync', async () => {
     const ok = await as(BOB, (q) => push(q, { title: 'TEST plain, before encryption' }));
     expect(ok.rows).toHaveLength(1);

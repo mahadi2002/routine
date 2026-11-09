@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test, keepDeviceCopy } from '../test';
+import { expect, test } from '../test';
 
 /** Accounts v2 against a mocked Supabase Auth and Storage API (this build points at http://127.0.0.1:54321). */
 const UID = '11111111-2222-4333-8444-555555555555';
@@ -135,10 +135,11 @@ test('forgot password emails a reset link', async ({ page }) => {
 test.describe('without a password', () => {
 test.use({ autoRecoveryCode: false });
 test('after an email-link or Google sign-in, the app offers to set a password; "Not now" is remembered', async ({ page }) => {
-  await keepDeviceCopy(page);
   const calls = await mockAuth(page);
   await signedIn(page, {});
   await page.goto('/');
+  await page.getByRole('checkbox', { name: /saved my recovery code/ }).check();
+  await page.getByRole('region', { name: 'Your recovery code' }).getByRole('button', { name: 'Continue' }).click();
   const dlg = page.getByRole('dialog', { name: 'Set a password' });
   await expect(dlg).toBeVisible();
   await dlg.getByRole('button', { name: 'Not now' }).click();

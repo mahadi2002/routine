@@ -483,7 +483,7 @@ export function UsagePanel({ client }: { client: SupabaseClient }) {
           </dd>
           <dt className="muted">Open reports</dt>
           <dd className="num">{u.reports_open}</dd>
-          <dt className="muted">Saved items</dt>
+          <dt className="muted">Saved items (encrypted)</dt>
           <dd className="num">{u.records}</dd>
           <dt className="muted">Storage</dt>
           <dd className="num">

@@ -46,7 +46,8 @@ export function UnlockScreen() {
         <Icon icon={LockKeyhole} size={40} />
         <h1 className="h1">Unlock your data</h1>
         <p className="muted wrap-safe">
-          We’re moving your older data to your account. Enter your password or recovery code once, and you won’t be asked again.
+          Your routine is encrypted before it’s saved. On this device, unlock it once with your password or the recovery code you
+          saved.
         </p>
       </header>
       <form onSubmit={submit} noValidate className="card pad flex flex-col gap-3">
