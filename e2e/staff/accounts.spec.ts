@@ -144,11 +144,14 @@ test('after an email-link or Google sign-in, the app offers to set a password; "
   await expect(dlg).toBeVisible();
   await dlg.getByRole('button', { name: 'Not now' }).click();
   await expect(dlg).toHaveCount(0);
+  // The first run's details are sealed to this device just after setup: let that finish before reloading.
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(2_500);
   // A reload can race the app's own (service worker) reload; either way the page comes back.
   await page.reload().catch(() => page.waitForLoadState());
   // The data stays open on this device.
   await expect(page.getByRole('heading', { name: 'Unlock your data' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible({ timeout: 20_000 });
   await expect(dlg).toHaveCount(0);
 
   // Still available in Settings.
