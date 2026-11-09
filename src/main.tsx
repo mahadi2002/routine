@@ -8,7 +8,7 @@ import { copyLegacyData } from './sync/vault';
 import './index.css';
 import { App } from './ui/App';
 import { ToastProvider } from './ui/components';
-import { accountsConfigured, AccountProvider } from './ui/account';
+import { accountsConfigured, AccountProvider, getClient, hasStoredSession } from './ui/account';
 import { DataProvider } from './ui/data';
 
 // With accounts, a student's data is encrypted at rest: the app works from an in-memory database that is filled from
@@ -19,8 +19,25 @@ const db = accountsConfigured ? new RoutineDB('routine-session', { indexedDB: me
 if (accountsConfigured) await copyLegacyData(db).catch(() => false);
 // Programmes and course lists staff published replace the bundled ones (the account fetches newer ones for next time).
 if (accountsConfigured) applyPublishedCatalog(CATALOG);
+// Returning students need this first: start fetching it now, not after the first render.
+if (accountsConfigured && hasStoredSession()) void getClient();
 
-createRoot(document.getElementById('root')!).render(
+// The loading screen in index.html stays until the first real screen exists.
+const root = document.getElementById('root')!;
+const boot = document.getElementById('boot');
+if (boot) {
+  const finish = () => {
+    observer.disconnect();
+    boot.remove();
+  };
+  const observer = new MutationObserver(() => {
+    if (root.querySelector('main, h1')) finish();
+  });
+  observer.observe(root, { childList: true, subtree: true });
+  setTimeout(finish, 15_000);
+}
+
+createRoot(root).render(
   <StrictMode>
     <ToastProvider>
       <DataProvider db={db}>

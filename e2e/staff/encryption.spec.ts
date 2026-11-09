@@ -71,6 +71,27 @@ test('signing out removes the data from this device; it comes back after signing
   await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible({ timeout: 20_000 });
 });
 
+test('a refresh shows the routine from this tab, and signing out clears that copy', async ({ browser }) => {
+  const { s } = account();
+  const page = await freshPage(browser, s);
+  await signIn(page);
+  await setUp(page);
+  await expect(page.locator('#boot')).toHaveCount(0);
+  const copy = () => page.evaluate(() => sessionStorage.getItem('routine-tab-copy'));
+  await expect.poll(copy).toContain('TEST Student');
+  // Nothing may be needed from the server for the page to come back.
+  await page.route('**/rest/v1/records*', (r) => r.abort());
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible();
+  await expect(page.locator('#boot')).toHaveCount(0);
+  await page.unroute('**/rest/v1/records*');
+  await page.goto('/#/settings');
+  await page.getByRole('button', { name: 'Sign out' }).first().click();
+  await page.getByRole('dialog', { name: 'Sign out' }).getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true }).first()).toBeVisible();
+  expect(await copy()).toBeNull();
+});
+
 test('a device unused for more than a day is signed out', async ({ browser }) => {
   const { s } = account();
   const page = await freshPage(browser, s);

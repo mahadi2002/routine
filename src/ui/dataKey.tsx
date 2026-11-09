@@ -137,6 +137,7 @@ Keep this safe. It unlocks your encrypted data.
 
 /** While the data key is checked, or when it couldn't be reached (offline on a first visit). */
 export function KeyWaitScreen({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
+  if (!failed) return null; // The loading screen from index.html is still showing.
   return (
     <main id="main" className="safe-x mx-auto flex min-h-dvh w-full max-w-[30rem] min-w-0 flex-col justify-center gap-[var(--space)] py-8 text-center">
       {failed ? (

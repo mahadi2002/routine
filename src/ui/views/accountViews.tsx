@@ -661,6 +661,7 @@ export function PrivacyView() {
             whenever you sign in, on any device. They are not encrypted with a key of their own, so <strong>the রুটিন super admin and anyone running its database can technically read them</strong>.
             When the super admin downloads a student’s data, it needs two-step sign-in and a stated reason, and it is recorded in the audit log.
           </li>
+          <li>So a refresh is quick, an open tab keeps a temporary copy of your data. It goes when you close the tab or sign out.</li>
           <li>Your data is removed from a device when you sign out, and you’re signed out automatically after a day without using it. It only stays on a device if you turn on “Keep a copy on this device” in Settings.</li>
           <li>Database rules also ensure that, apart from the super admin access described above, only your signed-in account can read or change your data.</li>
           <li>

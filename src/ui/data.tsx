@@ -152,6 +152,6 @@ export function DataProvider({ db, children }: { db: RoutineDB; children: ReactN
       </p>
     );
   }
-  if (!value) return <p className="p-6 text-slate-500" aria-busy="true">Loading…</p>;
+  if (!value) return null; // The loading screen from index.html is still showing.
   return <DataCtx value={value}>{children}</DataCtx>;
 }

@@ -4,7 +4,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, 
 import { USER_TABLES, type RoutineDB } from '../db/db';
 import { staffCan, type StaffInfo, type StaffRole, type StaffScope } from '../engine/staff';
 import { importDataKey, normalizeRecoveryCode, seal, unwrapDataKey, wrapDataKey, WrongSecretError, type WrappedKey } from '../sync/crypto';
-import { deleteVault, forgetDeviceKey, LEGACY_DB, loadDeviceKey, loadLocalCopy, loadVault, saveLocalCopy } from '../sync/vault';
+import { deleteVault, forgetDeviceKey, LEGACY_DB, loadDeviceKey, loadLocalCopy, loadVault, restore, saveLocalCopy, snapshot } from '../sync/vault';
 import { refreshPublishedCatalog } from '../sync/publishedCatalog';
 import { loadSite, siteNow, useSite } from './site';
 import { uploadFeedIfOn } from '../sync/feedUpload';
@@ -208,6 +208,57 @@ const markActive = () => {
     // Storage blocked: this visit still works.
   }
 };
+// Refreshing shouldn't mean downloading everything again. This tab keeps its own copy, gone when the tab closes or the
+// student signs out; it isn't the device copy a student opts into, which outlasts the tab.
+const TAB_COPY = 'routine-tab-copy';
+const readTabCopy = (uid: string): Record<string, unknown[]> | null => {
+  try {
+    const row = JSON.parse(sessionStorage.getItem(TAB_COPY) ?? 'null') as { uid: string; plain: Record<string, unknown[]> } | null;
+    return row?.uid === uid ? row.plain : null;
+  } catch {
+    return null;
+  }
+};
+const saveTabCopy = async (uid: string, db: Dexie) => {
+  const plain = await snapshot(db);
+  try {
+    sessionStorage.setItem(TAB_COPY, JSON.stringify({ uid, plain }));
+  } catch {
+    // Too big or blocked: a refresh just downloads it again.
+  }
+};
+const clearTabCopy = () => {
+  try {
+    sessionStorage.removeItem(TAB_COPY);
+  } catch {
+    // Nothing was kept.
+  }
+};
+const resetDevice = (db: RoutineDB, wipe: boolean) => {
+  clearTabCopy();
+  return resetSync(db, wipe);
+};
+
+// Checks that only ever go one way for an account, so a repeat visit needn't wait for them. The server is still asked,
+// in the background, and has the last word.
+const KNOWN_STUDENT = (uid: string) => `routine-known-student-${uid}`;
+const NO_DATA_KEY = (uid: string) => `routine-no-data-key-${uid}`;
+const flag = (key: string) => {
+  try {
+    return localStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+};
+const setFlag = (key: string, on: boolean) => {
+  try {
+    if (on) localStorage.setItem(key, '1');
+    else localStorage.removeItem(key);
+  } catch {
+    // Not remembered: the next visit asks again.
+  }
+};
+
 const LOCAL_COPY = (uid: string) => `routine-local-copy-${uid}`;
 export const localCopyOn = (uid: string) => {
   try {
@@ -320,6 +371,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       .then(({ row, failed, endedAt }) => {
         if (!live) return;
         setStaff(row ? { role: row.role, scopes: row.scopes, mfaOk: row.mfa_ok } : null);
+        if (!failed) setFlag(KNOWN_STUDENT(user.id), !row && !endedAt);
         setStaffOf({ uid: user.id, failed, endedAt });
       });
     // Offline at sign-in: read it again when the connection is back.
@@ -352,7 +404,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     };
   }, [user, profileTick]);
 
-  const roleKnown = !user || staffOf?.uid === user.id;
+  const roleKnown = !user || staffOf?.uid === user.id || flag(KNOWN_STUDENT(user.id));
   // Sync only once the account is known to be a student's: a staff account must never receive this
   // device's student data.
   const staffEnded = (roleKnown && !staff && staffOf?.endedAt) || null;
@@ -390,21 +442,28 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     };
     setKeyState('loading');
     void (async () => {
-      if (localCopyOn(user.id)) {
+      const keepsCopy = localCopyOn(user.id);
+      const tabCopy = keepsCopy ? null : readTabCopy(user.id);
+      if (keepsCopy || tabCopy) {
         // Official data (published calendars, terms) fetched at start-up is newer than the copy: keep it.
         const official = await Promise.all([db.institutions.toArray(), db.trimesters.toArray(), db.calendarVersions.toArray()]);
-        if (await loadLocalCopy(user.id, db).catch(() => false))
+        const restored = tabCopy ? await restore(db, tabCopy).then(() => true, () => false) : await loadLocalCopy(user.id, db).catch(() => false);
+        if (restored)
           await db.transaction('rw', [db.institutions, db.trimesters, db.calendarVersions], async () => {
             await db.institutions.bulkPut(official[0]);
             await db.trimesters.bulkPut(official[1]);
             await db.calendarVersions.bulkPut(official[2]);
           });
       }
+      if (flag(NO_DATA_KEY(user.id))) return done();
       const client = await getClient();
       const fetched = await client.from('data_keys').select('by_password, by_recovery').eq('user_id', user.id).maybeSingle();
       if (fetched.error) return void (live && (localCopyOn(user.id) ? done() : setKeyState('error')));
       const keys = fetched.data as Keys | null;
-      if (!keys) return done();
+      if (!keys) {
+        setFlag(NO_DATA_KEY(user.id), true);
+        return done();
+      }
       const kept = await loadDeviceKey(user.id).catch(() => null);
       if (kept) {
         try {
@@ -438,6 +497,22 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       live = false;
     };
   }, [user, student, roleKnown, setupPending, keyTick, openWithKey, db]);
+
+  // A copy for this tab, so a refresh shows the routine straight away.
+  useEffect(() => {
+    if (keyState !== 'ready' || !user || localCopyOn(user.id)) return;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const save = () => {
+      clearTimeout(t);
+      t = setTimeout(() => void saveTabCopy(user.id, db).catch(() => {}), 250);
+    };
+    Dexie.on('storagemutated', save);
+    save();
+    return () => {
+      clearTimeout(t);
+      Dexie.on('storagemutated').unsubscribe(save);
+    };
+  }, [keyState, user, db, localTick]);
 
   // Only for students who asked to keep a copy on this device (Settings).
   useEffect(() => {
@@ -473,7 +548,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       await client.auth.signOut({ scope: 'local' }).finally(() => (signingOut.current = false));
       if (!localCopyOn(user.id)) await deleteVault(user.id).catch(() => {});
       dataKey.current = sessionKey.current = pendingPassword.current = null;
-      await resetSync(db, !localCopyOn(user.id));
+      await resetDevice(db, !localCopyOn(user.id));
       setSync({ state: 'idle', pending: 0 });
       setSessionEnded(true);
     };
@@ -776,14 +851,14 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
             forgetAccountOnDevice(user.id);
           }
           dataKey.current = sessionKey.current = pendingPassword.current = null;
-          await resetSync(db, true);
+          await resetDevice(db, true);
           setSync({ state: 'idle', pending: 0 });
         } finally {
           signingOut.current = false;
         }
       },
       async replaceDeviceData() {
-        await resetSync(db, true);
+        await resetDevice(db, true);
         setSync({ state: 'idle', pending: 0 });
         await run();
       },
@@ -802,7 +877,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
           forgetAccountOnDevice(user.id);
         }
         dataKey.current = sessionKey.current = pendingPassword.current = null;
-        await resetSync(db, true);
+        await resetDevice(db, true);
         setSync({ state: 'idle', pending: 0 });
       },
     };

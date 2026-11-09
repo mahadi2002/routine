@@ -1,0 +1,130 @@
+/* The first thing on screen, before any script has loaded. A separate file: the site's CSP allows no inline styles. */
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: #fbfbfb;
+  color: #1c1917;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+.dark #boot {
+  background: #14171c;
+  color: #eef1f6;
+}
+.boot-figure {
+  width: 7.5rem;
+  height: 7.5rem;
+}
+.boot-cell {
+  fill: #f1d9c9;
+  animation: boot-fill 1.5s ease-in-out infinite;
+}
+.dark .boot-cell {
+  fill: #3a2a24;
+}
+.boot-c0 { animation-delay: 0ms; }
+.boot-c1 { animation-delay: 70ms; }
+.boot-c2 { animation-delay: 140ms; }
+.boot-c3 { animation-delay: 70ms; }
+.boot-c4 { animation-delay: 140ms; }
+.boot-c5 { animation-delay: 210ms; }
+.boot-c6 { animation-delay: 140ms; }
+.boot-c7 { animation-delay: 210ms; }
+.boot-c8 { animation-delay: 280ms; }
+.boot-tick {
+  fill: none;
+  stroke: #1c1917;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 130;
+  stroke-dashoffset: 130;
+  animation: boot-tick 1.5s ease-in-out infinite;
+}
+.dark .boot-tick {
+  stroke: #fff;
+}
+.boot-name {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.boot-quips {
+  position: relative;
+  width: min(100%, 22rem);
+  height: 1.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  opacity: 0.75;
+}
+.boot-quip {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: boot-quip 6.6s linear infinite;
+}
+.boot-q0 { animation-delay: 0.0s; }
+.boot-q1 { animation-delay: 1.1s; }
+.boot-q2 { animation-delay: 2.2s; }
+.boot-q3 { animation-delay: 3.3s; }
+.boot-q4 { animation-delay: 4.4s; }
+.boot-q5 { animation-delay: 5.5s; }
+.boot-line {
+  position: relative;
+  width: min(70%, 14rem);
+  height: 2px;
+  margin-top: 0.5rem;
+  background: #e4e0dc;
+}
+.dark .boot-line {
+  background: #2f3540;
+}
+.boot-pencil {
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 26px;
+  height: 6px;
+  border-radius: 1px 3px 3px 1px;
+  background: #c2410c;
+  transform-origin: right center;
+  animation: boot-write 1.5s ease-in-out infinite alternate;
+}
+.dark .boot-pencil {
+  background: #ff9650;
+}
+@keyframes boot-fill {
+  0%, 12% { fill-opacity: 0.35; transform: scale(0.92); }
+  35%, 100% { fill: #c2410c; fill-opacity: 1; transform: none; }
+}
+.boot-cell { transform-box: fill-box; transform-origin: center; }
+.dark .boot-cell { animation-name: boot-fill-dark; }
+@keyframes boot-fill-dark {
+  0%, 12% { fill-opacity: 0.35; transform: scale(0.92); }
+  35%, 100% { fill: #ff9650; fill-opacity: 1; transform: none; }
+}
+@keyframes boot-tick {
+  0%, 40% { stroke-dashoffset: 130; }
+  70%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes boot-quip {
+  0%, 2% { opacity: 0; transform: translateY(0.4rem); }
+  4%, 13.7% { opacity: 1; transform: none; }
+  16.7%, 100% { opacity: 0; transform: translateY(-0.4rem); }
+}
+@keyframes boot-write {
+  from { left: 0; }
+  to { left: calc(100% - 26px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-cell, .boot-tick, .boot-pencil, .boot-quip { animation: none; }
+  .boot-tick { stroke-dashoffset: 0; }
+  .boot-q0 { opacity: 1; }
+}
