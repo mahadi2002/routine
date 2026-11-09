@@ -57,6 +57,10 @@ describe('record bodies', () => {
     const ok = await as(BOB, (q) => push(q, { title: 'TEST plain, before encryption' }));
     expect(ok.rows).toHaveLength(1);
   });
+  test('an old tab cannot seal data again', async () => {
+    await expect(as(ALICE, (q) => push(q, SEALED, '2026-11-09T10:00:00Z'))).rejects.toThrow(/row-level security/);
+  });
+
   test('a copy of the records from before encryption is kept for a rollback, out of reach of users', async () => {
     await expect(as(ALICE, (q) => q(`select * from private.records_before_encryption`))).rejects.toThrow(/permission denied/);
   });
