@@ -74,7 +74,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: 'Is রুটিন made by UIU?', a: 'No. It’s an unofficial student project and isn’t affiliated with the university. It uses UIU’s published academic calendar and curricula.' },
   { q: 'Does it cost anything?', a: 'No. It’s free to use.' },
   { q: 'Who can use it?', a: 'UIU students: undergraduate and graduate (trimesters) and B.Pharm (semesters). You sign up with your UIU email.' },
-  { q: 'Can anyone else see my routine?', a: 'Your routine is encrypted on your device before it’s saved, and রুটিন staff can’t read it in the app. A protected copy of your key is kept so a link to your email can get you back in if you forget your password. The privacy page explains how.' },
+  { q: 'Can anyone else see my routine?', a: 'Your routine is encrypted on your device before it’s saved. A protected copy of your key is kept so you never lose your data if you forget your password, and only you and the রুটিন super admin can open it. Every time the super admin does, it’s logged. The privacy page explains how.' },
   { q: 'Do I need to install anything?', a: 'No. It works in your browser on any phone or laptop. You can also add it to your home screen to open it like an app.' },
 ];
 

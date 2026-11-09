@@ -87,6 +87,7 @@ test('the server only holds sealed data; the password unlocks it on a new device
 
   // Third device, signed in without a password (an email link): the recovery code unlocks it; a wrong one doesn't.
   const lab = await freshPage(browser, s);
+  s.passwordProof = false; // This session didn't come from a password sign-in.
   await lab.addInitScript((ses) => localStorage.setItem('sb-127-auth-token', JSON.stringify(ses)), session(s, u));
   await lab.goto('/');
   await expect(lab.getByRole('heading', { name: 'Unlock your data' })).toBeVisible();
@@ -132,4 +133,31 @@ test('the server only holds sealed data; the password unlocks it on a new device
   await home.goto('/');
   await expect(home.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible();
   await expect(home.getByRole('heading', { name: 'Unlock your data' })).toHaveCount(0);
+});
+
+test('the account password still opens the data when its locked copy of the key is gone', async ({ browser }) => {
+  const s = newServer();
+  const u = addUser(s, EMAIL, PASSWORD);
+  addProfile(s, u, { username: 'tenc', programme_id: 'cse', intake: '263', setup_complete: true });
+  const phone = await freshPage(browser, s);
+  await signIn(phone);
+  await phone.getByRole('checkbox', { name: /saved my recovery code/ }).check();
+  await phone.getByRole('button', { name: 'Continue' }).click();
+  await phone.getByLabel('Full name').fill('TEST Encrypted Student');
+  await phone.getByLabel('Student ID').fill('999000600');
+  await phone.getByRole('button', { name: 'Continue' }).click();
+  await phone.getByLabel('Which trimester are you in now?').fill('1');
+  await phone.getByRole('button', { name: 'Continue' }).click();
+  await phone.getByRole('button', { name: 'Start my term' }).click();
+  await expect(phone.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
+  await expect.poll(() => s.escrow.size).toBe(1);
+
+  // As after an old password reset: the password no longer has a locked copy of the key.
+  const keys = s.dataKeys.get(u.id)!;
+  keys.by_password = null;
+
+  const laptop = await freshPage(browser, s);
+  await signIn(laptop);
+  await expect(laptop.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
+  await expect.poll(() => s.dataKeys.get(u.id)!.by_password).not.toBeNull();
 });

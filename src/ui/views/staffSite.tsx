@@ -333,7 +333,7 @@ function UsernamesCard({ client }: { client: SupabaseClient }) {
 
 const KIND_LABEL: Record<DataRequest['kind'], string> = { copy: 'A copy of their data', correct: 'A correction', delete: 'Deletion' };
 const KIND_STEPS: Record<DataRequest['kind'], string> = {
-  copy: 'Their routine is encrypted, so staff can’t export it: reply with the steps (Settings › Export downloads everything, as a backup file, CSV or calendar). Account details are on their account page here.',
+  copy: 'They can get everything themselves (Settings › Export downloads a backup file, CSV or calendar). If they can’t, the super admin can download it from their account page; that is logged. Account details are on their account page here.',
   correct: 'Correct account details (programme, username) from their account page, or explain how they change them in Settings.',
   delete: 'Open their account in Student accounts and remove it (or they can delete it themselves in Settings). Then mark this done.',
 };

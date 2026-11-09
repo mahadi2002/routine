@@ -2,6 +2,30 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-09c",
+      "title": "Your data is safer if you forget your password",
+      "items": [
+        {
+          "kind": "fix",
+          "text": "Your password opens your data again after a reset.",
+          "was": "After a password reset, the new password could sign you in but not unlock your routine.",
+          "now": "The password you sign in with also opens your data."
+        },
+        {
+          "kind": "better",
+          "text": "One password now opens both your account and your data.",
+          "now": "If you forget it, a link to your email resets it and brings your data back."
+        },
+        {
+          "kind": "new",
+          "text": "A protected copy of your data key is now kept so your routine isn’t lost.",
+          "now": "Only you and the রুটিন super admin can open it. Every time the super admin does, it’s logged.",
+          "href": "#/settings",
+          "link": "Open Settings"
+        }
+      ]
+    },
+    {
       "id": "2026-11-09",
       "title": "No more unlocking every time",
       "items": [

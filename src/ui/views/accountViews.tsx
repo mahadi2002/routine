@@ -658,11 +658,12 @@ export function PrivacyView() {
           <li>We store your email address (or Google account email) to sign you in. If you set a password, only a secure hash of it is stored by our sign-in provider.</li>
           <li>
             Your profile, courses, assessments, attendance, notes, events, tasks and settings are <strong>encrypted on your device</strong> before they are copied to our
-            database, so your devices stay in step. Your password (or the recovery code you saved) unlocks it. Our database, and anyone who could read
-            its database, sees only scrambled data. If you forget your password and lose your recovery code, a link sent to your email gets you back in. For that, a copy of your key is kept, itself encrypted with a separate secret. রুটিন staff can't read your routine in the app, but whoever runs রুটিন's servers could technically use that copy.
+            database, so your devices stay in step. The same password opens your account and your data. Our database, and anyone who could read
+            it, sees only scrambled data. So that you never lose your routine, a protected copy of your key is kept, itself encrypted with a separate secret. If you forget your
+            password, a link sent to your email gets you back in. <strong>The রুটিন super admin can also use that copy to open your data</strong>, only with two-step sign-in and a stated reason, and every time is recorded in the audit log. No other staff can.
           </li>
           <li>On each device you use, the unlocked key is kept in the browser in a form that can't be copied out, and it stays there until you sign out, so keep your device locked.</li>
-          <li>Database rules also ensure only your signed-in account can read or change your (encrypted) data.</li>
+          <li>Database rules also ensure that, apart from the super admin access described above, only your signed-in account can read or change your (encrypted) data.</li>
           <li>
             If you turn on the calendar link, your app uploads the calendar file it makes (your classes, CTs and tasks) to a private folder, so calendar apps can follow
             it. That file is not encrypted: it has to be readable by your calendar app.
@@ -670,7 +671,7 @@ export function PrivacyView() {
           <li>Deleted items are kept as small "deleted" markers so your other devices remove them too.</li>
           <li>We do not sell data, show ads, or use analytics trackers.</li>
           <li>
-            Your student ID is part of your profile. Like the rest of your data, only your signed-in account can read it. It is never put in section templates, exports, the
+            Your student ID is part of your profile. Like the rest of your data, only your signed-in account and, as described above, the super admin can read it. It is never put in section templates, exports, the
             admin audit log or anything other students can see.
           </li>
           <li>
@@ -683,8 +684,8 @@ export function PrivacyView() {
           </li>
           <li>
             The রুটিন super admin and the admins who look after accounts can see your account details: your email, username, programme and intake, when you joined and last signed in,
-            whether setup is finished and two-step sign-in is on, how many phones get your reminders and how many items you&apos;ve saved, and the reports you sent. They can&apos;t see
-            your routine, courses, tasks or marks: those are encrypted with your key. Every time a staff member opens your account details, or suspends or removes an account, it&apos;s
+            whether setup is finished and two-step sign-in is on, how many phones get your reminders and how many items you&apos;ve saved, and the reports you sent. Admins can&apos;t see
+            your routine, courses, tasks or marks: those are encrypted with your key, and only the super admin can open them, as described above. Every time a staff member opens your account details, or suspends or removes an account, it&apos;s
             recorded in an audit log.
           </li>
         </ul>
