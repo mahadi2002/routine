@@ -3,7 +3,7 @@ import { BookOpen, Check, Clock, CornerDownRight, FileUp, MapPin, Moon, Plus, Tr
 import { useEffect, useState } from 'react';
 import { CATALOG, LET_GO, setSetting } from '../../db/repo';
 import { codeKey, findDepartment, termPlan, type CatalogCourse } from '../../engine/catalog';
-import { addDays, formatDate, formatTime, nowHMInDhaka } from '../../engine/dates';
+import { addDays, diffDays, formatDate, formatTime, nowHMInDhaka } from '../../engine/dates';
 import { greeting, ordinal, termWeek } from '../../engine/encourage';
 import { isMissedItem } from '../../engine/taskTiming';
 import { carriedNote } from '../../engine/carryOver';
@@ -31,31 +31,53 @@ import { termWord, useProgrammeCourses } from '../catalogHooks';
 import { courseColor, ItemRow, styleOf } from '../items';
 import { DayList, useItems, ViewHeader } from './shared';
 
-/** Official deadlines in the next two weeks (advising, drop, withdrawal, payment), shown even when the official calendar layer is off. */
-function Deadlines() {
+/**
+ * Everything coming up in the next two weeks, once each: the student's CTs and tasks and the official deadlines,
+ * by date. Official deadlines show even when the official calendar layer is hidden.
+ */
+function ComingUp({ items }: { items: readonly AgendaItem[] }) {
   const data = useData();
-  const list = upcomingDeadlines(
+  const actions = useActions();
+  // Official dates come from the deadlines list (which leaves out teachers' dates); opening one uses its agenda item when it has one.
+  const agenda = new Map(items.filter((i) => i.kind === 'official').map((i) => [`${i.title}|${i.date}`, i]));
+  const deadlines = upcomingDeadlines(
     data.calendar.events.map((e) => ({ id: e.id, kind: 'official', title: e.title, date: e.start, endDate: e.end }) as AgendaItem),
     data.today,
   );
-  if (!list.length) return null;
+  const rows = [
+    ...items.filter((i) => i.kind !== 'official').map((item) => ({ date: item.date, item: item as AgendaItem | undefined, title: item.title, id: item.id })),
+    ...deadlines.map((d) => ({ date: d.date, item: agenda.get(`${d.title}|${d.date}`), title: d.title, id: d.id })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
   return (
-    <section aria-labelledby="deadlines-h" className="card pad flex min-w-0 flex-col gap-2">
-      <h2 id="deadlines-h" className="h2">
-        Deadlines coming up
+    <section aria-labelledby="coming-h" className="card pad flex min-w-0 flex-col gap-2">
+      <h2 id="coming-h" className="h2">
+        Coming up
       </h2>
-      <ul className="flex flex-col gap-1">
-        {list.map((d) => (
-          <li key={d.id} className="flex min-w-0 items-baseline gap-x-2.5 border-t border-[var(--rule)] py-2 first:border-t-0">
-            <span className={`due-pill ${d.daysLeft <= 2 ? 'is-soon' : ''}`}>{whenLeft(d.daysLeft)}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block wrap-safe">{d.title}</span>
-              <span className="small muted block">{formatDate(d.date, { weekday: true })}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <a href="#/settings" className="small text-[var(--accent)] underline self-start">
+      {rows.length ? (
+        <ul className="flex min-w-0 flex-col">
+          {rows.map((r) => {
+            const left = diffDays(r.date, data.today);
+            return (
+              <li key={r.id} className="flex min-w-0 items-center gap-x-2.5 border-t border-[var(--rule)] py-1 first:border-t-0 [&_.item-row]:border-t-0">
+                <span className={`due-pill ${r.item?.kind === 'assessment' ? 'is-exam' : left <= 2 ? 'is-soon' : ''}`}>{whenLeft(left)}</span>
+                {r.item ? (
+                  <span className="min-w-0 flex-1">
+                    <ItemRow item={r.item} data={data} onOpen={actions.open} />
+                  </span>
+                ) : (
+                  <span className="min-w-0 flex-1 py-2">
+                    <span className="block wrap-safe">{r.title}</span>
+                    <span className="small muted block">{formatDate(r.date, { weekday: true })}</span>
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="muted py-2">Nothing due in the next 14 days.</p>
+      )}
+      <a href="#/settings" className="small inline-flex min-h-[var(--tap)] items-center self-start text-[var(--accent)] underline">
         Reminders for deadlines in your calendar app
       </a>
     </section>
@@ -91,7 +113,7 @@ export function TodayView() {
   );
   const carried = carriedNote(data.tasks, today);
   const classes = todays.filter((i) => i.kind === 'class');
-  const others = todays.filter((i) => i.kind !== 'class');
+  const others = todays.filter((i) => i.kind !== 'class' && i.kind !== 'official');
   const due = dueSoon(soonItems, today);
   // With no class to come, the first deadline moves up to "Next up" instead of showing twice.
   const dueList = next ? due : due.slice(1);
@@ -110,13 +132,15 @@ export function TodayView() {
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
-      <ViewHeader title={name ? `${greeting(now)}, ${name}` : 'Today'} sub={`${formatDate(today, { weekday: true, year: true })} · ${when}`} />
+      <ViewHeader greeting={!!name} title={name ? `${greeting(now)}, ${name}` : 'Today'} sub={`${formatDate(today, { weekday: true, year: true })} · ${when}`} />
       <Announcements />
       <WhatsNew />
       <IosHomeScreenHint />
-      {next ? <NextClassCard next={next} now={now} data={data} /> : due[0] && <NextUp item={due[0]} />}
+      <div className="grid min-w-0 items-start gap-[var(--space)] lg:grid-cols-2">
+        {next ? <NextClassCard next={next} now={now} data={data} /> : due[0] && <NextUp item={due[0]} />}
+        <ComingUp items={dueList} />
+      </div>
       <TermCheckinCard />
-      <Deadlines />
       <ExamRoutineCard />
       {!data.courses.length && <TermPlan plan={plan} />}
       {!data.courses.length && !plan?.length && (
@@ -144,7 +168,7 @@ export function TodayView() {
         </p>
       )}
 
-      <div className="grid min-w-0 gap-[var(--space)] lg:grid-cols-2">
+      <div className={`grid min-w-0 gap-[var(--space)] ${alerts.length ? 'lg:grid-cols-2' : ''}`}>
         <div className="flex min-w-0 flex-col gap-[var(--space)]">
           <section aria-labelledby="today-h" className="min-w-0">
             <h2 id="today-h" className="h2 mb-2">
@@ -191,7 +215,7 @@ export function TodayView() {
           )}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-[var(--space)]">
+        <div className={alerts.length ? 'flex min-w-0 flex-col gap-[var(--space)]' : 'hidden'}>
           {alerts.length > 0 && (
             <section aria-labelledby="att-h" className="min-w-0">
               <h2 id="att-h" className="h2 mb-2">
@@ -216,25 +240,6 @@ export function TodayView() {
               </ul>
             </section>
           )}
-          <section aria-labelledby="due-h" className="min-w-0">
-            <h2 id="due-h" className="h2 mb-2">
-              Due soon
-            </h2>
-            {dueList.length ? (
-              <ul className="flex min-w-0 flex-col gap-2">
-                {dueList.map((it) => (
-                  <li key={it.id} className="min-w-0">
-                    <p className="small mb-0.5 font-semibold text-[var(--muted)]">
-                      {formatDate(it.date, { weekday: true })} · {daysAway(today, it.date)}
-                    </p>
-                    <ItemRow item={it} data={data} onOpen={actions.open} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted py-2">{due.length ? 'Nothing else due in the next 14 days.' : 'Nothing due in the next 14 days.'}</p>
-            )}
-          </section>
         </div>
       </div>
       {data.courses.length > 0 && <TermPlan plan={plan} hideable />}
@@ -260,7 +265,7 @@ function NextClassCard({ next, now, data }: { next: NonNullable<ReturnType<typeo
   const progress = left !== null && span > 0 ? Math.min(100, Math.max(0, ((span - left) / span) * 100)) : null;
   return (
     <section aria-labelledby="next-h" className="hero-card">
-      <h2 id="next-h" className="small font-semibold uppercase tracking-wide">
+      <h2 id="next-h" className="hero-label label-mono small font-semibold uppercase">
         {next.inProgress ? 'Class now' : 'Next class'}
       </h2>
       <div className="flex min-w-0 flex-col gap-1">
@@ -289,7 +294,7 @@ function NextClassCard({ next, now, data }: { next: NonNullable<ReturnType<typeo
             </span>
           )}
         </p>
-        <button type="button" className="btn mt-1 self-start" onClick={() => actions.open(item)}>
+        <button type="button" className="btn btn-primary mt-1 self-start" onClick={() => actions.open(item)}>
           Class details
         </button>
       </div>

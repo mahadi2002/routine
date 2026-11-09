@@ -521,7 +521,6 @@ export function AccountSection() {
 
   return (
     <section className="card pad flex flex-col gap-3" aria-labelledby="s-account">
-      <EmailChoice />
       <h2 id="s-account" className="h2">
         Account and sync
       </h2>
@@ -550,12 +549,17 @@ export function AccountSection() {
             <button type="button" className="btn" onClick={() => setSigningOut(true)}>
               Sign out
             </button>
-            <button type="button" className="btn btn-danger" onClick={() => setDeleting(true)}>
-              Delete account
-            </button>
           </div>
           <SecurityControls />
           <TwoFactorSection />
+          <EmailChoice />
+          <div className="mt-2 flex flex-col gap-2 border-t border-[var(--rule)] pt-4">
+            <h3 className="font-semibold text-[var(--danger)]">Danger zone</h3>
+            <p className="small muted">Deleting your account removes your routine and everything saved with it.</p>
+            <button type="button" className="btn btn-danger self-start" onClick={() => setDeleting(true)}>
+              Delete account
+            </button>
+          </div>
         </>
       ) : (
         <>
@@ -775,9 +779,12 @@ function EmailChoice() {
     if (!error) setOn(next);
   };
   return (
-    <label className="flex min-h-[var(--tap)] items-center gap-2">
-      <input type="checkbox" checked={on} onChange={(e) => void change(e.target.checked)} />
-      Send me announcements by email
-    </label>
+    <div>
+      <h3 className="font-semibold">Notifications</h3>
+      <label className="flex min-h-[var(--tap)] items-center gap-2">
+        <input type="checkbox" checked={on} onChange={(e) => void change(e.target.checked)} />
+        Send me announcements by email
+      </label>
+    </div>
   );
 }

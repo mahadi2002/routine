@@ -3,7 +3,7 @@ import { lazy, Suspense, useState } from 'react';
 import { useAccount } from './account';
 import { useToast } from './components';
 import { useRoute } from './hooks';
-import { Icon } from './icons';
+import { Icon, Logo } from './icons';
 import { SiteNotice } from './site';
 import { PasswordPrompts, PrivacyView } from './views/accountViews';
 
@@ -27,7 +27,7 @@ export function StaffShell() {
       </a>
       <header data-top-bar className="no-print safe-x sticky top-0 z-20 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[var(--border)] bg-[var(--surface)] py-1 pt-[max(0.25rem,env(safe-area-inset-top))]">
         <span className="flex min-h-[var(--tap)] items-center gap-2">
-          <img src="/favicon.svg" alt="" width="28" height="28" className="shrink-0" />
+          <Logo />
           <span className="text-lg font-bold" lang="bn">
             রুটিন
           </span>

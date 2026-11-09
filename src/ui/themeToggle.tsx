@@ -3,11 +3,11 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from './icons';
 import { useTheme, type Theme } from './theme';
 
-export const THEME_LABEL: Record<Theme, string> = { light: 'Paper', dark: 'Blackboard', system: 'Same as device' };
+export const THEME_LABEL: Record<Theme, string> = { light: 'Light', dark: 'Dark', system: 'Same as device' };
 export const THEME_ICON: Record<Theme, LucideIcon> = { light: Sun, dark: Moon, system: Monitor };
 const ORDER: Theme[] = ['light', 'dark', 'system'];
 
-/** Top-bar theme switch: a small menu of Paper, Blackboard and Same as device. */
+/** Top-bar theme switch: a small menu of Light, Dark and Same as device. */
 export function ThemeToggle() {
   const [theme, setTheme] = useTheme();
   const [open, setOpen] = useState(false);
@@ -96,6 +96,20 @@ export function ThemeToggle() {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** The same choice as three buttons, for the phone's More sheet. */
+export function ThemeChoice() {
+  const [theme, setTheme] = useTheme();
+  return (
+    <div role="group" aria-label="Theme" className="grid grid-cols-3 gap-2">
+      {ORDER.map((t) => (
+        <button key={t} type="button" className="btn px-1" aria-pressed={theme === t} onClick={() => setTheme(t)}>
+          <Icon icon={THEME_ICON[t]} /> <span className="truncate-safe">{t === 'system' ? 'Device' : THEME_LABEL[t]}</span>
+        </button>
+      ))}
     </div>
   );
 }

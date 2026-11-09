@@ -30,12 +30,12 @@ export function useItems(from: ISODate, to: ISODate, spread = false): AgendaItem
   }, [data, from, to, spread]);
 }
 
-export function ViewHeader({ title, sub, children, quietTitle }: { title: string; sub?: ReactNode; children?: ReactNode; quietTitle?: boolean }) {
+export function ViewHeader({ title, sub, children, quietTitle, greeting }: { title: string; sub?: ReactNode; children?: ReactNode; quietTitle?: boolean; greeting?: boolean }) {
   return (
     <header className="view-head mb-[var(--space)] flex min-w-0 flex-wrap items-end gap-x-4 gap-y-2">
       {/* At least 12rem for the title, so header buttons wrap below it instead of squeezing it. */}
       <div className="min-w-0 flex-1 basis-[min(100%,12rem)]">
-        <h1 className={quietTitle ? 'sr-only' : 'h1 wrap-safe'}>{title}</h1>
+        <h1 className={quietTitle ? 'sr-only' : `h1 wrap-safe ${greeting ? 'greeting-font' : ''}`}>{title}</h1>
         {sub && <p className={quietTitle ? 'h2 wrap-safe' : 'small muted wrap-safe'}>{sub}</p>}
       </div>
       {children && <div className="flex flex-wrap gap-2">{children}</div>}

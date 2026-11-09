@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Unofficial trimester planner for university students. Works offline." />
-    <meta name="theme-color" content="#f7f8f4" />
+    <meta name="description" content="Trimester planner for university students. Works offline." />
+    <meta name="theme-color" content="#fbfbfb" />
     <meta name="apple-mobile-web-app-title" content="রুটিন" />
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -14,7 +14,7 @@
       try {
         var t = localStorage.getItem('routine-theme');
         if (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches))
-          document.documentElement.classList.add('dark'), document.querySelector('meta[name="theme-color"]').setAttribute('content', '#141b19');
+          document.documentElement.classList.add('dark'), document.querySelector('meta[name="theme-color"]').setAttribute('content', '#131211');
       } catch (e) {}
     </script>
   </head>
@@ -22,7 +22,6 @@
     <!--
       DIRECTION CONTRACT (impeccable; set in redesign build step 2, inherited by every later surface)
       THESIS: The student's khata, the ruled exercise book every UIU student carries; refuses the SaaS dashboard of rounded cards, gradients and teal.
-      OWN-WORLD: Paper #f7f8f4 and ink #16181d; hairline rules instead of boxes; ink-blue #2347d5 for every action; red #d7263d only for CT, mid and final; blackboard dark (chalk on slate); Hind Siliguri for Bangla and English; one lucide line-icon set, no emoji.
       STORY: A student opens it between classes, sees today's page of the book, and knows what is next and what is due.
       FIRST VIEWPORT: A thin top bar (রুটিন left; search and theme right), a margin rail with the khata's double rule on wider screens, today's page ruled below.
       FORM: Pinned by the owner (direction A, Khata); no roll.

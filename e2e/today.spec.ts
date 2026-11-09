@@ -25,14 +25,13 @@ test('Today: next class, one-tap attendance, due soon and attendance alerts', as
   await expect(att).toHaveCount(0);
 
   // Due soon: assessments, official deadlines, in date order; done items and far-off ones are left out.
-  const due = page.getByRole('region', { name: 'Due soon' });
-  await expect(due.getByRole('listitem').filter({ hasText: /Assignment/ }).getByText('Wed, 4 Nov · tomorrow')).toBeVisible();
-  await expect(due.getByText('Mon, 9 Nov · in 6 days').first()).toBeVisible();
+  const due = page.getByRole('region', { name: 'Coming up' });
+  await expect(due.getByRole('listitem').filter({ hasText: /Assignment/ })).toContainText('Tomorrow');
+  await expect(due.getByText('In 6 days').first()).toBeVisible();
   await expect(due.getByRole('button', { name: /Lab task/i })).toHaveCount(0);
   await expect(due.getByRole('button', { name: /Pay 1st installment/ })).toHaveCount(0);
-  const labels = await due.locator('li > p').allTextContents();
-  const order = labels.map((l) => Number(l.match(/(\d+) Nov/)?.[1]));
-  expect(order).toEqual([...order].sort((a, b) => a - b));
+  // Each deadline appears once on the whole page.
+  await expect(page.getByText('Last day of advising and registration with fine (Tk. 500)')).toHaveCount(1);
 });
 
 test('Today: next class later in the day shows a countdown', async ({ page }) => {

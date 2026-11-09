@@ -146,8 +146,11 @@ export default function DegreeView() {
           {s.earned - audit.earned >= 6 && (
             // Credits from a CGPA entered by hand come without a course list, so the planner can't tell which courses those were.
             <p role="note" className="wrap-safe rounded-[var(--radius)] bg-[var(--warn-bg)] p-3 text-[var(--warn-text)]">
-              You have {s.earned} credits, but only {audit.earned} are from courses marked passed here. Mark the courses you’ve already finished in the audit below, or the
-              planner will suggest them again.
+              Your {s.earned} credits count in the ring, but only {audit.earned} are from courses marked passed here. Mark past courses to see what’s left, or the planner will
+              suggest them again.
+              <button type="button" className="btn mt-2 flex" onClick={() => document.getElementById('dg-audit')?.scrollIntoView()}>
+                Mark past courses
+              </button>
             </p>
           )}
           <Audit audit={audit} manual={manual} onMark={setManual} />

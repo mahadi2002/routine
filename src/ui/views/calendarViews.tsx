@@ -184,7 +184,7 @@ function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISOD
         setTouchX(null);
       }}
     >
-      <ViewHeader title="Week" quietTitle sub={weekLabel(shownDays(days, items))}>
+      <ViewHeader title="Week" quietTitle sub={weekLabel(days)}>
         <button type="button" className="btn" aria-label="Previous week" onClick={() => setAnchor(addDays(anchor, -7))}>
           <Icon icon={ChevronLeft} />
         </button>
@@ -205,7 +205,7 @@ function PhoneWeek({ anchor, setAnchor }: { anchor: ISODate; setAnchor: (d: ISOD
               onClick={() => setAnchor(d)}
               className={`relative flex min-h-14 min-w-0 flex-col items-center justify-center overflow-hidden rounded-lg ${sel ? 'bg-[var(--accent)] text-[var(--accent-text)]' : d === data.today ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--surface-2)]'}`}
             >
-              <span className="text-[0.7rem] font-semibold uppercase">{WEEKDAY_SHORT[weekdayOf(d)]}</span>
+              <span className="text-xs font-semibold uppercase">{WEEKDAY_SHORT[weekdayOf(d)]}</span>
               <span className="font-bold tabular-nums">{Number(d.slice(8))}</span>
               <span className="sr-only">
                 {` ${MONTH_SHORT[Number(d.slice(5, 7)) - 1]}, ${count} item${count === 1 ? '' : 's'}${off ? `, ${off.title}` : ''}`}
@@ -289,7 +289,7 @@ export function MonthView() {
                     ) : (
                       <span className="flex flex-wrap justify-center gap-0.5">
                         {list.slice(0, 4).map((it) => (
-                          <Dot key={it.id} color={styleOf(it, data).color} />
+                          <Dot key={it.id} color={it.kind === 'official' ? 'var(--muted)' : it.kind === 'assessment' ? 'var(--exam)' : styleOf(it, data).color} />
                         ))}
                       </span>
                     )}
@@ -300,6 +300,7 @@ export function MonthView() {
           </div>
         ))}
       </div>
+      {!chips && <p className="small muted">Each dot is one item that day, coloured by its course or type. Tap a day to see them.</p>}
     </div>
   );
 }
@@ -339,12 +340,21 @@ export function TrimesterView() {
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space)]">
       <ViewHeader title={`${data.trimesterName} overview`} sub={`Classes ${formatDate(cal.classesStart)} – ${formatDate(cal.classesEnd, { year: true })} · calendar v${cal.version}`} />
-      <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))]">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Classes" value={String(classCount)} sub={`${done} done (${pct}%)`} />
         <Stat label="Courses" value={String(data.courses.length)} sub={`${data.courses.filter((c) => c.kind === 'lab').length} labs`} />
         <Stat label="Assessments" value={String(data.assessments.length)} sub={`${data.assessments.filter((a) => !a.done && a.date >= data.today).length} upcoming`} />
         <Stat label="Warnings" value={String(data.conflicts.length + data.clashes.length)} sub={data.conflicts.length + data.clashes.length ? 'See Today' : 'All clear'} />
       </div>
+      <p className="small muted flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="inline-flex items-center gap-1"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-[var(--accent-soft)]" /> classes</span>
+        <span className="inline-flex items-center gap-1"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-[var(--surface-2)]" /> no classes</span>
+        <span>🌙 holiday</span>
+        <span>🗓️ exam window</span>
+        <span>⏸️ classes off</span>
+        <span>🔁 makeup day</span>
+        <span>📝 assessment</span>
+      </p>
       <div className="card print-full max-w-full overflow-x-auto p-2" role="region" aria-label="Trimester weeks" tabIndex={0}>
         <table className="w-full min-w-[22rem] border-separate border-spacing-0.5 text-center">
           <thead>
@@ -381,7 +391,7 @@ export function TrimesterView() {
                           onClick={() => actions.show({ kind: 'day', date: d })}
                           title={[formatDate(d, { weekday: true }), off?.title, classes ? `${classes} ${classes === 1 ? 'class' : 'classes'}` : '', makeup ? 'makeup day' : ''].filter(Boolean).join(' · ')}
                           aria-label={[formatDate(d, { weekday: true }), off?.title, `${classes} ${classes === 1 ? 'class' : 'classes'}`, exams.length ? `${exams.length} ${exams.length === 1 ? 'assessment' : 'assessments'}` : '', makeup ? 'makeup day' : ''].filter(Boolean).join(', ')}
-                          className={`flex min-h-[var(--tap)] w-full flex-col items-center justify-center rounded text-[0.7rem] leading-tight ${d === data.today ? 'ring-2 ring-[var(--accent)]' : ''}`}
+                          className={`flex min-h-[var(--tap)] w-full flex-col items-center justify-center rounded text-xs leading-tight ${d === data.today ? 'ring-2 ring-[var(--accent)]' : ''}`}
                           style={s ? tileStyle(s) : classes ? { background: 'var(--accent-soft)' } : { background: 'var(--surface-2)' }}
                         >
                           <span className="tabular-nums">{formatDate(d).split(' ')[0]}</span>
@@ -400,7 +410,6 @@ export function TrimesterView() {
             })}
           </tbody>
         </table>
-        <p className="small muted p-1">🌙 holiday · 🗓️ exam window · ⏸️ classes off · 🔁 makeup day · 📝 assessment · • classes</p>
       </div>
       <section aria-labelledby="off-h">
         <h2 id="off-h" className="h2 mb-2">

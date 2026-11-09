@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from 'react';
 
-/** Paper (light), blackboard (dark), or whatever the device uses. */
+/** Light, dark, or whatever the device uses. */
 export type Theme = 'system' | 'light' | 'dark';
 
 const KEY = 'routine-theme';
 /** Browser chrome colour per theme: the page's own paper or board. */
-const CHROME = { light: '#f7f8f4', dark: '#141b19' } as const;
+const CHROME = { light: '#fbfbfb', dark: '#131211' } as const;
 const listeners = new Set<() => void>();
 const systemDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 
@@ -31,7 +31,10 @@ export function applyTheme(t: Theme) {
   } catch {
     /* storage blocked: the theme still applies for this visit */
   }
-  paint(t);
+  // A soft fade rather than a flash of brightness, unless motion is reduced.
+  const fade = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition;
+  if (fade && !matchMedia('(prefers-reduced-motion: reduce)').matches) fade.call(document, () => paint(t));
+  else paint(t);
   for (const l of listeners) l();
 }
 

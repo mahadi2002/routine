@@ -110,7 +110,9 @@ export function TemplateActions({ course }: { course: Course }) {
 
   if (!t) {
     return (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <details className="min-w-0">
+        <summary className="small flex min-h-[var(--tap)] cursor-pointer items-center font-semibold">More: share with classmates</summary>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <button
           type="button"
           className="btn"
@@ -129,10 +131,11 @@ export function TemplateActions({ course }: { course: Course }) {
         {displayName && (
           <label className="small flex min-h-[var(--tap)] items-center gap-2">
             <input type="checkbox" className="h-5 w-5" checked={showName} onChange={(e) => setShowName(e.target.checked)} />
-            Show my name ({displayName})
+            Show my name ({displayName}) on the shared template
           </label>
         )}
-      </div>
+        </div>
+      </details>
     );
   }
   return (
