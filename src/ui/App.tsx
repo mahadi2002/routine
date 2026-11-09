@@ -120,7 +120,7 @@ export function App() {
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
-    if (account.sessionEnded) toast('Your sign-in ran out. Sign in again and your routine comes back.');
+    if (account.sessionEnded) toast('Your sign-in ran out. Your data is still here: sign in again to keep using রুটিন.');
   }, [account.sessionEnded, toast]);
   // New versions install themselves at a moment that can't interrupt anything: right after opening, on the next page
   // change, or when the student leaves the app, but never while a form is open, a field is being typed in, or the

@@ -68,7 +68,7 @@ test('a device keeping a sealed routine says so on the sign-in screen', async ({
   );
   await page.reload();
   const note = page.getByRole('region', { name: 'Your routine is still on this device' });
-  await expect(note).toContainText('Sign in and it opens');
+  await expect(note).toContainText('It’s encrypted. Sign in, then unlock it');
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 });
 
