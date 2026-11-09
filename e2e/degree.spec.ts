@@ -169,8 +169,10 @@ test.describe("what's new", () => {
     expect(box.x + box.width).toBeLessThanOrEqual(360);
     const r = await new AxeBuilder({ page }).include('[role=dialog]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(r.violations.map((v) => v.id)).toEqual([]);
-    await card.getByRole('link', { name: 'Read the privacy page' }).first().click();
-    await expect(page.getByRole('heading', { name: 'Privacy', level: 1 })).toBeVisible();
+    // The card shows the three newest releases: the newest link in them, read from the data.
+    const shown = (JSON.parse(readFileSync('data/whats-new.json', 'utf8')) as { entries: { items: { href?: string; link?: string }[] }[] }).entries.slice(0, 3).flatMap((e) => e.items).find((i) => i.href)!;
+    await card.getByRole('link', { name: shown.link! }).first().click();
+    await expect(page).toHaveURL(new RegExp(`${shown.href!.replace('/', '\/')}$`));
     await page.goto('/#/today');
     await expect(page.getByRole('dialog', { name: 'What’s new in রুটিন' })).toHaveCount(0);
   });
