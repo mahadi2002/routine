@@ -20,8 +20,8 @@
           "kind": "new",
           "text": "A protected copy of your data key is now kept so your routine isn’t lost.",
           "now": "Only you and the রুটিন super admin can open it. Every time the super admin does, it’s logged.",
-          "href": "#/settings",
-          "link": "Open Settings"
+          "href": "#/privacy",
+          "link": "Read the privacy page"
         }
       ]
     },
