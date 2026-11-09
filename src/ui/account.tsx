@@ -3,8 +3,8 @@ import Dexie from 'dexie';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { USER_TABLES, type RoutineDB } from '../db/db';
 import { staffCan, type StaffInfo, type StaffRole, type StaffScope } from '../engine/staff';
-import { newDataKey, newRecoveryCode, normalizeRecoveryCode, open as openSealed, seal, unwrapDataKey, wrapDataKey, WrongSecretError, type Sealed, type WrappedKey } from '../sync/crypto';
-import { deleteVault, LEGACY_DB, loadVault, saveVault } from '../sync/vault';
+import { exportDataKey, importDataKey, newDataKey, newRecoveryCode, normalizeRecoveryCode, open as openSealed, seal, unwrapDataKey, wrapDataKey, WrongSecretError, type Sealed, type WrappedKey } from '../sync/crypto';
+import { deleteVault, forgetDeviceKey, keepDeviceKey, LEGACY_DB, loadDeviceKey, loadVault, saveVault } from '../sync/vault';
 import { refreshPublishedCatalog } from '../sync/publishedCatalog';
 import { loadSite, siteNow, useSite } from './site';
 import { uploadFeedIfOn } from '../sync/feedUpload';
@@ -182,6 +182,12 @@ const writePendingCode = async (uid: string, code: string | null, key?: CryptoKe
   } catch {
     // Storage blocked: the code is shown for this visit only.
   }
+};
+/** The data key from the copy kept for recovery. Null unless this session came from a recent link in the account's email. */
+const recoverByEmail = async (client: SupabaseClient): Promise<CryptoKey | null> => {
+  const { data, error } = await client.functions.invoke('key-escrow', { method: 'POST', body: { action: 'recover' } });
+  if (error || !(data as { key?: string } | null)?.key) return null;
+  return importDataKey((data as { key: string }).key).catch(() => null);
 };
 /**
  * "Sign out and remove data" and deleting the account: everything this device kept for the account goes, not only the
@@ -368,12 +374,20 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       else await saveVault(uid, k, db);
       // Data from before encryption was copied in at start-up; once it's sealed in the vault, the old copy goes.
       if (await Dexie.exists(LEGACY_DB)) await Dexie.delete(LEGACY_DB);
+      // It opened, so a copy is kept for recovery by email, and this device needn't ask again until the student signs
+      // out. Only an extractable key can be copied, so until the copy is saved the next open still asks.
+      if (k.extractable) {
+        const client = await getClient();
+        const { error } = await client.functions.invoke('key-escrow', { method: 'POST', body: { action: 'deposit', key: await exportDataKey(k) } });
+        if (error) return;
+        await keepDeviceKey(uid, k).catch(() => {});
+      }
     },
     [db],
   );
 
-  // The data key, in memory only: unlocked with the sign-in password, or typed in (password or recovery code) each
-  // time the app opens, or made the first time (shown as a recovery code).
+  // The data key: the copy kept on this device, or unlocked with the sign-in password, or typed in once per device
+  // (password or recovery code), or made the first time (shown as a recovery code).
   useEffect(() => {
     if (!user || !student || !roleKnown || setupPending) {
       if (!user) dataKey.current = sessionKey.current = null;
@@ -384,6 +398,19 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
     let live = true;
     setKeyState('loading');
     void (async () => {
+      const kept = await loadDeviceKey(user.id).catch(() => null);
+      if (kept) {
+        try {
+          await openWithKey(user.id, kept);
+          pendingPassword.current = null;
+          if (live) setKeyState('ready');
+          return;
+        } catch {
+          // It doesn't open this account's data any more: drop it and unlock the usual way.
+          dataKey.current = null;
+          await forgetDeviceKey(user.id).catch(() => {});
+        }
+      }
       const client = await getClient();
       const fetched = await client.from('data_keys').select('by_password, by_recovery').eq('user_id', user.id).maybeSingle();
       // Offline: the locked keys cached on this device still unlock the vault.
@@ -403,6 +430,15 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
           } catch {
             // The password was changed elsewhere without re-locking: ask for the recovery code.
           }
+        }
+        // Signed in from a link in their email: that proves who they are, so no password or code is needed.
+        const byEmail = await recoverByEmail(client);
+        if (byEmail) {
+          sessionKey.current = byEmail;
+          await openWithKey(user.id, byEmail);
+          pendingPassword.current = null;
+          if (live) setKeyState('ready');
+          return;
         }
         if (live) setKeyState('unlock');
         return;
@@ -652,6 +688,8 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
             );
           }
         }
+        // After a reset link, the email has proven who this is.
+        if (!k && user) k = await recoverByEmail(client);
         const { error } = await client.auth.updateUser({ password, data: { has_password: true } });
         if (error) throw new Error(/same/i.test(error.message) ? 'Choose a password different from the old one.' : error.message);
         setRecovering(false);
@@ -687,6 +725,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
           const client = await getClient();
           if (user) void writePendingCode(user.id, null);
           await client.auth.signOut();
+          if (user) await forgetDeviceKey(user.id).catch(() => {});
           if (user && removeLocalData) {
             await deleteVault(user.id);
             forgetAccountOnDevice(user.id);
@@ -713,6 +752,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
         signingOut.current = true;
         await client.auth.signOut({ scope: 'local' }).finally(() => (signingOut.current = false));
         if (user) {
+          await forgetDeviceKey(user.id).catch(() => {});
           await deleteVault(user.id);
           forgetAccountOnDevice(user.id);
         }

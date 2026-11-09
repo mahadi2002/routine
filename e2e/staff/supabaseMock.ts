@@ -37,6 +37,9 @@ export interface Server {
   profiles: Map<string, Profile>;
   /** public.data_keys rows (wrapped data keys) by user id. */
   dataKeys: Map<string, { by_password: unknown; by_recovery: unknown }>;
+  /** The key-escrow function's copies by user id, and whether the session counts as proven by an email link. */
+  escrow: Map<string, string>;
+  emailProof: boolean;
 }
 export interface Profile {
   username: string | null;
@@ -47,7 +50,7 @@ export interface Profile {
 }
 
 export function newServer(): Server {
-  return { users: new Map(), rows: [], rev: 0, refresh: new Map(), calls: [], tokenExp: 4102444800, recover: [], profiles: new Map(), dataKeys: new Map() };
+  return { users: new Map(), rows: [], rev: 0, refresh: new Map(), calls: [], tokenExp: 4102444800, recover: [], profiles: new Map(), dataKeys: new Map(), escrow: new Map(), emailProof: false };
 }
 
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -333,6 +336,21 @@ export async function install(target: Page | BrowserContext, s: Server) {
       log(200, u.id);
       const ses = session(s, u);
       return route.fulfill({ json: { access_token: ses.access_token, refresh_token: ses.refresh_token } });
+    }
+    if (path === '/functions/v1/key-escrow' && uid) {
+      const body = route.request().postDataJSON() as { action: string; key?: string };
+      if (body.action === 'deposit') {
+        if (!s.escrow.has(uid)) s.escrow.set(uid, body.key!);
+        log(200, uid);
+        return route.fulfill({ json: { saved: true } });
+      }
+      const key = s.escrow.get(uid);
+      if (!s.emailProof || !key) {
+        log(403, uid);
+        return route.fulfill({ status: 403, json: { error: 'open the link in your email first' } });
+      }
+      log(200, uid);
+      return route.fulfill({ json: { key } });
     }
     if (path.startsWith('/functions/v1/')) {
       log(200, uid);

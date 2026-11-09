@@ -47,6 +47,16 @@ async function wrappingKey(secret: string, salt: Uint8Array<ArrayBuffer>, iterat
   return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, base, { name: 'AES-GCM', length: 256 }, false, ['wrapKey', 'unwrapKey']);
 }
 
+/** The data key as base64, for the copy kept for recovery by email. Needs an extractable key. */
+export async function exportDataKey(dataKey: CryptoKey): Promise<string> {
+  return b64(await crypto.subtle.exportKey('raw', dataKey));
+}
+
+/** A data key from its base64 form. Extractable, so a new password can lock it. */
+export function importDataKey(raw: string): Promise<CryptoKey> {
+  return crypto.subtle.importKey('raw', unb64(raw), { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+}
+
 /** Locks the data key with a secret (the password, or the recovery code). */
 export async function wrapDataKey(dataKey: CryptoKey, secret: string, iterations = PBKDF2_ITERATIONS): Promise<WrappedKey> {
   const salt = random(16);
