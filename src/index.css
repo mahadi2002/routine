@@ -21,8 +21,8 @@
 
 /*
  * Two palettes, one idea: colour is used only where it means something.
- * Light is a technical manual: neutral paper, black text, burnt orange as the single ink.
- * Dark is a lit instrument: warm graphite with a brighter orange.
+ * Light is neutral paper with black text and burnt orange as the single ink.
+ * Dark is soft ink: a nearly neutral grey, one hue stepped up in lightness, with a softer orange.
  * Orange's opposite on the colour wheel is blue, so exams are blue and stay distinct from deadlines. Red is for danger only.
  */
 :root {
@@ -33,7 +33,6 @@
   --border: #e0e0de;
   --rule: #e0e0de;
   --margin-rule: #ecc4ae; /* the exercise book's margin line, in the accent's tint */
-  --grid: #ececea; /* the dot grid behind the main card */
   --line-strong: #85857f; /* field edges: 3:1 or more on paper */
   --text: #171717;
   --muted: #5e5e5e;
@@ -56,33 +55,44 @@
   --space: clamp(0.75rem, 0.6rem + 0.6vw, 1.25rem);
   --tap: 2.75rem; /* 44px */
   --bar: calc(3.5rem + env(safe-area-inset-top)); /* top bar height */
-  --radius: 0.25rem;
+  --radius: 0.5rem;
+  --hero-bg: var(--accent-soft);
+  --hero-border: var(--accent);
+  --hero-fg: var(--text);
+  --hero-title: var(--accent);
+  --hero-btn-bg: var(--accent);
+  --hero-btn-fg: var(--accent-text);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #131211;
-  --surface: #1b1917;
-  --surface-2: #262320;
-  --border: #38332e;
-  --rule: #38332e;
-  --margin-rule: #6b4a33;
-  --grid: #211e1b;
-  --line-strong: #85807a;
-  --text: #f2efe9;
-  --muted: #a8a29a;
-  --accent: #ff8a3d;
-  --accent-text: #1c0f05;
-  --accent-soft: #3a2415;
-  --exam: #8fb0ff;
-  --exam-soft: #1e2a47;
-  --exam-text: #a9c2ff;
+  --bg: #14171c;
+  --surface: #1b1f26;
+  --surface-2: #262b33;
+  --border: #363c46;
+  --rule: #363c46;
+  --margin-rule: #363c46;
+  --line-strong: #838ea3;
+  --text: #eef1f6;
+  --muted: #a9afba;
+  --accent: #ff9650;
+  --accent-text: #1f1006;
+  --accent-soft: #3a2a24;
+  --exam: #93b8ff;
+  --exam-soft: #1f2f4f;
+  --exam-text: #aac8ff;
   --danger: #ff8a80;
-  --warn-bg: #3a2415;
-  --warn-text: #ffb27e;
+  --warn-bg: #3b3020;
+  --warn-text: #f6cf9a;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -8px rgb(0 0 0 / 0.55);
+  --hero-bg: #262b33;
+  --hero-border: #ff9650;
+  --hero-fg: #eef1f6;
+  --hero-title: #ff9650;
+  --hero-btn-bg: #ff9650;
+  --hero-btn-fg: #1f1006;
 }
 
 html {
@@ -395,7 +405,7 @@ dialog.sheet::backdrop {
 /* The page's heading sits on the book's double rule. */
 .view-head {
   padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 3px double var(--margin-rule);
 }
 
 /* Translucent bars: content scrolls softly underneath. Solid when transparency is reduced. */
@@ -424,41 +434,58 @@ dialog.sheet::backdrop {
   letter-spacing: 0.02em;
 }
 
-/* The one thing that matters right now: ruled off in the accent, on graph paper. */
+/* The one thing that matters right now: a tinted card, ruled off in the accent. */
 .hero-card {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 0.25rem;
   padding: clamp(1rem, 0.8rem + 1vw, 1.5rem);
-  border: 1.5px solid var(--accent);
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  background-image: radial-gradient(var(--grid) 1px, transparent 1px);
-  background-size: 9px 9px;
+  border: 1.5px solid var(--hero-border);
+  border-radius: 0.75rem;
+  background: var(--hero-bg);
+  color: var(--hero-fg);
   animation: hero-in 220ms var(--ease-out);
 }
-.hero-card .hero-label {
-  color: var(--accent);
+.hero-card .hero-label,
+.hero-card .hero-title {
+  color: var(--hero-title);
 }
 .hero-card .hero-title {
-  color: var(--accent);
   font-size: clamp(2rem, 1.6rem + 2vw, 3rem);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
 .hero-card .hero-meter {
-  height: 3px;
+  height: 6px;
   margin: 0.5rem 0 0.25rem;
   overflow: hidden;
-  background: var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hero-title) 30%, var(--hero-bg));
 }
 .hero-card .hero-meter > i {
   display: block;
   height: 100%;
-  background: var(--accent);
+  border-radius: 999px;
+  background: var(--hero-title);
   transition: width 240ms var(--ease-out);
+}
+.hero-card .btn-primary {
+  border-color: transparent;
+  background: var(--hero-btn-bg);
+  color: var(--hero-btn-fg);
+}
+/* The add button stays neutral so the next-class card is the one strong block of colour. */
+.btn.fab-ink {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--bg);
+}
+.dark .btn.fab-ink {
+  border-color: var(--accent);
+  background: var(--hero-bg);
+  color: var(--accent);
 }
 @keyframes hero-in {
   from {

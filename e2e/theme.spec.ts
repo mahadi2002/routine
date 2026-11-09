@@ -20,7 +20,7 @@ test('the top bar switches between paper and blackboard by keyboard; the choice 
   await page.keyboard.press('Enter');
   await expect(menu).toHaveCount(0);
   await expect(page.locator('html')).toHaveClass(/dark/);
-  expect(await chrome(page)).toBe('#131211');
+  expect(await chrome(page)).toBe('#14171c');
   await expect(bar.getByRole('button', { name: 'Theme: Dark' })).toBeFocused();
 
   // Remembered after a reload, and Settings shows the same choice.

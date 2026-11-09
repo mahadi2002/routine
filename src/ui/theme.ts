@@ -5,7 +5,7 @@ export type Theme = 'system' | 'light' | 'dark';
 
 const KEY = 'routine-theme';
 /** Browser chrome colour per theme: the page's own paper or board. */
-const CHROME = { light: '#fbfbfb', dark: '#131211' } as const;
+const CHROME = { light: '#fbfbfb', dark: '#14171c' } as const;
 const listeners = new Set<() => void>();
 const systemDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 

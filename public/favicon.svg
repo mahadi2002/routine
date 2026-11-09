@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="রুটিন">
-  <style>@media (prefers-color-scheme: dark) { .tile { fill: #ff8a3d } .ink { stroke: #1c0f05 } }</style>
+  <style>@media (prefers-color-scheme: dark) { .tile { fill: #ff9650 } .ink { stroke: #1f1006 } }</style>
   <rect class="tile" width="64" height="64" rx="13" fill="#c2410c"/>
   <g class="ink" stroke="#fffaf6" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path d="M16 0v64" stroke-width="2" opacity=".55" stroke-linecap="butt"/>
