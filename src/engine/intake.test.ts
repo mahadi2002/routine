@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import catalogFile from '../../data/uiu/catalog.json';
-import { batchRange, curriculumForIntake, findDepartment, isUiuEmail, programmeForEmail, type Catalog } from './catalog';
+import { batchRange, curriculumForIntake, findDepartment, intakeForEmail, isUiuEmail, programmeForEmail, type Catalog } from './catalog';
 import { intakeForTerm, intakeName, intakeOptions, termsSince } from './profile';
 
 const catalog = catalogFile as unknown as Catalog;
@@ -60,9 +60,30 @@ describe('UIU email addresses', () => {
     expect(programmeForEmail(catalog, 'arahman241001@bscse.uiu.ac.bd')).toEqual({ id: 'cse', confirmed: true });
     expect(programmeForEmail(catalog, 'x@bsds.uiu.ac.bd')).toEqual({ id: 'ds', confirmed: true });
     expect(programmeForEmail(catalog, 'k@BSCE.uiu.ac.bd')).toEqual({ id: 'ce', confirmed: true });
-    expect(programmeForEmail(catalog, 'b@bseee.uiu.ac.bd')).toEqual({ id: 'eee', confirmed: false });
-    expect(programmeForEmail(catalog, 'p@bpharm.uiu.ac.bd')).toEqual({ id: 'pharmacy', confirmed: false });
+    expect(programmeForEmail(catalog, 'b@bseee.uiu.ac.bd')).toEqual({ id: 'eee', confirmed: true });
+    expect(programmeForEmail(catalog, 'p@bpharm.uiu.ac.bd')).toEqual({ id: 'pharmacy', confirmed: true });
+    expect(programmeForEmail(catalog, 'm@mds.uiu.ac.bd')).toEqual({ id: 'mds', confirmed: false });
     expect(programmeForEmail(catalog, 'teacher@cse.uiu.ac.bd')).toBeUndefined();
     expect(programmeForEmail(catalog, 'someone@gmail.com')).toBeUndefined();
+  });
+  test('domains that are not the degree short name', () => {
+    expect(programmeForEmail(catalog, 'x@bba-ais.uiu.ac.bd')).toEqual({ id: 'bba-ais', confirmed: true });
+    expect(programmeForEmail(catalog, 'x@baeng.uiu.ac.bd')).toEqual({ id: 'english', confirmed: true });
+  });
+  test('MBA and EMBA share a domain, so it is marked as shared', () => {
+    expect(programmeForEmail(catalog, 'x2430001@mba.uiu.ac.bd')).toEqual({ id: 'mba', confirmed: true, shared: true });
+  });
+  test('the batch comes from the address: 7 digits on recent ones, 6 on older ones', () => {
+    expect(intakeForEmail(catalog, 'xname2610001@bscse.uiu.ac.bd')).toBe('261');
+    expect(intakeForEmail(catalog, 'xname222001@bba-ais.uiu.ac.bd')).toBe('222');
+    expect(intakeForEmail(catalog, 'first.last2430001@bsds.uiu.ac.bd')).toBe('243');
+  });
+  test('no batch from teachers, other domains, an impossible term or the wrong number of digits', () => {
+    expect(intakeForEmail(catalog, 'teacher2610001@cse.uiu.ac.bd')).toBeUndefined();
+    expect(intakeForEmail(catalog, 'x2610001@gmail.com')).toBeUndefined();
+    expect(intakeForEmail(catalog, 'x2640001@bscse.uiu.ac.bd')).toBeUndefined();
+    expect(intakeForEmail(catalog, 'x26100@bscse.uiu.ac.bd')).toBeUndefined();
+    expect(intakeForEmail(catalog, 'x26100012@bscse.uiu.ac.bd')).toBeUndefined();
+    expect(intakeForEmail(catalog, 'noDigits@bscse.uiu.ac.bd')).toBeUndefined();
   });
 });
