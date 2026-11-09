@@ -2,7 +2,7 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
-      "id": "2026-11-09",
+      "id": "2026-11-09b",
       "title": "A fresh look for রুটিন",
       "items": [
         {
@@ -23,6 +23,24 @@
           "now": "Change it in Settings, under your account.",
           "href": "#/settings",
           "link": "Open Settings"
+          }
+        ]
+      },
+    {
+      "id": "2026-11-09",
+      "title": "No more unlocking every time",
+      "items": [
+        {
+          "kind": "new",
+          "text": "Forgot your password? Your email can get you back in.",
+          "now": "Your recovery code still works. If you lose it too, choose Email me a recovery link. To make this possible, a protected copy of your encryption key is now kept on our server; the privacy page explains it.",
+          "href": "#/privacy",
+          "link": "Read the privacy page"
+        },
+        {
+          "kind": "better",
+          "text": "রুটিন stays open and signed in on your device.",
+          "now": "You unlock your data once on each device, and it stays open until you sign out. Your routine is still encrypted, so keep your phone or laptop locked."
         }
       ]
     },

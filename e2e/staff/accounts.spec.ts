@@ -29,6 +29,7 @@ async function mockAuth(page: Page) {
   await page.route('**/rest/v1/**', (r) => r.fulfill({ json: [] }));
   // The account's wrapped data key stays on the "server" across reloads, as in the real table.
   let dataKey: unknown = null;
+  await page.route('**/functions/v1/key-escrow', (r) => r.fulfill({ json: { saved: true } }));
   await page.route('**/rest/v1/data_keys**', (r) => {
     const m = r.request().method();
     if (m === 'POST') dataKey = r.request().postDataJSON();
@@ -137,8 +138,6 @@ test('after an email-link or Google sign-in, the app offers to set a password; "
   const calls = await mockAuth(page);
   await signedIn(page, {});
   await page.goto('/');
-  // No password: the new data key's recovery code is the way back in, so keep it.
-  const code = (await page.getByTestId('recovery-code').textContent())!.trim();
   await page.getByRole('checkbox', { name: /saved my recovery code/ }).check();
   await page.getByRole('region', { name: 'Your recovery code' }).getByRole('button', { name: 'Continue' }).click();
   const dlg = page.getByRole('dialog', { name: 'Set a password' });
@@ -147,9 +146,8 @@ test('after an email-link or Google sign-in, the app offers to set a password; "
   await expect(dlg).toHaveCount(0);
   // A reload can race the app's own (service worker) reload; either way the page comes back.
   await page.reload().catch(() => page.waitForLoadState());
-  // Each open asks to unlock the data; without a password, the recovery code does it.
-  await page.getByLabel('Password or recovery code').fill(code);
-  await page.getByRole('button', { name: 'Unlock' }).click();
+  // The data stays open on this device.
+  await expect(page.getByRole('heading', { name: 'Unlock your data' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
   await expect(dlg).toHaveCount(0);
 

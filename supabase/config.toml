@@ -430,6 +430,9 @@ enabled = true
 [functions.delete-account]
 verify_jwt = false
 
+[functions.key-escrow]
+verify_jwt = false
+
 # Calendar apps can't sign in: the link's secret token is the credential.
 # Username sign-in: the caller isn't signed in yet.
 [functions.sign-in-username]

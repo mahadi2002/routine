@@ -254,7 +254,7 @@ export function SetPasswordForm({ onDone, submitLabel = 'Save password' }: { onD
   const [busy, setBusy] = useState(false);
   // Encrypted data: the new password must re-lock the data key. Unless it's unlocked from this visit, that needs the
   // current password or the recovery code; without it, the new password simply won't unlock the data on a new device.
-  const askCurrent = a.keyState === 'ready' && !a.canRewrapKey;
+  const askCurrent = a.keyState === 'ready' && !a.canRewrapKey && !a.recovering;
   return (
     <form
       className="flex flex-col gap-3"
@@ -659,10 +659,10 @@ export function PrivacyView() {
           <li>We store your email address (or Google account email) to sign you in. If you set a password, only a secure hash of it is stored by our sign-in provider.</li>
           <li>
             Your profile, courses, assessments, attendance, notes, events, tasks and settings are <strong>encrypted on your device</strong> before they are copied to our
-            database, so your devices stay in step. The key is yours: your password (or the recovery code you saved) unlocks it. Our server, and anyone who could read
-            its database, sees only scrambled data. If you lose both your password and your recovery code, nobody can recover that data, including us.
+            database, so your devices stay in step. Your password (or the recovery code you saved) unlocks it. Our database, and anyone who could read
+            its database, sees only scrambled data. If you forget your password and lose your recovery code, a link sent to your email gets you back in. For that, a copy of your key is kept, itself encrypted with a separate secret. রুটিন staff can't read your routine in the app, but whoever runs রুটিন's servers could technically use that copy.
           </li>
-          <li>On each device you use, the unlocked key is kept in the browser in a form that can't be copied out, and it is removed when you sign out.</li>
+          <li>On each device you use, the unlocked key is kept in the browser in a form that can't be copied out, and it stays there until you sign out, so keep your device locked.</li>
           <li>Database rules also ensure only your signed-in account can read or change your (encrypted) data.</li>
           <li>
             If you turn on the calendar link, your app uploads the calendar file it makes (your classes, CTs and tasks) to a private folder, so calendar apps can follow
