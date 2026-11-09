@@ -82,6 +82,7 @@ const LABEL: Record<string, string> = {
   'data_request.done': 'completed a data request',
   'data_request.declined': 'declined a data request',
   'audit.exported': 'exported the audit log',
+  'student_data.exported': 'downloaded a student’s data',
 };
 export const auditLabel = (action: string) => LABEL[action] ?? action;
 

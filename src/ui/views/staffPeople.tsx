@@ -39,8 +39,8 @@ const PAGE = 50;
 
 /**
  * Staff console › People › Student accounts (super admin, and admins with Student accounts): every account with
- * filters, a person's account details, and suspend / remove. Staff never see a student's routine: it's encrypted with a
- * key only the student has. Only the super admin removes accounts; an admin asks, and the super admin decides.
+ * filters, a person's account details, and suspend / remove. Only the super admin can open a student's routine,
+ * and each time is logged. Only the super admin removes accounts; an admin asks, and the super admin decides.
  */
 export function AccountsPanel({ client }: { client: SupabaseClient }) {
   const [q, setQ] = useState('');
