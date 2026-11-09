@@ -2,6 +2,24 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-09h",
+      "title": "Lighter on your data",
+      "items": [
+        {
+          "kind": "fix",
+          "text": "রুটিন no longer talks to the server non-stop.",
+          "was": "While the app was open it synced every couple of seconds, using mobile data.",
+          "now": "It syncs when you change something, and every so often."
+        },
+        {
+          "kind": "fix",
+          "text": "Signing out only affects the device you're on.",
+          "was": "Signing out on one device could sign you out everywhere.",
+          "now": "Your other devices stay signed in."
+        }
+      ]
+    },
+    {
       "id": "2026-11-09g",
       "title": "Easier to find things",
       "items": [

@@ -29,7 +29,8 @@ export async function uploadFeedIfOn(client: SupabaseClient, db: RoutineDB, user
   if (error) throw new Error(error.message);
   if (!link) return 'off';
   const ics = await buildLocalFeed(db);
-  const hash = `${userId}:${hashRecord(ics)}`;
+  // DTSTAMP is the time the file was built, so it differs every time; only a real change should upload.
+  const hash = `${userId}:${hashRecord(ics.replace(/^DTSTAMP:.*$/gm, ''))}`;
   if (hash === lastUploaded) return 'same';
   const { error: upError } = await client.storage
     .from('calendar-feeds')
