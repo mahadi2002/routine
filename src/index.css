@@ -40,12 +40,12 @@
   /* Fluid type and spacing (PLAN.md: clamp() for type and spacing). */
   --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
   --step-0: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
-  --step-1: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  --step-2: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --step-1: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --step-2: clamp(1.875rem, 1.5rem + 1.4vw, 2.75rem);
   --space: clamp(0.75rem, 0.6rem + 0.6vw, 1.25rem);
   --tap: 2.75rem; /* 44px */
   --bar: calc(3.5rem + env(safe-area-inset-top)); /* top bar height */
-  --radius: 0.375rem;
+  --radius: 0.625rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -259,8 +259,8 @@ time,
   .h1 {
     font-size: var(--step-2);
     font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.015em;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
   .h2 {
@@ -319,6 +319,158 @@ dialog.sheet::backdrop {
     transform: translateY(0.75rem) scale(0.985);
   }
 }
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Staff console: sections run along the top on phones and down a sidebar from laptop width. */
+.staff-layout {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space);
+}
+.staff-tabs {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.staff-tab {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 0.85rem;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+.staff-tab:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.staff-tab[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+@media (min-width: 1024px) {
+  .staff-layout {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .staff-tabs {
+    position: sticky;
+    top: calc(var(--bar) + 1rem);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    padding-right: 0.75rem;
+    box-shadow: inset -1px 0 var(--margin-rule);
+  }
+}
+
+/* The page's heading sits on the book's double rule. */
+.view-head {
+  padding-bottom: 0.6rem;
+  border-bottom: 3px double var(--margin-rule);
+}
+
+/* The one thing that matters right now: printed solid, in the book's ink. */
+.hero-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: clamp(1rem, 0.8rem + 1vw, 1.5rem);
+  border-radius: 1rem;
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--accent) 75%, transparent);
+  animation: hero-in 320ms var(--ease-out);
+}
+.hero-card .hero-title {
+  font-size: clamp(2rem, 1.6rem + 2vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.hero-card .hero-meter {
+  height: 0.45rem;
+  margin: 0.5rem 0 0.25rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--accent-text) 28%, transparent);
+}
+.hero-card .hero-meter > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-text);
+  transition: width 400ms var(--ease-out);
+}
+.hero-card .btn {
+  border-color: transparent;
+  background: var(--accent-text);
+  color: var(--accent);
+}
+.hero-card .btn:hover {
+  border-color: transparent;
+  background: var(--accent-text);
+  filter: brightness(0.94);
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* "In 3 days": one fixed column, so every deadline lines up. */
+.due-pill {
+  flex: none;
+  min-width: 4.75rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--surface-2);
+  font-size: var(--step--1);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+.due-pill.is-soon {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+/* Progress through a requirement. */
+.meter {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--surface-2);
+}
+.meter > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 400ms var(--ease-out);
+}
+.ring-track {
+  stroke: var(--surface-2);
+}
+.ring-value {
+  stroke: var(--accent);
+  transition: stroke-dashoffset 500ms var(--ease-out);
+}
 @media (max-width: 639.98px) {
   dialog.sheet {
     margin: auto 0 0;
@@ -327,6 +479,14 @@ dialog.sheet::backdrop {
     max-height: 92dvh;
     border-radius: 0.875rem 0.875rem 0 0;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  dialog.sheet[open] {
+    animation: sheet-up 280ms var(--ease-out);
+  }
+  /* The exercise book's margin line, down the left of every phone page. */
+  .khata-page {
+    min-height: calc(100dvh - var(--bar));
+    background-image: linear-gradient(90deg, transparent calc(var(--space) * 0.45), var(--margin-rule) calc(var(--space) * 0.45), var(--margin-rule) calc(var(--space) * 0.45 + 1px), transparent calc(var(--space) * 0.45 + 1px));
   }
   @keyframes sheet-in {
     from {

@@ -448,3 +448,6 @@ verify_jwt = false
 # Called by the daily schedule (shared secret, docs/ADMIN.md) or by the super admin (checked inside).
 [functions.account-removals]
 verify_jwt = false
+
+[functions.staff-email]
+verify_jwt = false

@@ -69,7 +69,7 @@ test('programmes and courses: a rep drafts, an admin previews and publishes, stu
   const s = server();
   const rep = await staffPage(browser, s, CAT_REP);
   // A catalog rep has only the sections their area needs.
-  await expect(rep.getByRole('tab')).toHaveText(['Overview', 'Academic', 'Audit log']);
+  await expect(rep.getByRole('tab')).toHaveText(['Overview', 'Academic', 'Email', 'Audit log']);
   await rep.getByRole('tab', { name: 'Academic' }).click();
   await expect(rep.getByText('Students have the copy built into the app')).toBeVisible();
   await rep.getByRole('button', { name: 'Start a draft' }).click();
@@ -117,7 +117,7 @@ test('programmes and courses: a rep drafts, an admin previews and publishes, stu
 test('announcements: drafted by a rep, published by an admin, shown to the right students, dismissible', async ({ page, browser }) => {
   const s = server();
   const rep = await staffPage(browser, s, CONTENT_REP);
-  await expect(rep.getByRole('tab')).toHaveText(['Overview', 'Content', 'Audit log']);
+  await expect(rep.getByRole('tab')).toHaveText(['Overview', 'Content', 'Email', 'Audit log']);
   await rep.getByRole('tab', { name: 'Content' }).click();
   await rep.getByRole('button', { name: 'New announcement' }).click();
   const form = rep.getByRole('dialog', { name: 'New announcement' });
@@ -167,7 +167,7 @@ test('the super admin: overview, student accounts (suspend with a reason), and c
   const s = server();
   s.reports.push({ id: 'r1', user_id: 'x', type: 'bug', message: 'TEST report', page: '#/today', context: {}, programme: null, batch: null, screenshot_path: null, status: 'new', created_at: NOW.toISOString(), updated_at: NOW.toISOString(), last_reply_at: null, seen_reply_at: null });
   const owner = await staffPage(browser, s, OWNER);
-  await expect(owner.getByRole('tab')).toHaveText(['Overview', 'Academic', 'Inbox', 'Content', 'People', 'Site', 'Audit log']);
+  await expect(owner.getByRole('tab')).toHaveText(['Overview', 'Academic', 'Inbox', 'Content', 'People', 'Email', 'Site', 'Audit log']);
   const overview = owner.getByTestId('overview');
   await expect(owner.getByText('Needs attention', { exact: true })).toBeVisible();
   await expect(overview).toContainText('1 new report not handled yet');

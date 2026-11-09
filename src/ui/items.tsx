@@ -97,7 +97,7 @@ export function styleOf(it: AgendaItem, data: AppData): ItemStyle {
       print: { icon: type?.icon ?? '🏫', color, stripe: color },
       typeLabel: course?.kind === 'lab' ? 'Lab' : 'Class',
       title: course ? `${course.code} · ${course.title}` : 'Class',
-      subtitle: [time, placeLabel(o), `#${o.classNo}`, ...notes].filter(Boolean).join(' · '),
+      subtitle: [time, placeLabel(o), ...notes].filter(Boolean).join(' · '),
     };
   }
   const typeLabel = it.kind === 'assessment' ? assessmentLabel(it.typeId, course?.kind ?? 'theory', data.types) : (type?.label ?? '');
@@ -141,7 +141,7 @@ export function ItemRow({ item, data, onOpen, compact, wrap }: { item: AgendaIte
           </span>
           <span className="small muted flex min-w-0 items-center gap-1.5" title={s.subtitle}>
             {/* The course's (or category's) colour, as a small mark beside its name. */}
-            <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: s.stripe }} />
+            {s.stripe !== s.color && <span aria-hidden="true" className="swatch-edge h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: s.stripe }} />}
             <span className="truncate-safe">{s.subtitle}</span>
           </span>
         </span>
