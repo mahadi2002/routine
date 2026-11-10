@@ -2,6 +2,20 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-11b",
+      "title": "B.Pharm project credits",
+      "items": [
+        {
+          "kind": "fix",
+          "text": "The B.Pharm final-semester Project counts 3 credits.",
+          "now": "Your degree record and planner add it as 3 credits, so the final semester adds up to 22 and the degree to 160.",
+          "was": "It counted as 1 credit.",
+          "href": "#/degree",
+          "link": "See your degree"
+        }
+      ]
+    },
+    {
       "id": "2026-11-11",
       "title": "Small fixes that add up",
       "items": [
