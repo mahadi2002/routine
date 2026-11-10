@@ -2,6 +2,36 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-10b",
+      "title": "Events, target CGPA and MIHRM fixes",
+      "items": [
+        {
+          "kind": "fix",
+          "text": "Editing a repeating event with \"All in this series\" keeps its earlier dates.",
+          "now": "The series keeps its start; moving the day you opened moves every occurrence by the same number of days.",
+          "was": "Editing from a later week dropped every earlier occurrence."
+        },
+        {
+          "kind": "fix",
+          "text": "Turning off repeat with \"This and following\" works for events.",
+          "now": "The rest becomes a single event.",
+          "was": "The event kept repeating."
+        },
+        {
+          "kind": "fix",
+          "text": "The target CGPA calculator no longer asks for 0.01 more than you need.",
+          "now": "It shows the exact GPA you need.",
+          "was": "A rounding error sometimes added 0.01."
+        },
+        {
+          "kind": "fix",
+          "text": "MIHRM course groups count the right number of credits.",
+          "now": "\"6 x 3 cr\" needs 18 credits.",
+          "was": "It was read as 3 credits, so a group looked done after one course."
+        }
+      ]
+    },
+    {
       "id": "2026-11-10",
       "title": "Credits and CGPA fixes",
       "items": [
