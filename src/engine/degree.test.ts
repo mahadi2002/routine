@@ -105,6 +105,21 @@ describe('degree audit', () => {
     // Without the rule, a group not named as a choice still needs every course.
     expect(degreeAudit(list, rec, new Set()).groups.find((x) => x.name === 'B. Core')!.requiredCourses).toBeUndefined();
   });
+  test('elective tracks that share "any five: 15 cr" are one pool, not 15 credits from each track', async () => {
+    const files = import.meta.glob<ProgrammeCourses>('../../data/uiu/courses/*.json', { eager: true, import: 'default' });
+    const cse = Object.values(files).find((f) => f.programme === 'cse')!;
+    for (const batch of ['summer-2026-onwards', 'fall-2018-to-fall-2020']) {
+      const courses = cse.curricula.find((x) => x.id === batch)!.courses;
+      const electives = courses.filter((c) => /elective/i.test(c.category ?? ''));
+      // Five 3-credit electives from two different tracks.
+      const tracks = [...new Set(electives.map((c) => c.category))];
+      const picks = [...electives.filter((c) => c.category === tracks[0]).slice(0, 3), ...electives.filter((c) => c.category === tracks[1]).slice(0, 2)];
+      const record = Object.fromEntries(picks.map((c) => [c.code.replace(/\s+/g, '').toUpperCase(), { code: c.code, letter: 'A' as const, credits: c.credits }]));
+      const pool = degreeAudit(courses, record, new Set()).groups.filter((g) => /elective/i.test(g.name));
+      expect(pool, batch).toHaveLength(1);
+      expect(pool[0]).toMatchObject({ required: 15, earned: 15, complete: true });
+    }
+  });
   test('the published requirements file only names groups that exist in its curriculum', async () => {
     const req = (await import('../../data/uiu/requirements.json')).default as unknown as Record<string, Record<string, Record<string, unknown>> | string>;
     const files = import.meta.glob<ProgrammeCourses>('../../data/uiu/courses/*.json', { eager: true, import: 'default' });

@@ -13,56 +13,28 @@ import {
   degreeAudit,
   graduationChecklist,
   loadProblem,
-  mergeRecord,
   nextTermOptions,
   retakeGains,
   standingAlerts,
   type AuditState,
   type CourseRecord,
-  type RecordEntry,
 } from '../../engine/degree';
 import { GRADES, type Letter } from '../../engine/grades';
 import { intakeName, maxTerm, shiftTrimester } from '../../engine/profile';
 import { termWord, useProgrammeCourses } from '../catalogHooks';
-import type { TermCheckin } from '../checkin';
 import { useData } from '../data';
 import { Icon } from '../icons';
 import { useSite } from '../site';
 import type { GroupRule } from '../../engine/degree';
-import { useStanding } from '../progress';
+import { COURSE_RECORD, useStanding } from '../progress';
 import { ViewHeader } from './shared';
 
 /** Settings keys: the student's own marks on the audit, and the courses picked for next term. */
-export const COURSE_RECORD = 'courseRecord';
 export const NEXT_PLAN = 'nextTermPlan';
 
 const STATE_LABEL: Record<AuditState, string> = { passed: 'Passed', in_progress: 'This term', failed: 'Failed', todo: 'To do' };
 const DONE = 'done';
 
-/** Grades from term check-ins (with the course code and term they belong to), and the student's own marks. */
-function useCourseRecord(): { record: CourseRecord; manual: CourseRecord; titles: Map<string, string> } {
-  const data = useData();
-  const loaded = useLiveQuery(async () => {
-    const [checkins, courses, manual] = await Promise.all([
-      data.db.settings.where('key').startsWith('termCheckin:').toArray(),
-      data.db.courses.toArray(),
-      data.db.settings.get(COURSE_RECORD),
-    ]);
-    return { checkins, courses, manual: (manual?.value as CourseRecord | undefined) ?? {} };
-  }, [data.db]);
-  return useMemo(() => {
-    if (!loaded) return { record: {}, manual: {}, titles: new Map() };
-    const byId = new Map(loaded.courses.map((c) => [c.id, c]));
-    const entries: RecordEntry[] = loaded.checkins.flatMap((s) => {
-      const term = /(\d{3})/.exec(s.key)?.[1];
-      return ((s.value as TermCheckin).grades ?? []).flatMap((g) => {
-        const c = byId.get(g.courseId);
-        return c ? [{ code: c.code, letter: g.letter, credits: g.credits, term }] : [];
-      });
-    });
-    return { record: mergeRecord(entries, loaded.manual), manual: loaded.manual, titles: new Map(loaded.courses.map((c) => [codeKey(c.code), c.title])) };
-  }, [loaded]);
-}
 
 /**
  * Your degree (update 7): standing warnings, the degree audit, next term's plan, retakes and the graduation checklist.
@@ -70,10 +42,9 @@ function useCourseRecord(): { record: CourseRecord; manual: CourseRecord; titles
  */
 export default function DegreeView() {
   const data = useData();
-  const { s, dept, graded, req, credits, batch } = useStanding();
+  const { s, dept, graded, req, credits, batch, record, manual, titles } = useStanding();
   const file = useProgrammeCourses(data.profile?.departmentId);
   const courses = useMemo(() => curriculumCourses(file, data.profile?.curriculumId), [file, data.profile?.curriculumId]);
-  const { record, manual, titles } = useCourseRecord();
   const inProgress = useMemo(() => new Set(data.courses.map((c) => codeKey(c.code))), [data.courses]);
   // What each group needs where its name doesn't say, from the curriculum's published rules.
   const rules = (requirementsFile as unknown as Record<string, Record<string, Record<string, GroupRule>>>)[data.profile?.departmentId ?? '']?.[data.profile?.curriculumId ?? ''];

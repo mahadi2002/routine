@@ -2,6 +2,36 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-10",
+      "title": "Credits and CGPA fixes",
+      "items": [
+        {
+          "kind": "fix",
+          "text": "A retaken course now counts once in your CGPA and credits.",
+          "now": "Only your latest attempt counts, as UIU's retake rule says.",
+          "was": "Every attempt was added, so CGPA and credits were wrong after a retake."
+        },
+        {
+          "kind": "fix",
+          "text": "\"I passed everything\" now adds that term's credits.",
+          "now": "The term's courses count as passed in your credits and degree audit.",
+          "was": "It added no credits or passed courses."
+        },
+        {
+          "kind": "fix",
+          "text": "Courses you mark on the Degree page now count in your credits.",
+          "now": "They count once, alongside your term check-ins.",
+          "was": "They showed in the audit but not in the credits ring."
+        },
+        {
+          "kind": "fix",
+          "text": "BSCSE electives now count as one pool of 15 credits across all tracks.",
+          "now": "Five electives from any tracks complete the requirement.",
+          "was": "Each track asked for 15 credits, so the audit could never finish."
+        }
+      ]
+    },
+    {
       "id": "2026-11-09o",
       "title": "Opens much faster",
       "items": [
