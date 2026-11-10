@@ -213,6 +213,11 @@ function CgpaTab({ rows, setRows }: RowsProps) {
                   Retake
                 </label>
                 {r.retake && <GradeSelect label={`Earlier grade for ${r.name || 'this course'}`} value={r.previous} onChange={(previous) => set(r.key, { previous })} placeholder="Earlier grade" />}
+                {r.retake && !r.previous && (
+                  <p className="small basis-full text-[var(--warn-text)]" role="status">
+                    Choose the earlier grade. Until then this counts as a new course, with its credits added.
+                  </p>
+                )}
               </li>
             ))}
           </ul>
