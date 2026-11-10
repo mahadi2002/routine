@@ -33,6 +33,15 @@ describe('class edit scopes', () => {
     expect(dates(next)).toEqual([]);
   });
 
+  test('a class the student moved stays moved when a later calendar makes its original date a holiday', () => {
+    const moved = editClass(c, occ(c, '2026-11-03'), { toDate: '2026-11-04' }, 'one', ctx);
+    const later = { ...CAL, rules: [...CAL.rules, { id: 'h-new', type: 'HOLIDAY' as const, start: '2026-11-03', title: 'New holiday' }] };
+    const s = generateCourse(moved, later);
+    expect(s.occurrences.find((o) => o.date === '2026-11-04')).toMatchObject({ movedFrom: '2026-11-03', movedBy: 'personal' });
+    expect(s.occurrences.some((o) => o.date === '2026-11-03')).toBe(false);
+    expect(s.removed.some((r) => r.date === '2026-11-03')).toBe(false);
+  });
+
   test('cancelling a makeup class works on the makeup date', () => {
     const next = deleteClass(c, occ(c, '2026-11-05'), 'one', ctx);
     expect(dates(next)).not.toContain('2026-11-05');
