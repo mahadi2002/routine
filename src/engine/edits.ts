@@ -1,4 +1,4 @@
-import { addDays, isISODate } from './dates';
+import { addDays, diffDays, isISODate } from './dates';
 import type { ClassException, ClassOccurrence, Course, CustomEvent, HM, ISODate, Session, Weekday } from './types';
 
 /** Google-Calendar-style edit scopes. */
@@ -148,7 +148,11 @@ export function editEvent(
 ): EventEditResult {
   if (!ev.repeat || scope === 'all' || (scope === 'following' && date <= ev.date)) {
     if (patch === 'delete') return { put: [], remove: [ev.id] };
-    return { put: [{ ...ev, ...patch, updatedAt: now }], remove: [] };
+    const next: CustomEvent = { ...ev, ...patch, updatedAt: now };
+    // The form shows the day that was opened: moving that day moves the whole series by as many days, and leaving it
+    // alone keeps the series' own start (so editing from a later week doesn't drop the earlier ones).
+    if (ev.repeat && next.repeat && patch.date) next.date = addDays(ev.date, diffDays(patch.date, date));
+    return { put: [next], remove: [] };
   }
   if (scope === 'one') {
     const updated: CustomEvent = { ...ev, exdates: [...(ev.exdates ?? []), date], updatedAt: now };
@@ -164,7 +168,8 @@ export function editEvent(
     ...patch,
     id: newId(),
     date: patch.date ?? date,
-    repeat: patch.repeat ?? ev.repeat,
+    // Turning repeat off from here on makes this part a single event.
+    repeat: 'repeat' in patch ? patch.repeat : ev.repeat,
     exdates: (ev.exdates ?? []).filter((d) => d >= date),
     createdAt: now,
     updatedAt: now,

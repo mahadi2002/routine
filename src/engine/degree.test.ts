@@ -51,6 +51,8 @@ describe('the course record', () => {
     expect(groupCredits('B. General Education (GED, 13 courses, 37 cr)')).toBe(37);
     expect(groupCredits('(F) Core Courses (65 credits) – Programming Compulsory (10 credits)')).toBe(10);
     expect(groupCredits('Core')).toBeUndefined();
+    expect(groupCredits('Foundation Courses (6 x 3 cr)')).toBe(18);
+    expect(groupCredits('Optional Courses (any 4 x 3 cr)')).toBe(12);
   });
   test('every prerequisite printed in the real CSE curriculum parses without losing a code', () => {
     for (const cur of cse.curricula)

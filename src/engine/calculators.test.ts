@@ -48,6 +48,8 @@ describe('CGPA / GPA calculator', () => {
     expect(neededGpa({ cgpa: 3.0, credits: 60 }, 15, 3.2)).toEqual({ gpa: 4, reachable: true });
     expect(neededGpa({ cgpa: 3.0, credits: 60 }, 15, 3.5)!.reachable).toBe(false);
     expect(neededGpa({ cgpa: 3.9, credits: 60 }, 15, 3.0)).toEqual({ gpa: 0, reachable: true });
+    // (3.4 × 60 − 3.33 × 45) / 15 is 3.61 exactly; floating point gives 3.6100000000000003, which must not round to 3.62.
+    expect(neededGpa({ cgpa: 3.33, credits: 45 }, 15, 3.4)).toEqual({ gpa: 3.61, reachable: true });
   });
 });
 

@@ -44,5 +44,7 @@ export function calculate(rows: readonly CalcRow[], current?: { cgpa: number; cr
 export function neededGpa(current: { cgpa: number; credits: number }, termCredits: number, target: number): { gpa: number; reachable: boolean } | undefined {
   if (termCredits <= 0) return undefined;
   const need = (target * (current.credits + termCredits) - current.cgpa * current.credits) / termCredits;
-  return { gpa: Math.max(0, Math.ceil(need * 100) / 100), reachable: need <= 4 };
+  // Round away the floating-point dust first: 3.61 can come out as 3.6100000000000003 and would round up to 3.62.
+  const exact = Math.round(need * 1e6) / 1e6;
+  return { gpa: Math.max(0, Math.ceil(exact * 100) / 100), reachable: exact <= 4 };
 }

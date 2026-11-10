@@ -118,4 +118,18 @@ describe('custom event edit scopes', () => {
   test('"all" delete removes the record', () => {
     expect(editEvent(ev, '2026-11-15', 'delete', 'all', 'now').remove).toEqual(['e']);
   });
+
+  test('"all" edited from a later week keeps the series start, or shifts it by the days the opened one moved', () => {
+    // The form sends the opened day (15 Nov) as the date: the series must still start on 1 Nov.
+    const kept = editEvent(ev, '2026-11-15', { title: 'Club', date: '2026-11-15', repeat: ev.repeat }, 'all', 'now');
+    expect(kept.put[0]).toMatchObject({ date: '2026-11-01', title: 'Club' });
+    // Moving the opened one two days later moves every occurrence two days later.
+    const moved = editEvent(ev, '2026-11-15', { date: '2026-11-17', repeat: { days: ['TUE'], until: '2026-12-31' } }, 'all', 'now');
+    expect(moved.put[0]!.date).toBe('2026-11-03');
+  });
+
+  test('"following" with repeat turned off makes the rest a single event', () => {
+    const r = editEvent(ev, '2026-11-15', { date: '2026-11-15', repeat: undefined }, 'following', 'now', seqId);
+    expect(r.put[1]).toMatchObject({ date: '2026-11-15', repeat: undefined });
+  });
 });

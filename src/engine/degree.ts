@@ -48,7 +48,10 @@ export function parsePrerequisites(text: string | undefined): { codes: string[];
  * 38 cr". A subgroup's own figure is the last one: "Core Courses (65 credits) – Programming Compulsory (10 credits)" → 10.
  */
 export function groupCredits(category: string | undefined): number | undefined {
-  const m = [...(category ?? '').matchAll(/(\d+(?:\.\d+)?)\s*(?:credits?|cr)\b/gi)].at(-1);
+  // "6 x 3 cr": six courses of three credits, 18 in all.
+  const times = [...(category ?? '').matchAll(/(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(?:credits?|cr)\b/gi)].at(-1);
+  if (times) return Number(times[1]) * Number(times[2]);
+  const m =[...(category ?? '').matchAll(/(\d+(?:\.\d+)?)\s*(?:credits?|cr)\b/gi)].at(-1);
   return m ? Number(m[1]) : undefined;
 }
 
