@@ -2,6 +2,8 @@
  * CGPA and degree progress across terms, including what a student finished before using রুটিন.
  * Pure: no UI or storage imports.
  */
+import { passed, type CourseRecord, type RecordEntry } from './degree';
+import { gpa, type Letter } from './grades';
 
 /** What the student says they had before their first term in রুটিন (from their result sheet). */
 export interface PriorRecord {
@@ -48,4 +50,24 @@ export function priorError(p: Partial<PriorRecord>): string | null {
   if (p.credits === undefined || Number.isNaN(p.credits) || p.credits < 0 || p.credits > 250) return 'Enter the credits you have completed (0 to 250).';
   if (p.credits > 0 && (p.cgpa === undefined || Number.isNaN(p.cgpa) || p.cgpa < 0 || p.cgpa > 4)) return 'Enter your CGPA, from 0.00 to 4.00.';
   return null;
+}
+
+/** A term result from courses: graded credits and their GPA, and every passed course's credits. */
+function resultOf(entries: readonly RecordEntry[]): TermResult {
+  const graded = entries.filter((e): e is RecordEntry & { letter: Letter } => !!e.letter && !!e.credits).map((e) => ({ credits: e.credits!, letter: e.letter }));
+  return { credits: graded.reduce((n, c) => n + c.credits, 0), gpa: gpa(graded) ?? 0, earned: entries.filter(passed).reduce((n, e) => n + (e.credits ?? 0), 0) };
+}
+
+/**
+ * Standing from the merged course record, so a retaken course counts once (its latest attempt). Courses from before
+ * রুটিন come from the prior record when the student entered one, otherwise from the courses marked on the degree page,
+ * never both: they describe the same courses.
+ */
+export function recordStanding(prior: PriorRecord | undefined, record: CourseRecord, degreeCredits?: number): Standing & { graded: number } {
+  const entries = Object.values(record);
+  const usePrior = !!prior && prior.credits > 0;
+  const before = usePrior ? [] : [resultOf(entries.filter((e) => e.manual))];
+  const since = resultOf(entries.filter((e) => !e.manual));
+  const terms = [...before, since].filter((t) => t.credits || t.earned);
+  return { ...standing(usePrior ? prior : undefined, terms, degreeCredits), graded: (usePrior ? prior.credits : 0) + terms.reduce((n, t) => n + t.credits, 0) };
 }

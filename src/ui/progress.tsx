@@ -1,16 +1,54 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { CATALOG, setSetting } from '../db/repo';
 import { degreeRequirement, findDepartment } from '../engine/catalog';
-import { earnedCredits, gpa } from '../engine/grades';
-import { priorError, standing, type PriorRecord, type TermResult } from '../engine/progress';
-import type { TermCheckin } from './checkin';
+import { codeKey } from '../engine/catalog';
+import { mergeRecord, type CourseRecord, type RecordEntry } from '../engine/degree';
+import { priorError, recordStanding, type PriorRecord } from '../engine/progress';
+import { useTermCourseCredits, type TermCheckin } from './checkin';
 import { Field } from './components';
 import { useData } from './data';
 
 const PRIOR = 'priorRecord';
 /** Credits the student says their degree needs, when their batch's figure isn't published here. */
 const OWN_CREDITS = 'degreeCreditsOwn';
+/** Courses the student marked on the degree page (done before রুটিন, or a grade by hand). */
+export const COURSE_RECORD = 'courseRecord';
+
+/**
+ * Every course the student has done, one entry per course: term check-in grades and "I passed everything" terms
+ * (latest term wins, so a retake replaces the earlier attempt), then the student's own marks.
+ */
+function useCourseRecord(): { record: CourseRecord; manual: CourseRecord; titles: Map<string, string> } {
+  const data = useData();
+  const current = useTermCourseCredits();
+  const loaded = useLiveQuery(async () => {
+    const [checkins, courses, manual] = await Promise.all([
+      data.db.settings.where('key').startsWith('termCheckin:').toArray(),
+      data.db.courses.toArray(),
+      data.db.settings.get(COURSE_RECORD),
+    ]);
+    return { checkins, courses, manual: (manual?.value as CourseRecord | undefined) ?? {} };
+  }, [data.db]);
+  return useMemo(() => {
+    if (!loaded) return { record: {}, manual: {}, titles: new Map() };
+    const byId = new Map(loaded.courses.map((c) => [c.id, c]));
+    const entries: RecordEntry[] = loaded.checkins.flatMap((s) => {
+      const term = /(\d{3})/.exec(s.key)?.[1];
+      const c = s.value as TermCheckin;
+      // Saved before "I passed everything" listed its courses: this term's courses are still the ones it meant.
+      const passedList = c.passed ?? (c.passedAll && !c.grades?.length && s.key === `termCheckin:${data.calendar.trimesterId}` ? current : []);
+      return [
+        ...(c.grades ?? []).map((g) => ({ ...g, letter: g.letter as RecordEntry['letter'] })),
+        ...passedList.map((p) => ({ ...p, letter: undefined })),
+      ].flatMap((g) => {
+        const course = byId.get(g.courseId);
+        return course ? [{ code: course.code, letter: g.letter, credits: g.credits, term }] : [];
+      });
+    });
+    return { record: mergeRecord(entries, loaded.manual), manual: loaded.manual, titles: new Map(loaded.courses.map((c) => [codeKey(c.code), c.title])) };
+  }, [loaded, current, data.calendar.trimesterId]);
+}
 
 /** The student's standing from the term check-ins and their record from before রুটিন, plus the credits graded so far. */
 export function useStanding() {
@@ -26,12 +64,10 @@ export function useStanding() {
   const batch = dept?.curricula.find((c) => c.id === data.profile?.curriculumId) ?? dept?.curricula[0];
   const credits = own ?? req.credits;
   const [editing, setEditing] = useState(false);
-  const terms: TermResult[] = (checkins ?? [])
-    .filter((c) => c.grades?.length)
-    .map((c) => ({ credits: c.grades!.reduce((n, g) => n + g.credits, 0), gpa: gpa(c.grades!) ?? 0, earned: earnedCredits(c.grades!) }));
-  const s = standing(prior, terms, credits);
-  const graded = (prior?.credits ?? 0) + terms.reduce((n, t) => n + t.credits, 0);
-  return { s, dept, prior, graded, termCount: terms.length, editing, setEditing, req, batch, credits, own };
+  const { record, manual, titles } = useCourseRecord();
+  const { graded, ...s } = recordStanding(prior, record, credits);
+  const termCount = (checkins ?? []).filter((c) => c.grades?.length || c.passed?.length || c.passedAll).length;
+  return { s, dept, prior, graded, termCount, editing, setEditing, req, batch, credits, own, record, manual, titles };
 }
 
 /** CGPA so far and progress towards the degree, from the term check-ins and what came before রুটিন. */

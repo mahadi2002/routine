@@ -96,6 +96,26 @@ export interface DegreeAudit {
 }
 
 /**
+ * Tracks that share one requirement: "(G) Elective (any five: 15 cr) – Software Engineering" and "… – AI and Data
+ * Science" are one pool of 15 credits taken from any track, not 15 credits from each. Maps each track to the pool's
+ * name (the part before the dash), when two or more tracks share it and only the shared part gives a figure.
+ */
+function sharedPools(names: readonly string[], rules: Readonly<Record<string, GroupRule>>): Map<string, string> {
+  const byPrefix = new Map<string, Set<string>>();
+  for (const n of names) {
+    const i = n.indexOf(' – ');
+    if (i < 0 || rules[n]) continue;
+    const prefix = n.slice(0, i).trim();
+    const part = n.slice(i + 3);
+    if ((groupCredits(prefix) === undefined && groupCourses(prefix) === undefined) || groupCredits(part) !== undefined || groupCourses(part) !== undefined) continue;
+    (byPrefix.get(prefix) ?? byPrefix.set(prefix, new Set()).get(prefix)!).add(n);
+  }
+  const out = new Map<string, string>();
+  for (const [prefix, members] of byPrefix) if (members.size > 1) for (const m of members) out.set(m, prefix);
+  return out;
+}
+
+/**
  * Where each curriculum course stands. `inProgress` holds `codeKey`s of this term's courses. A group needs what its
  * name says ("13 credits", "any two"), else what `rules` give for it; an elective pool with neither is a choice, not a
  * list of musts; any other group needs every course in it.
@@ -103,8 +123,10 @@ export interface DegreeAudit {
 export function degreeAudit(courses: readonly CatalogCourse[], record: CourseRecord, inProgress: ReadonlySet<string>, rules: Readonly<Record<string, GroupRule>> = {}): DegreeAudit {
   const groups = new Map<string, AuditGroup>();
   const failed: CatalogCourse[] = [];
+  const pools = sharedPools(courses.map((c) => c.category?.trim() || 'Courses'), rules);
   for (const c of courses) {
-    const name = c.category?.trim() || 'Courses';
+    const own = c.category?.trim() || 'Courses';
+    const name = pools.get(own) ?? own;
     let g = groups.get(name);
     if (!g) {
       const rule = rules[name];

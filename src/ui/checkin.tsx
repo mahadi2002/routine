@@ -16,10 +16,23 @@ import { Icon } from './icons';
 export interface TermCheckin {
   passedAll: boolean;
   grades?: { courseId: string; credits: number; letter: Letter }[];
+  /** "I passed everything": the term's courses, passed without grades given. They count as earned credits. */
+  passed?: { courseId: string; credits: number }[];
   at: string;
 }
 
 const key = (trimesterId: string) => `termCheckin:${trimesterId}`;
+
+/** The term's courses with their credits: from the curriculum where listed, else the usual 3 (theory) or 1 (lab). */
+export function useTermCourseCredits() {
+  const data = useData();
+  const file = useProgrammeCourses(data.profile?.departmentId);
+  const catalog = useMemo(() => curriculumCourses(file, data.profile?.curriculumId), [file, data.profile?.curriculumId]);
+  return useMemo(
+    () => data.courses.map((c) => ({ courseId: c.id, code: c.code, credits: findCatalogCourse(catalog, c.code)?.credits ?? (c.kind === 'lab' ? 1 : 3) })),
+    [data.courses, catalog],
+  );
+}
 
 /** The last exam day of the term (the final exam window's end), or the last class day without one. */
 function termOverOn(rules: readonly { type: string; exam?: string; start: string; end?: string }[], classesEnd: string): string {
@@ -36,6 +49,7 @@ export function TermCheckinCard() {
   const id = data.calendar.trimesterId;
   const saved = useLiveQuery(async () => (await data.db.settings.get(key(id)))?.value as TermCheckin | undefined, [data.db, id]);
   const [open, setOpen] = useState<'grades' | 'summary' | null>(null);
+  const termCourses = useTermCourseCredits();
   const over = data.today > termOverOn(data.calendar.rules as never, data.calendar.classesEnd);
   if (!over || !data.courses.length) return null;
 
@@ -70,7 +84,7 @@ export function TermCheckinCard() {
         <p className="small muted">Finals are over. Tell রুটিন how it went, for your term summary.</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn btn-primary" onClick={() => done({ passedAll: true, at: new Date().toISOString() })}>
+        <button type="button" className="btn btn-primary" onClick={() => done({ passedAll: true, passed: termCourses.map(({ courseId, credits }) => ({ courseId, credits })), at: new Date().toISOString() })}>
           I passed everything
         </button>
         <button type="button" className="btn" onClick={() => setOpen('grades')}>
@@ -84,12 +98,8 @@ export function TermCheckinCard() {
 
 function GradesDialog({ onClose, onSave }: { onClose: () => void; onSave: (c: TermCheckin) => void }) {
   const data = useData();
-  const file = useProgrammeCourses(data.profile?.departmentId);
-  const catalog = useMemo(() => curriculumCourses(file, data.profile?.curriculumId), [file, data.profile?.curriculumId]);
-  // Credits from the curriculum where the course is listed; else the usual 3 (theory) or 1 (lab).
-  const [rows, setRows] = useState(() =>
-    data.courses.map((c) => ({ courseId: c.id, code: c.code, credits: findCatalogCourse(catalog, c.code)?.credits ?? (c.kind === 'lab' ? 1 : 3), letter: '' as Letter | '' })),
-  );
+  const termCourses = useTermCourseCredits();
+  const [rows, setRows] = useState(() => termCourses.map((c) => ({ ...c, letter: '' as Letter | '' })));
   const filled = rows.filter((r): r is typeof r & { letter: Letter } => r.letter !== '');
   const term = gpa(filled);
   // "Nothing failed" only when every course has a grade; a partly filled term can't promise that.
