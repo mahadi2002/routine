@@ -21,7 +21,9 @@
           "kind": "fix",
           "text": "The target CGPA calculator no longer asks for 0.01 more than you need.",
           "now": "It shows the exact GPA you need.",
-          "was": "A rounding error sometimes added 0.01."
+          "was": "A rounding error sometimes added 0.01.",
+          "href": "#/calculator",
+          "link": "Open the CGPA calculator"
         },
         {
           "kind": "fix",
@@ -39,7 +41,9 @@
           "kind": "fix",
           "text": "A retaken course now counts once in your CGPA and credits.",
           "now": "Only your latest attempt counts, as UIU's retake rule says.",
-          "was": "Every attempt was added, so CGPA and credits were wrong after a retake."
+          "was": "Every attempt was added, so CGPA and credits were wrong after a retake.",
+          "href": "#/degree",
+          "link": "See where you stand"
         },
         {
           "kind": "fix",
@@ -51,13 +55,17 @@
           "kind": "fix",
           "text": "Courses you mark on the Degree page now count in your credits.",
           "now": "They count once, alongside your term check-ins.",
-          "was": "They showed in the audit but not in the credits ring."
+          "was": "They showed in the audit but not in the credits ring.",
+          "href": "#/degree",
+          "link": "Mark past courses"
         },
         {
           "kind": "fix",
           "text": "BSCSE electives now count as one pool of 15 credits across all tracks.",
           "now": "Five electives from any tracks complete the requirement.",
-          "was": "Each track asked for 15 credits, so the audit could never finish."
+          "was": "Each track asked for 15 credits, so the audit could never finish.",
+          "href": "#/degree",
+          "link": "Open the degree audit"
         }
       ]
     },

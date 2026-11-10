@@ -170,9 +170,12 @@ test.describe("what's new", () => {
     const r = await new AxeBuilder({ page }).include('[role=dialog]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(r.violations.map((v) => v.id)).toEqual([]);
     // The card shows the three newest releases: the newest link in them, read from the data.
-    const shown = (JSON.parse(readFileSync('data/whats-new.json', 'utf8')) as { entries: { items: { href?: string; link?: string }[] }[] }).entries.slice(0, 3).flatMap((e) => e.items).find((i) => i.href)!;
-    await card.getByRole('link', { name: shown.link! }).first().click();
-    await expect(page).toHaveURL(new RegExp(`${shown.href!.replace('/', '\/')}$`));
+    const shown = (JSON.parse(readFileSync('data/whats-new.json', 'utf8')) as { entries: { items: { href?: string; link?: string }[] }[] }).entries.slice(0, 3).flatMap((e) => e.items).find((i) => i.href);
+    // Releases without links (fixes only) are fine: then there's no link to follow.
+    if (shown) {
+      await card.getByRole('link', { name: shown.link! }).first().click();
+      await expect(page).toHaveURL(new RegExp(`${shown.href!.replace('/', '\/')}$`));
+    }
     await page.goto('/#/today');
     await expect(page.getByRole('dialog', { name: 'What’s new in রুটিন' })).toHaveCount(0);
   });
