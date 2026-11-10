@@ -65,3 +65,18 @@ describe('record bodies', () => {
     await expect(as(ALICE, (q) => q(`select * from private.records_before_encryption`))).rejects.toThrow(/permission denied/);
   });
 });
+
+test('removing an account also clears its rows in the rollback copies', async () => {
+  const GONE = '00000000-0000-4000-8000-0000000000c9';
+  await db.query(`insert into auth.users (id) values ($1)`, [GONE]);
+  for (const t of ['records_before_encryption', 'records_before_decrypt_20261109']) await db.query(`insert into private.${t} (user_id, tbl, id) values ($1, 'tasks', 't1'), ($2, 'tasks', 't1')`, [GONE, ALICE]);
+  await db.query(`insert into private.data_keys_before_decrypt_20261109 (user_id) values ($1)`, [GONE]);
+  await db.query(`insert into private.key_escrow_before_decrypt_20261109 (user_id) values ($1)`, [GONE]);
+  await db.query(`delete from auth.users where id = $1`, [GONE]);
+  for (const t of ['records_before_encryption', 'records_before_decrypt_20261109', 'data_keys_before_decrypt_20261109', 'key_escrow_before_decrypt_20261109']) {
+    const left = await db.query<{ user_id: string }>(`select user_id from private.${t}`);
+    expect(left.rows.map((r) => r.user_id), t).not.toContain(GONE);
+  }
+  // Other students' copies stay.
+  expect((await db.query(`select 1 from private.records_before_decrypt_20261109 where user_id = $1`, [ALICE])).rows.length).toBeGreaterThan(0);
+});
