@@ -158,7 +158,7 @@ export function buildIcs(input: IcsInput): string {
     } else if (it.kind === 'task') title = `Task: ${it.title}`;
     const when = it.start
       ? [`DTSTART;TZID=${TZID}:${local(it.date, it.start)}`, `DTEND;TZID=${TZID}:${local(it.date, it.end ?? addMinutes(it.start, it.kind === 'task' ? 15 : 60))}`]
-      : [`DTSTART;VALUE=DATE:${d8(it.date)}`, `DTEND;VALUE=DATE:${d8(addDays(it.endDate ?? it.date, 1))}`];
+      : [`DTSTART;VALUE=DATE:${d8(it.firstDate ?? it.date)}`, `DTEND;VALUE=DATE:${d8(addDays(it.endDate ?? it.date, 1))}`];
     const kind: ReminderKind = it.kind === 'official' ? (isDeadline(it.title) ? 'deadline' : 'official') : it.kind === 'assessment' ? 'assessment' : it.kind === 'task' ? 'task' : 'event';
     ev(
       [

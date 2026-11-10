@@ -188,4 +188,13 @@ describe('agenda, layers, filters, search', () => {
     const mid = buildAgenda(input, '2026-12-01', '2026-12-31').filter((i) => i.officialKind === 'EXAM_WINDOW');
     expect(spreadMultiDay(mid)).toHaveLength(8);
   });
+
+  test('a multi-day official event shows in a range that starts after its first day, keeping its real first day', () => {
+    const advising = { id: 'adv', kind: 'ACADEMIC' as const, title: 'Advising for Spring 2027', start: '2026-11-03', end: '2026-11-06' };
+    const withEvent = { ...input, calendar: { ...CAL, events: [...CAL.events, advising] } };
+    const later = buildAgenda(withEvent, '2026-11-05', '2026-11-11').find((i) => i.refId === 'adv');
+    expect(later).toMatchObject({ date: '2026-11-05', endDate: '2026-11-06', firstDate: '2026-11-03' });
+    expect(buildAgenda(withEvent, '2026-11-07', '2026-11-11').some((i) => i.refId === 'adv')).toBe(false);
+    expect(buildAgenda(withEvent, '2026-11-01', '2026-11-11').find((i) => i.refId === 'adv')).toMatchObject({ date: '2026-11-03', firstDate: undefined });
+  });
 });

@@ -52,9 +52,10 @@ export function planPush(items: readonly AgendaItem[], courses: readonly Course[
         body = [`${m === 0 ? 'Now' : lead(m).replace(/^in/, 'In').replace(/^tomorrow/, 'Tomorrow')}, ${formatTime(i.start)}`, i.room ? `Room ${i.room}` : ''].filter(Boolean).join(' · ');
       } else {
         const days = Math.floor(m / 1440);
-        at = days >= 1 ? instant(addDays(i.date, -days), '20:00') : instant(i.date, '08:00');
-        const last = i.endDate ?? i.date;
-        body = days >= 1 ? `${days === 1 ? 'Tomorrow' : `In ${days} days`}: ${formatDate(last, { weekday: true })}` : `Today: ${formatDate(last, { weekday: true })}`;
+        // A deadline counts by its last day (as on Today); anything else by the day it starts. The note names that day.
+        const day = kind === 'deadline' ? (i.endDate ?? i.date) : (i.firstDate ?? i.date);
+        at = days >= 1 ? instant(addDays(day, -days), '20:00') : instant(day, '08:00');
+        body = days >= 1 ? `${days === 1 ? 'Tomorrow' : `In ${days} days`}: ${formatDate(day, { weekday: true })}` : `Today: ${formatDate(day, { weekday: true })}`;
       }
       if (at < now || at > until) continue;
       out.push({ sendAt: new Date(at).toISOString(), title: name, body, url, tag: `${i.id}:${m}`, ttl: i.kind === 'class' ? 1800 : 6 * 3600 });
