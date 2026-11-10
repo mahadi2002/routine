@@ -161,16 +161,27 @@ export async function postponeAssessment(db: RoutineDB, id: string, to: ISODate,
   });
 }
 
-export async function setAttendance(db: RoutineDB, courseId: string, date: ISODate, status: ClassLog['status']) {
-  const key = `${courseId}|${date}`;
+/** `key` is the class's own key (a second class that day has its own); it defaults to the course and date. */
+export async function setAttendance(db: RoutineDB, courseId: string, date: ISODate, status: ClassLog['status'], key = `${courseId}|${date}`) {
   const prev = await db.classLogs.get(key);
   await db.classLogs.put({ ...(prev ?? { key, courseId, date }), status, updatedAt: nowIso() });
 }
 
-export async function setClassNote(db: RoutineDB, courseId: string, date: ISODate, note: string) {
-  const key = `${courseId}|${date}`;
+export async function setClassNote(db: RoutineDB, courseId: string, date: ISODate, note: string, key = `${courseId}|${date}`) {
   const prev = await db.classLogs.get(key);
   await db.classLogs.put({ ...(prev ?? { key, courseId, date }), note: note || undefined, updatedAt: nowIso() });
+}
+
+/** A class moved to another day keeps its attendance and note: the log follows it, unless the new day already has one. */
+export async function moveClassLog(db: RoutineDB, fromKey: string, courseId: string, toDate: ISODate) {
+  const toKey = `${courseId}|${toDate}`;
+  if (fromKey === toKey) return;
+  await db.transaction('rw', db.classLogs, async () => {
+    const prev = await db.classLogs.get(fromKey);
+    if (!prev || (await db.classLogs.get(toKey))) return;
+    await db.classLogs.put({ ...prev, key: toKey, date: toDate, updatedAt: nowIso() });
+    await db.classLogs.delete(fromKey);
+  });
 }
 
 export async function toggleTask(db: RoutineDB, t: Task) {

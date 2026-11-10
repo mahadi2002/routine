@@ -16,9 +16,10 @@ test('Today: next class, one-tap attendance, due soon and attendance alerts', as
   const row = page.getByRole('group', { name: /Attendance for CSE 1111/ });
   await row.getByRole('button', { name: 'Absent' }).click();
   await expect(row.getByRole('button', { name: 'Absent' })).toHaveAttribute('aria-pressed', 'true');
-  // 2 present + 1 absent = 67% against an 80% minimum.
+  // 2 present + 1 absent = 67% so far against an 80% minimum.
   const att = page.getByRole('region', { name: 'Attendance' });
-  await expect(att.getByText('CSE 1111: below the minimum')).toBeVisible();
+  // Absences are still allowed, so the minimum can be met: a warning, not "below".
+  await expect(att.getByText('CSE 1111: close to the minimum')).toBeVisible();
   await row.getByRole('button', { name: 'Present' }).click();
   await expect(row.getByRole('button', { name: 'Present' })).toHaveAttribute('aria-pressed', 'true');
   await expect(row.getByRole('button', { name: 'Absent' })).toHaveAttribute('aria-pressed', 'false');

@@ -2,7 +2,7 @@ import { Check, CircleCheck, CircleX, ExternalLink, Minus, Plus, TriangleAlert, 
 import { useToggleDone } from './rewards';
 import { Icon } from './icons';
 import { useState } from 'react';
-import { applyTaskEdit, newId, nowIso, postponeAssessment, saveAssessment, saveCourse, setAttendance, setClassNote } from '../db/repo';
+import { applyTaskEdit, newId, nowIso, postponeAssessment, saveAssessment, saveCourse, moveClassLog, setAttendance, setClassNote } from '../db/repo';
 import type { AgendaItem } from '../engine/agenda';
 import { attendanceStats } from '../engine/attendance';
 import { formatDate, formatRange, formatTime, isISODate, WEEKDAY_SHORT } from '../engine/dates';
@@ -59,7 +59,7 @@ function ClassDetail({ item, data }: { item: AgendaItem; data: AppData }) {
   if (!course) return null;
 
   const mark = async (status: 'present' | 'absent') => {
-    await setAttendance(data.db, course.id, occ.date, log?.status === status ? undefined : status);
+    await setAttendance(data.db, course.id, occ.date, log?.status === status ? undefined : status, occ.key);
   };
   const quickAdd = async (type: (typeof ASSESSMENT_TYPES)['theory'][number]) => {
     const now = nowIso();
@@ -81,6 +81,8 @@ function ClassDetail({ item, data }: { item: AgendaItem; data: AppData }) {
         ? deleteClass(course, occ, scope, ctx)
         : editClass(course, occ, { toDate: scope === 'one' ? change.date : undefined, start: change.start, end: change.end, room: change.room }, scope, ctx);
     await saveCourse(data.db, next);
+    // Moving one class to another day takes its attendance mark and note with it.
+    if (scopeFor !== 'cancel' && scope === 'one' && change.date && change.date !== occ.date) await moveClassLog(data.db, occ.key, course.id, change.date);
     setScopeFor(null);
     setEditing(false);
     toast(scopeFor === 'cancel' ? 'Class cancelled' : 'Class updated');
@@ -134,7 +136,7 @@ function ClassDetail({ item, data }: { item: AgendaItem; data: AppData }) {
             className="input min-h-20"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            onBlur={() => note !== (log?.note ?? '') && void setClassNote(data.db, course.id, occ.date, note.trim())}
+            onBlur={() => note !== (log?.note ?? '') && void setClassNote(data.db, course.id, occ.date, note.trim(), occ.key)}
             placeholder="What was covered, homework…"
           />
         )}

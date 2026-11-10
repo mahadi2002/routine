@@ -8,7 +8,7 @@ import { Icon } from './icons';
 export function AttendanceButtons({ occurrence: o, label }: { occurrence: Pick<ClassOccurrence, 'key' | 'courseId' | 'date'>; label: string }) {
   const data = useData();
   const status = data.logs.get(o.key)?.status;
-  const mark = (s: 'present' | 'absent') => void setAttendance(data.db, o.courseId, o.date, status === s ? undefined : s);
+  const mark = (s: 'present' | 'absent') => void setAttendance(data.db, o.courseId, o.date, status === s ? undefined : s, o.key);
   return (
     <div role="group" aria-label={label} className="flex shrink-0 gap-1">
       <button

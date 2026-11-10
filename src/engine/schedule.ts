@@ -165,10 +165,16 @@ export function generateCourse(course: Course, cal: CalendarVersion): CourseSche
 
   drafts.sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
   const perTrack = new Map<Weekday, number>();
+  const used = new Map<string, number>();
   const occurrences = drafts.map((d, i): ClassOccurrence => {
     const trackNo = (perTrack.get(d.track) ?? 0) + 1;
     perTrack.set(d.track, trackNo);
-    return { ...d, key: classKey(course.id, d.date), classNo: i + 1, trackNo };
+    // A second class of the course that day (a make-up or extra class beside the regular one) gets its own key, so
+    // each keeps its own attendance. The first keeps the plain key every saved mark already uses.
+    const plain = classKey(course.id, d.date);
+    const n = (used.get(plain) ?? 0) + 1;
+    used.set(plain, n);
+    return { ...d, key: n === 1 ? plain : `${plain}|${n}`, classNo: i + 1, trackNo };
   });
   return { occurrences, removed };
 }

@@ -325,7 +325,7 @@ function ClassLogRow({ item, course, data }: { item: AgendaItem; course: Course;
           className="flex flex-col gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            void setClassNote(data.db, course.id, o.date, note.trim());
+            void setClassNote(data.db, course.id, o.date, note.trim(), o.key);
             setEditing(false);
           }}
         >
