@@ -1,12 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { RoutineDB } from '../db/db';
+import { useClock } from './clock';
 import { carryOverDue, DEFAULT_TRIMESTER_ID, eventTypes, latestCalendar, seed } from '../db/repo';
 import { termLastDay } from '../engine/carryOver';
 import type { Profile } from '../engine/profile';
 import type { Layers } from '../engine/agenda';
 import { classClashes, detectConflicts, type ClassClash, type Conflict } from '../engine/conflicts';
-import { todayInDhaka } from '../engine/dates';
 import { DEFAULT_EVENT_TYPES } from '../engine/eventTypes';
 import { seenKey } from '../sync/calendars';
 import { generateSchedule, type CourseSchedule } from '../engine/schedule';
@@ -61,14 +61,9 @@ export function useData(): AppData {
   return v;
 }
 
-/** Re-renders when the Dhaka date changes (app left open overnight). */
+/** Re-renders when the Dhaka date changes (app left open overnight). Shares the clock Today's time comes from. */
 function useToday(): string {
-  const [today, setToday] = useState(() => todayInDhaka());
-  useEffect(() => {
-    const id = setInterval(() => setToday(todayInDhaka()), 60_000);
-    return () => clearInterval(id);
-  }, []);
-  return today;
+  return useClock().date;
 }
 
 export function DataProvider({ db, children }: { db: RoutineDB; children: ReactNode }) {
