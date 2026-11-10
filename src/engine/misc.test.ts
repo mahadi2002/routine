@@ -86,7 +86,8 @@ describe('attendance', () => {
 
   test('percentage, unmarked, and allowed absences', () => {
     const s = attendanceStats(occ, logs(['present', 'present', 'present', 'absent']), occ[5]!.date, 80);
-    expect(s).toMatchObject({ total: 24, held: 6, present: 3, absent: 1, unmarked: 2, pct: 75, status: 'below' });
+    // 75% so far, but 3 absences are still allowed: the minimum can be met, so it's "close", not "below".
+    expect(s).toMatchObject({ total: 24, held: 6, present: 3, absent: 1, unmarked: 2, pct: 75, status: 'close' });
     // floor(24 * 20%) = 4 allowed absences
     expect(s.absencesLeft).toBe(3);
   });
@@ -96,6 +97,8 @@ describe('attendance', () => {
     expect(s.pct).toBeCloseTo(83.3, 1);
     expect(s.status).toBe('close');
     expect(attendanceStats(occ, new Map(), '2026-10-01', 80).status).toBe('none');
+    // Five absences when four are allowed: the minimum can no longer be met.
+    expect(attendanceStats(occ, logs(['present', 'absent', 'absent', 'absent', 'absent', 'absent']), occ[6]!.date, 80).status).toBe('below');
   });
 });
 

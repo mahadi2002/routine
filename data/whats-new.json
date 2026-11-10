@@ -2,6 +2,31 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-10d",
+      "title": "Fairer attendance warnings",
+      "items": [
+        {
+          "kind": "better",
+          "text": "\"Below the minimum\" now means you can no longer reach it.",
+          "now": "Until your allowed absences run out, a low percentage shows as \"getting close\".",
+          "href": "#/courses",
+          "link": "See your courses"
+        },
+        {
+          "kind": "fix",
+          "text": "A make-up or extra class on the same day as a regular one keeps its own attendance.",
+          "now": "Mark each class separately.",
+          "was": "Both classes shared one mark."
+        },
+        {
+          "kind": "fix",
+          "text": "Moving a class you already marked keeps its attendance and note.",
+          "now": "The mark moves with the class.",
+          "was": "The mark stayed behind on the old day."
+        }
+      ]
+    },
+    {
       "id": "2026-11-10c",
       "title": "Course lists checked against UIU",
       "items": [

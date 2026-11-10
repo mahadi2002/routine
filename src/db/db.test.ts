@@ -7,7 +7,7 @@ import { RoutineDB } from './db';
 import { WEEK } from '../engine/dates';
 import { editTask } from '../engine/taskRepeat';
 import type { Task } from '../engine/types';
-import { applyTaskEdit, assignColor, deleteCourse, eventTypes, latestCalendar, postponeAssessment, seed, setAttendance, toggleTaskDay } from './repo';
+import { applyTaskEdit, assignColor, deleteCourse, eventTypes, latestCalendar, moveClassLog, postponeAssessment, seed, setAttendance, setClassNote, toggleTaskDay } from './repo';
 
 let db: RoutineDB;
 beforeEach(async () => {
@@ -44,6 +44,25 @@ describe('records', () => {
     const a = await db.assessments.get('a');
     expect(a?.date).toBe('2026-11-17');
     expect(a?.history.map((h) => [h.from, h.to])).toEqual([['2026-11-10', '2026-11-17']]);
+  });
+
+  test('a moved class takes its mark and note to the new day; a day that already has one keeps its own', async () => {
+    await setAttendance(db, 'c1', '2026-11-03', 'present');
+    await setClassNote(db, 'c1', '2026-11-03', 'Quiz');
+    await moveClassLog(db, 'c1|2026-11-03', 'c1', '2026-11-05');
+    expect(await db.classLogs.get('c1|2026-11-03')).toBeUndefined();
+    expect(await db.classLogs.get('c1|2026-11-05')).toMatchObject({ date: '2026-11-05', status: 'present', note: 'Quiz' });
+    await setAttendance(db, 'c1', '2026-11-10', 'absent');
+    await moveClassLog(db, 'c1|2026-11-05', 'c1', '2026-11-10');
+    expect((await db.classLogs.get('c1|2026-11-10'))?.status).toBe('absent');
+    expect((await db.classLogs.get('c1|2026-11-05'))?.status).toBe('present');
+  });
+
+  test('a second class of the course that day is marked on its own key', async () => {
+    await setAttendance(db, 'c1', '2026-11-03', 'present');
+    await setAttendance(db, 'c1', '2026-11-03', 'absent', 'c1|2026-11-03|2');
+    expect((await db.classLogs.get('c1|2026-11-03'))?.status).toBe('present');
+    expect((await db.classLogs.get('c1|2026-11-03|2'))?.status).toBe('absent');
   });
 
   test('deleting a course removes its keyed data and unlinks labs', async () => {

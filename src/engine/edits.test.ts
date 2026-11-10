@@ -133,3 +133,13 @@ describe('custom event edit scopes', () => {
     expect(r.put[1]).toMatchObject({ date: '2026-11-15', repeat: undefined });
   });
 });
+
+describe('two classes of one course on one day', () => {
+  test('an extra class beside the regular one gets its own key; the regular one keeps the plain key', () => {
+    const c = course({ id: 'k', days: ['TUE'] });
+    const regular = generateCourse(c, CAL).occurrences.find((o) => o.date >= '2026-11-03')!;
+    const withExtra = { ...c, exceptions: [{ id: 'x1', kind: 'extra' as const, date: regular.date, start: '18:00', end: '19:20' }] };
+    const same = generateCourse(withExtra, CAL).occurrences.filter((o) => o.date === regular.date);
+    expect(same.map((o) => o.key)).toEqual([`k|${regular.date}`, `k|${regular.date}|2`]);
+  });
+});

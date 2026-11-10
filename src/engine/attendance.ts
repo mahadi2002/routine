@@ -41,7 +41,9 @@ export function attendanceStats(
   const absencesLeft = allowed - absent;
   let status: AttendanceStats['status'] = 'none';
   if (pct !== null) {
-    if (pct < minPct || absencesLeft < 0) status = 'below';
+    // "Below" only once the allowed absences are used up: early in term one absence makes the percentage so far
+    // low, but the minimum can still be met, so that reads as "getting close" instead.
+    if (absencesLeft < 0) status = 'below';
     else if (pct < minPct + CLOSE_MARGIN || absencesLeft <= 1) status = 'close';
     else status = 'ok';
   }
