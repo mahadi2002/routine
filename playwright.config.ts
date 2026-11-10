@@ -7,6 +7,9 @@ const STAFF_PORT = 4174;
 export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
+  // Four browsers at once on one machine can take longer than the default 5 s to draw a page; a real failure still
+  // fails, just a few seconds later. (Staff tests timed out at random under load, and passed alone.)
+  expect: { timeout: 10_000 },
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {

@@ -2,6 +2,19 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-10e",
+      "title": "On to the next term",
+      "items": [
+        {
+          "kind": "new",
+          "text": "রুটিন moves you to the next term when yours ends.",
+          "now": "After your finals, once you've told রুটিন how the term went (or a week before the next term's classes), it switches to the new term's calendar. Your grades stay in your degree record.",
+          "href": "#/degree",
+          "link": "See your degree"
+        }
+      ]
+    },
+    {
       "id": "2026-11-10d",
       "title": "Fairer attendance warnings",
       "items": [
