@@ -3,6 +3,9 @@ import { completeProfileWhenAsked, expect, test } from './test';
 import { audit } from './audit';
 import { importSample } from './helpers';
 
+// Each size opens its own context, so they can share workers: this file alone was half of the browser run.
+test.describe.configure({ mode: 'parallel' });
+
 /** PLAN.md "Responsive design" → Testing. */
 const SIZES = [
   { name: '320', width: 320, height: 640 },

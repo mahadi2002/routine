@@ -79,6 +79,10 @@ export function letterFor(marks: number): Letter {
 
 const pct = (s: Score) => (s.outOf > 0 ? Math.min(1, Math.max(0, s.got / s.outOf)) : 0);
 const r1 = (n: number) => Math.round(n * 10) / 10;
+/** Marks shown next to a grade: rounded down, so 89.97 reads 89.9 beside its A- rather than 90.0. */
+const down1 = (n: number) => Math.floor(n * 10 + 1e-9) / 10;
+/** Marks still needed: rounded up, so following the number always reaches the grade. */
+const up1 = (n: number) => Math.ceil(n * 10 - 1e-9) / 10;
 
 export function attendanceMarksShare(rule: AttendanceRule, percent: number): number {
   if (rule.mode === 'proportional') return Math.min(1, Math.max(0, percent / 100));
@@ -118,19 +122,19 @@ export function marksStanding(marks: CourseMarks, attendancePercent?: number): M
   const estimate = parts.reduce((n, p) => n + (p.estimate ?? 0), 0);
   const estimatedWeight = marks.parts.reduce((n, p, i) => n + (parts[i]?.estimate !== undefined ? p.weight : 0), 0);
   const atPace = pace !== undefined ? secured + estimate + pace * Math.max(0, left - estimatedWeight) : undefined;
-  const projected = atPace !== undefined ? { marks: r1(atPace), letter: letterFor(atPace) } : undefined;
+  const projected = atPace !== undefined ? { marks: down1(atPace), letter: letterFor(atPace) } : undefined;
   const needed = GRADE_FLOORS.map(({ letter, floor }) => {
     const marksNeeded = Math.max(0, floor - secured);
     return {
       letter,
       floor,
-      marks: r1(marksNeeded),
+      marks: up1(marksNeeded),
       average: left > 0 ? marksNeeded / left : marksNeeded > 0 ? Infinity : 0,
       reachable: marksNeeded <= left + 1e-9,
       secured: marksNeeded === 0,
     };
   });
-  return { parts, total, secured: r1(secured), graded: r1(graded), pace, projected, needed };
+  return { parts, total, secured: down1(secured), graded: r1(graded), pace, projected, needed };
 }
 
 type LegacyComponent = { id: string; label: string; weight: number; final?: boolean };

@@ -26,6 +26,8 @@ export interface AgendaItem {
   date: ISODate;
   /** Last day for multi-day official items. */
   endDate?: ISODate;
+  /** First day of a multi-day official item that began before the range (`date` is then the range's first day). */
+  firstDate?: ISODate;
   start?: HM;
   end?: HM;
   title: string;
@@ -144,6 +146,7 @@ export function buildAgenda(input: AgendaInput, from: ISODate, to: ISODate): Age
       kind: 'official',
       date: r.start < from ? from : r.start,
       endDate: r.end,
+      firstDate: r.start < from ? r.start : undefined,
       title: r.type === 'HOLIDAY' ? `Holiday: ${r.title}` : r.title,
       typeId: 'custom',
       officialKind: r.type,
@@ -164,12 +167,14 @@ export function buildAgenda(input: AgendaInput, from: ISODate, to: ISODate): Age
     });
   }
   for (const e of cal.events) {
-    if (!inRange(e.start, from, to)) continue;
+    // A multi-day event shows in every range it overlaps, not only the one holding its first day.
+    if ((e.end ?? e.start) < from || e.start > to) continue;
     items.push({
       id: `official:${e.id}`,
       kind: 'official',
-      date: e.start,
+      date: e.start < from ? from : e.start,
       endDate: e.end,
+      firstDate: e.start < from ? e.start : undefined,
       title: e.title,
       typeId: 'custom',
       officialKind: e.kind,

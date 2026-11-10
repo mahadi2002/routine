@@ -148,7 +148,18 @@ export function generateCourse(course: Course, cal: CalendarVersion): CourseSche
       });
       continue;
     }
-    const d = drafts.find((x) => x.sessionId === ex.sessionId && x.baseDate === ex.date);
+    let d = drafts.find((x) => x.sessionId === ex.sessionId && x.baseDate === ex.date);
+    if (!d && ex.kind === 'move') {
+      // The student moved this class, and a later calendar made its original date a holiday: the move still stands
+      // (as a move onto a date that became a holiday does), so the class isn't silently lost.
+      const gone = removed.findIndex((r) => r.reason === 'official' && r.sessionId === ex.sessionId && r.date === ex.date);
+      const session = course.sessions.find((s) => s.id === ex.sessionId);
+      if (gone >= 0 && session) {
+        removed.splice(gone, 1);
+        d = base(course, session, ex.date, weekdayOf(ex.date));
+        drafts.push(d);
+      }
+    }
     if (!d) continue;
     if (ex.kind === 'cancel') {
       drafts = drafts.filter((x) => x !== d);

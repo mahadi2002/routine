@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { applyTaskEdit, newId, nowIso, postponeAssessment, saveAssessment, saveCourse, moveClassLog, setAttendance, setClassNote } from '../db/repo';
 import type { AgendaItem } from '../engine/agenda';
 import { attendanceStats } from '../engine/attendance';
-import { formatDate, formatRange, formatTime, isISODate, WEEKDAY_SHORT } from '../engine/dates';
+import { formatDate, formatRange, formatTime, isISODate, WEEKDAY_SHORT, nowHMInDhaka } from '../engine/dates';
 import { deleteClass, editClass, editEvent, type EditScope } from '../engine/edits';
 import { ASSESSMENT_TYPES, assessmentLabel } from '../engine/eventTypes';
 import { movedFromLabel } from '../engine/carryOver';
@@ -93,6 +93,7 @@ function ClassDetail({ item, data }: { item: AgendaItem; data: AppData }) {
     data.logs,
     data.today,
     course.attendanceMin,
+    nowHMInDhaka(),
   );
 
   return (
@@ -383,7 +384,7 @@ export function CourseCard({ course, labs = [], nested = false }: { course: Cour
   const data = useData();
   const actions = useActions();
   const occ = data.schedule.occurrences.filter((o) => o.courseId === course.id);
-  const stats = attendanceStats(occ, data.logs, data.today, course.attendanceMin);
+  const stats = attendanceStats(occ, data.logs, data.today, course.attendanceMin, nowHMInDhaka());
   const color = courseColor(course, data);
   const linked = course.linkedCourseId ? data.courseById.get(course.linkedCourseId) : undefined;
   const statusText = { none: 'No attendance marked yet', ok: 'On track', close: 'Getting close to the minimum', below: 'Below the minimum' }[stats.status];

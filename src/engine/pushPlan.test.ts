@@ -45,6 +45,24 @@ describe('push reminders', () => {
       ['2026-11-09T02:00:00.000Z', 'Today: Mon, 9 Nov'],
     ]);
   });
+  test('a multi-day deadline reminds by its last day and names it; another official date by its first day', () => {
+    const n = planPush(
+      [
+        item({ id: 'official:adv', kind: 'official', title: 'Advising for Spring 2027', date: '2026-11-05', endDate: '2026-11-08' }),
+        item({ id: 'official:fair', kind: 'official', title: 'Career fair', date: '2026-11-05', endDate: '2026-11-07' }),
+      ],
+      [],
+      { ...DEFAULT_REMINDERS, official: [1440] },
+      NOW,
+      WEEK,
+    );
+    expect(n.map((x) => [x.title, x.sendAt, x.body])).toEqual([
+      ['Career fair', '2026-11-04T14:00:00.000Z', 'Tomorrow: Thu, 5 Nov'],
+      ['Advising for Spring 2027', '2026-11-05T14:00:00.000Z', 'In 3 days: Sun, 8 Nov'],
+      ['Advising for Spring 2027', '2026-11-07T14:00:00.000Z', 'Tomorrow: Sun, 8 Nov'],
+      ['Advising for Spring 2027', '2026-11-08T02:00:00.000Z', 'Today: Sun, 8 Nov'],
+    ]);
+  });
   test('turned-off kinds send nothing; at most `max`, soonest first', () => {
     const many = Array.from({ length: 10 }, (_, k) => item({ id: `c${k}`, courseId: 'c1', start: '08:30', date: `2026-11-0${4 + (k % 5)}` }));
     expect(planPush(many, [C], { ...DEFAULT_REMINDERS, class: [] }, NOW, WEEK)).toEqual([]);

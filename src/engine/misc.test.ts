@@ -100,6 +100,14 @@ describe('attendance', () => {
     // Five absences when four are allowed: the minimum can no longer be met.
     expect(attendanceStats(occ, logs(['present', 'absent', 'absent', 'absent', 'absent', 'absent']), occ[6]!.date, 80).status).toBe('below');
   });
+
+  test('a class later today is not held yet, so it is not waiting to be marked', () => {
+    const today = occ[5]!.date;
+    const before = attendanceStats(occ, logs(['present', 'present', 'present', 'absent']), today, 80, '07:00');
+    expect(before).toMatchObject({ held: 5, unmarked: 1 });
+    const after = attendanceStats(occ, logs(['present', 'present', 'present', 'absent']), today, 80, occ[5]!.start);
+    expect(after).toMatchObject({ held: 6, unmarked: 2 });
+  });
 });
 
 describe('colours', () => {
@@ -187,5 +195,14 @@ describe('agenda, layers, filters, search', () => {
   test('multi-day items spread across days', () => {
     const mid = buildAgenda(input, '2026-12-01', '2026-12-31').filter((i) => i.officialKind === 'EXAM_WINDOW');
     expect(spreadMultiDay(mid)).toHaveLength(8);
+  });
+
+  test('a multi-day official event shows in a range that starts after its first day, keeping its real first day', () => {
+    const advising = { id: 'adv', kind: 'ACADEMIC' as const, title: 'Advising for Spring 2027', start: '2026-11-03', end: '2026-11-06' };
+    const withEvent = { ...input, calendar: { ...CAL, events: [...CAL.events, advising] } };
+    const later = buildAgenda(withEvent, '2026-11-05', '2026-11-11').find((i) => i.refId === 'adv');
+    expect(later).toMatchObject({ date: '2026-11-05', endDate: '2026-11-06', firstDate: '2026-11-03' });
+    expect(buildAgenda(withEvent, '2026-11-07', '2026-11-11').some((i) => i.refId === 'adv')).toBe(false);
+    expect(buildAgenda(withEvent, '2026-11-01', '2026-11-11').find((i) => i.refId === 'adv')).toMatchObject({ date: '2026-11-03', firstDate: undefined });
   });
 });

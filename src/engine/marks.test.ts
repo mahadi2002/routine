@@ -44,8 +44,8 @@ describe('marks with the student’s own rules', () => {
     // 16.5 + 2.5 + 21 = 40 secured of 52.5 marked; attendance (3 of 5 at 85%) is an estimate.
     expect(st.secured).toBe(40);
     expect(st.graded).toBe(52.5);
-    // 40 + 3 + (40 / 52.5) × 42.5 ≈ 75.4.
-    expect(st.projected!.marks).toBeCloseTo(75.4, 1);
+    // 40 + 3 + (40 / 52.5) × 42.5 = 75.38, shown rounded down.
+    expect(st.projected!.marks).toBe(75.3);
     expect(st.projected!.letter).toBe('B-');
     const b = st.needed.find((n) => n.letter === 'B')!;
     expect(b).toMatchObject({ marks: 38, reachable: true, secured: false });
@@ -66,5 +66,14 @@ describe('marks with the student’s own rules', () => {
     expect(m.parts.map((p) => p.label)).toEqual(['Class tests', 'Mid-term']);
     expect(m.parts[1]!.scores[0]).toMatchObject({ got: 24, outOf: 30 });
     expect(normalizeMarks({ entries: [] }, published)).toBeUndefined();
+  });
+  test('the marks shown never disagree with their grade: shown marks round down, marks still needed round up', () => {
+    // 89.97 of 100: an A- (the A starts at 90), so it reads 89.9, not 90.0.
+    const near = marksStanding({ parts: [{ id: 'x', label: 'All', weight: 100, kind: 'exam', scores: [s('x', 8997, 10000)] }] });
+    expect(near.projected).toEqual({ marks: 89.9, letter: 'A-' });
+    expect(near.secured).toBe(89.9);
+    // 0.03 more is needed for the A; "0.0 more" would be wrong.
+    const half = marksStanding({ parts: [{ id: 'a', label: 'Mid', weight: 50, kind: 'exam', scores: [s('a', 4497, 5000)] }, { id: 'b', label: 'Final', weight: 50, kind: 'exam', scores: [] }] });
+    expect(half.needed.find((n) => n.letter === 'A')!.marks).toBe(45.1);
   });
 });

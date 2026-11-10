@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { BookOpen, Check, Clock, CornerDownRight, FileUp, MapPin, Moon, Plus, TriangleAlert, UserRound, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CATALOG, LET_GO, setSetting } from '../../db/repo';
 import { codeKey, findDepartment, termPlan, type CatalogCourse } from '../../engine/catalog';
-import { addDays, diffDays, formatDate, formatTime, nowHMInDhaka } from '../../engine/dates';
+import { addDays, diffDays, formatDate, formatTime } from '../../engine/dates';
+import { useClock } from '../clock';
 import { greeting, ordinal, termWeek } from '../../engine/encourage';
 import { isMissedItem } from '../../engine/taskTiming';
 import { carriedNote } from '../../engine/carryOver';
@@ -84,14 +85,9 @@ function ComingUp({ items }: { items: readonly AgendaItem[] }) {
   );
 }
 
-/** Dhaka `HH:mm`, refreshed every 30 seconds for the countdown. */
+/** Dhaka `HH:mm` for the countdown, from the same clock as the date. */
 function useNow(): HM {
-  const [now, setNow] = useState(() => nowHMInDhaka());
-  useEffect(() => {
-    const id = setInterval(() => setNow(nowHMInDhaka()), 30_000);
-    return () => clearInterval(id);
-  }, []);
-  return now;
+  return useClock().time;
 }
 
 export function TodayView() {

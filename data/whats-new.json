@@ -2,6 +2,57 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-11",
+      "title": "Small fixes that add up",
+      "items": [
+        {
+          "kind": "fix",
+          "text": "Your projected mark and its grade always agree.",
+          "now": "Marks shown next to a grade round down, and marks still needed round up.",
+          "was": "A projected 89.97 could show as 90.0 next to an A-.",
+          "href": "#/courses",
+          "link": "See your courses"
+        },
+        {
+          "kind": "fix",
+          "text": "Official dates that last several days show in every week they cover.",
+          "now": "Advising or a payment window that started last week still shows this week, and its reminder names the right day.",
+          "was": "It vanished from any week after its first day, and its reminder could name the wrong day."
+        },
+        {
+          "kind": "fix",
+          "text": "A class you moved stays moved if the university later makes its old date a holiday.",
+          "now": "The class stays on the day you moved it to.",
+          "was": "The class disappeared."
+        },
+        {
+          "kind": "fix",
+          "text": "A class later today isn't counted until it starts.",
+          "now": "It isn't counted as held or as waiting to be marked before its start time.",
+          "was": "It showed as \"Not marked\" before it happened."
+        },
+        {
+          "kind": "fix",
+          "text": "The graduation checklist waits for every part of a multi-part project.",
+          "now": "FYDP I, II and III must all be passed before the project is ticked.",
+          "was": "Passing the first part ticked it.",
+          "href": "#/degree",
+          "link": "See your degree"
+        },
+        {
+          "kind": "better",
+          "text": "The grade calculator tells you when a retake has no earlier grade.",
+          "now": "Choose the earlier grade so the retake replaces it instead of counting as a new course."
+        },
+        {
+          "kind": "fix",
+          "text": "Just after midnight, Today's date and time agree.",
+          "now": "Both come from one clock.",
+          "was": "For up to a minute the new time could show beside yesterday's date."
+        }
+      ]
+    },
+    {
       "id": "2026-11-10e",
       "title": "On to the next term",
       "items": [
