@@ -278,35 +278,35 @@
      "title": "Thesis I",
      "kind": "theory",
      "credits": 1.5,
-     "category": "(from plan) 10th Trimester (Major: Literature, 10.5 credits)"
+     "category": "(from plan) 10th Trimester (Major: ELT or Literature, 10.5 credits)"
     },
     {
      "code": "ENG 4102",
      "title": "Classics in Translation",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 10th Trimester (Major: Literature, 10.5 credits)"
+     "category": "(from plan) 10th Trimester (Major: ELT or Literature, 10.5 credits)"
     },
     {
      "code": "ENG 4103",
      "title": "Modern Literature",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 10th Trimester (Major: Literature, 10.5 credits)"
+     "category": "(from plan) 10th Trimester (Major: ELT or Literature, 10.5 credits)"
     },
     {
      "code": "ENG 4205",
      "title": "Translation Studies",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 10th Trimester (Major: Literature, 10.5 credits)"
+     "category": "(from plan) 10th Trimester (Major: ELT or Literature, 10.5 credits)"
     },
     {
      "code": "ENG 4209",
      "title": "Teaching Reading and Writing Skills",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 10th Trimester (Major: ELT, 10.5 credits)",
+     "category": "(from plan) 10th Trimester (Major: ELT or Literature, 10.5 credits)",
      "prerequisites": "ENG 3204"
     },
     {
@@ -314,7 +314,7 @@
      "title": "Teaching Listening and Speaking Skills",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 10th Trimester (Major: ELT, 10.5 credits)",
+     "category": "(from plan) 10th Trimester (Major: ELT or Literature, 10.5 credits)",
      "prerequisites": "ENG 3204"
     },
     {
@@ -322,7 +322,7 @@
      "title": "Pragmatics and Discourse Analysis",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 10th Trimester (Major: ELT, 10.5 credits)",
+     "category": "(from plan) 10th Trimester (Major: ELT or Literature, 10.5 credits)",
      "prerequisites": "ENG 3102"
     },
     {
@@ -330,7 +330,7 @@
      "title": "African and Caribbean Literature in English",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 11th Trimester (Major: Literature, 10.5 credits)",
+     "category": "(from plan) 11th Trimester (Major: ELT or Literature, 10.5 credits)",
      "prerequisites": "ENG 2104"
     },
     {
@@ -338,7 +338,7 @@
      "title": "South Asian Literature in English",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 11th Trimester (Major: Literature, 10.5 credits)",
+     "category": "(from plan) 11th Trimester (Major: ELT or Literature, 10.5 credits)",
      "prerequisites": "ENG 2104"
     },
     {
@@ -346,7 +346,7 @@
      "title": "Postcolonial Literature",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 11th Trimester (Major: Literature, 10.5 credits)",
+     "category": "(from plan) 11th Trimester (Major: ELT or Literature, 10.5 credits)",
      "prerequisites": "ENG 2104"
     },
     {
@@ -354,7 +354,7 @@
      "title": "Thesis II",
      "kind": "theory",
      "credits": 1.5,
-     "category": "(from plan) 11th Trimester (Major: Literature, 10.5 credits)",
+     "category": "(from plan) 11th Trimester (Major: ELT or Literature, 10.5 credits)",
      "prerequisites": "ENG 4201A"
     },
     {
@@ -362,7 +362,7 @@
      "title": "Testing and Assessment",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 11th Trimester (Major: ELT, 10.5 credits)",
+     "category": "(from plan) 11th Trimester (Major: ELT or Literature, 10.5 credits)",
      "prerequisites": "ENG 3204"
     },
     {
@@ -370,7 +370,7 @@
      "title": "Syllabus Design and Materials Development",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 11th Trimester (Major: ELT, 10.5 credits)",
+     "category": "(from plan) 11th Trimester (Major: ELT or Literature, 10.5 credits)",
      "prerequisites": "ENG 3204"
     },
     {
@@ -378,14 +378,14 @@
      "title": "World Englishes",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 11th Trimester (Major: ELT, 10.5 credits)"
+     "category": "(from plan) 11th Trimester (Major: ELT or Literature, 10.5 credits)"
     },
     {
      "code": "ENG 4101",
      "title": "American Literature",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 12th Trimester (Major: Literature, 9 credits)",
+     "category": "(from plan) 12th Trimester (Major: ELT or Literature, 9 credits)",
      "prerequisites": "ENG 2104"
     },
     {
@@ -393,7 +393,7 @@
      "title": "Teaching Language Through Literature",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 12th Trimester (Major: Literature, 9 credits)",
+     "category": "(from plan) 12th Trimester (Major: ELT or Literature, 9 credits)",
      "prerequisites": "ENG 3204"
     },
     {
@@ -401,14 +401,14 @@
      "title": "Teaching Practicum",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 12th Trimester (Major: Literature, 9 credits)"
+     "category": "(from plan) 12th Trimester (Major: ELT or Literature, 9 credits)"
     },
     {
      "code": "ENG 4208",
      "title": "Technology Assisted Language Learning and Teaching",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 12th Trimester (Major: ELT, 9 credits)",
+     "category": "(from plan) 12th Trimester (Major: ELT or Literature, 9 credits)",
      "prerequisites": "ENG 3204"
     }
    ],

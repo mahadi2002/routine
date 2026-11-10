@@ -24,7 +24,7 @@
      "title": "Financial and Managerial Accounting",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 1st year 1st Semester"
+     "category": "(C) General Education – select three (9 credits)"
     },
     {
      "code": "CHEM 1211",
@@ -206,7 +206,7 @@
      "title": "Economics",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 2nd year 2nd Semester"
+     "category": "(C) General Education – select three (9 credits)"
     },
     {
      "code": "CE 2200",
@@ -262,7 +262,7 @@
      "title": "Introduction to Sustainable Development",
      "kind": "theory",
      "credits": 3,
-     "category": "(from plan) 3rd year 1st Semester"
+     "category": "(C) General Education – select three (9 credits)"
     },
     {
      "code": "CE 2100",
@@ -417,6 +417,188 @@
      "kind": "theory",
      "credits": 3,
      "category": "(from plan) 4th year 2nd Semester"
+    },
+    {
+     "code": "IPE 3401",
+     "title": "Industrial Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) General Education – select three (9 credits)"
+    },
+    {
+     "code": "PSY 2101",
+     "title": "Psychology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) General Education – select three (9 credits)"
+    },
+    {
+     "code": "BAN 2501",
+     "title": "Bangla",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) General Education – select three (9 credits)"
+    },
+    {
+     "code": "URC 1101",
+     "title": "Life Skills for Success",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) General Education – select three (9 credits)"
+    },
+    {
+     "code": "MGT 3107",
+     "title": "Principles of Management",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) General Education – select three (9 credits)"
+    },
+    {
+     "code": "SOC 4101",
+     "title": "Introduction to Sociology",
+     "kind": "theory",
+     "credits": 3,
+     "category": "(C) General Education – select three (9 credits)"
+    },
+    {
+     "code": "CE 4211",
+     "title": "Introduction to Structural Fire Protection",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4213",
+     "title": "Introduction to Steel-Concrete Composite Structures",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4215",
+     "title": "Prestressed Concrete",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4217",
+     "title": "Design of Concrete Structures II",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4219",
+     "title": "Introduction to Finite Element Method",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4221",
+     "title": "Dynamics of Structures",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4231",
+     "title": "Solid and Hazardous Waste Management",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4233",
+     "title": "Environmental Pollution Management",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4235",
+     "title": "Environmental and Sustainable Management",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4241",
+     "title": "Earth Retaining Structures",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4243",
+     "title": "Elementary Soil Dynamics",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4245",
+     "title": "Soil-water Interaction",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4251",
+     "title": "Traffic Engineering Design and Management",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4253",
+     "title": "Pavement Management, Drainage and Airport",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4255",
+     "title": "Urban Transportation Planning and Management",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4271",
+     "title": "Flood Mitigation and Management",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4273",
+     "title": "Groundwater Engineering",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4275",
+     "title": "River Engineering",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4277",
+     "title": "Hydraulic Structures",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
+    },
+    {
+     "code": "CE 4279",
+     "title": "Coastal Engineering",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(G) Civil Engineering Electives (8 credits)"
     }
    ],
    "plan": [
@@ -683,16 +865,16 @@
        "code": "CE 4201"
       },
       {
-       "title": "Optional I"
+       "title": "Civil Engineering elective I (2 credits)"
       },
       {
-       "title": "Optional II"
+       "title": "Civil Engineering elective II (2 credits)"
       },
       {
-       "title": "Optional III"
+       "title": "Civil Engineering elective III (2 credits)"
       },
       {
-       "title": "Optional IV"
+       "title": "Civil Engineering elective IV (2 credits)"
       },
       {
        "title": "Industrial Attachment and Professional Practices",

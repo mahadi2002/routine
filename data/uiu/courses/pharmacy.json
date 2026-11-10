@@ -631,6 +631,10 @@
        "code": "PHR 1006"
       },
       {
+       "title": "Physiology-I Laboratory",
+       "code": "PHR 1006L"
+      },
+      {
        "title": "Basic Anatomy",
        "code": "PHR 1007"
       },
@@ -639,20 +643,7 @@
        "code": "PHR 1008"
       },
       {
-       "title": "Bangla Language and Literature",
-       "code": "GED 1104"
-      },
-      {
-       "title": "Bangladesh Studies",
-       "code": "GED 1105"
-      },
-      {
-       "title": "History of the Emergence of Bangladesh",
-       "code": "GED 1106"
-      },
-      {
-       "title": "Higher Mathematics (Optional)",
-       "code": "GED 1107H"
+       "title": "One GED elective: Bangla Language and Literature, Bangladesh Studies, or History of the Emergence of Bangladesh"
       }
      ]
     },

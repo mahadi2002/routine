@@ -2893,6 +2893,13 @@
      "kind": "theory",
      "credits": 2,
      "category": "(I) Final Year Design Project (6 credits)"
+    },
+    {
+     "code": "CSE 4000C",
+     "title": "Final Year Design Project - III",
+     "kind": "theory",
+     "credits": 2,
+     "category": "(I) Final Year Design Project (6 credits)"
     }
    ],
    "plan": [

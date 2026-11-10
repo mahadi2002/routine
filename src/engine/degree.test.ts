@@ -14,6 +14,7 @@ import {
   retakeGains,
   standingAlerts,
   type CourseRecord,
+  type GroupRule,
 } from './degree';
 import { triggers } from './reminders';
 
@@ -121,6 +122,17 @@ describe('degree audit', () => {
       expect(pool, batch).toHaveLength(1);
       expect(pool[0]).toMatchObject({ required: 15, earned: 15, complete: true });
     }
+  });
+  test('every curriculum can be completed: with every course passed, no group is left short', async () => {
+    const req = (await import('../../data/uiu/requirements.json')).default as unknown as Record<string, Record<string, Record<string, GroupRule>>>;
+    const files = import.meta.glob<ProgrammeCourses>('../../data/uiu/courses/*.json', { eager: true, import: 'default' });
+    const short: string[] = [];
+    for (const f of Object.values(files))
+      for (const cu of f.curricula) {
+        const record = Object.fromEntries(cu.courses.map((c) => [c.code.replace(/\s+/g, '').toUpperCase(), { code: c.code, letter: 'A' as const, credits: c.credits }]));
+        for (const g of degreeAudit(cu.courses, record, new Set(), req[f.programme]?.[cu.id]).groups) if (!g.complete) short.push(`${f.programme}/${cu.id}: ${g.name}`);
+      }
+    expect(short).toEqual([]);
   });
   test('the published requirements file only names groups that exist in its curriculum', async () => {
     const req = (await import('../../data/uiu/requirements.json')).default as unknown as Record<string, Record<string, Record<string, unknown>> | string>;
