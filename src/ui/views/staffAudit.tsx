@@ -16,11 +16,11 @@ const EXPORT_MAX = 2000;
 /** Groups of actions for the filter: each is a set of action prefixes. */
 const GROUPS: { id: string; label: string; prefixes: string[] }[] = [
   { id: '', label: 'Everything', prefixes: [] },
-  { id: 'people', label: 'Student accounts and removals', prefixes: ['person.'] },
+  { id: 'people', label: 'Student accounts and removals', prefixes: ['person.', 'student_data.'] },
   { id: 'staff', label: 'Team and staff', prefixes: ['staff.', 'role.'] },
-  { id: 'calendar', label: 'Calendars', prefixes: ['draft.', 'status.'] },
-  { id: 'catalog', label: 'Programmes and courses', prefixes: ['catalog.'] },
-  { id: 'content', label: 'Announcements', prefixes: ['announcement.'] },
+  { id: 'calendar', label: 'Calendars and exam routines', prefixes: ['draft.', 'status.', 'exams.'] },
+  { id: 'catalog', label: 'Programmes and courses', prefixes: ['catalog.', 'offered.'] },
+  { id: 'content', label: 'Announcements and email', prefixes: ['announcement.', 'email.'] },
   { id: 'reports', label: 'Reports', prefixes: ['feedback.'] },
   { id: 'site', label: 'Site, sign-ups and usernames', prefixes: ['site.', 'signup.', 'username.'] },
   { id: 'data', label: 'Data requests', prefixes: ['data_request.'] },
@@ -83,8 +83,16 @@ const LABEL: Record<string, string> = {
   'data_request.declined': 'declined a data request',
   'audit.exported': 'exported the audit log',
   'student_data.exported': 'downloaded a student’s data',
+  'student_data.lock_cleared': 'cleared a student’s old data lock',
+  'email.sent': 'sent an email',
+  'exams.draft': 'saved an exam routine draft',
+  'exams.edited': 'edited an exam routine draft',
+  'exams.published': 'published an exam routine',
+  'exams.deleted': 'deleted an exam routine draft',
+  'offered.imported': 'imported offered sections',
 };
-export const auditLabel = (action: string) => LABEL[action] ?? action;
+/** A new action without a label still reads as words: "student_data.lock_cleared" → "student data: lock cleared". */
+export const auditLabel = (action: string) => LABEL[action] ?? action.replace('.', ': ').replace(/_/g, ' ');
 
 /** Staff console › Audit log: who did what, filtered by kind of action, person and dates; export as CSV (logged). */
 export function AuditLog({ client }: { client: SupabaseClient }) {
