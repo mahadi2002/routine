@@ -215,6 +215,15 @@ describe('standing, retakes and graduating', () => {
     ]);
     expect(list[3]!.detail).toBe('Retake: MATH 1151');
   });
+  test('a project in parts is done only when every part is passed; an internship instead is enough on its own', () => {
+    const row = (code: string, title: string, state: 'passed' | 'taking' | 'left') => ({ course: { code, title, credits: 2 }, state }) as never;
+    const audit = (rows: unknown[]) => ({ groups: [{ name: 'Capstone', complete: false, rows }], failed: [] }) as never;
+    const fydp = [row('CSE 4000A', 'Final Year Design Project – I', 'passed'), row('CSE 4000B', 'Final Year Design Project – II', 'passed'), row('CSE 4000C', 'Final Year Design Project – III', 'taking')];
+    const item = (rows: unknown[]) => graduationChecklist({ audit: audit(rows), earned: 0, minCgpa: 2 }).find((x) => x.label === 'Internship, project or thesis')!;
+    expect(item(fydp)).toEqual({ label: 'Internship, project or thesis', done: false, detail: 'CSE 4000A + CSE 4000B + CSE 4000C' });
+    expect(item([...fydp, row('CSE 4999', 'Internship', 'passed')])).toMatchObject({ done: true, detail: 'CSE 4000A + CSE 4000B + CSE 4000C or CSE 4999' });
+    expect(item([row('BBA 4901', 'Capstone Project (Part A)', 'passed'), row('BBA 4902', 'Capstone Project (Part B)', 'passed')]).done).toBe(true);
+  });
 });
 
 describe('deadlines', () => {

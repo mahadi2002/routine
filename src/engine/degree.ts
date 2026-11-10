@@ -272,6 +272,13 @@ const CAPSTONE = /internship|thesis|capstone|fydp|monograph|practicum|\bproject\
 
 export const isCapstone = (title: string) => CAPSTONE.test(title);
 
+/** A capstone's name without its part: "Final Year Design Project – II" and "… (Part B)" both give "final year design project". */
+const capstoneTrack = (title: string) =>
+  title
+    .toLowerCase()
+    .trim()
+    .replace(/(?:\s*[-–:]\s*|\s*[([]\s*|\s+)(?:part\s*)?(?:[ivx]+|\d+|[a-c])\s*[)\]]?$/i, '');
+
 /** What graduating needs, ticked where the app can tell. */
 export function graduationChecklist(input: { audit: DegreeAudit; earned: number; degreeCredits?: number; cgpa?: number; minCgpa: number }): CheckItem[] {
   const { audit, earned, degreeCredits, cgpa, minCgpa } = input;
@@ -287,7 +294,19 @@ export function graduationChecklist(input: { audit: DegreeAudit; earned: number;
     { label: 'Every requirement group', done: open.length === 0, detail: open.length ? `Still open: ${open.map((g) => g.name).join('; ')}` : 'All complete' },
     { label: 'No failed course left', done: audit.failed.length === 0, detail: audit.failed.length ? `Retake: ${audit.failed.map((c) => c.code).join(', ')}` : 'None' },
     ...(capstone.length
-      ? [{ label: 'Internship, project or thesis', done: capstone.some((r) => r.state === 'passed'), detail: capstone.map((r) => r.course.code).join(' or ') }]
+      ? [
+          (() => {
+            // One way through (an internship, a thesis or a project) is enough, but a project in parts needs every part.
+            const tracks = new Map<string, typeof capstone>();
+            for (const r of capstone) tracks.set(capstoneTrack(r.course.title), [...(tracks.get(capstoneTrack(r.course.title)) ?? []), r]);
+            const ways = [...tracks.values()];
+            return {
+              label: 'Internship, project or thesis',
+              done: ways.some((parts) => parts.every((r) => r.state === 'passed')),
+              detail: ways.map((parts) => parts.map((r) => r.course.code).join(' + ')).join(' or '),
+            };
+          })(),
+        ]
       : []),
     { label: 'Clearance and degree application', done: null, detail: 'Ask the Registrar’s office for the steps and dates in your last term.' },
   ];
