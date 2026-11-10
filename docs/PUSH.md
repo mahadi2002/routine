@@ -5,7 +5,9 @@ same choices as the calendar link (classes, CTs and hand-ins, tasks, deadlines).
 
 ## How it works, and why the server can't read them
 
-Student data is end-to-end encrypted, so the server can't work out what to send. Instead:
+The server never works out what to send: each device plans its own reminders and encrypts them for itself, so the
+push service and our server only ever carry ciphertext. (This was first built when student data was end-to-end
+encrypted; it stayed this way after that ended in Nov 2026, because it keeps reminder text off the server.)
 
 1. The device subscribes with its browser's push service (Google, Apple, Mozilla or Microsoft) and registers only the
    push address (`push_subscriptions`). The subscription's keys stay on the device.
