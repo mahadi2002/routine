@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { deleteCourse, setClassNote } from '../../db/repo';
 import { buildAgenda, type AgendaItem } from '../../engine/agenda';
 import { attendanceStats } from '../../engine/attendance';
-import { formatDate, formatTime, WEEKDAY_SHORT } from '../../engine/dates';
+import { formatDate, formatTime, WEEKDAY_SHORT, nowHMInDhaka } from '../../engine/dates';
 import { assessmentLabel } from '../../engine/eventTypes';
 import { classPlace } from '../../engine/today';
 import type { Course } from '../../engine/types';
@@ -216,6 +216,7 @@ function AttendanceSummary({ course, data }: { course: Course; data: AppData }) 
     data.logs,
     data.today,
     course.attendanceMin,
+    nowHMInDhaka(),
   );
   return (
     <section aria-labelledby="att-h" className="card pad flex min-w-0 flex-col gap-2">
@@ -240,6 +241,7 @@ function LabPanel({ lab, data }: { lab: Course; data: AppData }) {
     data.logs,
     data.today,
     lab.attendanceMin,
+    nowHMInDhaka(),
   );
   return (
     <section aria-label={`Lab: ${lab.code}`} className="card flex min-w-0 overflow-hidden">

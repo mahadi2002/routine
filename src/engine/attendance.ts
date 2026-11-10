@@ -1,9 +1,9 @@
-import type { ClassLog, ClassOccurrence, ISODate } from './types';
+import type { ClassLog, ClassOccurrence, HM, ISODate } from './types';
 
 export interface AttendanceStats {
   /** All classes of the course in the trimester. */
   total: number;
-  /** Classes on or before today. */
+  /** Classes that have started: before today, or today at or after their start time. */
   held: number;
   present: number;
   absent: number;
@@ -24,7 +24,11 @@ export function attendanceStats(
   logs: ReadonlyMap<string, ClassLog>,
   today: ISODate,
   minPct: number,
+  /** The time now (Asia/Dhaka). Without it every class today counts as held. */
+  now?: HM,
 ): AttendanceStats {
+  // A class later today hasn't happened yet: it isn't held, and isn't waiting to be marked.
+  const started = (o: ClassOccurrence) => o.date < today || (o.date === today && (now === undefined || o.start <= now));
   let present = 0;
   let absent = 0;
   let held = 0;
@@ -32,7 +36,7 @@ export function attendanceStats(
     const s = logs.get(o.key)?.status;
     if (s === 'present') present++;
     else if (s === 'absent') absent++;
-    if (o.date <= today) held++;
+    if (started(o)) held++;
   }
   const marked = present + absent;
   const total = occurrences.length;
@@ -47,6 +51,6 @@ export function attendanceStats(
     else if (pct < minPct + CLOSE_MARGIN || absencesLeft <= 1) status = 'close';
     else status = 'ok';
   }
-  const unmarked = occurrences.filter((o) => o.date <= today && !logs.get(o.key)?.status).length;
+  const unmarked = occurrences.filter((o) => started(o) && !logs.get(o.key)?.status).length;
   return { total, held, present, absent, unmarked, pct, absencesLeft, status };
 }

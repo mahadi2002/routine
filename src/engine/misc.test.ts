@@ -100,6 +100,14 @@ describe('attendance', () => {
     // Five absences when four are allowed: the minimum can no longer be met.
     expect(attendanceStats(occ, logs(['present', 'absent', 'absent', 'absent', 'absent', 'absent']), occ[6]!.date, 80).status).toBe('below');
   });
+
+  test('a class later today is not held yet, so it is not waiting to be marked', () => {
+    const today = occ[5]!.date;
+    const before = attendanceStats(occ, logs(['present', 'present', 'present', 'absent']), today, 80, '07:00');
+    expect(before).toMatchObject({ held: 5, unmarked: 1 });
+    const after = attendanceStats(occ, logs(['present', 'present', 'present', 'absent']), today, 80, occ[5]!.start);
+    expect(after).toMatchObject({ held: 6, unmarked: 2 });
+  });
 });
 
 describe('colours', () => {
