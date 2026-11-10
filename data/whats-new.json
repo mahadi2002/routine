@@ -2,6 +2,44 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-10c",
+      "title": "Course lists checked against UIU",
+      "items": [
+        {
+          "kind": "fix",
+          "text": "B.Pharm semester 2 now matches UIU's plan: 17 credits.",
+          "now": "It lists Physiology-I Laboratory and asks you to pick one GED elective.",
+          "was": "It suggested all four GED courses and missed the lab, adding up to 25 credits.",
+          "href": "#/degree",
+          "link": "Open your degree"
+        },
+        {
+          "kind": "fix",
+          "text": "BSCE now lists its 20 Civil Engineering electives and the General Education choices.",
+          "now": "Any 8 elective credits and any three of nine GED courses complete those requirements.",
+          "was": "Electives were missing, so the audit couldn't count them."
+        },
+        {
+          "kind": "fix",
+          "text": "BSCSE Spring 2021 to Fall 2022 includes Final Year Design Project III.",
+          "now": "The project requirement can be completed.",
+          "was": "Only two of the three project parts were listed."
+        },
+        {
+          "kind": "fix",
+          "text": "English majors' final trimesters can be completed for ELT and Literature.",
+          "now": "Courses shared by both majors count for either.",
+          "was": "ELT students could never complete trimesters 10 to 12."
+        },
+        {
+          "kind": "fix",
+          "text": "EDS English II counts 3 credits.",
+          "now": "Compulsory general courses add up to 18 credits.",
+          "was": "It counted 2, so that requirement stayed one credit short."
+        }
+      ]
+    },
+    {
       "id": "2026-11-10b",
       "title": "Events, target CGPA and MIHRM fixes",
       "items": [
