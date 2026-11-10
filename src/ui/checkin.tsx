@@ -7,6 +7,7 @@ import { todayInDhaka } from '../engine/dates';
 import { onTimeStreak, timingOf } from '../engine/encourage';
 import { earnedCredits, gpa, GRADES, passedAll, type Letter } from '../engine/grades';
 import { greetName } from '../engine/profile';
+import { termOverOn } from '../engine/rollover';
 import { useProgrammeCourses } from './catalogHooks';
 import { Dialog } from './components';
 import { useData } from './data';
@@ -34,11 +35,6 @@ export function useTermCourseCredits() {
   );
 }
 
-/** The last exam day of the term (the final exam window's end), or the last class day without one. */
-function termOverOn(rules: readonly { type: string; exam?: string; start: string; end?: string }[], classesEnd: string): string {
-  const final = rules.find((r) => r.type === 'EXAM_WINDOW' && r.exam === 'FINAL');
-  return final ? (final.end ?? final.start) : classesEnd;
-}
 
 /**
  * After the last exam: "How did the term go?" A tap for "I passed everything", or grades for a GPA. Either way
@@ -50,7 +46,7 @@ export function TermCheckinCard() {
   const saved = useLiveQuery(async () => (await data.db.settings.get(key(id)))?.value as TermCheckin | undefined, [data.db, id]);
   const [open, setOpen] = useState<'grades' | 'summary' | null>(null);
   const termCourses = useTermCourseCredits();
-  const over = data.today > termOverOn(data.calendar.rules as never, data.calendar.classesEnd);
+  const over = data.today > termOverOn(data.calendar);
   if (!over || !data.courses.length) return null;
 
   if (saved) {

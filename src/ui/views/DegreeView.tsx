@@ -27,6 +27,7 @@ import { Icon } from '../icons';
 import { useSite } from '../site';
 import type { GroupRule } from '../../engine/degree';
 import { COURSE_RECORD, useStanding } from '../progress';
+import { nextTermId } from '../../engine/rollover';
 import { ViewHeader } from './shared';
 
 /** Settings keys: the student's own marks on the audit, and the courses picked for next term. */
@@ -400,8 +401,10 @@ function Retakes({ record, titles, cgpa, graded }: { record: CourseRecord; title
   );
 }
 
-/** The next term's code: the next trimester, or for semester programmes (B.Pharm) the next Spring or Fall. */
-function nextTerm(semester: boolean): string {
+/** The next term's code after the student's current term (B.Pharm: the next Spring or Fall semester). */
+function nextTerm(currentTrimesterId: string, semester: boolean): string {
+  const code = /uiu-(\d{3})/.exec(nextTermId(currentTrimesterId) ?? '')?.[1];
+  if (code) return code;
   const next = shiftTrimester(CURRENT_TRIMESTER_CODE, 1);
   return semester && next.endsWith('2') ? shiftTrimester(CURRENT_TRIMESTER_CODE, 2) : next;
 }
@@ -419,7 +422,7 @@ function SectionFinderSwitch(props: { dept: Department; codes: string[]; word: s
 function SectionFinder({ dept, codes, word }: { dept: Department; codes: string[]; word: string }) {
   const account = useAccount();
   const data = useData();
-  const code = nextTerm(dept.calendar === 'pharmacy');
+  const code = nextTerm(data.calendar.trimesterId, dept.calendar === 'pharmacy');
   const trimesterId = calendarIdFor(dept, code);
   const [offered, setOffered] = useState<OfferedSection[] | null>(null);
   const settingKey = `sections:${trimesterId}`;

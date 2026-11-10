@@ -8,6 +8,7 @@ import { formatDate, formatRange, isISODate, WEEK, WEEKDAY_SHORT } from '../../e
 import type { CalendarRule, CalendarVersion, OfficialEvent, RemovalRuleType, Weekday } from '../../engine/types';
 import { attachPdf, createDraft, deleteDraft, listTeam, listVersions, pdfUrl, removeStaff, setStaff, updateVersion, type StaffMember } from '../../sync/calendarAdmin';
 import { CURRENT_TRIMESTER_CODE } from '../../db/repo';
+import { nextTermId, trimesterFor } from '../../engine/rollover';
 import { assignableScopes, CALENDAR_SERIES, ROLE_LABEL, scopeLabel, STAFF_AREAS, type StaffScope } from '../../engine/staff';
 import type { CalendarRow } from '../../sync/calendars';
 import { getClient, useAccount } from '../account';
@@ -85,6 +86,22 @@ export default function AdminView() {
   const [academicPart, setAcademicPart] = useState(academic[0]?.id ?? 'calendars');
   const [peoplePart, setPeoplePart] = useState(people[0]?.id ?? 'team');
   const [seriesId, setSeriesId] = useState<string>(series[0]?.id ?? 'undergraduate');
+  // This term's calendar, or the next term's, which UIU publishes before this one ends (students move on to it then).
+  const [term, setTerm] = useState<'this' | 'next'>('this');
+  const thisId = seriesId === 'undergraduate' ? `uiu-${CURRENT_TRIMESTER_CODE}` : `uiu-${CURRENT_TRIMESTER_CODE}-${seriesId}`;
+  const nextId = nextTermId(thisId) ?? thisId;
+  const termNav = (
+    <SubNav
+      label="Term"
+      parts={[
+        { id: 'this', label: trimesterFor(thisId)?.name ?? 'This term' },
+        { id: 'next', label: `${trimesterFor(nextId)?.name ?? 'Next term'} (next)` },
+      ]}
+      value={term}
+      onChange={(v) => setTerm(v as 'this' | 'next')}
+    />
+  );
+  const termId = term === 'next' ? nextId : thisId;
   const tabProps = useTabs(tabs.map((t) => t.id), tab, setTab);
   const go = (s: ConsoleSection, part?: string) => {
     setTab(tabs.some((t) => t.id === s) ? s : 'overview');
@@ -118,10 +135,12 @@ export default function AdminView() {
                 {academicPart === 'calendars' && client && (
                   <>
                     {series.length > 1 && <SubNav label="Calendar" parts={series.map((s) => ({ id: s.id, label: s.label }))} value={seriesId} onChange={setSeriesId} />}
+                    {termNav}
                     <CalendarPanel
-                      key={seriesId}
+                      key={termId}
                       client={client}
-                      trimesterId={seriesId === 'undergraduate' ? `uiu-${CURRENT_TRIMESTER_CODE}` : `uiu-${CURRENT_TRIMESTER_CODE}-${seriesId}`}
+                      trimesterId={termId}
+                      templateFrom={term === 'next' ? thisId : undefined}
                       canPublish={account.can('calendar', seriesId, 'admin')}
                     />
                   </>
@@ -132,10 +151,11 @@ export default function AdminView() {
                 {academicPart === 'exams' && client && (
                   <>
                     {series.length > 1 && <SubNav label="Calendar" parts={series.map((s) => ({ id: s.id, label: s.label }))} value={seriesId} onChange={setSeriesId} />}
+                    {termNav}
                     <ExamRoutinePanel
-                      key={seriesId}
+                      key={termId}
                       client={client}
-                      trimesterId={seriesId === 'undergraduate' ? `uiu-${CURRENT_TRIMESTER_CODE}` : `uiu-${CURRENT_TRIMESTER_CODE}-${seriesId}`}
+                      trimesterId={termId}
                       canPublish={account.can('calendar', seriesId, 'admin')}
                     />
                   </>
@@ -177,7 +197,7 @@ function SubNav({ label, parts, value, onChange }: { label: string; parts: { id:
 }
 
 /** Drafts, review and publishing for one calendar series. */
-function CalendarPanel({ client, trimesterId, canPublish }: { client: SupabaseClient; trimesterId: string; canPublish: boolean }) {
+function CalendarPanel({ client, trimesterId, canPublish, templateFrom }: { client: SupabaseClient; trimesterId: string; canPublish: boolean; templateFrom?: string }) {
   const toast = useToast();
   const [rows, setRows] = useState<CalendarRow[] | null>(null);
   const [selected, setSelectedNow] = useState<string | null>(null);
@@ -217,6 +237,22 @@ function CalendarPanel({ client, trimesterId, canPublish }: { client: SupabaseCl
       ? rows?.filter((x) => x.status === 'published' && (x.version ?? 0) < (r.version ?? 0)).sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0]
       : latestPublished;
 
+  /** A new term's first draft: this term's published calendar as a starting point, every date to be checked. */
+  async function startFromTemplate() {
+    if (!templateFrom) return;
+    try {
+      const from = (await listVersions(client, templateFrom)).filter((r) => r.status === 'published').sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
+      if (!from) return toast('That term has no published calendar to start from.');
+      const name = trimesterFor(templateFrom)?.name ?? 'this term';
+      const row = await createDraft(client, trimesterId, null, from.content, `Started from ${name}: change every date to the new term's`);
+      await reload();
+      setSelected(row.id);
+      toast(`New draft started from ${name}. Change its dates to the new term's before submitting.`);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e));
+    }
+  }
+
   async function newDraft() {
     if (!latestPublished) return;
     try {
@@ -254,7 +290,14 @@ function CalendarPanel({ client, trimesterId, canPublish }: { client: SupabaseCl
           <p className="muted" aria-busy="true">
             Loading…
           </p>
-        ) : !latestPublished ? (
+        ) : !latestPublished && templateFrom && !rows.length ? (
+          <div className="flex flex-col items-start gap-2">
+            <p className="muted wrap-safe">No calendar for this term yet. Start from this term's calendar and change its dates to the new term's.</p>
+            <button type="button" className="btn" onClick={() => void startFromTemplate()}>
+              Start from {trimesterFor(templateFrom)?.name ?? 'this term'}
+            </button>
+          </div>
+        ) : !latestPublished && !rows.length ? (
           <p className="muted">This calendar has no published version in রুটিন yet. The super admin adds the first version.</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
@@ -298,7 +341,8 @@ function VersionEditor({
   onDirty,
 }: {
   row: CalendarRow;
-  published: CalendarRow;
+  /** The version students have now; none yet for a new term. */
+  published: CalendarRow | undefined;
   /** What this version is compared with: for a published one, the version it replaced (none for the first). */
   base: CalendarRow | undefined;
   client: SupabaseClient;
@@ -329,7 +373,7 @@ function VersionEditor({
   }, [dirty, onDirty]);
 
   const problems = validateVersion(content);
-  const preview = asVersion(content, row.status === 'published' ? (row.version ?? 0) : (published.version ?? 0) + 1, row.trimester_id);
+  const preview = asVersion(content, row.status === 'published' ? (row.version ?? 0) : (published?.version ?? 0) + 1, row.trimester_id);
   const base = baseRow && asVersion(baseRow.content, baseRow.version ?? 0, row.trimester_id);
   const changes = useMemo(() => (base ? diffCalendars(base, preview) : []), [base, preview]);
   const counts = useMemo(() => (problems.length ? null : weekdayClassCounts(preview)), [preview, problems.length]);
@@ -551,7 +595,7 @@ function VersionEditor({
               className="btn btn-primary"
               disabled={busy || problems.length > 0}
               onClick={() => {
-                if (!confirm(`Publish as version ${(published.version ?? 0) + 1}? Every student will get it.`)) return;
+                if (!confirm(`Publish as version ${(published?.version ?? 0) + 1}? Every student will get it.`)) return;
                 void act('Published. Students will see the update notice.', async () => {
                   if (dirty) await save();
                   await updateVersion(client, row.id, { status: 'published', review_note: reviewNote || null });

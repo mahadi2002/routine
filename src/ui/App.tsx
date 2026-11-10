@@ -9,7 +9,7 @@ import { Onboarding } from './profile';
 import { StaffShell } from './staffShell';
 import { Welcome } from './welcome';
 import { KeyWaitScreen, RecoveryCodeScreen, StaffEndedScreen, UnlockScreen } from './dataKey';
-import { CalendarNotice, useCalendarRefresh } from './calendarUpdates';
+import { CalendarNotice, useCalendarRefresh, useTermRollover } from './calendarUpdates';
 import { ActionsCtx, useActions, type Actions, type Modal } from './actions';
 import { Dialog, useToast } from './components';
 import { ViewHeader } from './views/shared';
@@ -99,6 +99,7 @@ export function App() {
     return () => clearInterval(id);
   }, [route, section]);
   useCalendarRefresh();
+  useTermRollover();
   const layout = useLayout();
   const toast = useToast();
   const [selected, setSelected] = useState<AgendaItem | null>(null);
