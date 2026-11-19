@@ -157,13 +157,23 @@ export function SignInForm({ autoFocusEmail = false, startIn = 'signin' }: { aut
     });
   }
 
+  if (sent && sent.what !== 'reset')
+    return (
+      <EmailCodeForm
+        to={sent.to}
+        kind={sent.what}
+        onBack={() => {
+          setSent(null);
+          setMode('signin');
+          setPassword('');
+        }}
+      />
+    );
   if (sent)
     return (
       <div className="flex flex-col gap-2">
         <p role="status" className="rounded-lg bg-[var(--accent-soft)] p-3">
-          {sent.what === 'link' && <>Check <strong className="wrap-safe">{sent.to}</strong> for a sign-in link (and your spam folder). You can close this tab; the link brings you back.</>}
-          {sent.what === 'confirm' && <>Check <strong className="wrap-safe">{sent.to}</strong> to confirm your account (and your spam folder). After confirming, sign in with your password.</>}
-          {sent.what === 'reset' && <>If <strong className="wrap-safe">{sent.to}</strong> has an account, we've sent a link to choose a new password. Open it in this browser.</>}
+          If <strong className="wrap-safe">{sent.to}</strong> has an account, we've sent a link to choose a new password. Open it in this browser.
         </p>
         <button
           type="button"
@@ -187,7 +197,7 @@ export function SignInForm({ autoFocusEmail = false, startIn = 'signin' }: { aut
   };
   return (
     <div className="flex flex-col gap-3">
-      {mode === 'signup' && <p className="small muted">Create an account with your UIU email (like name123456@bscse.uiu.ac.bd) and a password. We'll email you a link to confirm it.</p>}
+      {mode === 'signup' && <p className="small muted">Create an account with your UIU email (like name123456@bscse.uiu.ac.bd) and a password. We'll email you a code to confirm it.</p>}
       {mode === 'forgot' && <p className="small muted">Enter your email and we'll send a link to choose a new password.</p>}
       <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
         <Field label={mode === 'signin' ? 'UIU email or username' : 'UIU email'}>
@@ -241,6 +251,97 @@ export function SignInForm({ autoFocusEmail = false, startIn = 'signin' }: { aut
           <Icon icon={LogIn} /> Continue with your UIU Google account
         </button>
       )}
+    </div>
+  );
+}
+
+/**
+ * After a confirmation or sign-in email: the student types the code from it here and is signed in, in this tab. The
+ * email's link still works, but a code survives what links don't: a mail scanner opening the link first, or the link
+ * opening in another app or browser.
+ */
+function EmailCodeForm({ to, kind, onBack }: { to: string; kind: 'confirm' | 'link'; onBack: () => void }) {
+  const a = useAccount();
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    setNote(null);
+    try {
+      await fn();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setError(/failed to fetch|network/i.test(msg) ? 'Could not reach the server. Check your connection and try again.' : msg);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const digits = code.replace(/\D/g, '');
+  return (
+    <div className="flex flex-col gap-3">
+      <p role="status" className="rounded-lg bg-[var(--accent-soft)] p-3">
+        We sent {kind === 'confirm' ? 'a code to confirm your account' : 'a sign-in code'} to <strong className="wrap-safe">{to}</strong>. Enter the code from it
+        here, or open the link in the email on this device. It can take a minute to arrive, so check your spam folder too.
+      </p>
+      <form
+        className="flex flex-col gap-3"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (digits.length < 6) return setError('Enter the code from the email: at least 6 digits.');
+          void run(() => a.verifyEmailCode(to, digits, kind));
+        }}
+      >
+        <Field label="Code from the email">
+          {(id) => (
+            <input
+              id={id}
+              className="input max-w-[14rem] tabular-nums tracking-widest"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={12}
+              autoFocus
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
+          )}
+        </Field>
+        {error && (
+          <p role="alert" className="small wrap-safe text-[var(--danger)]">
+            {error}
+          </p>
+        )}
+        {note && (
+          <p role="status" className="small">
+            {note}
+          </p>
+        )}
+        <button type="submit" className="btn btn-primary self-start" disabled={busy}>
+          {busy ? 'Please wait…' : kind === 'confirm' ? 'Confirm and continue' : 'Sign in'}
+        </button>
+      </form>
+      <div className="flex flex-wrap gap-x-1 gap-y-0">
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={busy}
+          onClick={() =>
+            void run(async () => {
+              await a.resendEmail(to, kind);
+              setCode('');
+              setNote(`We sent a new code to ${to}. Use the newest one.`);
+            })
+          }
+        >
+          Send a new code
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={onBack}>
+          Back to sign in
+        </button>
+      </div>
     </div>
   );
 }

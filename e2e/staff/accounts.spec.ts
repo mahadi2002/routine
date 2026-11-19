@@ -25,7 +25,7 @@ interface Calls {
 }
 
 async function mockAuth(page: Page) {
-  const calls: Calls = { token: [], signup: [], recover: [], otp: [], updateUser: [], upload: [], remove: [] };
+  const calls: Calls = { token: [], signup: [], recover: [], otp: [], verify: [], resend: [], updateUser: [], upload: [], remove: [] };
   await page.route('**/rest/v1/**', (r) => r.fulfill({ json: [] }));
   // The account's wrapped data key stays on the "server" across reloads, as in the real table.
   let dataKey: unknown = null;
@@ -52,6 +52,17 @@ async function mockAuth(page: Page) {
   });
   await page.route('**/auth/v1/otp**', async (r) => {
     calls.otp!.push(r.request().postDataJSON());
+    await r.fulfill({ json: {} });
+  });
+  // The code from a confirmation or sign-in email: 12345678 is right, anything else has expired.
+  await page.route('**/auth/v1/verify**', async (r) => {
+    const body = r.request().postDataJSON() as { token: string };
+    calls.verify!.push(body);
+    if (body.token !== '12345678') return r.fulfill({ status: 403, json: { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' } });
+    await r.fulfill({ json: session({ has_password: true }) });
+  });
+  await page.route('**/auth/v1/resend**', async (r) => {
+    calls.resend!.push(r.request().postDataJSON());
     await r.fulfill({ json: {} });
   });
   await page.route('**/auth/v1/user**', async (r) => {
@@ -132,8 +143,45 @@ test('create an account: a UIU email, at least 10 characters with a strength hin
   await page.getByRole('button', { name: 'Show password' }).click();
   await expect(pw).toHaveAttribute('type', 'text');
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByText(/Check newstudent263001@bscse.uiu.ac.bd to confirm your account/)).toBeVisible();
+  await expect(page.getByText(/We sent a code to confirm your account to newstudent263001@bscse.uiu.ac.bd/)).toBeVisible();
   expect(calls.signup).toMatchObject([{ email: 'newstudent263001@bscse.uiu.ac.bd', password: 'Blue-River-Stone-42', data: { has_password: true } }]);
+});
+
+test('the code from the confirmation email signs the new student in, in the same tab', async ({ page }) => {
+  const calls = await mockAuth(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Create an account' }).click();
+  await page.getByLabel('Email').fill('newstudent263001@bscse.uiu.ac.bd');
+  await page.getByLabel('Password', { exact: true }).fill('Blue-River-Stone-42');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  const code = page.getByLabel('Code from the email');
+  await code.fill('123');
+  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await expect(page.getByText('Enter the code from the email: at least 6 digits.')).toBeVisible();
+  expect(calls.verify).toHaveLength(0);
+  // An old code: says so, and a new one can be sent.
+  await code.fill('111111');
+  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await expect(page.getByText('That code is wrong or has expired. Check the newest email, or send a new code.')).toBeVisible();
+  await page.getByRole('button', { name: 'Send a new code' }).click();
+  await expect(page.getByText('We sent a new code to newstudent263001@bscse.uiu.ac.bd. Use the newest one.')).toBeVisible();
+  expect(calls.resend).toMatchObject([{ type: 'signup', email: 'newstudent263001@bscse.uiu.ac.bd' }]);
+  // Spaces from copying are fine.
+  await code.fill('1234 5678');
+  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)/, level: 1 })).toBeVisible();
+  expect(calls.verify!.at(-1)).toMatchObject({ type: 'signup', email: 'newstudent263001@bscse.uiu.ac.bd', token: '12345678' });
+});
+
+test('when the email limit is reached, sign-up says to try again in a few minutes', async ({ page }) => {
+  await mockAuth(page);
+  await page.route('**/auth/v1/signup**', (r) => r.fulfill({ status: 429, json: { code: 429, error_code: 'over_email_send_rate_limit', msg: 'email rate limit exceeded' } }));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Create an account' }).click();
+  await page.getByLabel('Email').fill('newstudent263001@bscse.uiu.ac.bd');
+  await page.getByLabel('Password', { exact: true }).fill('Blue-River-Stone-42');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByText('Too many emails are going out right now. Wait a few minutes, then try again.')).toBeVisible();
 });
 
 test('forgot password emails a reset link', async ({ page }) => {
