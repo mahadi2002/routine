@@ -1,6 +1,27 @@
 import { createHash } from 'node:crypto';
 import type { Plugin } from 'vite';
 
+/**
+ * Cloudflare Web Analytics for the live site: counts page views and visits, with no cookies and nothing that identifies a
+ * visitor. The token is public by design (it ships in every page). Only live builds, the ones pointed at the hosted
+ * Supabase project, get it, so local builds and tests never load an outside script.
+ */
+export const WEB_ANALYTICS_TOKEN = 'c04ff10505244028bc61aa44bf104ceb';
+const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js';
+export const webAnalyticsSnippet = (token: string) => `<script type="module" src="${BEACON}" data-cf-beacon='{"token": "${token}"}'></script>`;
+export const isLiveSupabase = (url: string | undefined) => !!url && /^https:\/\/[a-z0-9]+\.supabase\.co\/?$/i.test(url);
+
+/** Adds the Web Analytics snippet before </body> on live builds. */
+export function webAnalytics(supabaseUrl: string | undefined): Plugin {
+  return {
+    name: 'routine:web-analytics',
+    apply: 'build',
+    transformIndexHtml(html) {
+      return isLiveSupabase(supabaseUrl) ? html.replace('</body>', `    ${webAnalyticsSnippet(WEB_ANALYTICS_TOKEN)}\n  </body>`) : html;
+    },
+  };
+}
+
 /** The origins the app may connect to for a configured Supabase project (none without one). */
 export function supabaseOrigins(url: string | undefined): string[] {
   if (!url) return [];
@@ -21,13 +42,15 @@ export function inlineScriptHashes(html: string): string[] {
 
 /** The `_headers` file for Cloudflare static assets: security headers on every response, plus cache rules. */
 export function headersFile(html: string, supabaseUrl: string | undefined): string {
+  // The analytics beacon, only where the page carries it: its script, and where it sends the counts.
+  const beacon = html.includes(BEACON);
   const csp = [
     "default-src 'self'",
-    `script-src 'self' ${inlineScriptHashes(html).join(' ')}`.trim(),
+    ['script-src', "'self'", ...inlineScriptHashes(html), ...(beacon ? ['https://static.cloudflareinsights.com'] : [])].join(' '),
     "style-src 'self'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    `connect-src 'self' ${supabaseOrigins(supabaseUrl).join(' ')}`.trim(),
+    ['connect-src', "'self'", ...supabaseOrigins(supabaseUrl), ...(beacon ? ['https://cloudflareinsights.com'] : [])].join(' '),
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

@@ -2,6 +2,19 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-20c",
+      "title": "Visit counts",
+      "items": [
+        {
+          "kind": "better",
+          "text": "রুটিন now counts page views and visits, without tracking you.",
+          "now": "It uses Cloudflare Web Analytics: no cookies and nothing that identifies you, only how many people use the site. The privacy page says so.",
+          "href": "#/privacy",
+          "link": "Privacy"
+        }
+      ]
+    },
+    {
       "id": "2026-11-20b",
       "title": "Quicker setup",
       "items": [

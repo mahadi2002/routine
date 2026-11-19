@@ -5,7 +5,7 @@ import { getWorkerAssetsDir } from '@cloudflare/build-output-utils';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { cloudflareHeaders } from './build/headers';
+import { cloudflareHeaders, webAnalytics } from './build/headers';
 
 // Builds for Cloudflare (`.cloudflare/output`, served by `vite preview` in workerd) unless a plain
 // `dist`-style build is asked for: unit tests, and the staff e2e build with its own --outDir.
@@ -45,6 +45,7 @@ export default defineConfig(({ mode }) => ({
         importScripts: ['push-sw.js'],
       },
     }),
+    webAnalytics(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL),
     cloudflareHeaders(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL),
   ],
   build: {

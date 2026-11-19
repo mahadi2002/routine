@@ -804,7 +804,7 @@ export function PrivacyView() {
             it. That file is not encrypted: it has to be readable by your calendar app.
           </li>
           <li>Deleted items are kept as small "deleted" markers so your other devices remove them too.</li>
-          <li>We do not sell data, show ads, or use analytics trackers.</li>
+          <li>We do not sell data, show ads, or track you. We count page views and visits with Cloudflare Web Analytics, which uses no cookies and nothing that identifies you; it only tells us how many people use the site.</li>
           <li>
             Your student ID is part of your profile. Like the rest of your data, only your signed-in account and, as described above, the super admin can read it. It is never put in section templates, exports, the
             admin audit log or anything other students can see.
