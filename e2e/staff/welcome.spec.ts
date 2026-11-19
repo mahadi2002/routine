@@ -26,7 +26,7 @@ test('new visitors see sign-in first; the link is emailed', async ({ page }) => 
   await page.getByRole('button', { name: 'Email me a sign-in link instead' }).click();
   await page.getByLabel('Email').fill('student@example.com');
   await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
-  await expect(page.getByText(/Check student@example.com for a sign-in link/)).toBeVisible();
+  await expect(page.getByText(/We sent a sign-in code to student@example.com/)).toBeVisible();
   expect(otp).toMatchObject([{ email: 'student@example.com' }]);
 });
 

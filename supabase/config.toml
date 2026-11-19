@@ -244,6 +244,16 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
+# The code students type into the tab they signed up in (a link alone fails when a mail scanner opens it first).
+# The hosted project needs the same two templates pasted in: Authentication → Emails.
+[auth.email.template.confirmation]
+subject = "Your রুটিন code"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.magic_link]
+subject = "Your রুটিন sign-in code"
+content_path = "./supabase/templates/magic_link.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"

@@ -56,8 +56,15 @@ export interface ServerProfile {
   setupComplete: boolean;
 }
 
-/** Supabase's answer when a database rule refuses a new account; here, the student-email-only rule. */
-const authMessage = (m: string) => (/database error saving new user|uiu (student )?email/i.test(m) ? STUDENT_EMAIL_ONLY : m);
+/** The server sends only so many emails an hour; when it says no, the student hears what to do. */
+export const EMAILS_BUSY = 'Too many emails are going out right now. Wait a few minutes, then try again.';
+/**
+ * Supabase's answers, as the student should read them: a database rule refusing a new account (the student-email-only
+ * rule), and the email limit.
+ */
+const authMessage = (m: string) =>
+  /database error saving new user|uiu (student )?email/i.test(m) ? STUDENT_EMAIL_ONLY : /rate limit|too many requests|over_email_send/i.test(m) ? EMAILS_BUSY : m;
+const CODE_PROBLEM = 'That code is wrong or has expired. Check the newest email, or send a new code.';
 
 export interface Account {
   configured: boolean;
@@ -104,6 +111,13 @@ export interface Account {
   /** Whether a password change can keep unlocking the data without asking for the current password or code. */
   canRewrapKey: boolean;
   signInWithEmail: (email: string) => Promise<void>;
+  /**
+   * Signs in with the code from an email: the one confirming a new account, or a sign-in email. Works in this tab even
+   * when the email's link was opened by a mail scanner or in another app first.
+   */
+  verifyEmailCode: (email: string, code: string, kind: 'confirm' | 'link') => Promise<void>;
+  /** Sends the confirmation or sign-in email again. */
+  resendEmail: (email: string, kind: 'confirm' | 'link') => Promise<void>;
   signInWithPassword: (email: string, password: string) => Promise<void>;
   /** Creates an account; the email must be confirmed before signing in (dashboard: Confirm email ON). */
   signUp: (email: string, password: string) => Promise<void>;
@@ -811,7 +825,20 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       async signInWithEmail(email) {
         const client = await getClient();
         const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
-        if (error) throw new Error(error.message);
+        if (error) throw new Error(authMessage(error.message));
+      },
+      async verifyEmailCode(email, code, kind) {
+        const client = await getClient();
+        const { error } = await client.auth.verifyOtp({ email, token: code.replace(/\s+/g, ''), type: kind === 'confirm' ? 'signup' : 'email' });
+        if (error) throw new Error(/expired|invalid|not found|otp/i.test(error.message) ? CODE_PROBLEM : authMessage(error.message));
+      },
+      async resendEmail(email, kind) {
+        const client = await getClient();
+        const { error } =
+          kind === 'confirm'
+            ? await client.auth.resend({ type: 'signup', email, options: { emailRedirectTo: redirect } })
+            : await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
+        if (error) throw new Error(authMessage(error.message));
       },
       async signInWithPassword(email, password) {
         const client = await getClient();
@@ -827,7 +854,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       async sendPasswordReset(email) {
         const client = await getClient();
         const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: redirect });
-        if (error) throw new Error(error.message);
+        if (error) throw new Error(authMessage(error.message));
       },
       async setPassword(password, currentSecret) {
         const client = await getClient();
@@ -861,7 +888,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       async changeEmail(email) {
         const client = await getClient();
         const { error } = await client.auth.updateUser({ email }, { emailRedirectTo: settingsRedirect });
-        if (error) throw new Error(error.message);
+        if (error) throw new Error(authMessage(error.message));
       },
       recovering,
       sessionEnded,
