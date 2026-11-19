@@ -3,7 +3,7 @@ import { Icon } from '../icons';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { MIN_PASSWORD, passwordProblem, passwordStrength } from '../../engine/password';
-import { isUiuEmail } from '../../engine/catalog';
+import { isStudentEmail, STUDENT_EMAIL_ONLY } from '../../engine/catalog';
 import { formatDate, formatTime } from '../../engine/dates';
 import { getClient, useAccount } from '../account';
 import { TwoFactorGate } from '../twoFactor';
@@ -137,7 +137,7 @@ export function SignInForm({ autoFocusEmail = false, startIn = 'signin' }: { aut
       if (!password) return setError('Enter your password.');
       return guard(() => a.signInWithPassword(to, password));
     }
-    if (mode === 'signup' && !isUiuEmail(to)) return setError('Use your UIU email address (ending in uiu.ac.bd).');
+    if (mode === 'signup' && !isStudentEmail(to)) return setError(STUDENT_EMAIL_ONLY);
     if (mode === 'signup') {
       const problem = passwordProblem(password, to);
       if (problem) return setError(problem);
@@ -470,7 +470,7 @@ function SecurityControls() {
               e.preventDefault();
               const to = email.trim();
               if (!EMAIL.test(to)) return toast('Enter a valid email address.');
-              if (!a.staff && !isUiuEmail(to)) return toast('Use your UIU email address (ending in uiu.ac.bd).');
+              if (!a.staff && !isStudentEmail(to)) return toast(STUDENT_EMAIL_ONLY);
               setBusy(true);
               try {
                 await a.changeEmail(to);

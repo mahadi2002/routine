@@ -2,6 +2,23 @@
   "_comment": "Shown to every student once, newest first, as the What's new card on Today, and in full in Settings. Add an entry with every release (new features, improvements, bug fixes). id: the release date, YYYY-MM-DD, with a letter for a second release that day (2026-11-03b). Each item: kind (new, better or fix), text (the headline, one sentence), now (how it works now, or how to use it), and for a fix, was (what went wrong, as the student saw it). Plain text; href is an in-app link like #/degree, with link as its label. Save as UTF-8.",
   "entries": [
     {
+      "id": "2026-11-19",
+      "title": "Signing in after time away",
+      "items": [
+        {
+          "kind": "fix",
+          "text": "Signing in again after a few days away works straight away.",
+          "was": "After রুটিন signed you out for being away, signing in again showed \"Your sign-in ran out\" and signed you straight back out, until you cleared the site's data.",
+          "now": "Sign in as usual and your routine opens and stays open."
+        },
+        {
+          "kind": "better",
+          "text": "New accounts need a UIU student email.",
+          "now": "Sign up with your student address, like name241001@bscse.uiu.ac.bd. Addresses without your ID digits, like name@uiu.ac.bd, can't make a new account."
+        }
+      ]
+    },
+    {
       "id": "2026-11-11b",
       "title": "B.Pharm project credits",
       "items": [

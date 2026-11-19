@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import catalogFile from '../../data/uiu/catalog.json';
-import { batchRange, curriculumForIntake, findDepartment, intakeForEmail, isUiuEmail, programmeForEmail, type Catalog } from './catalog';
+import { batchRange, curriculumForIntake, findDepartment, intakeForEmail, isStudentEmail, isUiuEmail, programmeForEmail, type Catalog } from './catalog';
 import { intakeForTerm, intakeName, intakeOptions, termsSince } from './profile';
 
 const catalog = catalogFile as unknown as Catalog;
@@ -55,6 +55,18 @@ describe('UIU email addresses', () => {
     expect(isUiuEmail('kashem@uiu.ac.bd')).toBe(true);
     expect(isUiuEmail('someone@gmail.com')).toBe(false);
     expect(isUiuEmail('x@uiu.ac.bd.evil.com')).toBe(false);
+  });
+  test('only student addresses can make a new account', () => {
+    expect(isStudentEmail('arahman241001@bscse.uiu.ac.bd')).toBe(true);
+    expect(isStudentEmail('arahman2410001@bscse.uiu.ac.bd')).toBe(true);
+    expect(isStudentEmail(' A.Rahman241001@BSCSE.uiu.ac.bd ')).toBe(true);
+    expect(isStudentEmail('alif@uiu.ac.bd')).toBe(false);
+    expect(isStudentEmail('alif241001@uiu.ac.bd')).toBe(false);
+    expect(isStudentEmail('teacher@cse.uiu.ac.bd')).toBe(false);
+    expect(isStudentEmail('arahman24@bscse.uiu.ac.bd')).toBe(false);
+    expect(isStudentEmail('241001@bscse.uiu.ac.bd')).toBe(false);
+    expect(isStudentEmail('arahman241001@bscse.uiu.ac.bd.evil.com')).toBe(false);
+    expect(isStudentEmail('arahman241001@gmail.com')).toBe(false);
   });
   test('the programme comes from the student domain; faculty domains name none', () => {
     expect(programmeForEmail(catalog, 'arahman241001@bscse.uiu.ac.bd')).toEqual({ id: 'cse', confirmed: true });

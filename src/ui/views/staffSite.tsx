@@ -225,7 +225,7 @@ function SignupsCard({ client }: { client: SupabaseClient }) {
     <Card
       id="site-signups-h"
       title="Sign-ups"
-      intro="Only UIU email addresses can sign up. Pausing stops new accounts (existing ones keep working). Allowed addresses can sign up even when paused, and without a UIU address (for staff). Blocked addresses can never sign up or switch to that address."
+      intro="Only UIU student addresses (like name241001@bscse.uiu.ac.bd) can sign up. Pausing stops new accounts (existing ones keep working). Allowed addresses can sign up even when paused, and without a student address (for staff). Blocked addresses can never sign up or switch to that address."
     >
       <p className="font-semibold" role="status">
         {paused ? 'New sign-ups are PAUSED.' : 'New sign-ups are open.'}

@@ -174,6 +174,17 @@ export function intakeForEmail(c: Catalog, email: string): string | undefined {
   return /^[a-z.]+(\d{2}[1-3])\d{3,4}@/i.exec(email.trim())?.[1];
 }
 
+/** The only addresses that can make a new account: a student's, <name><batch><serial>@<programme>.uiu.ac.bd. */
+export const STUDENT_EMAIL_ONLY = 'Use your UIU student email, like name241001@bscse.uiu.ac.bd.';
+
+/**
+ * Whether an address has the student form: letters, then the 6 or 7 ID digits, at a programme subdomain
+ * ("arahman241001@bscse.uiu.ac.bd"). Staff and faculty addresses ("alif@uiu.ac.bd", "teacher@cse.uiu.ac.bd") don't.
+ */
+export function isStudentEmail(email: string): boolean {
+  return /^[a-z.]+\d{6,7}@[a-z0-9-]+\.uiu\.ac\.bd$/i.test(email.trim());
+}
+
 /** Whether an address is a UIU one (uiu.ac.bd or any of its subdomains). */
 export function isUiuEmail(email: string): boolean {
   return /@([a-z0-9-]+\.)*uiu\.ac\.bd$/i.test(email.trim());

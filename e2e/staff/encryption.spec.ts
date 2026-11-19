@@ -125,3 +125,24 @@ test('a device unused for more than a day is signed out', async ({ browser }) =>
   await page.reload();
   await expect(page.getByRole('button', { name: 'Sign in', exact: true }).first()).toBeVisible({ timeout: 20_000 });
 });
+
+test('signing in again after being signed out for being away stays signed in', async ({ browser }) => {
+  const { s } = account();
+  const page = await freshPage(browser, s);
+  await signIn(page);
+  await setUp(page);
+  await expect.poll(() => JSON.stringify(s.rows), { timeout: 15_000 }).toContain('TEST Student');
+  await page.evaluate(() => localStorage.setItem('routine-last-active', String(Date.now() - 3 * 24 * 60 * 60_000)));
+  await page.reload();
+  await expect(page.getByText('Your sign-in ran out').first()).toBeVisible({ timeout: 20_000 });
+
+  // The days away no longer count once signed out: signing in again opens the routine and it stays open.
+  await page.getByLabel('Email').fill(EMAIL);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(2000);
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible({ timeout: 20_000 });
+});
