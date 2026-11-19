@@ -52,13 +52,13 @@ function batchFromEmail(dept: Department, email: string) {
   return { intake, termNumber: termsSince(intake, CURRENT_TRIMESTER_CODE, semester), curriculumId: curriculumForIntake(dept, intake, CURRENT_TRIMESTER_CODE) ?? dept.curricula[0]?.id };
 }
 
-function useDraft(p: Profile | null | undefined, email?: string) {
+function useDraft(p: Profile | null | undefined, email?: string, saved?: Draft) {
   // A UIU student address names the programme (@bscse.uiu.ac.bd → BSCSE) and the batch, which picks the curriculum and
   // the current term. A domain two programmes share (@mba: MBA and EMBA) is left for the student to choose.
   const found = !p && email ? programmeForEmail(CATALOG, email) : undefined;
   const fromEmail = found && !found.shared ? findDepartment(CATALOG, found.id) : undefined;
   const batch = fromEmail && email ? batchFromEmail(fromEmail, email) : undefined;
-  return useState<Draft>({
+  return useState<Draft>(() => saved ?? {
     name: p?.name ?? '',
     greetingName: p?.greetingName ?? '',
     departmentId: p?.departmentId ?? fromEmail?.id ?? '',
@@ -67,6 +67,40 @@ function useDraft(p: Profile | null | undefined, email?: string) {
     termNumber: p?.termNumber ?? batch?.termNumber,
     studentId: p?.studentId ?? '',
   });
+}
+
+/**
+ * A username to start from: the part of a student address before the @ ("arahman241001@bscse…" → "arahman241001"),
+ * cleaned to the username rules. The student can keep it or change it; empty when nothing usable is left.
+ */
+export function suggestUsername(email: string | undefined): string {
+  const local = (email ?? '').split('@')[0]!.toLowerCase();
+  const clean = local.replace(/[^a-z0-9._]/g, '').replace(/^[^a-z]+/, '').replace(/\.{2,}/g, '.').slice(0, 30).replace(/[._]+$/, '');
+  return clean.length >= 3 ? clean : '';
+}
+
+/** Setup answers kept on this device until setup finishes, so a reload (or a phone closing the tab) doesn't lose them. */
+interface SetupProgress {
+  step: number;
+  draft: Draft;
+  username: string;
+}
+const SETUP_PROGRESS = (uid: string | undefined) => `routine-setup-progress-${uid ?? 'device'}`;
+function readSetupProgress(uid: string | undefined): SetupProgress | undefined {
+  try {
+    const v = JSON.parse(localStorage.getItem(SETUP_PROGRESS(uid)) ?? 'null') as SetupProgress | null;
+    return v && typeof v.step === 'number' && v.draft && typeof v.draft.name === 'string' ? v : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function writeSetupProgress(uid: string | undefined, v: SetupProgress | null) {
+  try {
+    if (v) localStorage.setItem(SETUP_PROGRESS(uid), JSON.stringify(v));
+    else localStorage.removeItem(SETUP_PROGRESS(uid));
+  } catch {
+    // Storage blocked: setup still works, it just starts again after a reload.
+  }
 }
 
 /** Name, what to call you, and the private student ID. */
@@ -238,7 +272,7 @@ function IntakeField({ dept, draft, set }: { dept: Department; draft: Draft; set
 /** The username, for a signed-in account that hasn't finished setup. */
 function UsernameField({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string }) {
   return (
-    <Labelled label="Username" error={error} hint="You can sign in with it instead of your email. Letters, numbers, dots and underscores; 3 to 30 characters.">
+    <Labelled label="Username" error={error} hint="We suggested one from your email; keep it or change it. You can sign in with it instead of your email.">
       {(id, d) => (
         <input
           id={id}
@@ -328,24 +362,22 @@ export function Onboarding() {
   const account = useAccount();
   // A signed-in account that hasn't finished setup on the server also picks a username here.
   const serverSetup = !!account.user && account.profile !== undefined && !account.profile.setupComplete;
-  const [username, setUsername] = useState(account.profile?.username ?? '');
+  const uid = account.user?.id;
+  const [saved] = useState(() => readSetupProgress(uid));
+  const [username, setUsername] = useState(account.profile?.username || saved?.username || suggestUsername(account.user?.email));
   const [usernameError, setUsernameError] = useState<string | undefined>();
-  const [step, setStep] = useState(0);
-  const [draft, setDraft] = useDraft(data.profile, account.user?.email);
+  const [step, setStep] = useState(saved ? Math.min(Math.max(saved.step, 0), 2) : 0);
+  const [draft, setDraft] = useDraft(data.profile, account.user?.email, saved?.draft);
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [saving, setSaving] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const set = (p: Partial<Draft>) => setDraft((d) => ({ ...d, ...p }));
   const dept = findDepartment(CATALOG, draft.departmentId);
 
-  // Setup isn't saved until the last step: once something is typed, a reload or closing the tab asks first.
-  const typed = !!(draft.name.trim() || draft.studentId.trim() || draft.departmentId);
+  // The answers so far stay on this device until setup finishes: a reload, or a phone closing the tab, picks up here.
   useEffect(() => {
-    if (!typed || saving) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    addEventListener('beforeunload', warn);
-    return () => removeEventListener('beforeunload', warn);
-  }, [typed, saving]);
+    if (!saving) writeSetupProgress(uid, { step, draft, username });
+  }, [uid, step, draft, username, saving]);
 
   // Each step's heading takes focus, so screen readers announce where the student is.
   const first = useRef(true);
@@ -394,6 +426,7 @@ export function Onboarding() {
       }
     }
     const { calendarFound } = await saveProfile(data.db, toProfile(draft, data.profile));
+    writeSetupProgress(uid, null);
     // A new student starts up to date: What's new shows only what comes after today.
     if (!data.profile) await markWhatsNewSeen(data.db);
     if (!calendarFound) toast("Your programme's calendar isn't in রুটিন yet, so the undergraduate calendar is used for now.");
@@ -421,15 +454,17 @@ export function Onboarding() {
           </h1>
           <p className="muted wrap-safe">
             {step === 0
-              ? 'This takes a minute. Everything stays on this device unless you sign in to sync.'
+              ? account.user
+                ? 'This takes a minute. Your answers are saved to your account when you finish.'
+                : 'This takes a minute. Everything stays on this device unless you sign in to sync.'
               : step === 1
                 ? 'Your programme decides which academic calendar রুটিন follows and which courses it suggests.'
                 : 'Holidays, exam weeks and make-up days are already applied to your classes. When UIU changes the calendar, you’ll be told what changed.'}
           </p>
         </header>
         <div key={step} className="step-body card pad flex flex-col gap-4">
-          {step === 0 && serverSetup && <UsernameField value={username} onChange={setUsername} error={usernameError} />}
           {step === 0 && <YouFields draft={draft} set={set} errors={errors} />}
+          {step === 0 && serverSetup && <UsernameField value={username} onChange={setUsername} error={usernameError} />}
           {step === 1 && <ProgrammeFields draft={draft} set={set} errors={errors} />}
           {step === 2 && dept && <GlanceStep draft={draft} dept={dept} />}
         </div>

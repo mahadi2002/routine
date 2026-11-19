@@ -97,20 +97,23 @@ for (const width of [320, 768, 1440]) {
   });
 }
 
-test('BUG-10: a reload in the middle of setup asks first', async ({ page }) => {
+test('BUG-10: a reload in the middle of setup keeps the answers and the step', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('/');
-  // Nothing typed yet: no question.
   const asked: string[] = [];
   page.on('dialog', (d) => {
     asked.push(d.type());
-    void d.dismiss(); // "Stay": keep what was typed
+    void d.dismiss();
   });
   await page.getByLabel('Full name').fill('TEST Reload');
   await page.getByLabel('Student ID').fill('999000777');
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByLabel('Programme', { exact: true }).selectOption('eee');
-  await page.reload({ timeout: 3000 }).catch(() => {});
-  expect(asked).toEqual(['beforeunload']);
+  // A reload (or a phone closing the tab) no longer loses anything, so it doesn't need to ask.
+  await page.reload();
+  expect(asked).toEqual([]);
   await expect(page.getByLabel('Programme', { exact: true })).toHaveValue('eee');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByLabel('Full name')).toHaveValue('TEST Reload');
+  await expect(page.getByLabel('Student ID')).toHaveValue('999000777');
 });

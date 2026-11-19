@@ -45,6 +45,26 @@ test('a new UIU account picks a username, and the programme and intake batch fil
   expect(s.profiles.get(u.id)).toMatchObject({ username: 't.rahman', programme_id: 'cse', intake: '241', setup_complete: true });
 });
 
+test('setup suggests a username from the email, and a reload keeps the answers', async ({ page }) => {
+  const s = newServer();
+  const u = addUser(s, 'tnusrat2630123@bsds.uiu.ac.bd', 'test only new student river');
+  addProfile(s, u, { programme_id: 'ds' });
+  await signIn(page, s, u.email, u.password);
+  await expect(page.getByText('Your answers are saved to your account when you finish.')).toBeVisible();
+  // The username comes after the student's own details, already filled in from the address.
+  await expect(page.getByLabel('Username')).toHaveValue('tnusrat2630123');
+  await page.getByLabel('Full name').fill('TEST Nusrat');
+  await page.getByLabel('Student ID').fill('999000403');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByLabel('Programme', { exact: true })).toHaveValue('ds');
+  await page.reload();
+  await expect(page.getByLabel('Programme', { exact: true })).toHaveValue('ds');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Start my term' }).click();
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening), TEST/, level: 1 })).toBeVisible();
+  expect(s.profiles.get(u.id)).toMatchObject({ username: 'tnusrat2630123', programme_id: 'ds', setup_complete: true });
+});
+
 async function reachProgrammeStep(page: Page, s: Server, email: string, programme: string | null) {
   const u = addUser(s, email, 'test only setup river');
   addProfile(s, u, { programme_id: programme });
