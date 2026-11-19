@@ -34,21 +34,27 @@ async function as<T>(user: string | null, fn: (q: PGlite['query']) => Promise<T>
   });
 }
 
-describe('UIU email addresses only', () => {
+describe('UIU student email addresses only', () => {
   test('a new account outside uiu.ac.bd is refused, a UIU one is made with its profile', async () => {
-    await expect(db.query(`insert into auth.users (id, email) values (gen_random_uuid(), 'someone@gmail.com')`)).rejects.toThrow(/Use your UIU email address/);
-    await expect(db.query(`insert into auth.users (id, email) values (gen_random_uuid(), 'x@uiu.ac.bd.evil.com')`)).rejects.toThrow(/UIU email/);
+    await expect(db.query(`insert into auth.users (id, email) values (gen_random_uuid(), 'someone@gmail.com')`)).rejects.toThrow(/Use your UIU student email/);
+    await expect(db.query(`insert into auth.users (id, email) values (gen_random_uuid(), 'x@uiu.ac.bd.evil.com')`)).rejects.toThrow(/UIU student email/);
     const p = await db.query<{ programme_id: string | null; setup_complete: boolean }>(`select programme_id, setup_complete from public.profiles where user_id = $1`, [ALICE]);
     expect(p.rows).toEqual([{ programme_id: 'cse', setup_complete: false }]);
   });
-  test('faculty and staff addresses on uiu.ac.bd are UIU addresses but name no programme', async () => {
+  test('UIU addresses without the student ID digits are refused', async () => {
+    await expect(db.query(`insert into auth.users (id, email) values (gen_random_uuid(), 'alif@uiu.ac.bd')`)).rejects.toThrow(/UIU student email/);
+    await expect(db.query(`insert into auth.users (id, email) values (gen_random_uuid(), 'teacher@cse.uiu.ac.bd')`)).rejects.toThrow(/UIU student email/);
+    await expect(db.query(`insert into auth.users (id, email) values (gen_random_uuid(), 'alif241001@uiu.ac.bd')`)).rejects.toThrow(/UIU student email/);
+  });
+  test('a faculty address the super admin allowed can sign up, and names no programme', async () => {
     const id = '00000000-0000-4000-8000-0000000000e9';
+    await db.query(`insert into private.signup_allowlist (email) values ('teacher@cse.uiu.ac.bd') on conflict do nothing`);
     await db.query(`insert into auth.users (id, email) values ($1, 'teacher@cse.uiu.ac.bd')`, [id]);
     const p = await db.query(`select programme_id from public.profiles where user_id = $1`, [id]);
     expect(p.rows).toEqual([{ programme_id: null }]);
   });
   test('changing to an address outside UIU is refused too', async () => {
-    await expect(db.query(`update auth.users set email = 'alice@gmail.com' where id = $1`, [ALICE])).rejects.toThrow(/UIU email/);
+    await expect(db.query(`update auth.users set email = 'alice@gmail.com' where id = $1`, [ALICE])).rejects.toThrow(/UIU student email/);
   });
   test('accounts from before the rule keep working and count as set up', async () => {
     const p = await db.query(`select setup_complete from public.profiles where user_id = $1`, [OLD]);

@@ -114,7 +114,11 @@ test('create an account: a UIU email, at least 10 characters with a strength hin
   const pw = page.getByLabel('Password', { exact: true });
   await pw.fill('Blue-River-Stone-42');
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByText('Use your UIU email address (ending in uiu.ac.bd).')).toBeVisible();
+  await expect(page.getByText('Use your UIU student email, like name241001@bscse.uiu.ac.bd.')).toBeVisible();
+  // A UIU address without the student ID digits can't make an account either.
+  await page.getByLabel('Email').fill('alif@uiu.ac.bd');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByText('Use your UIU student email, like name241001@bscse.uiu.ac.bd.')).toBeVisible();
   expect(calls.signup).toHaveLength(0);
   await page.getByLabel('Email').fill('newstudent263001@bscse.uiu.ac.bd');
   await pw.fill('short');
@@ -183,7 +187,7 @@ test('change email from Settings sends a confirmation; only to a UIU address', a
   const dlg = page.getByRole('dialog', { name: 'Change email' });
   await dlg.getByLabel('New email').fill('me@example.org');
   await dlg.getByRole('button', { name: 'Send confirmation' }).click();
-  await expect(page.getByText('Use your UIU email address (ending in uiu.ac.bd).')).toBeVisible();
+  await expect(page.getByText('Use your UIU student email, like name241001@bscse.uiu.ac.bd.')).toBeVisible();
   expect(calls.updateUser).toHaveLength(0);
   await dlg.getByLabel('New email').fill('me263001@bscse.uiu.ac.bd');
   await dlg.getByRole('button', { name: 'Send confirmation' }).click();

@@ -2,6 +2,7 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import Dexie from 'dexie';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { USER_TABLES, type RoutineDB } from '../db/db';
+import { STUDENT_EMAIL_ONLY } from '../engine/catalog';
 import { staffCan, type StaffInfo, type StaffRole, type StaffScope } from '../engine/staff';
 import { importDataKey, normalizeRecoveryCode, seal, unwrapDataKey, wrapDataKey, WrongSecretError, type WrappedKey } from '../sync/crypto';
 import { deleteVault, forgetDeviceKey, LEGACY_DB, loadDeviceKey, loadLocalCopy, loadVault, restore, saveLocalCopy, snapshot } from '../sync/vault';
@@ -55,9 +56,8 @@ export interface ServerProfile {
   setupComplete: boolean;
 }
 
-/** Supabase's answer when a database rule refuses a new account; here, the UIU-only rule. */
-const UIU_ONLY = 'Use your UIU email address (ending in uiu.ac.bd).';
-const authMessage = (m: string) => (/database error saving new user|uiu email/i.test(m) ? UIU_ONLY : m);
+/** Supabase's answer when a database rule refuses a new account; here, the student-email-only rule. */
+const authMessage = (m: string) => (/database error saving new user|uiu (student )?email/i.test(m) ? STUDENT_EMAIL_ONLY : m);
 
 export interface Account {
   configured: boolean;
@@ -206,6 +206,14 @@ const markActive = () => {
     localStorage.setItem(LAST_ACTIVE, String(Date.now()));
   } catch {
     // Storage blocked: this visit still works.
+  }
+};
+/** Signed out: the time away no longer counts, or the next sign-in would be signed straight out again. */
+const forgetActive = () => {
+  try {
+    localStorage.removeItem(LAST_ACTIVE);
+  } catch {
+    // Nothing was kept.
   }
 };
 // Refreshing shouldn't mean downloading everything again. This tab keeps its own copy, gone when the tab closes or the
@@ -543,7 +551,11 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
   // Signed out on this device after a day without being opened or used. The data stays safe on the server. Edits the
   // server doesn't have yet are saved first; until they can be, the device stays signed in rather than lose them.
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      // However the sign-in ended (time away, an expired token, signing out), the clock starts again at the next one.
+      if (ready) forgetActive();
+      return;
+    }
     let expiring = false;
     const expire = async () => {
       if (expiring) return;
@@ -594,7 +606,7 @@ export function AccountProvider({ db, children }: { db: RoutineDB; children: Rea
       removeEventListener('keydown', onUse);
       document.removeEventListener('visibilitychange', onUse);
     };
-  }, [user, db]);
+  }, [ready, user, db]);
   const keyReady = keyState === 'ready';
   const run = useCallback(async () => {
     if (!user || setupPending || !keyReady) return;
