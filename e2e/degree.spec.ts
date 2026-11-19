@@ -175,6 +175,9 @@ test.describe("what's new", () => {
     if (shown) {
       await card.getByRole('link', { name: shown.link! }).first().click();
       await expect(page).toHaveURL(new RegExp(`${shown.href!.replace('/', '\/')}$`));
+    } else {
+      // No link to follow: "Got it" closes it, and it stays closed.
+      await card.getByRole('button', { name: 'Got it' }).click();
     }
     await page.goto('/#/today');
     await expect(page.getByRole('dialog', { name: 'What’s new in রুটিন' })).toHaveCount(0);
