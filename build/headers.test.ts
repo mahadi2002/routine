@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { headersFile, inlineScriptHashes, supabaseOrigins } from './headers';
+import { headersFile, inlineScriptHashes, isLiveSupabase, supabaseOrigins, webAnalyticsSnippet } from './headers';
 
 describe('Cloudflare _headers', () => {
   it('hashes inline scripts only', () => {
@@ -31,5 +31,16 @@ describe('Cloudflare _headers', () => {
     expect(linked).toContain("script-src 'self';");
     expect(linked).toMatch(/\/assets\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
     expect(linked).toMatch(/\/sw\.js\n  Cache-Control: no-cache/);
+  });
+
+  it('allows the Web Analytics beacon only on pages that carry it, and only live builds carry it', () => {
+    const plain = headersFile('<script>x</script>', 'https://abc.supabase.co');
+    expect(plain).not.toContain('cloudflareinsights');
+    const counted = headersFile(`<body>${webAnalyticsSnippet('t')}</body>`, 'https://abc.supabase.co');
+    expect(counted).toContain("script-src 'self' https://static.cloudflareinsights.com;");
+    expect(counted).toContain("connect-src 'self' https://abc.supabase.co wss://abc.supabase.co https://cloudflareinsights.com;");
+    expect(isLiveSupabase('https://abc.supabase.co')).toBe(true);
+    expect(isLiveSupabase('http://127.0.0.1:54321')).toBe(false);
+    expect(isLiveSupabase(undefined)).toBe(false);
   });
 });
