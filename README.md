@@ -1,5 +1,8 @@
 # রুটিন (Routine)
 
+
+<img src="https://raw.githubusercontent.com/mahadi2002/mahadi2002/main/assets/diagrams/routine.svg" width="100%" alt="রুটিন: your schedule and deadlines → stored offline-first → synced across devices → today's view"/>
+
 Unofficial trimester planner for university students, starting with UIU Fall 2026 (263). Not affiliated with any university.
 The spec is [`PLAN.md`](PLAN.md); build rules are in [`CLAUDE.md`](CLAUDE.md).
 
